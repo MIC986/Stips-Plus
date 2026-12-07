@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; }
+#stage { position: relative; width: 960px; height: 600px; overflow: hidden; font-family: Arial, sans-serif; background: #dee1e6; }
+
+/* ---- browser chrome (generic) ---- */
+.tabs { height: 34px; display: flex; align-items: flex-end; padding-left: 10px; direction: ltr; }
+.tab { width: 250px; white-space: nowrap; height: 28px; background: #fff; border-radius: 9px 9px 0 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; font: 12px "Segoe UI", Arial, sans-serif; color: #3c4043; }
+.fav { width: 14px; height: 14px; border-radius: 4px; background: #09c286; color: #fff; font: bold 10px/14px Arial; text-align: center; }
+.tab .x { margin-left: auto; color: #5f6368; font-size: 13px; }
+.winbtns { margin-left: auto; display: flex; gap: 22px; padding: 0 16px 9px; color: #5f6368; font: 13px "Segoe UI"; align-self: center; }
+.bar { height: 36px; background: #fff; display: flex; align-items: center; gap: 12px; padding: 0 12px; direction: ltr; border-bottom: 1px solid #dadce0; }
+.nav { color: #5f6368; font: 15px "Segoe UI", Arial; display: flex; gap: 14px; }
+.url { flex: 1; height: 26px; border-radius: 13px; background: #f1f3f4; display: flex; align-items: center; gap: 8px; padding: 0 12px; font: 13px "Segoe UI", Arial, sans-serif; color: #202124; }
+.url .lock { width: 12px; height: 12px; color: #5f6368; }
+.url .dim { color: #5f6368; }
+.ext { width: 20px; height: 20px; border-radius: 5px; background: #09c286; color: #fff; font: bold 12px/20px Arial; text-align: center; }
+
+/* ---- page + themes ---- */
+#page { position: absolute; left: 0; top: 70px; width: 960px; height: 530px; overflow: hidden; direction: rtl;
+  --bg: #cfcfcf; --modal: #f2f2f2; --surface: #fff; --surface2: #f9f9f9; --text: #000; --name: #5e5e5e; --dim: #555; --faint: #8a8a8a;
+  --border: rgba(0,0,0,.08); --header: #09c286; --accent: #09c286; --accent-dark: #07a571; --vote: #e5e5e5; --score: #bbb; --line: #dcdcdc;
+  --tint: #effaf6; --tint-line: #cdeee2; --shadow: 0 1px 1px 0 rgba(0,0,0,.23);
+  background: var(--bg); color: var(--text); }
+#page.dark { --bg: #0a0a0a; --modal: #121212; --surface: #1e1e1e; --surface2: #262626; --text: #e4e4e4; --name: #a8a8a8; --dim: #a8a8a8; --faint: #8a8a8a;
+  --border: #333; --header: #0b6e4f; --accent: #09c286; --accent-dark: #2fd39c; --vote: #4a4a4a; --score: #8a8a8a; --line: #3a3a3a;
+  --tint: rgba(9,194,134,.12); --tint-line: rgba(9,194,134,.35); --shadow: 0 0 0 1px #2a2a2a; }
+.toolbar { position: absolute; top: 0; left: 0; right: 0; height: 48px; background: var(--header); display: flex; align-items: center; padding: 0 16px; color: #fff; z-index: 5; }
+.toolbar .menu { width: 22px; }
+.toolbar .logo { position: absolute; left: 50%; transform: translateX(-50%); font: bold 27px Arial; letter-spacing: -0.5px; }
+.toolbar .me { margin-right: auto; display: flex; align-items: center; gap: 14px; }
+.toolbar .me .av { width: 30px; height: 30px; font-size: 13px; }
+.home { position: absolute; top: 48px; left: 0; right: 0; bottom: 0; padding: 22px 60px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; opacity: .5; }
+.home div { background: var(--surface); height: 92px; }
+#modal { position: absolute; top: 48px; bottom: 0; left: 190px; width: 580px; background: var(--modal); overflow: hidden; box-shadow: 0 0 30px rgba(0,0,0,.25); }
+#scroller { padding-bottom: 300px; }
+
+/* ---- question ---- */
+.qcard { background: var(--surface); box-shadow: var(--shadow); }
+.qtitle { padding: 18px 18px 4px; font-size: 21px; font-weight: bold; line-height: 1.35; }
+.qdesc { padding: 6px 18px 14px; font-size: 15px; line-height: 1.45; }
+.bottom { position: relative; height: 56px; background: var(--surface2); display: flex; align-items: center; padding: 8px 10px; }
+.av { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: bold 16px Arial; flex: none; }
+.who { margin-right: 10px; display: flex; flex-direction: column; gap: 3px; }
+.who b { font-size: 14px; color: var(--name); }
+.who span { font-size: 12px; color: var(--dim); }
+.pins { margin-right: auto; display: flex; align-items: center; gap: 6px; color: var(--score); font-size: 18px; padding-left: 8px; }
+.pins svg { width: 20px; height: 20px; fill: var(--score); }
+
+/* ---- composer ---- */
+.composer { margin: 12px 12px 0; background: var(--surface); box-shadow: var(--shadow); position: relative; }
+.banner { display: flex; align-items: center; gap: 8px; padding: 7px 12px; background: var(--tint); border-right: 3px solid var(--accent); font: 13px/17px Arial; color: var(--dim); overflow: hidden; }
+.banner svg, .chip svg, .rbtn svg, .mbar svg { transform: scaleX(-1); }
+.banner > svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
+.banner .t { flex: 1; white-space: nowrap; overflow: hidden; }
+.banner b { color: var(--accent-dark); }
+.banner .snip { color: #888; }
+.banner .snip::before { content: "·"; margin: 0 5px; color: #c4c4c4; }
+.marker { direction: rtl; unicode-bidi: isolate; padding: 1px 6px; border: 1px solid var(--tint-line); border-radius: 4px; background: var(--surface); font: bold 12px/16px Consolas, monospace; color: var(--accent-dark); }
+.bx { color: #888; font-size: 15px; padding: 0 3px; }
+.ta { min-height: 62px; padding: 12px 14px; font-size: 15px; line-height: 1.45; white-space: pre-wrap; }
+.ta .ph { color: #9a9a9a; }
+.caret { display: inline-block; width: 1.5px; height: 18px; background: var(--text); vertical-align: -3px; margin: 0 1px; }
+.mbar { display: flex; align-items: center; gap: 10px; padding: 7px 12px; background: var(--tint); border-right: 3px solid var(--accent); font: 13px/17px Arial; color: var(--dim); overflow: hidden; }
+.mbar > svg { width: 16px; height: 16px; color: var(--accent); flex: none; transform: none; }
+.mbar .t { flex: 1; display: flex; flex-direction: column; }
+.mbar .help { font-size: 12px; color: var(--faint); line-height: 15px; }
+.sw { position: relative; width: 36px; height: 20px; flex: none; }
+.sw::before { content: ""; position: absolute; left: 1px; right: 1px; top: 3px; height: 14px; border-radius: 7px; background: rgba(9,194,134,.5); }
+.sw i { position: absolute; top: 0; left: 0; width: 20px; height: 20px; border-radius: 50%; background: #09c286; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.cbottom { display: flex; align-items: center; padding: 8px 12px; border-top: 1px solid var(--border); }
+.anon { display: flex; align-items: center; gap: 6px; color: var(--dim); font-size: 13px; }
+.anon i { width: 15px; height: 15px; border: 2px solid #9a9a9a; border-radius: 2px; }
+.send { margin-right: auto; background: var(--accent); color: #fff; font: bold 14px Arial; padding: 8px 20px; border-radius: 4px; box-shadow: 0 2px 3px rgba(0,0,0,.2); }
+.send.hover { filter: brightness(.93); }
+.mmenu { position: absolute; top: 74px; right: 150px; width: 230px; background: var(--surface); border-radius: 4px; padding: 6px 0; z-index: 20;
+  box-shadow: 0 2px 4px -1px rgba(0,0,0,.2), 0 4px 5px 0 rgba(0,0,0,.14), 0 1px 10px 0 rgba(0,0,0,.12); font-size: 14px; }
+.mitem { display: flex; align-items: center; gap: 10px; padding: 7px 14px; }
+.mitem.act { background: rgba(9,194,134,.09); }
+.mitem .av { width: 32px; height: 32px; font-size: 15px; }
+.mitem .n { display: flex; flex-direction: column; }
+.mitem .n b { color: #333; }
+.mitem.act .n b { color: #07a571; }
+.mitem .n span { font-size: 12px; color: #8a8a8a; line-height: 15px; }
+
+/* ---- answers ---- */
+.count { padding: 16px 14px 12px; font-size: 14px; color: var(--faint); }
+.list { margin: 0 12px; }
+.item { position: relative; margin-bottom: 10px; }
+.card { background: var(--surface); box-shadow: var(--shadow); transition: none; }
+.content { padding: 14px 16px 14px 38px; font-size: 15px; line-height: 20.7px; }
+.item.reply { margin-right: 22px; margin-bottom: 6px; }
+.item.reply::before { content: ""; position: absolute; right: -13px; top: -10px; bottom: 6px; border-right: 2px solid var(--line); }
+.item.reply::after { content: ""; position: absolute; right: -13px; top: 22px; width: 9px; border-top: 2px solid var(--line); }
+.item.reply .content { padding-top: 10px; padding-bottom: 10px; }
+.chip { display: flex; align-items: center; gap: 4px; margin: -2px 0 5px; font: 12.5px/16px Arial; color: #8a8a8a; }
+.chip svg { width: 14px; height: 14px; color: #c0c0c0; }
+.chip b { color: var(--accent-dark); }
+.newpill { display: inline-block; margin-right: 6px; padding: 1px 6px; border-radius: 8px; background: #e3f8f0; color: #07a571; font: bold 11px/14px Arial; }
+.item.new .card { box-shadow: inset -3px 0 0 #09c286, var(--shadow); }
+.votes { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; direction: ltr; }
+.votes .score { width: 30px; text-align: center; font-size: 20px; color: var(--score); }
+.votes svg { width: 30px; height: 30px; fill: var(--vote); }
+.rbtn { position: absolute; left: 104px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 9px 0 11px; border-radius: 15px; font: 13px/1 Arial; color: #b5b5b5; }
+.rbtn::before { content: ""; position: absolute; left: -3px; top: 8px; bottom: 8px; border-left: 1px solid #e4e4e4; }
+.rbtn svg { width: 19px; height: 19px; }
+.rbtn.hover { color: var(--accent-dark); background: rgba(9,194,134,.09); }
+.item.target .card { box-shadow: 0 0 0 2px #09c286; }
+.mention { color: var(--accent-dark); font-weight: bold; }
+.mlink { color: var(--accent-dark); }
+.mbox { margin: 10px 0 4px; }
+.mi { width: 100%; max-width: 520px; border-radius: 10px; overflow: hidden; background: var(--surface2); box-shadow: 0 0 0 1px var(--border); }
+.frame { position: relative; height: 262px; background: #ececec; overflow: hidden; }
+.frame svg.pic { display: block; width: 100%; height: 100%; }
+.shimmer { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%); background-size: 200% 100%; }
+.zoom { position: absolute; top: 8px; left: 8px; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center; }
+.zoom svg { width: 18px; height: 18px; fill: #fff; }
+.cap { display: flex; align-items: center; gap: 7px; padding: 7px 10px; color: var(--faint); font-size: 13px; }
+.host { padding: 2px 7px; border-radius: 9px; background: #2a7ae2; color: #fff; font: bold 11px Arial; }
+.cap svg { margin-right: auto; width: 14px; height: 14px; fill: currentColor; opacity: .7; }
+
+/* ---- lightbox ---- */
+#lightbox { position: absolute; inset: 0; background: rgba(10,10,10,.9); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 48px 16px 64px; }
+#lightbox svg.pic { width: 680px; height: 343px; border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.lbx { position: absolute; top: 12px; left: 12px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; }
+.lbx svg { width: 22px; height: 22px; fill: #fff; }
+.lbopen { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 14px; background: rgba(255,255,255,.12); padding: 8px 16px; border-radius: 18px; }
+
+/* ---- theme picker ---- */
+#fab { position: absolute; right: 12px; bottom: 26px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.25); opacity: .6; z-index: 40; }
+#fab.on { opacity: 1; }
+#fab svg { width: 22px; height: 22px; fill: currentColor; }
+#picker { position: absolute; right: 12px; bottom: 76px; width: 220px; max-height: 392px; overflow: hidden; padding: 6px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--surface); color: var(--text); box-shadow: 0 8px 28px rgba(0,0,0,.3); z-index: 41; font-size: 14px; line-height: 1.3; transform-origin: bottom right; }
+#picker .title { padding: 8px 10px 4px; font-size: 15px; font-weight: bold; }
+#picker .group { padding: 8px 10px 4px; font-size: 12px; font-weight: bold; color: var(--faint); }
+.opt { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; }
+.opt.hover { background: rgba(127,127,127,.12); }
+.opt .swt { display: flex; width: 42px; height: 20px; border-radius: 5px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(127,127,127,.45); flex: none; }
+.opt .swt i { flex: 1; }
+.opt .nm { flex: 1; }
+.opt .ck { width: 16px; color: var(--accent); font-weight: bold; visibility: hidden; }
+.opt.sel { font-weight: bold; }
+.opt.sel .ck { visibility: visible; }
+
+/* ---- caption ---- */
+#caption { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 100; direction: rtl; white-space: nowrap;
+  background: rgba(20, 24, 30, .9); color: #fff; font: bold 18px Arial; padding: 11px 22px 11px 24px; border-radius: 26px; box-shadow: 0 6px 20px rgba(0,0,0,.3); display: flex; align-items: center; gap: 10px; }
+#caption .ic { width: 30px; height: 30px; border-radius: 50%; background: #09c286; display: grid; place-items: center; font-size: 16px; }
+#caption small { font-weight: normal; color: #b9c2cc; font-size: 15px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="tabs">
+    <div class="tab"><span class="fav">ס</span><span style="overflow:hidden;text-overflow:ellipsis">איזה סרט הכי שווה לראות? - סטיפס</span><span class="x">✕</span></div>
+    <div class="winbtns"><span>—</span><span>☐</span><span>✕</span></div>
+  </div>
+  <div class="bar">
+    <div class="nav"><span>←</span><span>→</span><span>⟳</span></div>
+    <div class="url"><svg class="lock" viewBox="0 0 24 24"><path fill="currentColor" d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6z"/></svg><span>stips.co.il<span class="dim">/ask/20412233/איזה-סרט-הכי-שווה-לראות</span></span></div>
+    <div class="ext" title="Stips+">S+</div>
+  </div>
+
+  <div id="page">
+    <div class="toolbar">
+      <svg class="menu" viewBox="0 0 24 24" fill="#fff"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+      <div class="logo">סטיפס</div>
+      <div class="me"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><div class="av" style="background:#4db6ac">ע</div></div>
+    </div>
+    <div class="home"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+
+    <div id="modal"><div id="scroller">
+      <div class="qcard">
+        <div class="qtitle">איזה סרט הכי שווה לראות השבוע? 🍿</div>
+        <div class="qdesc">מחפשת משהו לערב עם חברים בשבת. רק לא אימה בבקשה 😅</div>
+        <div class="bottom">
+          <div class="av" style="background:#f06292">נ</div>
+          <div class="who"><b>נועה</b><span>לפני שעה</span></div>
+          <div class="pins"><svg viewBox="0 0 24 24"><path d="M16 9V4h1V2H7v2h1v5l-2 2v2h5.2v7h1.6v-7H18v-2l-2-2z"/></svg>8</div>
+        </div>
+      </div>
+
+      <div class="composer" id="composer">
+        <div class="banner" id="banner">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg>
+          <div class="t">משיב/ה ל<b>יואב</b><span class="snip">דיונה 2, חובה בקולנוע. הסאונד שם...</span></div>
+          <span class="marker">^4</span><span class="bx">✕</span>
+        </div>
+        <div class="ta" id="ta"></div>
+        <div class="mmenu" id="mmenu">
+          <div class="mitem act" id="mi-dana"><div class="av" style="background:#ba68c8">ד</div><div class="n"><b>דנה</b><span>בשאלה הזו</span></div></div>
+          <div class="mitem"><div class="av" style="background:#4fc3f7">ד</div><div class="n"><b>דניאל</b><span>איש/אשת קשר</span></div></div>
+        </div>
+        <div class="mbar" id="mbar">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+          <div class="t"><span>דנה יקבל/ה עדכון בהודעה פרטית</span></div>
+          <div class="sw"><i></i></div>
+        </div>
+        <div class="cbottom"><div class="anon"><i></i>אנונימי</div><div class="send" id="send">שליחה</div></div>
+      </div>
+
+      <div class="count">4 תשובות</div>
+      <div class="list">
+        <div class="item" id="a1"><div class="card">
+          <div class="content">דיונה 2, חובה בקולנוע. הסאונד שם משהו אחר 🔊</div>
+          <div class="bottom">
+            <div class="av" style="background:#ffb74d">י</div><div class="who"><b>יואב</b><span>לפני 40 דקות</span></div>
+            <div class="votes"><span class="score">14</span><svg viewBox="0 0 24 24"><path d="M7.4 15.4 12 10.8l4.6 4.6L18 14l-6-6-6 6z"/></svg><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></div>
+            <div class="rbtn" id="rb1"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg><span>הגב</span></div>
+          </div>
+        </div></div>
+
+        <div class="item reply new" id="r1"><div class="card">
+          <div class="content"><div class="chip"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg><b>יואב</b></div>ראיתי אתמול, פשוט מטורף 🤩</div>
+          <div class="bottom">
+            <div class="av" style="background:#ba68c8">ד</div><div class="who"><b>דנה</b><span>לפני 5 דקות<span class="newpill">חדש</span></span></div>
+            <div class="votes"><span class="score">3</span><svg viewBox="0 0 24 24"><path d="M7.4 15.4 12 10.8l4.6 4.6L18 14l-6-6-6 6z"/></svg><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></div>
+            <div class="rbtn"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg><span>הגב</span></div>
+          </div>
+        </div></div>
+
+        <div id="r2wrap" style="overflow:hidden">
+        <div class="item reply" id="r2"><div class="card">
+          <div class="content"><div class="chip"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg><b>יואב</b></div>גם אני הולך בשבת! <span class="mention">@דנה</span> באה? 😄</div>
+          <div class="bottom">
+            <div class="av" style="background:#4db6ac">ע</div><div class="who"><b>עומר</b><span>עכשיו</span></div>
+            <div class="rbtn" style="left:6px"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg><span>הגב</span></div>
+          </div>
+        </div></div>
+        </div>
+
+        <div class="item" id="a2"><div class="card">
+          <div class="content">הזמנתי כרטיסים לשבת, תראו איזה מקומות תפסנו 😍<br><a class="mlink">ibb.co/Vp3kq9X</a>
+            <div class="mbox"><div class="mi" id="mi">
+              <div class="frame" id="frame">
+                <svg class="pic" id="pic" viewBox="0 0 520 262" preserveAspectRatio="xMidYMid slice"></svg>
+                <div class="shimmer" id="shimmer"></div>
+                <div class="zoom" id="zoom"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zm.5-7H9v2H7v1h2v2h1v-2h2V9h-2z"/></svg></div>
+              </div>
+              <div class="cap"><span class="host">ImgBB</span><span>תמונה</span><svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></div>
+            </div></div>
+          </div>
+          <div class="bottom">
+            <div class="av" style="background:#7986cb">א</div><div class="who"><b>איתי</b><span>לפני 25 דקות</span></div>
+            <div class="votes"><span class="score">9</span><svg viewBox="0 0 24 24"><path d="M7.4 15.4 12 10.8l4.6 4.6L18 14l-6-6-6 6z"/></svg><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></div>
+            <div class="rbtn"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg><span>הגב</span></div>
+          </div>
+        </div></div>
+
+        <div class="item" id="a3"><div class="card">
+          <div class="content">אם בא לכם לצחוק, לכו על קומדיה. אין כמו לצחוק ביחד 😂</div>
+          <div class="bottom">
+            <div class="av" style="background:#81c784">מ</div><div class="who"><b>מאיה</b><span>לפני 10 דקות</span></div>
+            <div class="votes"><span class="score">6</span><svg viewBox="0 0 24 24"><path d="M7.4 15.4 12 10.8l4.6 4.6L18 14l-6-6-6 6z"/></svg><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></div>
+            <div class="rbtn"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg><span>הגב</span></div>
+          </div>
+        </div></div>
+      </div>
+    </div></div>
+
+    <div id="fab"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></div>
+    <div id="picker"></div>
+
+    <div id="lightbox">
+      <div class="lbx" id="lbx"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div>
+      <svg class="pic" id="pic2" viewBox="0 0 520 262" preserveAspectRatio="xMidYMid slice"></svg>
+      <div class="lbopen">פתיחה ב-ImgBB ↗</div>
+    </div>
+  </div>
+
+  <div id="caption"><span class="ic" id="capic"></span><span id="captext"></span></div>
+</div>
+
+<script src="anim.js"></script>
+<script src="seatmap.js"></script>
+<script>
+document.querySelector('#stage').insertAdjacentHTML('beforeend', CURSOR_HTML);
+
+document.querySelector('#pic').innerHTML = PIC;
+document.querySelector('#pic2').innerHTML = PIC.replace(/id="(\w+)"/g, 'id="$1b"').replace(/url\(#(\w+)\)/g, 'url(#$1b)');
+
+const THEMES = [
+  ['ברירת מחדל', ['#eeeeee', '#ffffff', '#09c286']], ['קרם', ['#f4ecd8', '#fbf6e9', '#1d7352']], ['כפור', ['#e5e9f0', '#f4f6f9', '#435d82']],
+  null,
+  ['חצות', ['#121212', '#1e1e1e', '#0b6e4f']], ['שחור מלא', ['#000000', '#0b0b0b', '#09c286']], ['כחול לילה', ['#161b26', '#1f2636', '#243255']],
+  ['פחם', ['#1d1f21', '#282a2e', '#b5bd68']], ['יער', ['#0f1a14', '#16251d', '#14532d']], ['ים עמוק', ['#002b36', '#073642', '#2aa198']], ['דרקולה', ['#21222c', '#282a36', '#191a21']],
+];
+document.querySelector('#picker').innerHTML = '<div class="title">ערכת נושא</div><div class="group">בהירות</div>' +
+  THEMES.map((t, i) => t ? `<div class="opt" id="opt${i}"><span class="swt">${t[1].map(c => `<i style="background:${c}"></i>`).join('')}</span><span class="nm">${t[0]}</span><span class="ck">✓</span></div>` : '<div class="group">כהות</div>').join('');
+
+const CAPS = [
+  [0.2, 8.9, '↩', 'תגובה לתגובה', 'עונים ישירות למישהו'],
+  [3.6, 8.9, '@', 'תיוג חברים', 'והם מקבלים עדכון'],
+  [9.2, 13.9, '🖼️', 'תמונות מקישורים', 'רואים אותן בתוך ההודעה'],
+  [14.2, 21, '🎨', 'ערכות נושא', 'גם מצב כהה'],
+];
+
+const BASE = 'גם אני הולך בשבת! ';
+const T = { click1: 2.1, typeA: [2.6, 3.7], at: 4.0, d: 4.25, n: 4.5, pick: 5.4, typeB: [5.7, 6.4], send: 7.3,
+  scroll: [9.3, 10.4], load: [10.0, 10.8], img: 11.6, lbclose: 13.4, fab: 14.9, dark: 16.3, fab2: 17.6, back: [18.0, 19.0] };
+
+const PATH = [
+  { t: 0, x: 860, y: 560 },
+  { t: 1.0, x: 860, y: 560 },
+  { t: 2.0, el: '#rb1', click: false },
+  { t: T.click1, el: '#rb1', click: true },
+  { t: 2.6, el: '#ta', dx: 60, dy: 40 },
+  { t: 4.6, el: '#ta', dx: 60, dy: 40 },
+  { t: 5.3, el: '#mi-dana', dx: 160 },
+  { t: T.pick, el: '#mi-dana', dx: 160, click: true },
+  { t: 6.5, el: '#mi-dana', dx: 160 },
+  { t: 7.2, el: '#send' },
+  { t: T.send, el: '#send', click: true },
+  { t: 8.3, x: 640, y: 430 },
+  { t: 10.6, x: 640, y: 430 },
+  { t: 11.5, el: '#frame', dx: 330, dy: 120 },
+  { t: T.img, el: '#frame', dx: 330, dy: 120, click: true },
+  { t: 12.6, x: 520, y: 330 },
+  { t: 13.3, el: '#lbx' },
+  { t: T.lbclose, el: '#lbx', click: true },
+  { t: 14.0, x: 760, y: 420 },
+  { t: 14.8, el: '#fab' },
+  { t: T.fab, el: '#fab', click: true },
+  { t: 15.4, el: '#opt1', dx: 120 },
+  { t: 15.9, el: '#opt4', dx: 120 },
+  { t: T.dark, el: '#opt4', dx: 120, click: true },
+  { t: 17.4, el: '#fab' },
+  { t: T.fab2, el: '#fab', click: true },
+  { t: 18.6, x: 700, y: 330 },
+];
+
+function render(t) {
+  const page = $('#page');
+  // captions
+  let cap = null, co = 0;
+  for (const c of CAPS) if (t >= c[0] - 0.01 && t < c[1]) { cap = c; co = Math.min(prog(t, c[0], c[0] + 0.3), 1 - prog(t, c[1] - 0.3, c[1])); }
+  if (cap && t > 3.6 && cap[0] < 3.6 && t < 8.9) { cap = CAPS[1]; co = Math.min(prog(t, 3.6, 3.9), 1 - prog(t, 8.6, 8.9)); }
+  if (cap && cap === CAPS[0] && t > 3.3) co = 1 - prog(t, 3.3, 3.6);
+  const capEl = $('#caption');
+  if (cap) { $('#capic').textContent = cap[2]; $('#captext').innerHTML = cap[3] + ' <small>· ' + cap[4] + '</small>'; }
+  fade(capEl, cap ? co : 0);
+  capEl.style.transform = `translateX(-50%) translateY(${(1 - co) * 8}px)`;
+
+  // reply button hover / target
+  $('#rb1').classList.toggle('hover', t > 1.85 && t < 2.6);
+  const replying = t >= T.click1 && t < T.send + 0.05;
+  $('#a1').classList.toggle('target', replying);
+  const bOpen = replying ? eprog(t, T.click1, T.click1 + 0.25) : 0;
+  const banner = $('#banner');
+  banner.style.height = (31 * bOpen) + 'px'; banner.style.padding = bOpen ? '' : '0 12px'; banner.style.opacity = bOpen;
+
+  // textarea
+  let text = '', ph = '';
+  if (t < T.click1) ph = 'כתבו תשובה...';
+  else if (t >= T.send) ph = 'כתבו תשובה...';
+  else {
+    text = typed(t, BASE, T.typeA[0], T.typeA[1]);
+    if (t >= T.at) text += '@';
+    if (t >= T.d) text += 'ד';
+    if (t >= T.n) text += 'נ';
+    if (t >= T.pick) text = BASE + '@דנה ' + typed(t, 'באה? 😄', T.typeB[0], T.typeB[1]);
+    if (!text) ph = 'התגובה שלך ליואב...';
+  }
+  const caretOn = t >= T.click1 && t < T.send && (Math.floor(t * 2.2) % 2 === 0 || (t > T.typeA[0] && t < T.typeB[1] + 0.2));
+  $('#ta').innerHTML = (ph ? `<span class="ph">${ph}</span>` : text.replace('@דנה', '<span class="mention">@דנה</span>')) + (caretOn ? '<span class="caret"></span>' : '');
+  if (ph && caretOn) $('#ta').innerHTML = '<span class="caret"></span><span class="ph">' + ph + '</span>';
+
+  // mention menu
+  const menuOn = t >= T.at + 0.05 && t < T.pick + 0.08;
+  fade('#mmenu', menuOn ? 1 : 0);
+  $('#mi-dana').classList.toggle('act', true);
+  $('#mmenu').children[1].style.display = t >= T.n ? '' : '';
+  // before "דנ" is typed, show a slightly longer list
+  // mention bar
+  const mOpen = t >= T.pick && t < T.send ? eprog(t, T.pick, T.pick + 0.25) : 0;
+  const mbar = $('#mbar');
+  mbar.style.height = (34 * mOpen) + 'px'; mbar.style.padding = mOpen ? '' : '0 12px'; mbar.style.opacity = mOpen;
+  $('#send').classList.toggle('hover', t > 7.0 && t < T.send + 0.15);
+
+  // new reply appears
+  const r2 = $('#r2wrap');
+  const grow = eprog(t, T.send + 0.1, T.send + 0.5);
+  r2.style.height = (t < T.send ? 0 : (grow < 1 ? 118 * grow + 'px' : 'auto'));
+  if (t < T.send) r2.style.height = '0px';
+  r2.style.opacity = grow;
+  const glow = t > T.send + 0.3 ? 1 - prog(t, T.send + 1.2, T.send + 2.4) : 0;
+  $('#r2 .card').style.boxShadow = glow > 0 ? `0 0 0 ${2 * glow}px rgba(9,194,134,${glow}), 0 0 18px rgba(9,194,134,${0.45 * glow})` : '';
+
+  // scroll
+  const target = $('#a2').offsetTop - 14;
+  const s1 = Math.max(0, $('#r2wrap').offsetTop + 118 + 40 - 482);
+  const s3 = 0;
+  let sc = s1 * eprog(t, T.send + 0.4, T.send + 1.1);
+  if (t >= T.scroll[0]) sc = lerp(s1, target, eprog(t, T.scroll[0], T.scroll[1]));
+  if (t >= T.back[0]) sc = lerp(target, s3, eprog(t, T.back[0], T.back[1]));
+  $('#scroller').style.transform = `translateY(${-sc}px)`;
+
+  // image loading
+  const loaded = t >= T.load[1];
+  fade('#shimmer', loaded ? 0 : 1);
+  $('#shimmer').style.backgroundPosition = `${200 - ((t * 140) % 300)}% 0`;
+  $('#pic').style.opacity = loaded ? eprog(t, T.load[1], T.load[1] + 0.35) : 0;
+  fade('#zoom', t > 11.1 && t < 12.3 ? 1 : 0);
+
+  // lightbox
+  const lb = t >= T.img ? Math.min(eprog(t, T.img, T.img + 0.25), 1 - eprog(t, T.lbclose, T.lbclose + 0.25)) : 0;
+  fade('#lightbox', lb);
+  $('#pic2').style.transform = `scale(${0.94 + 0.06 * lb})`;
+
+  // theme picker
+  const open = t >= T.fab && t < T.fab2;
+  $('#fab').classList.toggle('on', t > 14.6 && t < T.fab2 + 0.3);
+  const po = open ? eprog(t, T.fab, T.fab + 0.18) : 0;
+  fade('#picker', po);
+  $('#picker').style.transform = `scale(${0.96 + 0.04 * po})`;
+  const dark = t >= T.dark;
+  page.classList.toggle('dark', dark);
+  ['#opt0', '#opt4'].forEach((s) => $(s).classList.remove('sel'));
+  $(dark ? '#opt4' : '#opt0').classList.add('sel');
+  document.querySelectorAll('.opt').forEach((o) => o.classList.remove('hover'));
+  // the "new" pill on Dana's reply goes away in a real visit later; keep it.
+
+  renderCursor(PATH, t);
+  // hover follows the cursor
+  const c = cursorAt(PATH, t), st = $('#stage').getBoundingClientRect();
+  const under = document.elementFromPoint(st.left + c.x, st.top + c.y);
+  const opt = under && under.closest('.opt');
+  if (opt && po > 0.5) opt.classList.add('hover');
+}
+window.DURATION = 20.6;
+render(0);
+</script>
+</body>
+</html>

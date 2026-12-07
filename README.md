@@ -5,16 +5,13 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img src="https://img.shields.io/badge/%D7%92%D7%A8%D7%A1%D7%94-0.6.5-09c286?style=for-the-badge" alt="גרסה 0.6.5"></a>
+  <a href="../../releases/latest"><img src="https://img.shields.io/badge/%D7%92%D7%A8%D7%A1%D7%94-0.7.0-09c286?style=for-the-badge" alt="גרסה 0.7.0"></a>
   <img src="https://img.shields.io/badge/Chrome%20%C2%B7%20Edge%20%C2%B7%20Firefox-09c286?style=for-the-badge" alt="Chrome · Edge · Firefox">
   <img src="https://img.shields.io/badge/%D7%91%D7%9C%D7%99%20%D7%A9%D7%A8%D7%AA-07a571?style=for-the-badge" alt="בלי שרת">
 </p>
 
 <p align="center">
-  <b><a href="#התקנה">התקנה</a></b> &nbsp;&nbsp;
-</p>
-
-<p align="center">
+  <b><a href="#התקנה">התקנה</a></b> &nbsp;·&nbsp;
   <b><a href="#מה-יש-בפנים">מה יש בפנים</a></b> &nbsp;·&nbsp;
   <b><a href="#פרטיות">פרטיות</a></b> &nbsp;·&nbsp;
   <b><a href="#שאלות-נפוצות">שאלות נפוצות</a></b> &nbsp;·&nbsp;
@@ -26,6 +23,10 @@
 **Stips+&lrm;** הוא תוסף חינמי לדפדפן שמשדרג את [סטיפס](https://stips.co.il). הוא מוסיף לאתר דברים שתמיד היו חסרים בו, בלי לשנות את מה שאתם כבר מכירים: האתר נראה ומתנהג אותו דבר, רק עם יותר אפשרויות.
 
 והכי חשוב: **גם מי שאין לו את התוסף מבין הכול.** תגובה נשלחת עם `^` רגיל, תיוג עם `@שם` רגיל, ואימוג'י עם השם שלו בעברית. מי שיש לו את התוסף פשוט רואה את זה יפה יותר.
+
+<br>
+
+<p align="center"><img src="docs/images/demo.gif" alt="הדגמה: תגובה לתגובה, תיוג חבר, תמונה מקישור ומעבר לערכת נושא כהה" width="100%"></p>
 
 <br>
 
@@ -121,11 +122,76 @@
 
 <br>
 
+### 🎨 ערכות נושא
+
+עשר ערכות צבעים לכל האתר, בהירות וכהות. בוחרים מהכפתור הקטן בפינת המסך או ישר מתוך ההגדרות של סטיפס.
+
+<p align="center"><img src="docs/images/themes.svg" alt="סטיפס בערכת הנושא חצות, עם חלון הבחירה פתוח" width="100%"></p>
+
+<details>
+<summary><b>איך זה עובד</b></summary>
+<br>
+
+- **בהירות:** ברירת מחדל, קרם, כפור.
+- **כהות:** חצות, שחור מלא, כחול לילה, פחם, יער, ים עמוק, דרקולה.
+- בהגדרות של סטיפס יש שתי שורות חדשות: **ערכת נושא**, שפותחת תצוגה מקדימה של כל הערכות, ו**כפתור ערכת נושא בפינת המסך**, שמסתירה או מחזירה את הכפתור.
+- הצבעים חלים על כל האתר, וגם על מה שהתוסף מוסיף: שרשורים, תיוגים, תמונות וסרטונים.
+- הבחירה נשמרת בדפדפן ומתעדכנת מיד בכל הלשוניות הפתוחות. היא חלה רק אצלכם, ואחרים רואים את סטיפס כרגיל.
+
+</details>
+
+<br>
+
+### 🖼️ תמונות וסרטונים בתוך ההודעה
+
+מישהו שלח קישור לתמונה או לסרטון? רואים אותו ישר בתוך ההודעה, בלי לפתוח לשונית חדשה.
+
+<p align="center"><img src="docs/images/media.svg" alt="תשובה עם קישור, ומתחתיה התמונה והסרטון" width="100%"></p>
+
+<details>
+<summary><b>איך זה עובד</b></summary>
+<br>
+
+- עובד עם הקישורים שהכי נפוצים בסטיפס: תמונות מ-**ImgBB** ו-**Postimages**, וסרטונים מ-**Streamable**.
+- עובד בתשובות, בתיאור השאלה ובקישור שמצורף לשאלה, וגם בהודעות פרטיות.
+- הקישור עצמו נשאר בטקסט ונהיה לחיץ, והתמונה מופיעה מתחתיו. לחיצה על התמונה מגדילה אותה, ו-Esc סוגר.
+- סרטון מופיע עם תמונה מקדימה, ומתנגן רק כשלוחצים עליו.
+- התמונות נטענות רק כשמגיעים אליהן בגלילה, ככה הדף נשאר מהיר. עד 4 בכל הודעה.
+- מי שאין לו את התוסף רואה את הקישור כרגיל.
+
+</details>
+
+<br>
+
+### 🗑️ ניקוי קיר התודות
+
+נמאס למחוק תודות אחת אחת? בפרופיל שלכם מופיע כפתור שמוחק את כל קיר התודות בלחיצה אחת, בלי לעבור תודה תודה.
+
+<p align="center"><img src="docs/images/thanks.svg" alt="כפתור מחיקת כל התודות בראש קיר התודות, וחלון האישור" width="100%"></p>
+
+<details>
+<summary><b>איך זה עובד</b></summary>
+<br>
+
+- נכנסים לפרופיל שלכם, ובראש קיר התודות מופיע **מחיקת כל התודות**. אצל אחרים הכפתור לא מופיע.
+- לפני שמשהו נמחק, נפתח חלון אישור שמראה כמה תודות יש ומסביר מה יקרה. **אי אפשר להחזיר תודות שנמחקו.**
+- המחיקה זהה למחיקה הרגילה של סטיפס ("מחיקה" בתפריט של כל תודה), רק שהתוסף עושה את זה בשבילכם, אחת אחרי השנייה.
+- המחיקה הולכת בקצב קבוע של בערך 75 תודות בדקה, עם הפסקות קצרות בדרך. ככה סטיפס לא חוסם אתכם זמנית (שגיאה 1015). חלון האישור מראה כמה זמן זה ייקח בערך, ומסביר למה זה לא מיידי.
+- רואים התקדמות חיה וכמה זמן נשאר, והתודות נעלמות מהמסך תוך כדי. אפשר לעצור באמצע בכפתור **עצירה**.
+- נמחקות רק תודות שסטיפס עצמו מרשה לכם למחוק. אם סטיפס מבקש להאט, המחיקה נעצרת מיד.
+
+</details>
+
+<br>
+
 ## התקנה
 
-<p align="center"><img src="docs/images/install.svg" alt="שלושה שלבים: מורידים, מחלצים, טוענים" width="100%"></p>
+ההתקנה לוקחת דקה, וצריך לעשות אותה רק פעם אחת. ככה זה נראה ב-Chrome:
 
-1. מורידים את הקובץ `stips-plus-X.Y.Z.zip` מ**[הגרסה האחרונה](../../releases/latest)**.
+<p align="center"><img src="docs/images/install.gif" alt="הדגמה של ההתקנה: מורידים, מחלצים, מדליקים מצב מפתח וטוענים את התיקייה" width="100%"></p>
+
+1. מורידים מ**[הגרסה האחרונה](../../releases/latest)** את הקובץ שמתאים לדפדפן שלכם:
+   `stips-plus-X.Y.Z-chrome.zip` ל-Chrome ול-Edge, או `stips-plus-X.Y.Z-firefox.zip` ל-Firefox.
 2. מחלצים אותו לתיקייה קבועה במחשב (התוסף נטען ממנה, אז לא מוחקים אותה).
 3. טוענים לדפדפן:
 
@@ -160,7 +226,8 @@
 
 ## פרטיות
 
-- 🔒 **אין שרת.** התוסף מדבר רק עם סטיפס עצמו. אין שרת חיצוני, אין מסד נתונים ואין מעקב.
+- 🔒 **אין שרת.** אין לתוסף שרת משלו, אין מסד נתונים ואין מעקב.
+- 🖼️ **תמונות וסרטונים נטענים רק כשצריך.** רק כשבהודעה יש קישור ל-ImgBB, ל-Postimages או ל-Streamable, התוסף פונה לאתר הזה כדי למצוא את התמונה או את הסרטון. הוא לא שולח לשם שום מידע עליכם.
 - 💾 **הכול נשמר אצלכם.** מה שראיתם ומה שנשלח נשמר רק בזיכרון של הדפדפן שלכם.
 - ✉️ **הודעות נשלחות רק כשאתם מתייגים,** מהחשבון שלכם, ורק אם המתג דלוק.
 - 🐢 **שומר על סטיפס.** אם סטיפס מבקש להאט (שגיאה 429 או 1015), התוסף עוצר את כל הבקשות שלו ל-15 דקות. האתר עצמו ממשיך לעבוד כרגיל.
@@ -179,6 +246,18 @@
 <summary><b>התוסף שולח הודעות בשמי?</b></summary>
 <br>
 רק כשאתם מתייגים מישהו בתשובה והמתג "יקבל/ה עדכון" דלוק. אפשר לכבות אותו לפני השליחה, ובתשובה אנונימית הוא כבוי תמיד.
+</details>
+
+<details>
+<summary><b>אפשר להסתיר את הכפתור של ערכות הנושא?</b></summary>
+<br>
+כן. בהגדרות של סטיפס מכבים את "כפתור ערכת נושא בפינת המסך". עדיין אפשר להחליף ערכה מהשורה "ערכת נושא" שבאותו מסך.
+</details>
+
+<details>
+<summary><b>למה תמונה מסוימת לא מופיעה?</b></summary>
+<br>
+התוסף מציג רק קישורים ל-ImgBB, ל-Postimages ול-Streamable. אם התמונה נמחקה מהאתר המקורי, נשאר רק הקישור.
 </details>
 
 <details>
@@ -217,11 +296,38 @@ src/emoji-names-he.js  Hebrew emoji names (generated from Unicode CLDR)
 src/emoji.js           emoji encode / decode (tested)
 src/emoji-dom.js       emoji in the tab title and the plain no-app page
 src/page-hook.js       page context: emoji in API traffic, mention and reply updates
+src/themes-css.js      theme stylesheet (from Stips Themes by uribij)
+src/themes.js          themes: colors, corner picker, rows in Stips settings
+src/media.js           image / video links: linkify, embeds, lightbox (tested)
+src/media.css          embed and lightbox styles
+src/background.js      finds the image or video behind an ImgBB / Postimages / Streamable link
+src/thanks.js          "delete all" for your own wall of thanks (tested)
+src/thanks.css         its bar and confirmation dialog
 test/*.test.js         unit tests
-docs/images/           README images
+tools/build.js         builds the Chrome and Firefox release zips into dist/
+docs/images/           README images and GIFs
+tools/gifs/            scripted scenes that record the README GIFs (see tools/gifs/README.md)
 ```
 
 </div>
+</details>
+
+<details>
+<summary><b>בניית קבצי ההורדה</b></summary>
+<br>
+
+ב-Chrome הרקע של התוסף רץ כ-`service_worker`, וב-Firefox כ-`scripts`. כדי ש-Chrome לא יציג אזהרה, ה-`manifest.json` שבקוד הוא של Chrome, והסקריפט מכין ל-Firefox עותק מתוקן. לא צריך להתקין כלום חוץ מ-Node:
+
+<div dir="ltr">
+
+```
+node tools/build.js
+```
+
+</div>
+
+נוצרים שני קבצים בתיקייה `dist`, ואותם מעלים לגרסה בגיטהאב.
+
 </details>
 
 <details>
@@ -235,6 +341,8 @@ node test/markers.test.js
 node test/mentions.test.js
 node test/emoji.test.js
 node test/page-hook.test.js
+node test/media.test.js
+node test/thanks.test.js
 ```
 
 </div>
@@ -244,7 +352,8 @@ node test/page-hook.test.js
 
 ## תודות
 
-שמות האימוג'י בעברית לקוחים מ-[Unicode CLDR](https://cldr.unicode.org/) ([רישיון Unicode-3.0](https://www.unicode.org/license.txt)).
+- ערכות הנושא מבוססות על [Stips Themes](https://gitlab.com/Uribij/stips-theme-selector) של **uribij**. תודה ענקית! 🎨
+- שמות האימוג'י בעברית לקוחים מ-[Unicode CLDR](https://cldr.unicode.org/) ([רישיון Unicode-3.0](https://www.unicode.org/license.txt)).
 
 <br>
 

@@ -1,0 +1,143 @@
+/* Stips+ — "delete all" bar on your own wall of thanks. Same card look as the notes under it. */
+
+.stx-tw-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  margin: 0 0 10px;
+  padding: 7px 14px 7px 8px;
+  background: var(--st-surface, #fff);
+  box-shadow: var(--st-shadow, 0 1px 1px 0 rgba(0, 0, 0, 0.23));
+  font: 14px/1.35 Arial, sans-serif;
+  color: var(--st-text-dim, #5e5e5e);
+  direction: rtl;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.stx-tw-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.stx-tw-lines { min-width: 0; display: flex; flex-direction: column; }
+.stx-tw-sub { display: none; font-size: 12px; opacity: 0.8; }
+.stx-tw-bar[data-state="run"] .stx-tw-sub { display: block; }
+.stx-tw-info svg { flex: none; width: 19px; height: 19px; color: var(--st-accent, #09c286); }
+.stx-tw-bar[data-state="done"] .stx-tw-info { color: var(--st-accent, #07a571); font-weight: bold; }
+.stx-tw-bar[data-state="run"] .stx-tw-text { font-variant-numeric: tabular-nums; }
+
+.stx-tw-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  margin: 0;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-radius: 17px;
+  background: transparent;
+  font: bold 13.5px/1 Arial, sans-serif;
+  color: var(--st-error, #d93a3a);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.stx-tw-btn[hidden] { display: none; }
+.stx-tw-btn svg { width: 19px; height: 19px; }
+.stx-tw-btn:hover { background: rgba(217, 58, 58, 0.09); }
+.stx-tw-btn:active { background: rgba(217, 58, 58, 0.16); }
+.stx-tw-btn.stx-neutral { color: var(--st-text-dim, #5e5e5e); }
+.stx-tw-btn.stx-neutral:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }
+.stx-tw-btn:disabled { opacity: 0.6; cursor: default; background: transparent; }
+.stx-tw-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }
+
+.stx-tw-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(127, 127, 127, 0.15); }
+.stx-tw-progress[hidden] { display: none; }
+.stx-tw-progress i { position: absolute; right: 0; top: 0; bottom: 0; width: 0; background: var(--st-error, #d93a3a); transition: width 0.2s ease-out; }
+
+.stx-tw-spin {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-left-color: transparent;
+  border-radius: 50%;
+  animation: stx-tw-spin 0.7s linear infinite;
+}
+@keyframes stx-tw-spin { to { transform: rotate(360deg); } }
+
+/* a deleted note folds away */
+.item-wrapper.stx-tw-gone {
+  overflow: hidden;
+  max-height: 0 !important;
+  opacity: 0;
+  transition: max-height 0.3s ease, opacity 0.2s ease;
+}
+
+/* ---- confirmation (looks like the site's material dialogs) ---- */
+.stx-tw-back {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.32);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.stx-tw-back.stx-show { opacity: 1; }
+.stx-tw-dialog {
+  width: min(430px, 100%);
+  box-sizing: border-box;
+  padding: 22px 24px 14px;
+  border-radius: 6px;
+  background: var(--st-surface, #fff);
+  color: var(--st-text, #3d3d3d);
+  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);
+  font: 15px/1.5 Arial, sans-serif;
+  direction: rtl;
+  text-align: right;
+  transform: scale(0.96);
+  transition: transform 0.15s;
+}
+.stx-tw-back.stx-show .stx-tw-dialog { transform: none; }
+.stx-tw-dhead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.stx-tw-dicon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(217, 58, 58, 0.1); color: var(--st-error, #d93a3a); }
+.stx-tw-dicon svg { width: 22px; height: 22px; }
+.stx-tw-dtitle { font-size: 19px; font-weight: bold; color: var(--st-text, #222); }
+.stx-tw-dbody { margin-bottom: 8px; }
+.stx-tw-dlist { margin: 0 0 6px; padding: 0 18px 0 0; color: var(--st-text-dim, #5e5e5e); font-size: 14px; }
+.stx-tw-dlist li { margin: 3px 0; }
+.stx-tw-dlist b { color: var(--st-text, #222); }
+.stx-tw-dtime {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0 2px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(9, 194, 134, 0.09);
+  color: var(--st-text-dim, #5e5e5e);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.stx-tw-dtime > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--st-accent, #09c286); }
+.stx-tw-dtime b { display: block; margin-bottom: 2px; font-size: 14.5px; color: var(--st-text, #222); }
+.stx-tw-dactions { display: flex; justify-content: flex-start; flex-direction: row-reverse; gap: 8px; margin-top: 16px; }
+.stx-tw-dactions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 4px;
+  font: bold 14px/1 Arial, sans-serif;
+  cursor: pointer;
+}
+.stx-tw-dactions button svg { width: 18px; height: 18px; }
+.stx-tw-dno { background: transparent; color: var(--st-text-dim, #5e5e5e); }
+.stx-tw-dno:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }
+.stx-tw-dyes { background: var(--st-error, #d93a3a); color: #fff; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2); }
+.stx-tw-dyes:hover { filter: brightness(0.94); }
+.stx-tw-dactions button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }

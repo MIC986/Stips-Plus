@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="580" viewBox="0 0 1200 580" font-family="Arial, 'Segoe UI', Helvetica, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3fcf8"/>
+      <stop offset="1" stop-color="#e2f7ee"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#09c286" fill-opacity="0.13"/>
+    </pattern>
+    <filter id="lift" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0a5c40" flood-opacity="0.22"/>
+    </filter>
+    <filter id="pop" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <clipPath id="frame"><rect width="1200" height="580" rx="28"/></clipPath>
+    <clipPath id="screen"><rect x="460" y="36" width="696" height="508" rx="22"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="580" fill="url(#bg)"/>
+    <rect width="1200" height="580" fill="url(#dots)"/>
+    <circle cx="80" cy="560" r="190" fill="#09c286" fill-opacity="0.06"/>
+  </g>
+
+  <!-- explanation column -->
+  <g>
+    <rect x="352" y="62" width="58" height="58" rx="16" fill="#09c286"/>
+    <path transform="translate(366 76) scale(1.25)" fill="#ffffff" d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/>
+    <text x="410" y="158" direction="rtl" text-anchor="start" font-size="34" font-weight="700" fill="#2b2b2b">ערכות נושא</text>
+    <text x="410" y="190" direction="rtl" text-anchor="start" font-size="18" fill="#6f6f6f">סטיפס בצבעים שלכם, גם במצב כהה</text>
+
+    <g font-size="19" font-weight="700" fill="#2b2b2b">
+      <circle cx="396" cy="258" r="14" fill="#05996a"/>
+      <text x="396" y="264" text-anchor="middle" font-size="15" fill="#ffffff">1</text>
+      <text x="372" y="264" direction="rtl" text-anchor="start">10 ערכות מוכנות</text>
+      <text x="372" y="290" direction="rtl" text-anchor="start" font-size="15.5" font-weight="400" fill="#6f6f6f">בהירות וכהות, מחליפים בלחיצה אחת</text>
+
+      <circle cx="396" cy="356" r="14" fill="#05996a"/>
+      <text x="396" y="362" text-anchor="middle" font-size="15" fill="#ffffff">2</text>
+      <text x="372" y="362" direction="rtl" text-anchor="start">מהכפתור שבפינה</text>
+      <text x="372" y="388" direction="rtl" text-anchor="start" font-size="15.5" font-weight="400" fill="#6f6f6f">או מתוך ההגדרות של סטיפס</text>
+
+      <circle cx="396" cy="454" r="14" fill="#05996a"/>
+      <text x="396" y="460" text-anchor="middle" font-size="15" fill="#ffffff">3</text>
+      <text x="372" y="460" direction="rtl" text-anchor="start">בכל האתר</text>
+      <text x="372" y="486" direction="rtl" text-anchor="start" font-size="15.5" font-weight="400" fill="#6f6f6f">שאלות, הודעות, עדכונים והתוסף עצמו</text>
+    </g>
+  </g>
+
+  <!-- dark screen -->
+  <g filter="url(#lift)"><rect x="460" y="36" width="696" height="508" rx="22" fill="#121212"/></g>
+  <g clip-path="url(#screen)">
+    <rect x="460" y="36" width="696" height="58" fill="#0b6e4f"/>
+    <text x="808" y="73" text-anchor="middle" font-size="24" font-weight="700" fill="#ffffff">סטיפס</text>
+    <rect x="1104" y="58" width="24" height="3" rx="1.5" fill="#ffffff"/>
+    <rect x="1104" y="65" width="24" height="3" rx="1.5" fill="#ffffff"/>
+    <rect x="1104" y="72" width="24" height="3" rx="1.5" fill="#ffffff"/>
+
+    <!-- answer -->
+    <rect x="484" y="114" width="420" height="122" rx="6" fill="#1e1e1e"/>
+    <circle cx="874" cy="146" r="17" fill="#ffb547"/>
+    <text x="874" y="152" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">י</text>
+    <text x="848" y="143" direction="rtl" text-anchor="start" font-size="15" font-weight="700" fill="#a8a8a8">יואב</text>
+    <text x="848" y="162" direction="rtl" text-anchor="start" font-size="12" fill="#8a8a8a">לפני 20 דקות</text>
+    <text x="884" y="198" direction="rtl" text-anchor="start" font-size="17" fill="#e4e4e4">מצב כהה בלילה זה חובה 🌙</text>
+    <rect x="484" y="214" width="420" height="22" fill="#262626"/>
+    <text x="512" y="230" font-size="13" fill="#8a8a8a">↩ הגב</text>
+
+    <!-- reply -->
+    <line x1="894" y1="246" x2="894" y2="372" stroke="#333333" stroke-width="2"/>
+    <rect x="484" y="250" width="396" height="122" rx="6" fill="#1e1e1e"/>
+    <circle cx="850" cy="282" r="15" fill="#8b7cf6"/>
+    <text x="850" y="288" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">ד</text>
+    <text x="826" y="279" direction="rtl" text-anchor="start" font-size="14" font-weight="700" fill="#a8a8a8">דנה</text>
+    <rect x="740" y="266" width="44" height="18" rx="9" fill="#09c286" fill-opacity="0.18"/>
+    <text x="762" y="279" text-anchor="middle" font-size="11" font-weight="700" fill="#09c286">חדש</text>
+    <text x="826" y="300" direction="rtl" text-anchor="start" font-size="12.5" fill="#8a8a8a">↩ <tspan font-weight="700" fill="#09c286">יואב</tspan></text>
+    <text x="864" y="336" direction="rtl" text-anchor="start" font-size="16.5" fill="#e4e4e4">מסכימה, העיניים מודות לך</text>
+    <rect x="484" y="350" width="396" height="22" fill="#262626"/>
+
+    <rect x="484" y="392" width="420" height="98" rx="6" fill="#1e1e1e"/>
+    <circle cx="874" cy="424" r="17" fill="#4fb3ff"/>
+    <text x="874" y="430" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">א</text>
+    <text x="848" y="421" direction="rtl" text-anchor="start" font-size="15" font-weight="700" fill="#a8a8a8">איתי</text>
+    <text x="884" y="470" direction="rtl" text-anchor="start" font-size="17" fill="#e4e4e4">אני דווקא בצוות דרקולה 🧛</text>
+    <rect x="484" y="500" width="420" height="60" rx="6" fill="#1e1e1e"/>
+  </g>
+
+  <!-- picker -->
+  <g filter="url(#pop)"><rect x="924" y="128" width="212" height="350" rx="12" fill="#1e1e1e" stroke="#333333"/></g>
+  <text x="1120" y="156" direction="rtl" text-anchor="start" font-size="14.5" font-weight="700" fill="#e4e4e4">ערכת נושא</text>
+  <g font-size="13.5" fill="#e4e4e4">
+    <text x="1120" y="180" direction="rtl" text-anchor="start" font-size="11.5" font-weight="700" fill="#a8a8a8">בהירות</text>
+    <g transform="translate(0 196)">
+      <rect x="1078" y="-11" width="42" height="18" rx="4" fill="#f6f6f6"/><rect x="1092" y="-11" width="14" height="18" fill="#ffffff"/><rect x="1106" y="-11" width="14" height="18" rx="4" fill="#09c286"/>
+      <text x="1068" y="4" direction="rtl" text-anchor="start">ברירת מחדל</text>
+    </g>
+    <g transform="translate(0 224)">
+      <rect x="1078" y="-11" width="42" height="18" rx="4" fill="#f4ecd8"/><rect x="1092" y="-11" width="14" height="18" fill="#fbf6e9"/><rect x="1106" y="-11" width="14" height="18" rx="4" fill="#1d7352"/>
+      <text x="1068" y="4" direction="rtl" text-anchor="start">קרם</text>
+    </g>
+    <text x="1120" y="256" direction="rtl" text-anchor="start" font-size="11.5" font-weight="700" fill="#a8a8a8">כהות</text>
+    <rect x="932" y="262" width="196" height="28" rx="7" fill="#ffffff" fill-opacity="0.07"/>
+    <g transform="translate(0 276)">
+      <rect x="1078" y="-11" width="42" height="18" rx="4" fill="#121212"/><rect x="1092" y="-11" width="14" height="18" fill="#1e1e1e"/><rect x="1106" y="-11" width="14" height="18" rx="4" fill="#0b6e4f"/>
+      <text x="1068" y="4" direction="rtl" text-anchor="start" font-weight="700">חצות</text>
+      <text x="950" y="4" font-weight="700" fill="#09c286">✓</text>
+    </g>
+    <g transform="translate(0 304)">
+      <rect x="1078" y="-11" width="42" height="18" rx="4" fill="#000000"/><rect x="1092" y="-11" width="14" height="18" fill="#0b0b0b"/><rect x="1106" y="-11" width="14" height="18" rx="4" fill="#09c286"/>
+      <text x="1068" y="4" direction="rtl" text-anchor="start">שחור מלא</text>
+    </g>
+    <g transform="translate(0 332)">
+      <rect x="1078" y="-11" width="42" height="18" rx="4" fill="#161b26"/><rect x="1092" y="-11" width="14" height="18" fill="#1f2636"/><rect x="1106" y="-11" width="14" height="18" rx="4" fill="#243255"/>
+      <text x="1068" y="4" direction="rtl" text-anchor="start">כחול לילה</text>
+    </g>
+    <g transform="translate(0 360)">
+      <rect x="1078" y="-11" width="42" height="18" rx="4" fill="#0f1a14"/><rect x="1092" y="-11" width="14" height="18" fill="#16251d"/><rect x="1106" y="-11" width="14" height="18" rx="4" fill="#14532d"/>
+      <text x="1068" y="4" direction="rtl" text-anchor="start">יער</text>
+    </g>
+    <g transform="translate(0 388)">
+      <rect x="1078" y="-11" width="42" height="18" rx="4" fill="#002b36"/><rect x="1092" y="-11" width="14" height="18" fill="#073642"/><rect x="1106" y="-11" width="14" height="18" rx="4" fill="#2aa198"/>
+      <text x="1068" y="4" direction="rtl" text-anchor="start">ים עמוק</text>
+    </g>
+    <g transform="translate(0 416)">
+      <rect x="1078" y="-11" width="42" height="18" rx="4" fill="#21222c"/><rect x="1092" y="-11" width="14" height="18" fill="#282a36"/><rect x="1106" y="-11" width="14" height="18" rx="4" fill="#50fa7b"/>
+      <text x="1068" y="4" direction="rtl" text-anchor="start">דרקולה</text>
+    </g>
+    <text x="1120" y="458" direction="rtl" text-anchor="start" font-size="11.5" fill="#8a8a8a">ועוד...</text>
+  </g>
+  <circle cx="924" cy="276" r="12" fill="#05996a" stroke="#ffffff" stroke-width="2"/>
+  <text x="924" y="281" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">1</text>
+
+  <!-- floating button -->
+  <circle cx="1114" cy="512" r="20" fill="#1e1e1e" stroke="#333333"/>
+  <path transform="translate(1103 501) scale(0.92)" fill="#e4e4e4" d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/>
+  <circle cx="1076" cy="512" r="12" fill="#05996a" stroke="#ffffff" stroke-width="2"/>
+  <text x="1076" y="517" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">2</text>
+</svg>
