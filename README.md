@@ -15,7 +15,6 @@
 </p>
 
 <p align="center">
-  <b><a href="#התקנה">התקנה</a></b> &nbsp;·&nbsp;
   <b><a href="#מה-יש-בפנים">מה יש בפנים</a></b> &nbsp;·&nbsp;
   <b><a href="#פרטיות">פרטיות</a></b> &nbsp;·&nbsp;
   <b><a href="#שאלות-נפוצות">שאלות נפוצות</a></b> &nbsp;·&nbsp;
