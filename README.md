@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <b><a href="#התקנה">התקנה</a></b>
+  <b><a href="#התקנה">התקנה</a></b> &nbsp;&nbsp;
 </p>
 
 <p align="center">
