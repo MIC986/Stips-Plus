@@ -1,0 +1,62 @@
+{
+  "manifest_version": 3,
+  "name": "Stips+",
+  "short_name": "Stips+",
+  "version": "0.6.5",
+  "description": "פיצ'רים נוספים לסטיפס: תגובה לתגובה (שרשורים) בשיטת ה-^, תיוג @ עם התראות, סימון תגובות חדשות ותמיכה באימוג'י.",
+  "permissions": [
+    "storage"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://stips.co.il/*",
+        "https://www.stips.co.il/*"
+      ],
+      "js": [
+        "src/net.js",
+        "src/markers.js",
+        "src/mention-format.js",
+        "src/emoji-names.js",
+        "src/emoji-names-he.js",
+        "src/emoji.js",
+        "src/page-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://stips.co.il/*",
+        "https://www.stips.co.il/*"
+      ],
+      "js": [
+        "src/net.js",
+        "src/markers.js",
+        "src/mention-format.js",
+        "src/emoji-names.js",
+        "src/emoji-names-he.js",
+        "src/emoji.js",
+        "src/emoji-dom.js",
+        "src/threads.js",
+        "src/mentions.js"
+      ],
+      "css": [
+        "src/threads.css",
+        "src/mentions.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "stips-plus@example.com",
+      "strict_min_version": "128.0"
+    }
+  }
+}
