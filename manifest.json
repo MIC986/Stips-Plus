@@ -3,7 +3,7 @@
   "name": "Stips+",
   "short_name": "Stips+",
   "version": "0.6.5",
-  "description": "פיצ'רים נוספים לסטיפס: תגובה לתגובה (שרשורים) בשיטת ה-^, תיוג @ עם התראות, סימון תגובות חדשות ותמיכה באימוג'י.",
+  "description": "תוסף שיפורים לאתר Stips.co.il",
   "permissions": [
     "storage"
   ],
