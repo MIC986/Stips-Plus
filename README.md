@@ -5,7 +5,6 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img src="https://img.shields.io/badge/%D7%92%D7%A8%D7%A1%D7%94-0.7.0-09c286?style=for-the-badge" alt="גרסה 0.7.0"></a>
   <img src="https://img.shields.io/badge/Chrome%20%C2%B7%20Edge%20%C2%B7%20Firefox-09c286?style=for-the-badge" alt="Chrome · Edge · Firefox">
   <img src="https://img.shields.io/badge/%D7%91%D7%9C%D7%99%20%D7%A9%D7%A8%D7%AA-07a571?style=for-the-badge" alt="בלי שרת">
 </p>
