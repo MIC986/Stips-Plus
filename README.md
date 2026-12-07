@@ -193,7 +193,7 @@
 <p align="center"><img src="docs/images/install.gif" alt="הדגמה של ההתקנה: מורידים, מחלצים, מדליקים מצב מפתח וטוענים את התיקייה" width="100%"></p>
 
 1. מורידים מ**[הגרסה האחרונה](../../releases/latest)** את הקובץ שמתאים לדפדפן שלכם:
-   `stips-plus-X.Y.Z-chrome.zip` ל-Chrome ול-Edge, או `stips-plus-X.Y.Z-firefox.zip` ל-Firefox.
+   `stips-plus-chrome.zip` ל-Chrome ול-Edge, או `stips-plus-firefox.zip` ל-Firefox.
 2. מחלצים אותו לתיקייה קבועה במחשב (התוסף נטען ממנה, אז לא מוחקים אותה).
 3. טוענים לדפדפן:
 
