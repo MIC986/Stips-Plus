@@ -1,0 +1,18 @@
+/* Stips+ — a small yellow "+" after the Stips logo in the top bar (on its left, since Hebrew reads right to left). */
+
+.logo-image > a[href="/"] {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+}
+.logo-image > a[href="/"]::after {
+  content: '';
+  position: absolute;
+  left: -13px;
+  top: -5px;
+  width: 13px;
+  height: 13px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.6v10.8M2.6 8h10.8' stroke='%23ffd23f' stroke-width='4.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 1px 1.2px rgba(0, 60, 40, 0.28));
+  pointer-events: none;
+}

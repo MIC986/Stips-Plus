@@ -436,6 +436,11 @@
 .check { width: 16px; flex: none; color: var(--p-accent); visibility: hidden; font-weight: bold; }
 .opt[aria-selected="true"] .check { visibility: visible; }
 .foot { padding: 8px 10px 4px; font-size: 11.5px; line-height: 1.4; color: var(--p-dim); border-top: 1px solid var(--p-border); margin-top: 6px; }
+/* touch screens: bigger targets, and no hover to wake the button up */
+@media (pointer: coarse) {
+  .fab { width: 44px; height: 44px; opacity: .85; }
+  .opt { padding: 11px 10px; }
+}
 `;
 
   const PALETTE_ICON =

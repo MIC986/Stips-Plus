@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Stips+",
   "short_name": "Stips+",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "פיצ'רים נוספים לסטיפס: תגובה לתגובה, תיוג @ עם התראות, אימוג'י, ערכות נושא, תמונות וסרטונים בהודעות, וניקוי קיר התודות.",
   "permissions": [
     "storage"
@@ -33,6 +33,7 @@
         "src/emoji-names.js",
         "src/emoji-names-he.js",
         "src/emoji.js",
+        "src/profile-format.js",
         "src/page-hook.js"
       ],
       "run_at": "document_start",
@@ -54,13 +55,20 @@
         "src/threads.js",
         "src/mentions.js",
         "src/media.js",
-        "src/thanks.js"
+        "src/thanks.js",
+        "src/profile-format.js",
+        "src/profile-backgrounds.js",
+        "src/profile-frames.js",
+        "src/profile.js"
       ],
       "css": [
         "src/threads.css",
         "src/mentions.css",
         "src/media.css",
-        "src/thanks.css"
+        "src/thanks.css",
+        "src/brand.css",
+        "src/emoji.css",
+        "src/profile.css"
       ],
       "run_at": "document_idle"
     },
@@ -78,7 +86,13 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "stips-plus@example.com",
+      "id": "stips-plus@stipsplus.addon",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    },
+    "gecko_android": {
       "strict_min_version": "128.0"
     }
   }

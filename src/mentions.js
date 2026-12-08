@@ -27,6 +27,9 @@
   const PEOPLE_KEY = 'stipsPlusPeople2'; // v1 could hold wrong photos
   const DEBUG_KEY = 'stipsPlusMentionDebug';
   const LOG_KEY = 'stipsPlusMentionLog';
+  // Every mention message this browser sent (kept longer than the log), so the
+  // page hook never takes one of them for a mention *to* you.
+  const SENT_KEY = 'stipsPlusMentionSent';
   const INTRO_KEY = 'stipsPlusMentionIntro'; // set once you've seen what the update is
   const GOTO_KEY = 'stipsPlusGoto';
   const CDN = 'https://cdn.stips.co.il';
@@ -556,9 +559,14 @@
     true
   );
 
+  // page-hook.js opens it through the site's own links service (as a layer,
+  // like the site's links). Without it, a normal page load still works.
   function navigate(path) {
-    history.pushState({}, '', path);
-    window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+    if (document.documentElement.getAttribute('data-stx-nav') === '1') {
+      window.dispatchEvent(new CustomEvent('stx:navigate', { detail: path }));
+    } else {
+      location.assign(path);
+    }
   }
 
   // ------------------------------------------- go to a mentioned answer ---
@@ -751,15 +759,29 @@
   function placeMenu() {
     if (!menu.el || !menu.ta) return;
     const r = menu.ta.getBoundingClientRect();
-    const w = Math.min(300, Math.max(220, r.width));
+    // Only the part of the page you can see: on a phone the keyboard
+    // covers the bottom, and the page may be zoomed in.
+    const vv = window.visualViewport;
+    const top0 = vv ? vv.offsetTop : 0;
+    const left0 = vv ? vv.offsetLeft : 0;
+    const vw = vv ? vv.width : window.innerWidth;
+    const vh = vv ? vv.height : window.innerHeight;
+    const w = Math.max(160, Math.min(300, Math.max(220, r.width), vw - 16));
     menu.el.style.width = w + 'px';
-    menu.el.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+    const left = Math.min(Math.max(r.right - w, left0 + 8), left0 + vw - w - 8);
+    menu.el.style.left = Math.round(left) + 'px';
+    menu.el.style.right = 'auto';
+    const above = r.top - top0;
+    const below = top0 + vh - r.bottom;
+    // short on room (keyboard open): the list gets shorter, not hidden
+    menu.el.style.maxHeight = Math.max(120, Math.min(290, Math.max(above, below) - 14)) + 'px';
     const h = menu.el.offsetHeight;
-    if (r.top - h - 8 > 0) {
-      menu.el.style.top = r.top - h - 6 + 'px';
-    } else {
-      menu.el.style.top = Math.min(window.innerHeight - h - 8, r.bottom + 6) + 'px';
-    }
+    let top;
+    if (above >= h + 8) top = r.top - h - 6;
+    else if (below >= h + 8) top = r.bottom + 6;
+    else top = above > below ? top0 + 8 : top0 + vh - h - 8;
+    top = Math.min(Math.max(top, top0 + 8), top0 + vh - h - 8);
+    menu.el.style.top = Math.round(top) + 'px';
   }
 
   function choose(p) {
@@ -836,6 +858,11 @@
   }, true);
   window.addEventListener('resize', placeMenu);
   window.addEventListener('scroll', placeMenu, true);
+  if (window.visualViewport) {
+    // the phone keyboard opening or closing, and pinch zoom
+    window.visualViewport.addEventListener('resize', placeMenu);
+    window.visualViewport.addEventListener('scroll', placeMenu);
+  }
 
   // ---------------------------------------------- mention bar (consent) ---
 
@@ -1082,6 +1109,9 @@
       if (j && j.status === 'ok' && j.data && j.data.newid) {
         ok.push(p.name);
         log.sent.push({ to: p.id, ask: post.askId, ans: ansId, t: Date.now() });
+        const sent = store.get(SENT_KEY, []);
+        sent.push({ id: Number(j.data.newid) || 0, from: (meNow && meNow.id) || 0, to: p.id, ask: post.askId, ans: ansId || 0 });
+        store.set(SENT_KEY, sent.slice(-300));
       } else {
         failed.push(p.name);
         const code = String((j && j.error_code) || '');

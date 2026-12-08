@@ -5,15 +5,13 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Chrome%20%C2%B7%20Edge%20%C2%B7%20Firefox-09c286?style=for-the-badge" alt="Chrome · Edge · Firefox">
+  <a href="../../releases/latest"><img src="https://img.shields.io/badge/%D7%92%D7%A8%D7%A1%D7%94-0.8.0-09c286?style=for-the-badge" alt="גרסה 0.8.0"></a>
+  <img src="https://img.shields.io/badge/Chrome%20%C2%B7%20Edge%20%C2%B7%20Firefox%20%C2%B7%20Android-09c286?style=for-the-badge" alt="Chrome · Edge · Firefox · Firefox לאנדרואיד">
   <img src="https://img.shields.io/badge/%D7%91%D7%9C%D7%99%20%D7%A9%D7%A8%D7%AA-07a571?style=for-the-badge" alt="בלי שרת">
 </p>
 
 <p align="center">
-  <b><a href="#התקנה">התקנה</a></b> &nbsp;&nbsp;
-</p>
-
-<p align="center">
+  <b><a href="#התקנה">התקנה</a></b> &nbsp;·&nbsp;
   <b><a href="#מה-יש-בפנים">מה יש בפנים</a></b> &nbsp;·&nbsp;
   <b><a href="#פרטיות">פרטיות</a></b> &nbsp;·&nbsp;
   <b><a href="#שאלות-נפוצות">שאלות נפוצות</a></b> &nbsp;·&nbsp;
@@ -69,8 +67,8 @@
 - **השלמה אוטומטית:** קודם מופיעים מי ששאל, מי שכבר ענה, אנשי הקשר שלכם ומי שיש לכם איתו שיחה. מתחתם, כל שאר משתמשי סטיפס דרך החיפוש של האתר.
 - **עדכון בהודעה פרטית:** אחרי שהתשובה מתפרסמת, מי שתייגתם מקבל הודעה פרטית בסטיפס עם קישור לתשובה. אפשר לכבות את זה במתג שמעל התיבה.
 - **תשובה אנונימית:** המתג ננעל כבוי, כדי שההודעה לא תחשוף אתכם.
-- **אצל מי שתויג ויש לו את התוסף,** ההודעה מופיעה ב"עדכונים" ולא כשיחה, ולחיצה עליה קופצת ישר לתשובה.
-- **`@שם` בתשובה** הופך לקישור ירוק לפרופיל.
+- **אצל מי שתויג ויש לו את התוסף,** ההודעה מופיעה רק ב"עדכונים": לא כשיחה, בלי מספר על סמל ההודעות ובלי צליל של הודעה חדשה. לחיצה עליה קופצת ישר לתשובה.
+- **`@שם` בתשובה** הופך לקישור ירוק לפרופיל, שנפתח בחלון של סטיפס כמו כל קישור לפרופיל באתר.
 - **נגד ספאם:** עד 5 מתויגים לתשובה, 12 הודעות בשעה ו-30 ביום, ואותו אדם לא מקבל שוב עדכון על אותה שאלה במשך 12 שעות. תיוג שנוסף בעריכה לא שולח כלום.
 
 </details>
@@ -87,7 +85,9 @@
 <summary><b>איך זה עובד</b></summary>
 <br>
 
-- כשפותחים את "עדכונים", התוסף בודק את השאלות שיש עליהן עדכון חדש, וכל תגובה לתשובה שלכם הופכת לעדכון נפרד: "דנה הגיב/ה לתשובה שלך".
+- כשעונים על שאלה, סטיפס מדליק בה "קבלת עדכונים". כשהפעמון מצלצל, התוסף בודק לפני כן את השאלות האחרונות שעניתם בהן, וכל תגובה לתשובה שלכם הופכת לעדכון נפרד: "דנה הגיב/ה לתשובה שלך". הפעמון סופר גם אותה.
+- זה עובד גם על תשובות ששלחתם באנונימיות מהמחשב הזה.
+- כשפותחים את "עדכונים", התוסף בודק גם את השאלות שהעדכונים מקשרים אליהן.
 - לחיצה על העדכון פותחת את השאלה, פותחת את השרשור וקופצת לתגובה עצמה.
 - התוסף אף פעם לא טוען את העדכונים ברקע, כדי שסטיפס לא יסמן אותם כנקראו לפני שראיתם אותם.
 
@@ -165,6 +165,28 @@
 
 <br>
 
+### 🎨 עיצוב הפרופיל
+
+נמאס מהפס הכחול? בוחרים לפרופיל רקע מעוצב, מסגרת לתמונה וצבע לשם, וכל משתמשי סטיפס+ רואים אותם כשהם נכנסים לפרופיל שלכם. ליד השם של כל מי שמשתמש בסטיפס+ מופיע תג קטן, כך שרואים מי עוד משתמש בתוסף.
+
+<p align="center"><img src="docs/images/profile.svg" alt="פרופיל עם רקע של זוהר צפוני, מסגרת זהב לתמונה, שם בצבע זהב ותג סטיפס+, ובחירת רקע מתוך רשימה" width="100%"></p>
+
+<details>
+<summary><b>איך זה עובד</b></summary>
+<br>
+
+- נכנסים לפרופיל שלכם ולוחצים על סמל הפלטה 🎨 בפינת הפס העליון.
+- **רקע:** בלשונית אחת בוחרים צבע (מהצבעים המוכנים או "צבע משלך"), או רקע מעוצב: מעברי צבע, זוהר, נופים ודוגמאות.
+- **מסגרת:** יותר מ-30 מסגרות לתמונת הפרופיל, מסודרות לפי נושא: יוקרה (זהב, כסף, יהלומים, כתר), אנרגיה (להבות, אש כחולה, ברקים, ניאון, גיימר), טבע (פרחים, ורדים, עלי סתיו, גלי ים, פרפרים), שמיים (ירח וכוכבים, גלקסיה), חמוד (אוזני חתול וארנב, הילה, קרני שטן, סוכריות, בועות) ותחביבים (פיקסלים, מוזיקה, כדורגל). המסגרת יושבת בדיוק סביב התמונה בכל גודל מסך. חלקן זזות בעדינות (ונעצרות למי שביקש פחות תנועה במכשיר).
+- **שם:** 24 מעברי צבעים מנצנצים (זהב, קשת, אש, מנטה, חלל, זהב ורוד, אבטיח ועוד) או כל צבע שתרצו. שם גם אפשר להסתיר את תג סטיפס+ ליד השם שלכם.
+- רואים את התוצאה מיד, גם בתצוגה המקדימה וגם על הפרופיל עצמו. **שמירה** שומרת, **ביטול** מחזיר את מה שהיה, ו**איפוס לברירת מחדל** מחזיר את הפרופיל למראה הרגיל של סטיפס.
+- כל משתמשי סטיפס+ רואים את העיצוב שלכם, בלי קשר לערכת הנושא שבחרו. ערכות נושא לא משנות פרופיל שמישהו עיצב.
+- מי שאין לו סטיפס+ רואה את הפרופיל הרגיל, בלי שום שינוי.
+
+</details>
+
+<br>
+
 ### 🗑️ ניקוי קיר התודות
 
 נמאס למחוק תודות אחת אחת? בפרופיל שלכם מופיע כפתור שמוחק את כל קיר התודות בלחיצה אחת, בלי לעבור תודה תודה.
@@ -188,12 +210,35 @@
 
 ## התקנה
 
-ההתקנה לוקחת דקה, וצריך לעשות אותה רק פעם אחת. ככה זה נראה ב-Chrome:
+ההתקנה לוקחת דקה, וצריך לעשות אותה רק פעם אחת. בוחרים איפה:
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
+
+### [💻 במחשב](#install-pc)
+Chrome, Edge ו-Firefox
+
+</td>
+<td width="50%" align="center" valign="top">
+
+### [📱 בטלפון](#install-phone)
+Firefox לאנדרואיד
+
+</td>
+</tr>
+</table>
+
+<a name="install-pc"></a>
+
+### 💻 במחשב
+
+ככה זה נראה ב-Chrome:
 
 <p align="center"><img src="docs/images/install.gif" alt="הדגמה של ההתקנה: מורידים, מחלצים, מדליקים מצב מפתח וטוענים את התיקייה" width="100%"></p>
 
 1. מורידים מ**[הגרסה האחרונה](../../releases/latest)** את הקובץ שמתאים לדפדפן שלכם:
-   `stips-plus-chrome.zip` ל-Chrome ול-Edge, או `stips-plus-firefox.zip` ל-Firefox.
+   `stips-plus-X.Y.Z-chrome.zip` ל-Chrome ול-Edge, או `stips-plus-X.Y.Z-firefox.zip` ל-Firefox.
 2. מחלצים אותו לתיקייה קבועה במחשב (התוסף נטען ממנה, אז לא מוחקים אותה).
 3. טוענים לדפדפן:
 
@@ -226,12 +271,42 @@
 
 <br>
 
+<a name="install-phone"></a>
+
+### 📱 בטלפון: Firefox לאנדרואיד
+
+סטיפס+ עובד גם בטלפון, עם כל הפיצ'רים. הכול מותאם למגע ולמסך קטן: רשימת התיוג לא מסתתרת מתחת למקלדת, ועיצוב הפרופיל נפתח על כל המסך.
+
+<p align="center"><img src="docs/images/install-android.gif" alt="הדגמה של ההתקנה בטלפון: מורידים את הקובץ, מכבים את בדיקת החתימה ב-about:config, לוחצים 5 פעמים על הלוגו, ומתקינים מהקובץ" width="100%"></p>
+
+> **Firefox הרגיל או Firefox Nightly?**
+> Firefox הרגיל לאנדרואיד מתקין תוספים רק מאתר התוספים של Firefox. כשסטיפס+ יופיע שם, ההתקנה תהיה לחיצה אחת על **Add to Firefox**.
+> עד אז מתקינים ב-**Firefox Nightly**, הגרסה הניסיונית של Firefox. היא חינמית ונמצאת ב-Google Play.
+
+1. **מורידים את הקובץ.** פותחים ב-Firefox Nightly את [הגרסה האחרונה](../../releases/latest) ולוחצים על `stips-plus-X.Y.Z-firefox.zip`. לא צריך לחלץ אותו.
+2. **מכבים את בדיקת החתימה.** כותבים בשורת הכתובת `about:config`, מחפשים `xpinstall.signatures.required` ולוחצים על החצים לידו, כדי שיהיה כתוב `false`.
+3. **מגלים את ההתקנה מקובץ.** בתפריט ⋮ נכנסים ל-**Settings**, ובסוף הרשימה ל-**About Firefox Nightly**. לוחצים 5 פעמים על הלוגו, עד שמופיע `Debug menu enabled`.
+4. **מתקינים.** חוזרים להגדרות, לוחצים **Install add-on from file**, בוחרים את הקובץ שהורדתם ולוחצים **Add**.
+
+זהו! נכנסים לסטיפס, ובפינה מופיע כפתור ערכות הנושא 🎨.
+
+**עדכון לגרסה חדשה:** מורידים את הקובץ החדש וחוזרים על שלב 4. ההגדרות שלכם נשמרות, ושלבים 2 ו-3 נשארים כמו שהם.
+
+<details>
+<summary><b>כתוב שהקובץ פגום (corrupt)?</b></summary>
+<br>
+זה קורה כש-Firefox עדיין בודק חתימה. חוזרים ל-<code>about:config</code> ובודקים ש-<code>xpinstall.signatures.required</code> הוא <code>false</code>. אם הוא כבר <code>false</code>, מורידים את הקובץ שוב (אולי ההורדה נקטעה) ומנסים שוב.
+</details>
+
+<br>
+
 ## פרטיות
 
 - 🔒 **אין שרת.** אין לתוסף שרת משלו, אין מסד נתונים ואין מעקב.
 - 🖼️ **תמונות וסרטונים נטענים רק כשצריך.** רק כשבהודעה יש קישור ל-ImgBB, ל-Postimages או ל-Streamable, התוסף פונה לאתר הזה כדי למצוא את התמונה או את הסרטון. הוא לא שולח לשם שום מידע עליכם.
 - 💾 **הכול נשמר אצלכם.** מה שראיתם ומה שנשלח נשמר רק בזיכרון של הדפדפן שלכם.
 - ✉️ **הודעות נשלחות רק כשאתם מתייגים,** מהחשבון שלכם, ורק אם המתג דלוק.
+- 🎨 **עיצוב הפרופיל נשמר בפרופיל שלכם בסטיפס עצמו,** בלי שרת ובלי חשבון נוסף.
 - 🐢 **שומר על סטיפס.** אם סטיפס מבקש להאט (שגיאה 429 או 1015), התוסף עוצר את כל הבקשות שלו ל-15 דקות. האתר עצמו ממשיך לעבוד כרגיל.
 
 <br>
@@ -265,7 +340,9 @@
 <details>
 <summary><b>זה עובד בטלפון?</b></summary>
 <br>
-כרגע לא. התוסף עובד בדפדפני מחשב: Chrome, Edge ו-Firefox (וגם דפדפנים שמבוססים על Chrome, כמו Brave ו-Opera).
+כן, ב-Firefox לאנדרואיד ([איך מתקינים בטלפון](#install-phone)). כל הפיצ'רים עובדים במגע, והחלונות מותאמים למסך קטן: רשימת התיוג לא מסתתרת מתחת למקלדת, ועיצוב הפרופיל נפתח על כל המסך.
+
+במחשב התוסף עובד ב-Chrome, Edge ו-Firefox (וגם בדפדפנים שמבוססים על Chrome, כמו Brave ו-Opera). Chrome ו-Edge בטלפון לא תומכים בתוספים בכלל.
 </details>
 
 <details>
@@ -296,8 +373,9 @@ src/mentions.css       dropdown, links and switch styles
 src/emoji-names.js     English emoji names (generated from Unicode)
 src/emoji-names-he.js  Hebrew emoji names (generated from Unicode CLDR)
 src/emoji.js           emoji encode / decode (tested)
-src/emoji-dom.js       emoji in the tab title and the plain no-app page
-src/page-hook.js       page context: emoji in API traffic, mention and reply updates
+src/emoji-dom.js       emoji in the tab title, the plain no-app page, and softer shadows on emoji in photo titles
+src/emoji.css          that softer shadow
+src/page-hook.js       page context: emoji in API traffic, mention and reply updates, profile looks (read, keep, restore)
 src/themes-css.js      theme stylesheet (from Stips Themes by uribij)
 src/themes.js          themes: colors, corner picker, rows in Stips settings
 src/media.js           image / video links: linkify, embeds, lightbox (tested)
@@ -305,8 +383,15 @@ src/media.css          embed and lightbox styles
 src/background.js      finds the image or video behind an ImgBB / Postimages / Streamable link
 src/thanks.js          "delete all" for your own wall of thanks (tested)
 src/thanks.css         its bar and confirmation dialog
+src/brand.css          the small yellow "+" next to the Stips logo
+src/profile-format.js  profile look <-> invisible characters at the start of the description (tested)
+src/profile-backgrounds.js  the header backgrounds and colors, all drawn locally (tested)
+src/profile-frames.js  picture frames and name colors, all drawn locally (tested)
+src/profile.js         paints profiles (header, frame, name, badge), the palette button and its menu
+src/profile.css        frames, badge, the menu, the button and the toast
 test/*.test.js         unit tests
 tools/build.js         builds the Chrome and Firefox release zips into dist/
+tools/profile-art.js   draws docs/images/profile.svg from the real backgrounds and frames
 docs/images/           README images and GIFs
 tools/gifs/            scripted scenes that record the README GIFs (see tools/gifs/README.md)
 ```

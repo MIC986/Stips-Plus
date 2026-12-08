@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+#stage { position: relative; width: 960px; height: 600px; overflow: hidden; font-family: Arial, sans-serif;
+  background: radial-gradient(circle at 18% 30%, #c9f2e2 0, transparent 45%), radial-gradient(circle at 85% 75%, #cfe3ff 0, transparent 50%), linear-gradient(135deg, #e8f7f1, #e4ecfb); }
+.en { direction: ltr; unicode-bidi: isolate; font-weight: bold; color: #07a571; }
+
+/* ---------------- side panel: the steps ---------------- */
+#panel { position: absolute; right: 34px; top: 26px; width: 470px; direction: rtl; }
+#panel .kicker { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: bold; color: #07a571; background: #fff; border-radius: 13px; padding: 4px 11px 4px 9px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+#panel .kicker i { width: 9px; height: 9px; border-radius: 50%; background: #09c286; }
+#panel h1 { margin: 10px 0 16px; font-size: 25px; color: #1f2a26; }
+.step { position: relative; display: flex; gap: 13px; padding: 10px 12px; border-radius: 12px; margin-bottom: 6px; }
+.step .n { width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; font: bold 15px Arial; background: #fff; color: #9aa8a2; border: 2px solid #d5e3dd; }
+.step .tx { display: flex; flex-direction: column; gap: 5px; padding-top: 5px; min-width: 0; }
+.step b { font-size: 16.5px; color: #8b9893; }
+.step .hint { font-size: 14px; line-height: 1.45; color: #5d6b66; overflow: hidden; height: 0; }
+.step.now { background: #fff; box-shadow: 0 6px 22px rgba(20, 70, 50, .13); }
+.step.now .n { background: #09c286; border-color: #09c286; color: #fff; }
+.step.now b { color: #1f2a26; }
+.step.done .n { background: #dff5ec; border-color: #dff5ec; color: #07a571; }
+.step.done b { color: #4f5d58; }
+#panel .foot { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,.65); font-size: 13px; line-height: 1.5; color: #4f5d58; }
+
+/* ---------------- the phone ---------------- */
+#phone { position: absolute; left: 92px; top: 14px; width: 290px; height: 572px; border-radius: 38px; background: #16181b; padding: 9px; box-shadow: 0 22px 50px rgba(20, 50, 40, .28), inset 0 0 0 2px #2b2f34; }
+#phone::before { content: ""; position: absolute; left: 50%; top: 16px; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: #0c0d0f; z-index: 90; }
+#screen { position: relative; width: 272px; height: 554px; border-radius: 30px; overflow: hidden; background: #fff; direction: ltr; font-family: Roboto, "Segoe UI", Arial, sans-serif; color: #15141a; }
+.status { position: absolute; top: 0; left: 0; right: 0; height: 26px; display: flex; align-items: center; justify-content: space-between; padding: 2px 20px 0; font-size: 11.5px; font-weight: 600; color: #15141a; z-index: 60; }
+.status .ic { display: flex; gap: 5px; align-items: center; }
+.status .bat { width: 18px; height: 9px; border: 1.5px solid #15141a; border-radius: 2px; position: relative; }
+.status .bat::after { content: ""; position: absolute; inset: 1px 3px 1px 1px; background: #15141a; }
+.gest { position: absolute; bottom: 6px; left: 50%; width: 92px; height: 4px; margin-left: -46px; border-radius: 2px; background: #15141a; opacity: .55; z-index: 80; }
+.scr { position: absolute; top: 26px; left: 0; right: 0; bottom: 0; background: #fff; }
+
+/* firefox toolbar */
+.ffbar { height: 50px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 10px; border-bottom: 1px solid #e0e0e6; background: #f9f9fb; }
+.ffhome { width: 20px; height: 20px; color: #5b5b66; display: grid; place-items: center; }
+.ffurl { flex: 1; height: 36px; border-radius: 18px; background: #ececf0; display: flex; align-items: center; gap: 7px; padding: 0 12px; font-size: 13px; white-space: nowrap; overflow: hidden; }
+.ffurl.focus { background: #fff; box-shadow: 0 0 0 2px #7542e5; }
+.ffurl .dim { color: #6f6f78; }
+.ffurl .lock { width: 11px; height: 13px; flex: none; }
+.fftabs { width: 22px; height: 22px; border: 2px solid #3a3944; border-radius: 5px; font: bold 11px/18px Arial; text-align: center; flex: none; }
+.ffmenu { width: 26px; height: 32px; display: grid; place-items: center; font-size: 20px; color: #3a3944; flex: none; border-radius: 6px; }
+.ffmenu.hover { background: #e0e0e6; }
+.ffbody { position: absolute; top: 50px; left: 0; right: 0; bottom: 0; overflow: hidden; }
+.pane { position: absolute; inset: 0; }
+.caret { display: inline-block; width: 1.5px; height: 15px; background: #15141a; vertical-align: -3px; }
+
+/* github release page (generic, mobile) */
+.gh { background: #fff; color: #1f2328; font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+.gh .top { height: 44px; background: #24292f; display: flex; align-items: center; padding: 0 12px; gap: 10px; color: #fff; font-size: 13px; }
+.gh .top i { width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+.gh .body { padding: 12px 14px; }
+.gh .crumb { font-size: 11.5px; color: #59636e; }
+.gh h2 { font-size: 20px; margin: 6px 0 4px; display: flex; align-items: center; gap: 8px; }
+.latest { font-size: 10.5px; font-weight: 600; color: #1a7f37; border: 1px solid #1a7f37; border-radius: 10px; padding: 1px 7px; }
+.gh .notes { direction: rtl; text-align: right; font-family: Arial; font-size: 13px; color: #333; padding: 8px 0 12px; border-bottom: 1px solid #d1d9e0; line-height: 1.45; }
+.assets { margin-top: 12px; border: 1px solid #d1d9e0; border-radius: 6px; }
+.assets .hd { padding: 8px 10px; font-weight: 600; font-size: 12.5px; background: #f6f8fa; border-bottom: 1px solid #d1d9e0; }
+.asset { display: flex; align-items: center; gap: 8px; padding: 10px 10px; font-size: 12px; border-bottom: 1px solid #eef1f4; }
+.asset:last-child { border-bottom: 0; }
+.asset a { color: #0969da; font-weight: 600; white-space: nowrap; }
+.asset .sz { margin-left: auto; color: #59636e; font-size: 11px; }
+.asset.hl { background: #eaf3ff; }
+.zipic { width: 13px; height: 15px; border: 1.5px solid #59636e; border-radius: 2px; position: relative; flex: none; }
+.zipic::after { content: ""; position: absolute; left: 3.5px; top: 0; width: 3px; height: 7px; background: repeating-linear-gradient(#59636e 0 2px, transparent 2px 4px); }
+
+/* bottom sheet / snackbar / menus / dialogs (Firefox for Android, generic) */
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 18px rgba(0,0,0,.18); padding: 16px 18px 26px; z-index: 40; }
+.sheet .t { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+.sheet .f { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+.sheet .f .fi { width: 34px; height: 34px; border-radius: 8px; background: #f0f0f4; display: grid; place-items: center; }
+.sheet .f .sm { color: #6f6f78; font-size: 11.5px; margin-top: 2px; }
+.sheet .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.btn { height: 34px; padding: 0 16px; border-radius: 17px; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: #7542e5; }
+.btn.pri { background: #7542e5; color: #fff; }
+.btn.hover { filter: brightness(.9); }
+.snack { position: absolute; left: 10px; right: 10px; bottom: 22px; border-radius: 8px; background: #2b2a33; color: #fbfbfe; font-size: 12.5px; padding: 0 12px; height: 46px; display: flex; align-items: center; gap: 10px; z-index: 45; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+.snack .a { margin-left: auto; color: #a0ddff; font-weight: 700; font-size: 12px; }
+.snack .pr { position: absolute; left: 0; bottom: 0; height: 3px; background: #a0ddff; border-radius: 0 0 0 8px; }
+.toast { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); white-space: nowrap; border-radius: 18px; background: #2b2a33; color: #fbfbfe; font-size: 12px; padding: 9px 14px; z-index: 46; }
+.menu { position: absolute; right: 8px; top: 8px; width: 186px; background: #fff; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.25); padding: 6px 0; z-index: 42; font-size: 13.5px; }
+.menu div { padding: 11px 16px; display: flex; gap: 12px; align-items: center; }
+.menu div span { width: 16px; color: #5b5b66; text-align: center; }
+.menu div.hover { background: #ececf0; }
+.dim-bg { position: absolute; inset: 0; background: rgba(0,0,0,.42); z-index: 48; }
+.dialog { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); background: #fff; border-radius: 14px; padding: 18px 18px 12px; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+.dialog .dh { display: flex; align-items: center; gap: 10px; font-size: 15.5px; font-weight: 600; }
+.dialog .dh img { width: 30px; height: 30px; }
+.dialog p { font-size: 12.5px; color: #4a4a55; margin: 12px 0 6px; line-height: 1.45; }
+.dialog ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: #15141a; line-height: 1.6; }
+.dialog .btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
+
+/* keyboard (generic) */
+.kbd { position: absolute; left: 0; right: 0; bottom: 0; height: 196px; background: #e8eaed; padding: 8px 4px 24px; z-index: 30; display: flex; flex-direction: column; gap: 7px; }
+.kbd .row { display: flex; gap: 4px; justify-content: center; }
+.kbd .row i { width: 22px; height: 33px; border-radius: 5px; background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.18); font: 13px/33px Arial; font-style: normal; text-align: center; color: #202124; }
+.kbd .row i.w { width: 34px; background: #cfd3d8; }
+.kbd .row i.sp { width: 130px; }
+.kbd .row i.go { width: 40px; background: #7542e5; color: #fff; }
+.kbd .row i.k-on { background: #bfc4ca; }
+
+/* about:config */
+.cfg { background: #fff; padding: 12px 12px; }
+.cfg .srch { height: 38px; border: 1px solid #c8c8d0; border-radius: 6px; display: flex; align-items: center; padding: 0 10px; font-size: 13px; gap: 6px; }
+.cfg .srch.focus { border-color: #7542e5; box-shadow: 0 0 0 1px #7542e5; }
+.cfg .srch .ph { color: #8f8f9d; }
+.cfg .row { border-bottom: 1px solid #ececf0; padding: 12px 2px; display: flex; align-items: center; gap: 8px; }
+.cfg .row .nm { font-size: 12px; word-break: break-all; line-height: 1.35; flex: 1; }
+.cfg .row .vl { font-size: 12px; color: #4a4a55; margin-top: 3px; }
+.cfg .row.mod .nm, .cfg .row.mod .vl { font-weight: 700; color: #15141a; }
+.tgl { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: #ececf0; flex: none; color: #3a3944; }
+.tgl.hover { background: #d7d7de; }
+.cfg .faint { opacity: .45; }
+
+/* settings (generic) */
+.appbar { height: 52px; display: flex; align-items: center; gap: 14px; padding: 0 14px; font-size: 17px; border-bottom: 1px solid #ececf0; background: #fff; position: relative; z-index: 5; }
+.appbar .back { font-size: 19px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; }
+.appbar .back.hover { background: #ececf0; }
+.slist { position: absolute; top: 52px; left: 0; right: 0; bottom: 0; overflow: hidden; }
+.slist .in { position: absolute; left: 0; right: 0; top: 0; }
+.sh { padding: 16px 16px 6px; font-size: 12px; font-weight: 700; color: #7542e5; }
+.si { padding: 11px 16px; font-size: 14px; }
+.si small { display: block; font-size: 11.5px; color: #6f6f78; margin-top: 2px; }
+.si.hover { background: #ececf0; }
+.si.new { background: #f1ebff; }
+
+/* about firefox nightly */
+.about { text-align: center; padding-top: 28px; }
+.logo { width: 92px; height: 92px; margin: 0 auto; border-radius: 50%; position: relative;
+  background: radial-gradient(circle at 34% 30%, #b9f3ff 0, #54c8ff 18%, #6c45e4 55%, #2a1a7a 100%); box-shadow: 0 6px 18px rgba(80, 40, 180, .35); }
+.logo::after { content: ""; position: absolute; left: 24px; top: 16px; width: 54px; height: 54px; border-radius: 50%; box-shadow: -10px 8px 0 0 rgba(255,255,255,.85); }
+.about .nm { font-size: 17px; font-weight: 600; margin-top: 14px; }
+.about .ver { font-size: 12px; color: #6f6f78; margin-top: 4px; }
+.about .li { text-align: left; border-top: 1px solid #ececf0; margin-top: 22px; }
+.about .li div { padding: 13px 16px; font-size: 13.5px; border-bottom: 1px solid #ececf0; }
+
+/* file picker (generic Android) */
+.picker { background: #fff; }
+.picker .appbar { font-size: 16px; }
+.picker .chips { display: flex; gap: 6px; padding: 10px 12px; }
+.picker .chips span { font-size: 11.5px; padding: 5px 10px; border-radius: 14px; border: 1px solid #d0d0d8; color: #3a3944; }
+.picker .chips span.on { background: #e7e0ff; border-color: #e7e0ff; }
+.picker .lbl { font-size: 12px; color: #6f6f78; padding: 6px 14px; }
+.frow { display: flex; align-items: center; gap: 12px; padding: 10px 14px; font-size: 13px; }
+.frow .fi { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+.frow small { display: block; font-size: 11px; color: #6f6f78; margin-top: 2px; }
+.frow.hover { background: #ececf0; }
+
+/* stips (mobile) */
+.stips { background: #f2f2f2; direction: rtl; font-family: Arial; }
+.stips .tb2 { height: 46px; background: #09c286; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
+.stips .tb2 .ham { width: 18px; height: 12px; border-top: 2px solid #fff; border-bottom: 2px solid #fff; position: relative; }
+.stips .tb2 .ham::after { content: ""; position: absolute; left: 0; right: 0; top: 3px; border-top: 2px solid #fff; }
+.stips .tb2 .lg { font: bold 22px Arial; position: relative; }
+.stips .tb2 .lg svg { position: absolute; left: -12px; top: -3px; width: 12px; height: 12px; }
+.stips .tb2 .me { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.35); }
+.stips .sec { padding: 12px 12px 6px; font-size: 13px; color: #444; font-weight: bold; }
+.qc { background: #fff; margin: 0 8px 8px; padding: 10px; display: flex; gap: 10px; box-shadow: 0 1px 1px rgba(0,0,0,.18); }
+.qc i { width: 34px; height: 34px; border-radius: 50%; background: #e4efe9; flex: none; }
+.qc div { flex: 1; display: flex; flex-direction: column; gap: 7px; padding-top: 3px; }
+.qc b { height: 9px; background: #dcdcdc; border-radius: 5px; }
+.qc b:last-child { width: 60%; background: #ececec; }
+.sfab { position: absolute; right: 10px; bottom: 70px; width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,.12); box-shadow: 0 2px 6px rgba(0,0,0,.25); display: grid; place-items: center; z-index: 5; }
+.sfab svg { width: 22px; height: 22px; fill: #3d3d3d; }
+.pulse { position: absolute; right: 4px; bottom: 64px; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #09c286; z-index: 4; }
+
+/* the finger */
+#finger { position: absolute; left: 0; top: 0; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: rgba(40, 40, 48, .28); border: 2px solid rgba(255,255,255,.9); box-shadow: 0 2px 8px rgba(0,0,0,.25); z-index: 9999; pointer-events: none; }
+#tapring { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 3px solid #09c286; z-index: 9998; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- the steps -->
+  <div id="panel">
+    <div class="kicker"><i></i>Firefox לאנדרואיד</div>
+    <h1>מתקינים את סטיפס+ בטלפון</h1>
+    <div id="steps"></div>
+    <div class="foot" id="foot">אין לכם <span class="en">Nightly</span>? מתקינים מ-Google Play את <b>Firefox Nightly</b>. כשסטיפס+ יופיע באתר התוספים של Firefox, אפשר יהיה להתקין גם ב-Firefox הרגיל, בלחיצה אחת.</div>
+  </div>
+
+  <!-- the phone -->
+  <div id="phone"><div id="screen">
+    <div class="status"><span>9:41</span><span class="ic"><span>▾</span><span>▴</span><span class="bat"></span></span></div>
+
+    <!-- Firefox -->
+    <div class="scr" id="s-fx">
+      <div class="ffbar">
+        <div class="ffhome"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></div>
+        <div class="ffurl" id="url"></div>
+        <div class="fftabs" id="tabcount">1</div>
+        <div class="ffmenu" id="ffmenu">⋮</div>
+      </div>
+      <div class="ffbody">
+        <div class="pane gh" id="p-gh">
+          <div class="top"><i></i><span>stips-plus</span></div>
+          <div class="body">
+            <div class="crumb">Releases › v0.8.0</div>
+            <h2>Stips+ 0.8.0 <span class="latest">Latest</span></h2>
+            <div class="notes">גרסה חדשה: עיצוב הפרופיל, ועכשיו גם בטלפון 📱</div>
+            <div class="assets">
+              <div class="hd">Assets 3</div>
+              <div class="asset"><span class="zipic"></span><a>stips-plus-0.8.0-chrome.zip</a><span class="sz">191 KB</span></div>
+              <div class="asset" id="as-ff"><span class="zipic"></span><a id="as-link">stips-plus-0.8.0-firefox.zip</a><span class="sz">191 KB</span></div>
+              <div class="asset"><span class="zipic"></span><a>Source code (zip)</a></div>
+            </div>
+          </div>
+        </div>
+        <div class="pane" id="p-blank" style="background:#fff"></div>
+        <div class="pane cfg" id="p-cfg">
+          <div class="srch" id="cfgsrch"></div>
+          <div id="cfgrows">
+            <div class="row" id="cfgrow"><div class="nm"><div>xpinstall.signatures.required</div><div class="vl" id="cfgval">true</div></div><div class="tgl" id="cfgtgl"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M7 7h10l-3-3 1.4-1.4L21 8l-5.6 5.4L14 12l3-3H7V7zm10 10H7l3 3-1.4 1.4L3 16l5.6-5.4L10 12l-3 3h10v2z"/></svg></div></div>
+          </div>
+          <div id="cfgall">
+            <div class="row faint"><div class="nm"><div>accessibility.browsewithcaret</div><div class="vl">false</div></div></div>
+            <div class="row faint"><div class="nm"><div>browser.download.dir</div><div class="vl">…</div></div></div>
+            <div class="row faint"><div class="nm"><div>browser.tabs.loadInBackground</div><div class="vl">true</div></div></div>
+          </div>
+        </div>
+        <div class="pane stips" id="p-stips">
+          <div class="tb2"><span class="ham"></span><span class="lg">סטיפס<svg viewBox="0 0 16 16"><path d="M8 2.6v10.8M2.6 8h10.8" stroke="#ffd23f" stroke-width="4.2" stroke-linecap="round"/></svg></span><span class="me"></span></div>
+          <div class="sec">שאלות חמות</div>
+          <div class="qc"><i></i><div><b></b><b></b></div></div>
+          <div class="qc"><i></i><div><b></b><b></b></div></div>
+          <div class="qc"><i></i><div><b></b><b></b></div></div>
+          <div class="qc"><i></i><div><b></b><b></b></div></div>
+          <div class="qc"><i></i><div><b></b><b></b></div></div>
+          <div class="qc"><i></i><div><b></b><b></b></div></div>
+          <div class="pulse" id="pulse"></div>
+          <div class="sfab"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></div>
+        </div>
+      </div>
+      <div class="menu" id="menu">
+        <div><span>＋</span>New tab</div>
+        <div><span>☆</span>Bookmarks</div>
+        <div><span>↺</span>History</div>
+        <div><span>⤓</span>Downloads</div>
+        <div><span>🧩</span>Add-ons</div>
+        <div id="m-settings"><span>⚙</span>Settings</div>
+      </div>
+      <div class="sheet" id="sheet">
+        <div class="t">Download file?</div>
+        <div class="f"><div class="fi"><span class="zipic"></span></div><div><div>stips-plus-0.8.0-firefox.zip</div><div class="sm">191 KB</div></div></div>
+        <div class="btns"><div class="btn">Cancel</div><div class="btn pri" id="dlbtn">Download</div></div>
+      </div>
+      <div class="snack" id="snack"><span id="snackt"></span><span class="a" id="snacka">OPEN</span><i class="pr" id="snackpr"></i></div>
+    </div>
+
+    <!-- Settings -->
+    <div class="scr" id="s-set">
+      <div class="appbar"><span class="back" id="setback">←</span>Settings</div>
+      <div class="slist"><div class="in" id="setin">
+        <div class="sh">General</div>
+        <div class="si">Search</div>
+        <div class="si">Tabs</div>
+        <div class="si">Homepage</div>
+        <div class="si">Customize</div>
+        <div class="sh">Privacy and security</div>
+        <div class="si">Enhanced Tracking Protection<small>Standard</small></div>
+        <div class="si">Delete browsing data</div>
+        <div class="sh">Advanced</div>
+        <div class="si">Add-ons</div>
+        <div class="si new" id="s-install">Install add-on from file</div>
+        <div class="si">Remote debugging via USB</div>
+        <div class="sh">About</div>
+        <div class="si">Rate on Google Play</div>
+        <div class="si" id="s-about">About Firefox Nightly</div>
+        <div style="height:30px"></div>
+      </div></div>
+    </div>
+
+    <!-- About -->
+    <div class="scr" id="s-about-scr">
+      <div class="appbar"><span class="back" id="aboutback">←</span>About Firefox Nightly</div>
+      <div class="about">
+        <div class="logo" id="logo"></div>
+        <div class="nm">Firefox Nightly</div>
+        <div class="ver">Version 147.0a1</div>
+        <div class="li"><div>What’s new in Firefox Nightly</div><div>Support</div><div>Privacy notice</div><div>Licensing information</div></div>
+      </div>
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <!-- File picker -->
+    <div class="scr picker" id="s-pick">
+      <div class="appbar"><span class="back">☰</span>Downloads</div>
+      <div class="chips"><span class="on">Downloads</span><span>Images</span><span>Documents</span></div>
+      <div class="lbl">Today</div>
+      <div class="frow" id="pickrow"><div class="fi" style="background:#fff3d6"><span class="zipic"></span></div><div>stips-plus-0.8.0-firefox.zip<small>191 kB · ZIP archive</small></div></div>
+      <div class="lbl">Earlier</div>
+      <div class="frow"><div class="fi" style="background:#e3f0ff">🖼</div><div>IMG_2041.jpg<small>2.4 MB · Image</small></div></div>
+      <div class="frow"><div class="fi" style="background:#ffe5e5">📄</div><div>school-schedule.pdf<small>310 kB · PDF</small></div></div>
+    </div>
+
+    <!-- dialogs -->
+    <div class="dim-bg" id="dim"></div>
+    <div class="dialog" id="d-add">
+      <div class="dh"><img src="../../icons/icon48.png">Add Stips+?</div>
+      <p>It requires your permission to:</p>
+      <ul><li>Access your data for sites in the stips.co.il domain</li><li>Access your data for 3 other sites</li></ul>
+      <div class="btns"><div class="btn">Cancel</div><div class="btn pri" id="addbtn">Add</div></div>
+    </div>
+    <div class="dialog" id="d-added">
+      <div class="dh"><img src="../../icons/icon48.png">Stips+ was added to Firefox Nightly</div>
+      <p>Open it from the Add-ons menu, or just go to Stips.</p>
+      <div class="btns"><div class="btn pri" id="okbtn">Okay, got it</div></div>
+    </div>
+
+    <div class="kbd" id="kbd">
+      <div class="row"><i>q</i><i>w</i><i>e</i><i>r</i><i>t</i><i>y</i><i>u</i><i>i</i><i>o</i><i>p</i></div>
+      <div class="row"><i>a</i><i>s</i><i>d</i><i>f</i><i>g</i><i>h</i><i>j</i><i>k</i><i>l</i></div>
+      <div class="row"><i class="w">⇧</i><i>z</i><i>x</i><i>c</i><i>v</i><i>b</i><i>n</i><i>m</i><i class="w">⌫</i></div>
+      <div class="row"><i class="w">?123</i><i>.</i><i class="sp"></i><i>:</i><i class="go" id="kgo">→</i></div>
+    </div>
+    <div class="gest"></div>
+  </div></div>
+
+  <div id="tapring"></div>
+  <div id="finger"></div>
+</div>
+
+<script src="anim.js"></script>
+<script>
+// anim.js adds the desktop cursor's styles; this scene uses a finger instead.
+
+const STEPS = [
+  [0, 'מורידים את הקובץ', 'בגרסה האחרונה, לוחצים על הקובץ שנגמר ב-<span class="en">firefox.zip</span>. לא צריך לחלץ אותו.'],
+  [6.2, 'מכבים את בדיקת החתימה', 'כותבים בשורת הכתובת <span class="en">about:config</span>, מחפשים <span class="en">xpinstall.signatures.required</span> ולוחצים כדי שיהיה <span class="en">false</span>.'],
+  [13.0, 'מגלים את ההתקנה מקובץ', 'תפריט ⋮ ← <span class="en">Settings</span> ← <span class="en">About Firefox Nightly</span>, ולוחצים 5 פעמים על הלוגו.'],
+  [20.0, 'מתקינים מהקובץ', 'חוזרים להגדרות, לוחצים <span class="en">Install add-on from file</span>, בוחרים את הקובץ ולוחצים <span class="en">Add</span>.'],
+  [25.4, 'זהו! נכנסים לסטיפס', 'הכול עובד גם במגע: תגובות, תיוגים, אימוג\'י, ערכות נושא ועיצוב הפרופיל.'],
+];
+$('#steps').innerHTML = STEPS.map((s, i) => `<div class="step" id="st${i}"><div class="n">${i + 1}</div><div class="tx"><b>${s[1]}</b><div class="hint">${s[2]}</div></div></div>`).join('');
+
+const T = {
+  tapFile: 1.3, sheet: 1.5, tapDl: 2.7, dlStart: 2.9, dlDone: 3.9, snackOff: 5.9,
+  tapUrl: 6.6, typeU: [6.9, 8.0], enterU: 8.3, tapSrch: 9.0, typeC: [9.3, 10.6], kbOff: 10.9, tapTgl: 11.5,
+  tapMenu: 13.3, tapSet: 14.1, scroll: [14.6, 15.4], tapAbout: 15.8, logo: [16.6, 17.0, 17.4, 17.8, 18.2],
+  tapBack: 20.2, tapInstall: 21.0, tapFileRow: 21.9, tapAdd: 23.1, tapOk: 24.3,
+  newTab: 25.0, typeS: [25.3, 26.0], enterS: 26.3,
+};
+const TAPS = [
+  { t: T.tapFile, el: '#as-link', dx: 70 },
+  { t: T.tapDl, el: '#dlbtn' },
+  { t: T.tapUrl, el: '#url' },
+  { t: T.enterU, el: '#kgo' },
+  { t: T.tapSrch, el: '#cfgsrch' },
+  { t: T.tapTgl, el: '#cfgtgl' },
+  { t: T.tapMenu, el: '#ffmenu' },
+  { t: T.tapSet, el: '#m-settings', dx: 50 },
+  { t: T.tapAbout, el: '#s-about', dx: 80 },
+  ...T.logo.map((t) => ({ t, el: '#logo' })),
+  { t: T.tapBack, el: '#aboutback' },
+  { t: T.tapInstall, el: '#s-install', dx: 90 },
+  { t: T.tapFileRow, el: '#pickrow', dx: 120 },
+  { t: T.tapAdd, el: '#addbtn' },
+  { t: T.tapOk, el: '#okbtn' },
+  { t: T.newTab, el: '#url' },
+  { t: T.enterS, el: '#kgo' },
+];
+
+function pos(p) {
+  const r = $(p.el).getBoundingClientRect(), st = $('#stage').getBoundingClientRect();
+  return { x: r.left - st.left + (p.dx != null ? p.dx : r.width / 2), y: r.top - st.top + (p.dy != null ? p.dy : r.height / 2) };
+}
+function renderFinger(t) {
+  // the finger shows up a moment before each tap and lifts right after
+  const f = $('#finger'), ring = $('#tapring');
+  // quick taps in a row (like the logo) keep the finger down in between
+  let best = null, op = 0;
+  TAPS.forEach((p, i) => {
+    const prev = TAPS[i - 1], next = TAPS[i + 1];
+    const fromPrev = prev && p.t - prev.t < 0.6, toNext = next && next.t - p.t < 0.6;
+    const a = fromPrev ? (prev.t + p.t) / 2 : p.t - 0.32, b = toNext ? (p.t + next.t) / 2 : p.t + 0.28;
+    if (t < a || t > b) return;
+    const inK = fromPrev ? 1 : eprog(t, p.t - 0.32, p.t - 0.12), outK = toNext ? 1 : 1 - eprog(t, p.t + 0.08, p.t + 0.28);
+    best = p; op = Math.min(inK, outK);
+  });
+  if (!best) { f.style.display = 'none'; } else {
+    const c = pos(best);
+    const inK = op;
+    const press = t >= best.t - 0.06 && t < best.t + 0.1;
+    f.style.display = '';
+    f.style.opacity = op;
+    f.style.transform = `translate(${c.x}px, ${c.y}px) scale(${press ? 0.82 : 1.1 - 0.1 * inK})`;
+  }
+  let rp = null;
+  for (const p of TAPS) if (t >= p.t && t < p.t + 0.5) rp = p;
+  if (!rp) ring.style.display = 'none';
+  else {
+    const c = pos(rp), k = (t - rp.t) / 0.5;
+    ring.style.display = '';
+    ring.style.transform = `translate(${c.x}px, ${c.y}px) scale(${0.4 + k * 1.1})`;
+    ring.style.opacity = 0.8 * (1 - k);
+  }
+}
+
+function screen(id) { ['#s-fx', '#s-set', '#s-about-scr', '#s-pick'].forEach((s) => show(s, s === id)); }
+function pane(id) { document.querySelectorAll('#s-fx .pane').forEach((p) => (p.style.display = p.id === id ? '' : 'none')); }
+const LOCK = '<svg class="lock" viewBox="0 0 12 14"><path fill="#3a3944" d="M2 6V4a4 4 0 0 1 8 0v2h1v8H1V6h1zm2 0h4V4a2 2 0 0 0-4 0v2z"/></svg>';
+
+function render(t) {
+  // ---- side panel
+  let si = 0; STEPS.forEach((s, i) => { if (t >= s[0]) si = i; });
+  STEPS.forEach((s, i) => {
+    const el = $('#st' + i);
+    el.classList.toggle('now', i === si);
+    el.classList.toggle('done', i < si);
+    el.querySelector('.n').textContent = i < si ? '✓' : i === 4 && si === 4 ? '✓' : String(i + 1);
+    const k = i === si ? eprog(t, s[0], s[0] + 0.45) : 0;
+    const hint = el.querySelector('.hint');
+    hint.style.height = (k ? hint.scrollHeight * k : 0) + 'px';
+    hint.style.opacity = k;
+  });
+
+  const caret = Math.floor(t * 2.4) % 2 === 0 ? '<span class="caret"></span>' : '';
+
+  // ---- which screen
+  let scr = '#s-fx';
+  if (t >= T.tapSet + 0.1 && t < T.tapAbout + 0.1) scr = '#s-set';
+  else if (t >= T.tapAbout + 0.1 && t < T.tapBack + 0.1) scr = '#s-about-scr';
+  else if (t >= T.tapBack + 0.1 && t < T.tapInstall + 0.1) scr = '#s-set';
+  else if (t >= T.tapInstall + 0.1 && t < T.tapFileRow + 0.15) scr = '#s-pick';
+  else if (t >= T.tapFileRow + 0.15 && t < T.newTab) scr = '#s-set';
+  screen(scr);
+
+  // ---- firefox: url bar + page
+  const url = $('#url');
+  url.classList.remove('focus');
+  let u;
+  if (t < T.tapUrl) { u = LOCK + 'github.com<span class="dim">/…/releases/latest</span>'; pane('p-gh'); }
+  else if (t < T.enterU) { const ty = typed(t, 'about:config', T.typeU[0], T.typeU[1]); u = (ty || '<span class="dim">Search or enter address</span>') + caret; url.classList.add('focus'); pane('p-blank'); }
+  else if (t < T.newTab) { u = 'about:config'; pane('p-cfg'); }
+  else if (t < T.enterS) { const ty = typed(t, 'stips.co.il', T.typeS[0], T.typeS[1]); u = (ty || '<span class="dim">Search or enter address</span>') + caret; url.classList.add('focus'); pane('p-blank'); }
+  else { u = LOCK + 'stips.co.il'; pane('p-stips'); }
+  url.innerHTML = u;
+  $('#tabcount').textContent = t >= T.newTab ? '2' : '1';
+
+  // release page + download
+  $('#as-ff').classList.toggle('hl', t > 1.0 && t < 4);
+  const sh = t >= T.sheet && t < T.tapDl + 0.25 ? Math.min(eprog(t, T.sheet, T.sheet + 0.3), 1 - eprog(t, T.tapDl + 0.05, T.tapDl + 0.25)) : 0;
+  fade('#sheet', sh > 0 ? 1 : 0);
+  $('#sheet').style.transform = `translateY(${(1 - sh) * 100}%)`;
+  $('#dlbtn').classList.toggle('hover', t > T.tapDl - 0.1 && t < T.tapDl + 0.2);
+  const sn = t >= T.dlStart && t < T.snackOff ? Math.min(eprog(t, T.dlStart, T.dlStart + 0.2), 1 - eprog(t, T.snackOff - 0.25, T.snackOff)) : 0;
+  fade('#snack', sn);
+  $('#snack').style.transform = `translateY(${(1 - sn) * 14}px)`;
+  const dp = prog(t, T.dlStart, T.dlDone);
+  $('#snackt').textContent = dp < 1 ? `Downloading… ${Math.round(191 * dp)} KB` : 'Download completed';
+  $('#snackpr').style.width = dp < 1 ? (dp * 100) + '%' : '0';
+  $('#snacka').style.visibility = dp < 1 ? 'hidden' : 'visible';
+
+  // keyboard
+  const kb = (t >= T.tapUrl + 0.1 && t < T.enterU + 0.1) || (t >= T.tapSrch + 0.1 && t < T.kbOff) || (t >= T.newTab + 0.1 && t < T.enterS + 0.1);
+  fade('#kbd', kb ? 1 : 0);
+  // a key lights up as each letter is typed
+  document.querySelectorAll('#kbd .row i').forEach((k) => k.classList.remove('k-on'));
+  for (const [a, b, s] of [[T.typeU[0], T.typeU[1], 'about:config'], [T.typeC[0], T.typeC[1], 'xpinstall.sig'], [T.typeS[0], T.typeS[1], 'stips.co.il']]) {
+    if (t >= a && t < b) {
+      const ch = Array.from(s)[Math.min(s.length - 1, Math.floor(s.length * prog(t, a, b)))];
+      document.querySelectorAll('#kbd .row i').forEach((k) => { if (k.textContent === ch) k.classList.add('k-on'); });
+    }
+  }
+  $('#kgo').classList.toggle('k-on', (t > T.enterU - 0.1 && t < T.enterU + 0.1) || (t > T.enterS - 0.1 && t < T.enterS + 0.1));
+
+  // about:config
+  const sr = $('#cfgsrch');
+  sr.classList.toggle('focus', t >= T.tapSrch && t < T.kbOff);
+  const q = t < T.tapSrch ? '' : typed(t, 'xpinstall.sig', T.typeC[0], T.typeC[1]);
+  sr.innerHTML = (q ? q : '<span class="ph">Search</span>') + (t >= T.tapSrch && t < T.kbOff ? caret : '');
+  const filtered = t >= T.typeC[0] + 0.5;
+  show('#cfgall', !filtered); show('#cfgrow', filtered);
+  const off = t >= T.tapTgl;
+  $('#cfgval').textContent = off ? 'false' : 'true';
+  $('#cfgrow').classList.toggle('mod', off);
+  $('#cfgtgl').classList.toggle('hover', t > T.tapTgl - 0.1 && t < T.tapTgl + 0.2);
+  const glow = off ? 1 - prog(t, T.tapTgl + 0.4, T.tapTgl + 1.6) : 0;
+  $('#cfgrow').style.background = glow > 0 ? `rgba(9, 194, 134, ${0.16 * glow})` : '';
+
+  // menu
+  const mo = t >= T.tapMenu + 0.05 && t < T.tapSet + 0.1;
+  fade('#menu', mo ? eprog(t, T.tapMenu + 0.05, T.tapMenu + 0.2) : 0);
+  $('#ffmenu').classList.toggle('hover', t > T.tapMenu - 0.1 && t < T.tapSet);
+  $('#m-settings').classList.toggle('hover', t > T.tapSet - 0.1 && t < T.tapSet + 0.15);
+
+  // settings list: scroll down to About, and later the new item
+  const debugOn = t >= T.logo[4];
+  show('#s-install', debugOn);
+  const before = t < T.tapAbout + 0.1;
+  const scrollK = before ? eprog(t, T.scroll[0], T.scroll[1]) : 1;
+  const maxScroll = () => Math.max(0, $('#setin').scrollHeight - $('.slist').clientHeight);
+  $('#setin').style.transform = `translateY(${-scrollK * maxScroll()}px)`;
+  $('#s-about').classList.toggle('hover', t > T.tapAbout - 0.1 && t < T.tapAbout + 0.15);
+  $('#s-install').classList.toggle('hover', t > T.tapInstall - 0.1 && t < T.tapInstall + 0.15);
+  $('#aboutback').classList.toggle('hover', t > T.tapBack - 0.1 && t < T.tapBack + 0.15);
+
+  // about: five taps on the logo
+  let n = 0; T.logo.forEach((x) => { if (t >= x) n++; });
+  const toastTxt = n >= 5 ? 'Debug menu enabled' : n >= 2 ? `Debug menu: ${5 - n} click${5 - n === 1 ? '' : 's'} left to enable` : '';
+  const toast = $('#toast');
+  toast.textContent = toastTxt;
+  fade(toast, toastTxt && t < T.tapBack ? 1 : 0);
+  const lastTap = T.logo.filter((x) => t >= x).pop();
+  const bump = lastTap != null ? 1 - prog(t, lastTap, lastTap + 0.18) : 0;
+  $('#logo').style.transform = `scale(${1 - 0.06 * bump})`;
+
+  // file picker + dialogs
+  $('#pickrow').classList.toggle('hover', t > T.tapFileRow - 0.1 && t < T.tapFileRow + 0.2);
+  const addOn = t >= T.tapFileRow + 0.35 && t < T.tapAdd + 0.1;
+  const addedOn = t >= T.tapAdd + 0.35 && t < T.tapOk + 0.1;
+  fade('#dim', addOn || addedOn ? 1 : 0);
+  fade('#d-add', addOn ? eprog(t, T.tapFileRow + 0.35, T.tapFileRow + 0.55) : 0);
+  fade('#d-added', addedOn ? eprog(t, T.tapAdd + 0.35, T.tapAdd + 0.55) : 0);
+  $('#addbtn').classList.toggle('hover', t > T.tapAdd - 0.1);
+  $('#okbtn').classList.toggle('hover', t > T.tapOk - 0.1);
+
+  // stips: pulse around the theme button
+  const pk = t >= T.enterS + 0.6 ? ((t - T.enterS - 0.6) % 1.4) / 1.4 : -1;
+  $('#pulse').style.display = pk >= 0 ? '' : 'none';
+  if (pk >= 0) { $('#pulse').style.transform = `scale(${0.8 + pk * 0.7})`; $('#pulse').style.opacity = 1 - pk; }
+
+  renderFinger(t);
+}
+window.DURATION = 30.4;
+render(0);
+</script>
+</body>
+</html>

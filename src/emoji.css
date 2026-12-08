@@ -1,0 +1,4 @@
+/* Stips+ — emoji in a question title over a photo: a light shadow instead of the title's heavy black glow. */
+.item-image .title .stx-emo {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}

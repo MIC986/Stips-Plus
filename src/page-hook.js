@@ -12,10 +12,13 @@
  *   messages.from_user  -> mention messages are hidden inside a chat
  *   messages.count      -> unread mentions count as notifications, not messages
  *
- * 2. Replies to your answers. Stips already tells you when a question you
- *    answered gets a new answer. When such a notification arrives we read
- *    that question's answers, and every answer whose "^" points at one of
- *    yours becomes its own notification: "X replied to your answer".
+ * 2. Replies to your answers. We keep a list of the questions you answered
+ *    (seen when you post an answer or open a question). When Stips' count of
+ *    notifications goes up (answering turns on "קבלת עדכונים", so every new
+ *    answer there rings), we read those questions' answers before the bell
+ *    updates, and every answer whose "^" points at one of yours becomes its
+ *    own notification: "X replied to your answer". Opening the notification
+ *    list also checks the questions it links to.
  *
  * 3. Emoji. Stips drops 4-byte characters (most emoji). Everything the site
  *    sends goes out with those emoji as short codes (see emoji.js), and every
@@ -33,6 +36,7 @@
   const M = root.StipsMarkers;
   const E = root.StipsEmoji || null;
   const NET = root.StipsNet || { fetch: (u, o) => fetch(u, o) };
+  const PF = root.StipsProfileFormat || null;
 
   /** Read an API answer, with emoji codes turned back into emoji. */
   function readJson(r) {
@@ -42,29 +46,46 @@
   root.__stipsPlusHook = true;
 
   const INBOX_KEY = 'stipsPlusMentionInbox';
+  const SENT_KEY = 'stipsPlusMentionSent'; // written by mentions.js when it sends one
   const KEEP_DAYS = 60;
   const MAX_ITEMS = 200;
-  const WATCH = new Set(['notifications.list', 'messages.list', 'messages.from_user', 'messages.count', 'user.get_app_user']);
+  const WATCH = new Set([
+    'notifications.list', 'messages.list', 'messages.from_user', 'messages.count', 'user.get_app_user',
+    'objectlist', 'omniobj', 'profile.page_data',
+  ]);
+  const MINE_DAYS = 21; // questions you answered are watched this long
+  const MINE_SCAN = 5; // at most this many are checked when the bell rings
 
   // ---------------------------------------------------------------- inbox ---
   //
   // { me: {id, name}, items: { msgId: mention }, regular: { userId: 1 },
   //   hidden: { userId: unreadCount }, lastRawCount, lastRawNtf,
-  //   replies: { answerId: reply }, scanned: { askId: {at, ntf} }, since }
+  //   replies: { answerId: reply }, scanned: { askId: {at, ntf} }, since,
+  //   mine: { askId: lastTime }, myAns: { answerId: 1 },
+  //   pend: { userId: { msgId: 1 } } = unread mention messages per chat }
+
+  function read(key) {
+    try {
+      const v = JSON.parse(localStorage.getItem(key));
+      return v && typeof v === 'object' ? v : null;
+    } catch (e) {
+      return null;
+    }
+  }
 
   function load() {
-    let b = null;
-    try {
-      b = JSON.parse(localStorage.getItem(INBOX_KEY));
-    } catch (e) {
-      b = null;
-    }
-    b = b && typeof b === 'object' ? b : {};
+    return normalize(read(INBOX_KEY) || {});
+  }
+
+  function normalize(b) {
     b.items = b.items || {};
     b.regular = b.regular || {};
     b.hidden = b.hidden || {};
+    b.pend = b.pend || {};
     b.replies = b.replies || {};
     b.scanned = b.scanned || {};
+    b.mine = b.mine || {};
+    b.myAns = b.myAns || {};
     if (!b.since) b.since = Date.now(); // replies older than this aren't "new"
     return b;
   }
@@ -80,6 +101,12 @@
     for (const id of Object.keys(b.scanned)) {
       if (b.scanned[id].at < cutoff) delete b.scanned[id];
     }
+    const mineCut = Date.now() - MINE_DAYS * 864e5;
+    for (const id of Object.keys(b.mine)) {
+      if (b.mine[id] < mineCut) delete b.mine[id];
+    }
+    const ans = Object.keys(b.myAns);
+    if (ans.length > 300) ans.slice(0, ans.length - 300).forEach((id) => delete b.myAns[id]);
     try {
       localStorage.setItem(INBOX_KEY, JSON.stringify(b));
     } catch (e) {
@@ -93,10 +120,22 @@
   }
 
   /** Keep the signed-in user (from our own request or the site's). */
+  // Each Stips account in this browser has its own inbox: when another
+  // account signs in, the current one is put aside and the other's comes back.
   function rememberMe(j) {
     const m = F.appUserOf(j);
     if (!m) return false;
-    const box = load();
+    let box = load();
+    if (box.me && box.me.id && Number(box.me.id) !== m.id) {
+      const theirs = read(INBOX_KEY + ':' + m.id);
+      try {
+        localStorage.setItem(INBOX_KEY + ':' + box.me.id, JSON.stringify(box));
+        localStorage.removeItem(INBOX_KEY + ':' + m.id);
+      } catch (e) {
+        // ignore
+      }
+      box = normalize(theirs || {});
+    }
     box.me = { id: m.id, name: m.name, at: Date.now() };
     save(box);
     return false; // the site's answer itself is not changed
@@ -123,13 +162,37 @@
     return { id: Number(p.userid || 0), name: p.nickname || '', photostamp: p.photostamp || '' };
   }
 
+  /** Did this browser send this mention message? */
+  function sentByMe(m, parsed, peer, myId) {
+    let sent = null;
+    try {
+      sent = JSON.parse(localStorage.getItem(SENT_KEY));
+    } catch (e) {
+      sent = null;
+    }
+    if (!Array.isArray(sent)) return false;
+    const id = Number(m.id || 0);
+    return sent.some(
+      (s) =>
+        !(myId && s.from && s.from !== myId) && // sent by another account here
+        ((id && s.id === id) ||
+          (s.ask === parsed.askId && (s.ans || 0) === (parsed.ansId || 0) && (!peer.id || s.to === peer.id)))
+    );
+  }
+
   /** Is this message a mention notification, and is it to me? */
   function classify(m, b) {
     const parsed = F.parseMessage(m.msg);
     if (!parsed) return null;
     const peer = peerOf(m);
+    if (sentByMe(m, parsed, peer, b.me ? Number(b.me.id) || 0 : 0)) return { parsed, peer, incoming: false };
+    const myId = b.me ? Number(b.me.id) || 0 : 0;
+    const from = Number(m.fromuserid || 0);
+    const to = Number(m.touserid || 0);
     let incoming;
-    if (b.me && b.me.name) incoming = parsed.toName === b.me.name;
+    // Who sent it is known by id: the safest way.
+    if (myId && (from || to)) incoming = to ? to === myId : from !== myId;
+    else if (b.me && b.me.name) incoming = parsed.toName === b.me.name;
     else incoming = !(peer.name && parsed.toName === peer.name); // addressed to the other side = I sent it
     return { parsed, peer, incoming };
   }
@@ -140,6 +203,7 @@
     const old = b.items[id];
     b.items[id] = {
       id,
+      to: (b.me && Number(b.me.id)) || 0,
       fromId: c.peer.id,
       fromName: c.peer.name,
       askId: c.parsed.askId,
@@ -152,6 +216,9 @@
 
   // ------------------------------------------------------------ handlers ---
 
+  // Each chat's unread count, minus its unread mention messages: the list
+  // only shows a chat's last message, so every mention we see arrive while
+  // the chat is unread is kept in b.pend until the chat is read.
   function onMessagesList(j) {
     const list = j.data && j.data.messages;
     if (!Array.isArray(list)) return false;
@@ -160,28 +227,39 @@
     for (const m of list) {
       const c = classify(m, b);
       const peer = peerOf(m);
+      const unread = Number(m.newCount || (m.new ? 1 : 0)) || 0;
+      const key = peer.id ? String(peer.id) : '';
+      if (key && !unread) delete b.pend[key];
+      if (c) remember(b, m, c);
+      if (key && c && c.incoming && unread && m.id) {
+        b.pend[key] = b.pend[key] || {};
+        b.pend[key][String(m.id)] = 1;
+      }
+      const pend = key && b.pend[key] ? Object.keys(b.pend[key]).length : 0;
       if (!c) {
-        if (peer.id) {
-          b.regular[peer.id] = 1;
-          delete b.hidden[peer.id];
+        // A real message is the last one; earlier unread may still be mentions.
+        if (key) b.regular[key] = 1;
+        const mentions = Math.min(pend, Math.max(0, unread - 1));
+        if (key) {
+          if (mentions) b.hidden[key] = mentions;
+          else delete b.hidden[key];
         }
+        if (mentions && 'newCount' in m) m.newCount = unread - mentions;
         out.push(m);
         continue;
       }
-      remember(b, m, c);
-      const unread = Number(m.newCount || (m.new ? 1 : 0)) || 0;
-      if (!b.regular[peer.id] && unread <= 1) {
+      // A chat that never had a real message holds only mentions.
+      const mentions = b.regular[key] ? Math.min(pend, unread) : unread;
+      if (key) b.hidden[key] = mentions;
+      const real = unread - mentions;
+      if (!b.regular[key] && !real) {
         // A conversation of mentions only: it lives in notifications.
-        if (peer.id) b.hidden[peer.id] = unread;
         continue;
       }
       // A real chat whose last message is a mention: keep the chat, show a
-      // short line instead of the automatic message.
-      if (peer.id) b.hidden[peer.id] = unread <= 1 ? unread : 0;
-      if (unread <= 1) {
-        m.new = false;
-        if ('newCount' in m) m.newCount = 0;
-      }
+      // short line instead of the automatic message, and count only the rest.
+      if (!real) m.new = false;
+      if ('newCount' in m) m.newCount = real;
       m.msg = c.incoming ? '🔔 תייג/ה אותך בתשובה' : '🔔 תייגת בתשובה';
       out.push(m);
     }
@@ -201,7 +279,10 @@
     });
     const peers = list.map(peerOf).filter((p) => p.id && (!b.me || p.id !== b.me.id));
     // Opening a chat marks it read on Stips, so nothing of it is unread any more.
-    peers.forEach((p) => delete b.hidden[p.id]);
+    peers.forEach((p) => {
+      delete b.hidden[p.id];
+      delete b.pend[p.id];
+    });
     if (out.length && peers.length) b.regular[peers[0].id] = 1;
     j.data.messages = out;
     save(b);
@@ -252,13 +333,22 @@
     };
   }
 
+  /** A notification of ours that is really for the signed-in user. */
+  function forMe(x, b) {
+    const myId = b.me ? Number(b.me.id) || 0 : 0;
+    if (!x || !x.askId) return false;
+    if (myId && Number(x.fromId) === myId) return false; // I sent it myself
+    if (myId && x.to && Number(x.to) !== myId) return false; // another account's
+    return true;
+  }
+
   function onNotifications(j, params) {
     if (!Array.isArray(j.data)) return false;
     const page = Number((params && params.page) || 1);
     if (page !== 1) return false;
     const b = load();
-    const mentions = Object.values(b.items).filter((x) => x.askId);
-    const replies = Object.values(b.replies).filter((x) => x.askId);
+    const mentions = Object.values(b.items).filter((x) => forMe(x, b));
+    const replies = Object.values(b.replies).filter((x) => forMe(x, b));
     if (!mentions.length && !replies.length) return false;
     const merged = j.data
       .filter((x) => !/^stx-/.test(String(x && x.id)))
@@ -274,8 +364,8 @@
 
   function unseenMentions(b) {
     return (
-      Object.values(b.items).filter((x) => !x.viewed).length +
-      Object.values(b.replies).filter((x) => !x.viewed).length
+      Object.values(b.items).filter((x) => !x.viewed && forMe(x, b)).length +
+      Object.values(b.replies).filter((x) => !x.viewed && forMe(x, b)).length
     );
   }
 
@@ -285,17 +375,56 @@
    * Replies to my answers in one question. answers: [{id, text, time, userid,
    * name}] oldest first, as the site lists them. Pure, for the tests too.
    */
-  function findReplies(answers, myId) {
+  function findReplies(answers, myId, myAns) {
     const out = [];
-    if (!myId) return out;
+    const own = myAns || {};
+    const isMine = (a) => (myId && a.userid === myId) || !!own[String(a.id)];
     answers.forEach((a, i) => {
       const t = M.parentIndex(i, M.parseMarker(a.text));
       if (t < 0) return;
       const parent = answers[t];
-      if (parent.userid !== myId || a.userid === myId) return;
+      if (!isMine(parent) || isMine(a)) return;
       out.push({ reply: a, parent });
     });
     return out;
+  }
+
+  /** Did I answer in this list? (answers as from fetchAnswers) */
+  function answeredIn(answers, b) {
+    const myId = b.me && b.me.id;
+    return answers.some((a) => (myId && a.userid === myId) || b.myAns[String(a.id)]);
+  }
+
+  /** The site loaded a question's answers: remember it if I answered there. */
+  function onAnswerList(j, params) {
+    if (!params || params.method !== 'ans.for_item' || !params.askid || !Array.isArray(j.data)) return false;
+    const b = load();
+    if (!b.me || !b.me.id) return false;
+    const mine = j.data.some((x) => {
+      const p = (x && x.extra && x.extra.item_profile) || {};
+      return x && x.data && (Number(p.userid || 0) === b.me.id || b.myAns[String(x.data.id)]);
+    });
+    if (mine) {
+      b.mine[String(params.askid)] = Date.now();
+      save(b);
+    }
+    return false;
+  }
+
+  /** I posted an answer: watch its question (and keep the answer id). */
+  function onOmni(j, info) {
+    const o = info && info.omni;
+    if (!o || o.objType !== 'ans' || info.rest !== 'PUT' || !o.data) return false;
+    const askId = Number(o.data.askid || o.data.askId || 0);
+    if (!askId) return false;
+    const b = load();
+    b.mine[String(askId)] = Date.now();
+    const d = j && j.data;
+    const obj = d && (d.omniOmniObj || d);
+    const id = Number((obj && obj.data && obj.data.id) || (obj && obj.id) || o.data.id || 0);
+    if (id) b.myAns[String(id)] = 1;
+    save(b);
+    return false;
   }
 
   /** Add newly found replies to the inbox. Returns how many were new. */
@@ -306,6 +435,7 @@
       if (b.replies[id]) continue;
       b.replies[id] = {
         id: a.id,
+        to: (b.me && Number(b.me.id)) || 0,
         askId: Number(askId),
         parentId: parent.id,
         fromId: a.userid || 0,
@@ -375,31 +505,49 @@
       .filter((x) => !b.scanned[x.id] || b.scanned[x.id].ntf < x.t);
   }
 
-  // Only ever with the list the site itself just loaded: never load the
-  // notification list ourselves, because Stips then counts them as seen.
-  let scanning = null;
-  function refreshReplies(list) {
-    if (!Array.isArray(list)) return Promise.resolve();
-    if (scanning) return scanning;
-    scanning = (async () => {
+  // Questions I answered, newest first, not checked in the last minute.
+  function mineToScan(b, now) {
+    const t = now || Date.now();
+    return Object.keys(b.mine)
+      .sort((x, y) => b.mine[y] - b.mine[x])
+      .filter((id) => !b.scanned[id] || t - b.scanned[id].at > 60e3)
+      .slice(0, MINE_SCAN)
+      .map((id) => ({ id, t: (b.scanned[id] && b.scanned[id].ntf) || 0 }));
+  }
+
+  // One scan at a time; a new one waits for the one before it.
+  let scanning = Promise.resolve();
+  function scanAsks(pick) {
+    const run = scanning.then(async () => {
+      if (NET.pausedFor && NET.pausedFor()) return;
       await ensureMe();
       if (!load().me) return;
-      for (const ask of asksToScan(list, load())) {
+      for (const ask of pick(load())) {
         const answers = await fetchAnswers(ask.id);
         const b = load();
-        const found = findReplies(answers, b.me && b.me.id).filter((r) => !b.replies[String(r.reply.id)]);
+        const found = findReplies(answers, b.me && b.me.id, b.myAns).filter((r) => !b.replies[String(r.reply.id)]);
         const title = found.length ? await fetchTitle(ask.id) : '';
         const box = load();
         rememberReplies(box, ask.id, title, found);
-        box.scanned[ask.id] = { at: Date.now(), ntf: ask.t };
+        if (answeredIn(answers, box)) box.mine[String(ask.id)] = Math.max(box.mine[String(ask.id)] || 0, Date.now() - 864e5);
+        box.scanned[ask.id] = { at: Date.now(), ntf: Math.max(ask.t || 0, (box.scanned[ask.id] && box.scanned[ask.id].ntf) || 0) };
         save(box);
       }
-    })()
-      .catch(() => {})
-      .finally(() => {
-        scanning = null;
-      });
+    });
+    scanning = run.catch(() => {});
     return scanning;
+  }
+
+  // Only ever with the list the site itself just loaded: never load the
+  // notification list ourselves, because Stips then counts them as seen.
+  function refreshReplies(list) {
+    if (!Array.isArray(list)) return Promise.resolve();
+    return scanAsks((b) => asksToScan(list, b));
+  }
+
+  /** The bell is about to ring: look for replies in questions I answered. */
+  function refreshMine() {
+    return scanAsks((b) => mineToScan(b));
   }
 
   function onCount(j) {
@@ -439,9 +587,17 @@
     }
   }
 
+  // One small request per new message, right after the site's own count came
+  // through, so it runs even during the extension's rate-limit pause (else a
+  // mention would ring as a message). A 429 here still starts the pause.
   function refreshInbox() {
     const p = encodeURIComponent(JSON.stringify({ page: 1 }));
-    return NET.fetch('/api?name=messages.list&api_params=' + p, { credentials: 'include' })
+    return fetch('/api?name=messages.list&api_params=' + p, { credentials: 'include' })
+      .then((res) => {
+        if ((res.status === 429 || res.status === 503) && NET.pause) NET.pause();
+        if (!res.ok) throw new Error('messages.list ' + res.status);
+        return res;
+      })
       .then(readJson)
       .then((j) => {
         if (j && j.status === 'ok') onMessagesList(j);
@@ -449,24 +605,339 @@
       .catch(() => {});
   }
 
+  // ------------------------------------------------------ profile looks ---
+  //
+  // A profile's look (header, picture frame, name color, Stips+ badge) rides
+  // invisibly at the start of its description (profile-format.js). When the
+  // site loads a profile we take it out before the site shows the text, and
+  // hand it to profile.js (event + session cache, which the content scripts
+  // share with the page).
+  //
+  // Every Stips+ user carries at least an empty block, which is what shows the
+  // Stips+ badge to others. Your own look is also kept in this browser: if it
+  // goes missing from your description (say you edited it somewhere without
+  // Stips+), it is put back as soon as Stips+ sees your profile. When the site
+  // saves your description (its own edit box), the look is added back to what
+  // it sends.
+
+  const LOOKS_KEY = 'stipsPlusProfileLooks'; // sessionStorage: { userid: style|null }
+  const MINE_KEY = 'stipsPlusMyProfile'; // localStorage, per account: { block, clean, style, at }
+  const RESTORE_GAP = 60e3;
+
+  function myId() {
+    const b = load();
+    return b.me && b.me.id ? Number(b.me.id) : 0;
+  }
+
+  function readMine(id) {
+    return id ? read(MINE_KEY + ':' + id) : null;
+  }
+
+  function writeMine(id, st) {
+    try {
+      localStorage.setItem(MINE_KEY + ':' + id, JSON.stringify({ ...st, at: Date.now() }));
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  function tell(type, detail) {
+    try {
+      root.dispatchEvent(new CustomEvent(type, { detail: JSON.stringify(detail) }));
+    } catch (e) {
+      // no page (tests)
+    }
+  }
+
+  function publishLook(userid, style) {
+    try {
+      const all = JSON.parse(sessionStorage.getItem(LOOKS_KEY) || '{}') || {};
+      all[userid] = style || null;
+      const ids = Object.keys(all);
+      if (ids.length > 200) delete all[ids[0]];
+      sessionStorage.setItem(LOOKS_KEY, JSON.stringify(all));
+    } catch (e) {
+      // ignore
+    }
+    tell('stx:profile-look', { userid, style: style || null });
+  }
+
+  /**
+   * What to do with my own description as the server has it:
+   * 'adopt' it, 'restore' my saved look, or 'mark' it as a Stips+ user.
+   */
+  function mineDecision(p, st) {
+    if (p.status === 'ok' || p.status === 'unsupported') return 'adopt';
+    return st && st.block ? 'restore' : 'mark';
+  }
+
+  function adoptMine(me, p) {
+    writeMine(me, { block: p.block, clean: p.clean, style: p.style });
+  }
+
+  /** profile.page_data: take the look out of the description. */
+  function onProfile(j, params) {
+    if (!PF) return false;
+    const uid = Number(params && params.userid);
+    const page = j.data && j.data.user_profile_page;
+    const d = page && page.data;
+    const text = d && typeof d.text_status === 'string' ? d.text_status : '';
+    const p = PF.parse(text);
+    const me = myId();
+    let style = p.style;
+    if (uid && me && uid === me) {
+      const st = readMine(me);
+      const what = mineDecision(p, st);
+      if (what === 'adopt') adoptMine(me, p);
+      else {
+        style = what === 'restore' ? st.style || PF.normalize(null) : PF.normalize(null);
+        fixMine(me);
+      }
+    }
+    if (uid) publishLook(uid, style);
+    if (p.status === 'none') return false;
+    if (d) d.text_status = p.clean;
+    return true;
+  }
+
+  /**
+   * The site saves my description (omniobj, user_profile_page): put my look
+   * (or at least the Stips+ mark) back at its start. Works on a query string
+   * or a form body; anything else is returned as it was.
+   */
+  function withMyBlock(qs) {
+    if (!PF || typeof qs !== 'string' || qs.indexOf('omniobj') === -1) return qs;
+    const parts = qs.split('&');
+    const dec = (s) => decodeURIComponent(s.replace(/\+/g, ' '));
+    let isOmni = false;
+    let at = -1;
+    for (let i = 0; i < parts.length; i++) {
+      const eq = parts[i].indexOf('=');
+      const key = dec(eq === -1 ? parts[i] : parts[i].slice(0, eq));
+      if (key === 'name' && eq !== -1 && dec(parts[i].slice(eq + 1)) === 'omniobj') isOmni = true;
+      if (key === 'omniobj' && eq !== -1) at = i;
+    }
+    if (!isOmni || at < 0) return qs;
+    const om = JSON.parse(dec(parts[at].slice(parts[at].indexOf('=') + 1)).replace(/~MODU_PLUS_SIGN~/g, '+'));
+    const d = om && om.objType === 'user_profile_page' && om.data;
+    if (!d || typeof d.text_status !== 'string') return qs;
+    const me = myId();
+    if (!me || Number(d.userid) !== me) return qs;
+    const p = PF.parse(d.text_status);
+    if (p.status === 'ok' || p.status === 'unsupported') return qs;
+    const st = readMine(me) || {};
+    const block = st.block || PF.encode({});
+    d.text_status = block + p.clean;
+    writeMine(me, { block, style: st.style || PF.normalize(null), clean: p.clean });
+    parts[at] = 'omniobj=' + encodeURIComponent(JSON.stringify(om).replace(/\+/g, '~MODU_PLUS_SIGN~'));
+    return parts.join('&');
+  }
+
+  // Our own reads and writes go around the site (raw text, emoji codes kept
+  // exactly as stored).
+  async function readMyRaw(me) {
+    const url = '/api?name=profile.page_data&api_params=' + encodeURIComponent(JSON.stringify({ userid: me }));
+    const r = await NET.fetch(url, { credentials: 'include' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const j = await r.json();
+    if (!j || j.status !== 'ok') throw new Error('api');
+    const d = j.data && j.data.user_profile_page && j.data.user_profile_page.data;
+    return d && typeof d.text_status === 'string' ? d.text_status : '';
+  }
+
+  async function writeMyRaw(me, text) {
+    const fix = (s) => s.replace(/\+/g, '~MODU_PLUS_SIGN~');
+    const body = new URLSearchParams();
+    body.append('name', 'omniobj');
+    body.append('rest_action', 'POST');
+    body.append('api_params', fix(JSON.stringify({ createIfNotExist: true })));
+    body.append('omniobj', fix(JSON.stringify({ data: { userid: me, text_status: text }, objType: 'user_profile_page' })));
+    body.append('origin', 'devenv');
+    const r = await NET.fetch('/api', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: body.toString(),
+    });
+    const j = await r.json().catch(() => null);
+    if (!j || j.status !== 'ok') throw new Error('save');
+  }
+
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  let profileQueue = Promise.resolve();
+  function queued(job) {
+    const run = profileQueue.then(job, job);
+    profileQueue = run.catch(() => {});
+    return run;
+  }
+
+  /** Save my look. Keeps the visible text exactly as it is. */
+  function setMyLook(style) {
+    return queued(async () => {
+      await ensureMe();
+      const me = myId();
+      if (!me) throw new Error('signin');
+      const s = PF.normalize(style);
+      const block = PF.encode(s);
+      const before = await readMyRaw(me);
+      const p = PF.parse(before);
+      const next = block + p.clean;
+      if (next.length > PF.MAX_TEXT) throw new Error('too_long');
+      if (next !== before) {
+        await writeMyRaw(me, next);
+        await pause(600);
+        const after = await readMyRaw(me);
+        if (after !== next) {
+          try {
+            await writeMyRaw(me, before);
+          } catch (e) {
+            // nothing more we can do
+          }
+          throw new Error('verify');
+        }
+      }
+      writeMine(me, { block, clean: p.clean, style: s });
+      publishLook(me, s);
+      return s;
+    });
+  }
+
+  /** My block is missing or damaged: put back my look, or the Stips+ mark. */
+  let lastFix = 0;
+  function fixMine(me) {
+    if (Date.now() - lastFix < RESTORE_GAP || (NET.pausedFor && NET.pausedFor())) return;
+    lastFix = Date.now();
+    queued(async () => {
+      const st = readMine(me);
+      const p = PF.parse(await readMyRaw(me));
+      const what = mineDecision(p, st);
+      if (what === 'adopt') {
+        adoptMine(me, p);
+        publishLook(me, p.style);
+        return;
+      }
+      const style = what === 'restore' ? PF.normalize(st.style) : PF.normalize(null);
+      const block = what === 'restore' ? st.block : PF.encode(style);
+      const next = block + p.clean;
+      if (next.length > PF.MAX_TEXT) return;
+      await writeMyRaw(me, next);
+      writeMine(me, { block, clean: p.clean, style });
+      publishLook(me, style);
+      if (!PF.isPlain(style)) tell('stx:profile-restored', { style });
+    }).catch(() => {});
+  }
+
+  /** Once per browser session: does my description still carry my look? */
+  function checkMineSoon() {
+    if (!PF) return;
+    try {
+      if (sessionStorage.getItem(MINE_KEY + ':checked')) return;
+      sessionStorage.setItem(MINE_KEY + ':checked', '1');
+    } catch (e) {
+      return;
+    }
+    setTimeout(() => {
+      ensureMe().then(() => {
+        const me = myId();
+        if (!me) return;
+        queued(async () => {
+          const p = PF.parse(await readMyRaw(me));
+          if (mineDecision(p, readMine(me)) === 'adopt') adoptMine(me, p);
+          else fixMine(me);
+        }).catch(() => {});
+      });
+    }, 8000);
+  }
+
   // In node (tests) there is no page to hook: hand out the handlers.
   if (typeof XMLHttpRequest === 'undefined') {
     if (typeof module !== 'undefined' && module.exports) {
       module.exports = {
         onMessagesList, onConversation, onNotifications, onCount, load, save, INBOX_KEY, rememberMe,
-        findReplies, rememberReplies, asksToScan, replyNotification,
+        findReplies, rememberReplies, asksToScan, replyNotification, onAnswerList, onOmni, mineToScan,
+        onProfile, withMyBlock, mineDecision, MINE_KEY,
       };
     }
     return;
   }
+
+  // -------------------------------------------- open pages like the site ---
+  //
+  // Profiles, questions etc. open as layers over the page through the site's
+  // own links service; changing the address ourselves leaves a gray screen.
+  // The service isn't reachable from outside, so we catch it while it is
+  // built: its constructor sets "allRoutesForScan", a name nothing else uses.
+  // The isolated scripts ask for a page with a "stx:navigate" event.
+
+  let links = null;
+  const TRAP = 'allRoutesForScan';
+  try {
+    Object.defineProperty(Object.prototype, TRAP, {
+      configurable: true,
+      set(v) {
+        Object.defineProperty(this, TRAP, { value: v, writable: true, configurable: true, enumerable: true });
+        if (!links && this && typeof this.navigateToUrl === 'function') {
+          links = this;
+          delete Object.prototype[TRAP];
+          document.documentElement.setAttribute('data-stx-nav', '1');
+        }
+      },
+    });
+    // Never leave the trap behind if the site changes.
+    setTimeout(() => {
+      if (!links) delete Object.prototype[TRAP];
+    }, 30e3);
+  } catch (e) {
+    links = null;
+  }
+
+  window.addEventListener('stx:navigate', (e) => {
+    const path = String((e && e.detail) || '');
+    if (!/^\/[^/]/.test(path)) return;
+    try {
+      const zone = links.router && links.router.ngZone;
+      const go = () => links.navigateToUrl(path);
+      if (zone && typeof zone.run === 'function') zone.run(go);
+      else go();
+    } catch (err) {
+      location.assign(path);
+    }
+  });
+
+  // profile.js asks to save a look: { req, style } -> stx:profile-saved { req, ok, style, error }
+  window.addEventListener('stx:profile-save', (e) => {
+    let ask = null;
+    try {
+      ask = JSON.parse(String(e.detail));
+    } catch (err) {
+      ask = null;
+    }
+    if (!ask || !PF) return;
+    setMyLook(ask.style).then(
+      (style) => tell('stx:profile-saved', { req: ask.req, ok: true, style }),
+      (err) => tell('stx:profile-saved', { req: ask.req, ok: false, error: String((err && err.message) || err) })
+    );
+  });
+  checkMineSoon();
 
   // ------------------------------------------------------- XHR plumbing ---
 
   function requestInfo(url, body) {
     let name = '';
     let params = null;
+    let rest = '';
+    let omni = null;
     const read = (sp) => {
       name = name || sp.get('name') || '';
+      rest = rest || sp.get('rest_action') || '';
+      const om = sp.get('omniobj');
+      if (om && !omni) {
+        try {
+          omni = JSON.parse(om.replace(/~MODU_PLUS_SIGN~/g, '+'));
+        } catch (e) {
+          omni = null;
+        }
+      }
       const ap = sp.get('api_params');
       if (ap && !params) {
         try {
@@ -484,7 +955,7 @@
     } catch (e) {
       return null;
     }
-    return name ? { name, params } : null;
+    return name ? { name, params, rest, omni } : null;
   }
 
   function transform(info, raw) {
@@ -496,6 +967,9 @@
     else if (info.name === 'notifications.list') changed = onNotifications(j, info.params);
     else if (info.name === 'messages.count') changed = onCount(j);
     else if (info.name === 'user.get_app_user') changed = rememberMe(j);
+    else if (info.name === 'objectlist') changed = onAnswerList(j, info.params);
+    else if (info.name === 'omniobj') changed = onOmni(j, info);
+    else if (info.name === 'profile.page_data') changed = onProfile(j, info.params);
     return changed ? JSON.stringify(j) : raw;
   }
 
@@ -525,12 +999,19 @@
     this.__stx = null;
     this.__stxOut = undefined;
     this.__stxApi = isApi(this.__stxUrl);
-    if (this.__stxApi && E) {
-      // Emoji in the query (short requests are sent as GET).
+    if (this.__stxApi) {
+      // Emoji in the query (short requests are sent as GET), and my profile
+      // look when the site saves my description that way.
       try {
         const q = this.__stxUrl.indexOf('?');
         if (q !== -1) {
-          const enc = E.encodeForm(this.__stxUrl.slice(q + 1));
+          let enc = this.__stxUrl.slice(q + 1);
+          if (E) enc = E.encodeForm(enc);
+          try {
+            enc = withMyBlock(enc);
+          } catch (err) {
+            // as it was
+          }
           if (enc !== this.__stxUrl.slice(q + 1)) {
             this.__stxUrl = this.__stxUrl.slice(0, q + 1) + enc;
             const args = Array.prototype.slice.call(arguments);
@@ -546,10 +1027,15 @@
   };
 
   XP.send = function (body) {
-    if (this.__stxApi && E && typeof body === 'string') {
-      // Emoji in the body (long requests are sent as POST).
+    if (this.__stxApi && typeof body === 'string') {
+      // Emoji in the body (long requests are sent as POST), and my profile look.
       try {
-        const enc = E.encodeForm(body);
+        let enc = E ? E.encodeForm(body) : body;
+        try {
+          enc = withMyBlock(enc);
+        } catch (err) {
+          // as it was
+        }
         if (enc !== body) {
           body = enc;
           arguments[0] = enc;
@@ -620,13 +1106,17 @@
       const n = rawCounts(raw);
       const b = load();
       const msgGrew = n.msg != null && n.msg > (b.lastRawCount || 0);
+      const ntfGrew = n.ntf != null && n.ntf > (b.lastRawNtf || 0);
       if (n.msg != null) b.lastRawCount = n.msg;
       if (n.ntf != null) b.lastRawNtf = n.ntf;
       save(b);
-      // Is the new message a mention? (Notifications are not looked at here:
-      // loading the notification list makes Stips count them as seen, so
-      // replies to your answers are checked when you open the list yourself.)
-      return msgGrew ? refreshInbox() : null;
+      // A new message: is it a mention? A new notification: maybe someone
+      // answered in a question I answered, so check those for replies to me
+      // (the notification list itself isn't loaded: Stips would mark it seen).
+      const work = [];
+      if (msgGrew) work.push(refreshInbox());
+      if (ntfGrew && Object.keys(b.mine).length) work.push(refreshMine());
+      return work.length ? Promise.all(work) : null;
     }
     if (info.name === 'notifications.list' && Number((info.params && info.params.page) || 1) === 1) {
       let list = null;

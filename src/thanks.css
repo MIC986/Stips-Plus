@@ -6,7 +6,7 @@
   align-items: center;
   gap: 10px;
   min-height: 50px;
-  margin: 0 0 10px;
+  margin: 14px 0 10px;
   padding: 7px 14px 7px 8px;
   background: var(--st-surface, #fff);
   box-shadow: var(--st-shadow, 0 1px 1px 0 rgba(0, 0, 0, 0.23));
@@ -35,7 +35,7 @@
   border: 0;
   border-radius: 17px;
   background: transparent;
-  font: bold 13.5px/1 Arial, sans-serif;
+  font: 14px/1 Arial, sans-serif;
   color: var(--st-error, #d93a3a);
   cursor: pointer;
   white-space: nowrap;
