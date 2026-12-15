@@ -239,8 +239,8 @@ html, body { margin: 0; }
 const STEPS = [
   [0, 'מורידים את האפליקציה', 'בגרסה האחרונה ב-GitHub לוחצים על הקובץ שנגמר ב-<span class="en">.apk</span>, ומאשרים <span class="en">Download anyway</span>. ואז <span class="en">Open</span>.'],
   [4.8, 'מכבים את Auto Blocker<span class="only">רק בסמסונג</span>', 'הגדרות ← אבטחה ופרטיות ← <span class="en">Auto Blocker</span> ← כיבוי.<span class="why"><b>למה?</b> בטלפוני Galaxy שבהם הוא דלוק, הוא חוסם כל אפליקציה שלא באה מ-Google Play או מ-Galaxy Store, גם כשהיא בטוחה. סטיפס++ לא בחנות, אז צריך לכבות אותו לרגע. אפשר להדליק אותו שוב אחרי ההתקנה. לא סמסונג, או שההודעה הזו לא קפצה? מדלגים על השלב.</span>'],
-  [12.4, 'מאשרים התקנה מ-Chrome', 'אנדרואיד שואל פעם אחת: <span class="en">Settings</span> ← מדליקים <span class="en">Allow from this source</span> ← חוזרים.'],
-  [17.0, 'מתקינים', 'לוחצים <span class="en">Install</span>. אם Play Protect שואל, בוחרים <span class="en">More details</span> ← <span class="en">Install anyway</span>.'],
+  [12.4, 'מאשרים התקנה מ-Chrome', 'אנדרואיד שואל פעם אחת: לוחצים <span class="en">Settings</span>, מדליקים את <span class="en">Allow from this source</span> וחוזרים.'],
+  [17.0, 'מתקינים', 'לוחצים <span class="en">Install</span>. אם Play Protect שואל, לוחצים <span class="en">More details</span> ואז <span class="en">Install anyway</span>.'],
   [21.4, 'זהו! פותחים את סטיפס++', 'אפליקציה משלה, עם התראות ועדכונים אוטומטיים מ-GitHub.'],
 ];
 $('#steps').innerHTML = STEPS.map((s, i) => `<div class="step" id="st${i}"><div class="n">${i + 1}</div><div class="tx"><b>${s[1]}</b><div class="hint">${s[2]}</div></div></div>`).join('');

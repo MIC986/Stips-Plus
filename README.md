@@ -51,7 +51,7 @@
 <a name="install-pc"></a>
 
 <details>
-<summary><b>💻 &nbsp;מחשב: Chrome, Edge ו-Firefox</b></summary>
+<summary><b>💻 &nbsp;מחשב</b> &nbsp;·&nbsp; Chrome, Edge, Firefox</summary>
 <br>
 
 <p align="center"><img src="docs/images/install.gif" alt="ההתקנה ב-Chrome" width="100%"></p>
@@ -59,8 +59,8 @@
 1. מורידים את `stips-plus-X.Y.Z-chrome.zip` (ל-Chrome, Edge, Brave ו-Opera) או את `stips-plus-X.Y.Z-firefox.zip`.
 2. מחלצים לתיקייה קבועה. התוסף נטען ממנה, אז לא מוחקים אותה.
 3. טוענים לדפדפן:
-   - **Chrome / Edge:** `chrome://extensions` ← מדליקים **Developer mode** ← **Load unpacked** ← בוחרים את התיקייה.
-   - **Firefox:** `about:debugging#/runtime/this-firefox` ← **Load Temporary Add-on** ← בוחרים את `manifest.json`.
+   - **ב-Chrome וב-Edge:** פותחים `chrome://extensions`, מדליקים את **Developer mode**, לוחצים **Load unpacked** ובוחרים את התיקייה.
+   - **ב-Firefox:** פותחים `about:debugging#/runtime/this-firefox`, לוחצים **Load Temporary Add-on** ובוחרים את `manifest.json`.
 
 כשיוצאת גרסה חדשה מופיע בסטיפס פס עם קישור אליה. מחלצים לאותה תיקייה ולוחצים 🔄 ליד התוסף.
 
@@ -71,15 +71,15 @@
 <a name="install-android"></a>
 
 <details>
-<summary><b>🤖 &nbsp;אנדרואיד: האפליקציה</b></summary>
+<summary><b>🤖 &nbsp;אנדרואיד</b> &nbsp;·&nbsp; האפליקציה</summary>
 <br>
 
 <p align="center"><img src="docs/images/install-app.gif" alt="התקנת האפליקציה באנדרואיד, כולל כיבוי Auto Blocker בסמסונג" width="100%"></p>
 
 1. מורידים בטלפון את `stips-plus-X.Y.Z.apk` ופותחים אותו.
 2. **רק בסמסונג, אם קפצה ההודעה "Blocked by Auto Blocker":** הגדרות ← אבטחה ופרטיות ← **Auto Blocker** ← כיבוי.
-3. אנדרואיד שואל פעם אחת אם לאפשר התקנה מ-Chrome: **Settings** ← **Allow from this source**.
-4. **Install**. אם Play Protect שואל: **More details** ← **Install anyway**.
+3. אנדרואיד שואל פעם אחת אם לאפשר התקנה מהדפדפן: לוחצים **Settings**, מדליקים את **Allow from this source** וחוזרים.
+4. לוחצים **Install**. אם Play Protect שואל, לוחצים **More details** ואז **Install anyway**.
 
 > **למה לכבות את Auto Blocker?** בטלפוני Galaxy שבהם הוא דלוק, הוא חוסם כל אפליקציה שלא באה מ-Google Play או מ-Galaxy Store, גם כשהיא בטוחה. סטיפס++ לא נמצא בחנות, אז צריך לכבות אותו לרגע. אפשר להדליק אותו שוב אחרי ההתקנה (ולכבות לרגע לפני עדכון). בטלפון שאינו סמסונג, או כשההודעה לא קופצת, מדלגים על השלב.
 
@@ -90,14 +90,14 @@
 <a name="install-ios"></a>
 
 <details>
-<summary><b>🍏 &nbsp;אייפון, אייפד ומק: ספארי</b></summary>
+<summary><b>🍏 &nbsp;אייפון, אייפד ומק</b> &nbsp;·&nbsp; ספארי</summary>
 <br>
 
 <p align="center"><img src="docs/images/install-iphone.gif" alt="ההתקנה באייפון דרך Userscripts" width="100%"></p>
 
 1. מתקינים מה-App Store את <a href="https://apps.apple.com/app/userscripts/id1463298887"><b>Userscripts</b></a> (חינם), פותחים פעם אחת ולוחצים **Set Userscripts Directory**.
 2. מדליקים אותה בספארי: הגדרות ← אפליקציות ← Safari ← הרחבות ← **Userscripts**, ומאשרים את `stips.co.il`.<br><sub>במק: ספארי ← הגדרות ← הרחבות ← מסמנים את Userscripts.</sub>
-3. פותחים בספארי את <a href="../../releases/latest/download/stips-plus.user.js"><code>stips-plus.user.js</code></a> ← סמל ההרחבות ← **Install**.
+3. פותחים בספארי את <a href="../../releases/latest/download/stips-plus.user.js"><code>stips-plus.user.js</code></a>, לוחצים על סמל ההרחבות ואז **Install**.
 4. נכנסים לסטיפס. זהו, ומעכשיו הוא מתעדכן לבד.
 
 <sub>אותו קובץ עובד גם ב-Tampermonkey וב-Violentmonkey, בכל דפדפן.</sub>
@@ -105,14 +105,14 @@
 </details>
 
 <details>
-<summary><b>🦊 &nbsp;דרך נוספת: Firefox Nightly לאנדרואיד</b></summary>
+<summary><b>🦊 &nbsp;דרך נוספת לאנדרואיד</b> &nbsp;·&nbsp; Firefox Nightly</summary>
 <br>
 
 <p align="center"><img src="docs/images/install-android.gif" alt="ההתקנה ב-Firefox Nightly לאנדרואיד" width="100%"></p>
 
 1. מורידים ב-Firefox Nightly את `stips-plus-X.Y.Z-firefox.zip`. לא מחלצים.
 2. ב-`about:config` משנים את `xpinstall.signatures.required` ל-`false`.
-3. ⋮ ← **Settings** ← **About Firefox Nightly** ← 5 לחיצות על הלוגו.
+3. בתפריט ⋮ פותחים את **Settings**, נכנסים ל-**About Firefox Nightly** ולוחצים 5 פעמים על הלוגו.
 4. חוזרים להגדרות ← **Install add-on from file** ← בוחרים את הקובץ ← **Add**.
 
 </details>
