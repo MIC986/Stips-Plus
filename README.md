@@ -7,11 +7,11 @@
 <h3 align="center">כל מה שתמיד היה חסר בסטיפס. בלי לשנות את מה שאתם אוהבים בו.</h3>
 
 <p align="center">
-  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/MIC986/Stips-Plus?style=flat-square&label=%D7%92%D7%A8%D7%A1%D7%94&color=09c286" alt="הגרסה האחרונה"></a>
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/MIC986/Stips-Plus?style=flat-square&label=version&color=09c286" alt="הגרסה האחרונה"></a>
   <img src="https://img.shields.io/badge/Chrome%20%C2%B7%20Edge%20%C2%B7%20Firefox-09c286?style=flat-square" alt="Chrome, Edge, Firefox">
   <img src="https://img.shields.io/badge/Android-09c286?style=flat-square" alt="Android">
   <img src="https://img.shields.io/badge/iPhone%20%C2%B7%20Mac-09c286?style=flat-square" alt="iPhone, Mac">
-  <img src="https://img.shields.io/badge/%D7%91%D7%9C%D7%99%20%D7%A9%D7%A8%D7%AA%20%C2%B7%20%D7%91%D7%9C%D7%99%20%D7%9E%D7%A2%D7%A7%D7%91-07a571?style=flat-square" alt="בלי שרת, בלי מעקב">
+  <img src="https://img.shields.io/badge/No%20server%20%C2%B7%20No%20tracking-07a571?style=flat-square" alt="בלי שרת, בלי מעקב">
 </p>
 
 <p align="center">
@@ -55,7 +55,7 @@ Chrome · Edge · Firefox<br><br>
 </tr>
 </table>
 
-כל הקבצים נמצאים ב**[גרסה האחרונה](../../releases/latest)**.
+כל הקבצים נמצאים ב<b><a href="../../releases/latest">גרסה האחרונה</a></b>.
 
 <a name="install-pc"></a>
 
