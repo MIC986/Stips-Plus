@@ -1,17 +1,17 @@
-/* Stips+ — background worker.
+/* Stips++ — background worker.
  *
  * Only one job: an imgbb or postimg *page* link (ibb.co/abc, postimg.cc/abc) is a web
  * page, not an image. The page names its picture in <meta property="og:image">, so we
  * read that here (a content script can't read other sites) and hand back the image
  * address. Streamable links get their size and poster from Streamable's oEmbed.
  *
- * Nothing is sent anywhere else, and only these three sites are ever asked.
+ * Nothing is sent anywhere else.
  */
 'use strict';
 
 const PAGE_RX = /^https:\/\/(ibb\.co|postimg\.cc)\/(?:image\/)?([A-Za-z0-9]{5,16})$/;
 const VIDEO_RX = /^https:\/\/streamable\.com\/([A-Za-z0-9]{3,16})$/;
-const IMAGE_RX = /^https:\/\/i\.(ibb\.co|postimg\.cc)\/[^\s"'<>]+$/;
+const IMAGE_RX = /^https:\/\/i\.(ibb\.co(?:\.com)?|postimg\.cc)\/[^\s"'<>]+$/;
 
 const cache = new Map(); // url -> Promise<result|null>
 const MAX_CACHE = 300;

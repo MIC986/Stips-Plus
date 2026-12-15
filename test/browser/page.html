@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שאלה - סטיפס</title>
+<!--HEAD-->
+<style>
+/* the parts of Stips's look the add-on lines up with */
+body { margin: 0; background: #ededed; font: 14px Arial, sans-serif; color: #3d3d3d; }
+.navigation-topbar { height: 52px; background: #09c286; color: #fff; display: flex; align-items: center; padding: 0 16px; font: bold 20px Arial; }
+main { max-width: 680px; margin: 0 auto; padding: 12px 8px 120px; }
+.page-item-card, .item-card { background: #fff; border-radius: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.15); margin-bottom: 10px; }
+.title { font: bold 20px Arial; padding: 16px 16px 4px; }
+.text-content > section, .content > section { padding: 10px 16px; white-space: pre-wrap; line-height: 1.5; }
+.bottom { position: relative; min-height: 54px; padding: 8px 12px; background: #f9f9f9; border-top: 1px solid #eee; }
+.item-profile { display: flex; align-items: center; gap: 10px; }
+.profile-avater-img-container .img { width: 38px; height: 38px; border-radius: 50%; background: #ddd; }
+.name-area .name { font-weight: bold; }
+.name-area .time { color: #999; font-size: 13px; }
+.pin-area { position: absolute; left: 12px; top: 10px; }
+app-item-votes { position: absolute; left: 12px; top: 12px; color: #bbb; }
+.list-title { margin: 16px 4px 8px; color: #777; font-weight: bold; }
+a.content { display: block; color: inherit; text-decoration: none; padding: 12px 16px 4px; font-weight: bold; }
+.add-response-area .item-card .bottom .profile-area { width: calc(100% - 90px); }
+.add-response-area .action-submit-button-area { position: absolute; left: 12px; bottom: 10px; }
+.add-response-area button[type="submit"] { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #09c286; color: #fff; font-size: 18px; }
+.add-item-profile { box-sizing: border-box; position: relative; }
+.add-item-profile .user-nickname { position: relative; top: 0; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; width: 200px; line-height: 38px; }
+.add-item-profile .user-avatar { position: relative; margin-right: -3px; float: right; margin-left: 10px; }
+.add-item-profile .user-avatar .img { width: 38px; height: 38px; border-radius: 50%; background: #c9e9dd; margin: 0; }
+.form-area textarea, .form-area input { width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid #ddd; padding: 10px 16px; font: inherit; resize: none; }
+.form-area textarea { min-height: 80px; }
+app-message-bar .message-bar { display: flex; gap: 8px; align-items: flex-end; background: #fff; padding: 8px; margin-top: 16px; }
+app-message-bar textarea { flex: 1; min-height: 40px; font: inherit; }
+</style>
+</head>
+<body>
+<div class="navigation-topbar">סטיפס</div>
+<app-navigation-menu><div class="navigation-menu" style="position:relative;background:linear-gradient(135deg,#09c286,#0598b9);color:#fff;padding:0 16px 16px">
+  <div class="top-bar" style="position:absolute;top:0;right:0;width:100%;display:flex;justify-content:flex-end"><div class="buttons"><a id="menu-settings" href="#settings"><button type="button" style="width:40px;height:40px">⚙</button></a><a id="menu-search" href="#search"><button type="button" style="width:40px;height:40px">🔍</button></a></div></div>
+  <div class="profile-area" style="display:block;text-align:center;padding:40px 0 10px"><a class="nickname-and-avatar" href="/profile/77" style="text-decoration:none"><app-profile-avatar style="display:inline-block;padding:4px;background:rgba(255,255,255,.7);border-radius:200px"><div class="profile-avater-img-container"><div class="img" style="width:90px;height:90px;border-radius:50%;overflow:hidden;background:#7ab8d9"></div></div></app-profile-avatar><div class="nickname" style="color:rgba(255,255,255,.9);font-size:19px;padding:5px 10px 0">מפית</div></a></div>
+</div></app-navigation-menu>
+<main>
+  <app-item-screen>
+    <div class="page-item-card">
+      <div class="title" id="q-title"></div>
+      <div class="text-content"><section id="q-text"></section></div>
+      <div class="bottom">
+        <div class="profile-area"><app-item-profile><div class="item-profile"><a><app-profile-avatar><div class="profile-avater-img-container"><div class="img"></div></div></app-profile-avatar></a>
+          <div class="name-area"><div class="name">אנונימי</div><div class="time">יום</div></div></div></app-item-profile></div>
+        <div class="pin-area"><div class="pin-count">3</div></div>
+      </div>
+    </div>
+    <app-item-list id="answers"></app-item-list>
+
+    <app-add-item-form id="answer-form">
+      <section class="add-response-area"><div class="item-card"><div class="content">
+        <form class="ans"><div class="form-area"><div class="line"><div class="textarea-area"><textarea name="a" placeholder="תשובה"></textarea></div></div></div>
+          <div class="bottom"><div class="add-item-profile"><div class="user-avatar"><app-profile-avatar><div class="img"></div></app-profile-avatar></div><div class="user-nickname">מפית</div></div>
+            <div class="action-submit-button-area"><button type="submit">➤</button></div></div></form>
+      </div></div></section>
+    </app-add-item-form>
+
+    <div class="list-title">שאלות מעניינות מעכשיו</div>
+    <app-item-list id="more"></app-item-list>
+  </app-item-screen>
+
+  <app-add-ask-form>
+    <app-add-item-form id="ask-form">
+      <section class="add-response-area"><div class="item-card"><div class="content">
+        <form class="ask"><div class="form-area" id="ask-area"><div class="line"><input formcontrolname="q" placeholder="השאלה שלך" id="ask-title"></div></div>
+          <div class="bottom"><div class="add-item-profile"><div class="user-avatar"><app-profile-avatar><div class="img"></div></app-profile-avatar></div><div class="user-nickname">מפית</div></div>
+            <div class="action-submit-button-area"><button type="submit">➤</button></div></div></form>
+      </div></div></section>
+    </app-add-item-form>
+  </app-add-ask-form>
+
+  <app-message-bar><div class="message-bar"><textarea class="message-input" placeholder="הודעה"></textarea><button class="send-button" type="button">שליחה</button></div></app-message-bar>
+</main>
+
+<script>
+// Stips's app, in short: ask the API (the add-on's page hook sees the answers), draw what came back
+function get(params) {
+  return new Promise((ok) => {
+    const x = new XMLHttpRequest();
+    x.open('GET', '/api?' + params);
+    x.onload = () => ok(JSON.parse(x.responseText));
+    x.send();
+  });
+}
+const card = (x, link) => {
+  const el = document.createElement('app-item');
+  const who = x.extra && x.extra.item_profile ? x.extra.item_profile.nickname : '';
+  el.innerHTML = (link ? '<div class="item-card"><a class="content" href="/ask/' + x.data.id + '/x"></a>' : '<div class="item-card"><div class="content"><section></section></div>') +
+    '<div class="bottom"><div class="profile-area"><app-item-profile><div class="item-profile"><a><app-profile-avatar><div class="profile-avater-img-container"><div class="img"></div></div></app-profile-avatar></a>' +
+    '<div class="name-area"><div class="name"></div><div class="time"></div></div></div></app-item-profile></div></div></div>';
+  if (link) el.querySelector('a.content').textContent = x.data.q;
+  else el.querySelector('section').textContent = x.data.a;
+  const ip = x.extra && x.extra.item_profile;
+  if (ip && !ip.anonflg && ip.userid) {
+    const a = document.createElement('a');
+    a.className = 'profile_link';
+    a.href = '/profile/' + ip.userid;
+    a.textContent = who;
+    el.querySelector('.name').appendChild(a);
+  } else el.querySelector('.name').textContent = who || 'אנונימי';
+  el.querySelector('.time').textContent = (x.extra && x.extra.hebrew_time) || 'שעה';
+  return el;
+};
+(async () => {
+  const q = await get('name=omniobj&rest_action=GET&omniobj=' + encodeURIComponent(JSON.stringify({ objType: 'ask', data: { id: '900' } })));
+  document.getElementById('q-title').textContent = q.data.omniOmniObj.data.q;
+  document.getElementById('q-text').textContent = q.data.omniOmniObj.data.text_content;
+  const a = await get('name=objectlist&api_params=' + encodeURIComponent(JSON.stringify({ askid: 900, method: 'ans.for_item', page: 1 })));
+  a.data.forEach((x) => document.getElementById('answers').appendChild(card(x)));
+  const m = await get('name=objectlist&api_params=' + encodeURIComponent(JSON.stringify({ method: 'ask.hot', page: 1 })));
+  m.data.forEach((x) => document.getElementById('more').appendChild(card(x, true)));
+  document.body.setAttribute('data-ready', '');
+})();
+// Angular's forms don't reload the page
+document.addEventListener('submit', (e) => e.preventDefault());
+// like Stips: the details box shows up once the title is long enough, and goes away when it's short again
+document.getElementById('ask-title').addEventListener('input', (e) => {
+  const area = document.getElementById('ask-area');
+  let box = area.querySelector('textarea.text-content');
+  if (e.target.value.length >= 10 && !box) {
+    const line = document.createElement('div');
+    line.className = 'line details';
+    line.innerHTML = '<div class="textarea-area"><textarea class="text-content" name="textContent" placeholder="פירוט נוסף"></textarea></div>';
+    area.appendChild(line);
+  } else if (e.target.value.length < 10 && box) {
+    box.remove(); // Angular takes the box away; what's next to it stays
+  }
+});
+</script>
+<!--IDLE-->
+</body>
+</html>

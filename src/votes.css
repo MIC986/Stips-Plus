@@ -1,0 +1,72 @@
+/* Stips++ — answer votes (see votes.js). Stips's own pieces are left as they
+   are; the numbers we add sit in the same row, in the same gray as Stips's
+   number, and take the theme's colors. */
+
+app-item-votes .votesArea > .stx-vc { display: none; }
+
+/* likes and dislikes, each next to its arrow */
+app-item-votes[data-stx-votes="split"] .votesArea > .score { display: none !important; }
+app-item-votes[data-stx-votes="split"] .votesArea > .stx-vc {
+  display: block;
+  float: right;
+  height: 40px;
+  box-sizing: border-box;
+  padding-top: 7px;
+  min-width: 10px;
+  margin: 0 9px 0 3px; /* Stips's arrow reaches 10px past its own box */
+  font-size: 17px;
+  line-height: 22px;
+  color: var(--st-text-dim, #bbb);
+  text-align: center;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+  transition: color .15s;
+}
+/* the number of the arrow you chose takes its color */
+app-item-votes[data-stx-votes="split"] .votesArea > .stx-vc-up[data-selected] { color: var(--st-accent, rgba(9, 194, 134, 0.85)); }
+app-item-votes[data-stx-votes="split"] .votesArea > .stx-vc-down[data-selected] { color: #e2537a; }
+
+/* the share of likes */
+app-item-votes .votesArea > .stx-vpct {
+  display: block;
+  float: right;
+  height: 40px;
+  box-sizing: border-box;
+  padding-top: 11px;
+  margin-right: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--st-text-faint, #c4c4c4);
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  app-item-votes .votesArea > .stx-vc { transition: none; }
+}
+
+/* a long name stops (with "…") before the votes, which can be wider now */
+/* (!important: Stips's own width rule for this area is more specific) */
+.item-card .bottom[style*="--stx-side-w"] .profile-area { width: calc(100% - var(--stx-side-w) - 6px) !important; min-width: 0; flex-wrap: nowrap !important; }
+.item-card .bottom[style*="--stx-side-w"] .profile-area > *,
+.item-card .bottom[style*="--stx-side-w"] .profile-area .item-profile,
+.item-card .bottom[style*="--stx-side-w"] .profile-area .name-area { min-width: 0; max-width: 100%; }
+
+/* Stips's "שלח פרח" in a full row: its own pill with only the flower (votes.js decides) */
+.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button { width: 38px; padding: 2px 0; }
+.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .send-text { display: none; }
+.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .answer-flower { right: 7px; }
+/* the flower keeps its size; the name and the time give way */
+.item-card .bottom[style*="--stx-side-w"] .profile-area > app-item-flower { flex: none; min-width: auto; }
+.item-card .bottom[style*="--stx-side-w"] .profile-area > app-item-profile { flex: 0 1 auto; overflow: hidden; }
+
+/* narrow screens: the reply button keeps only its arrow */
+.item-card .bottom[data-stx-tight] > .stx-reply-btn { padding: 0 8px; }
+.item-card .bottom[data-stx-tight] > .stx-reply-btn > span {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+.item-card .bottom[data-stx-tight] app-item-votes[data-stx-votes="split"] .votesArea > .stx-vc { margin: 0 8px 0 1px; }
+.item-card .bottom[data-stx-tight] app-item-votes .votesArea > .stx-vpct { margin-right: 5px; }

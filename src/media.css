@@ -1,4 +1,4 @@
-/* Stips+ — pictures and videos inside posts. Site look: Arial, #09c286, soft cards.
+/* Stips++ — pictures and videos inside posts. Site look: Arial, #09c286, soft cards.
    Colors read the theme variables (--st-*) when a theme is on. */
 
 a.stx-mlink {
@@ -219,3 +219,129 @@ a.stx-mlink:hover { text-decoration: underline; }
 }
 .stx-lb-open:hover { background: rgba(255, 255, 255, 0.22); }
 .stx-lb-open svg { width: 15px; height: 15px; }
+
+/* ---- more sites ---- */
+.stx-h-imgur { background: #1bb76e; }
+.stx-h-reddit { background: #ff4500; }
+.stx-h-x { background: #0f1419; }
+.stx-h-discord { background: #5865f2; }
+.stx-h-wikimedia { background: #36c; }
+.stx-h-pinterest { background: #e60023; }
+.stx-h-tumblr { background: #001935; }
+.stx-h-imgbox { background: #2b6cb0; }
+.stx-h-gyazo { background: #1e88e5; }
+.stx-h-googlephotos { background: #4285f4; }
+.stx-h-unsplash { background: #111; }
+.stx-h-youtube { background: #f00; }
+.stx-h-vimeo { background: #1ab7ea; }
+.stx-h-tiktok { background: #111; }
+.stx-h-instagram { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }
+.stx-h-twitch { background: #9146ff; }
+.stx-h-dailymotion { background: #0d0d0d; }
+.stx-h-spotify { background: #1db954; }
+.stx-h-soundcloud { background: #ff5500; }
+
+/* tall videos (Shorts, TikTok, Instagram): not wider than a phone screen */
+.stx-mi-video.stx-mi-tall { width: min(100%, 300px); }
+.stx-compact .stx-mi-video.stx-mi-tall { width: min(100%, 210px); }
+@media only screen and (max-width: 899px) {
+  /* on a phone a tall video would fill the whole screen: like a phone held in the hand */
+  .stx-mi-video.stx-mi-tall { width: min(62%, 240px); }
+}
+/* a video site with no preview picture: its name on a soft dark backdrop */
+.stx-mi-sitemark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 12px 14px;
+  color: rgba(255, 255, 255, 0.78);
+  font: bold 15px/1 system-ui, sans-serif;
+  direction: ltr;
+  background: radial-gradient(circle at 50% 45%, #3a3a3a, #121212 70%);
+}
+/* once the site's picture came: just the picture */
+.stx-mi-has-poster .stx-mi-sitemark { display: none; }
+.stx-mi-poster { z-index: 1; }
+.stx-mi-poster:not([src]) { display: none; }
+.stx-mi-playbtn { z-index: 2; }
+.stx-mi-site-twitch .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #6b3fd6, #1d1035 75%); }
+.stx-mi-site-tiktok .stx-mi-sitemark {
+  background: radial-gradient(circle at 30% 25%, rgba(37, 244, 238, 0.45), transparent 45%), radial-gradient(circle at 75% 80%, rgba(254, 44, 85, 0.5), transparent 50%), #111;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 22px;
+  font-size: 18px;
+}
+.stx-mi-site-instagram .stx-mi-sitemark { background: linear-gradient(160deg, #833ab4, #c13584 45%, #e1306c 70%, #fd8d32); }
+.stx-mi-site-vimeo .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #1f6f8f, #0b2833 75%); }
+
+/* short clips play like a GIF */
+.stx-mi-clip .stx-mi-frame { background: #000; }
+.stx-mi-clip video { display: block; width: 100%; max-height: 420px; }
+.stx-compact .stx-mi-clip video { max-height: 260px; }
+
+/* music: the cover, the name and the artist (a card like the pictures), then the site's own player */
+.stx-mi-audio { width: min(100%, 440px); }
+.stx-mi-audiobar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  background: var(--st-surface, #fff);
+  color: var(--st-text, rgba(0, 0, 0, 0.87));
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.stx-mi-audiobar:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }
+.stx-mi-audiobar:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }
+.stx-mi-cover {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1db954;
+  color: rgba(255, 255, 255, 0.9);
+}
+.stx-mi-site-soundcloud .stx-mi-cover { background: linear-gradient(135deg, #ff7700, #ff3300); }
+.stx-mi-cover svg { width: 30px; height: 30px; }
+.stx-mi-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.stx-mi-cover:not(.stx-mi-has-cover) img { display: none; }
+.stx-mi-audiowords { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.stx-mi-audiotxt {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: bold 15px/1.3 Arial, Helvetica, sans-serif;
+  color: var(--st-text, rgba(0, 0, 0, 0.87));
+}
+.stx-mi-audioby {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  color: var(--st-text-dim, rgba(0, 0, 0, 0.55));
+}
+.stx-mi-audioplay {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--st-accent, #09c286);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s;
+}
+.stx-mi-audiobar:hover .stx-mi-audioplay { transform: scale(1.06); }
+.stx-mi-audioplay svg { width: 24px; height: 24px; margin-left: 3px; }
+.stx-mi-audioplayer { position: relative; background: var(--st-surface-2, #f4f4f4); }
+.stx-mi-audioplayer iframe { display: block; width: 100%; height: 100%; border: 0; }

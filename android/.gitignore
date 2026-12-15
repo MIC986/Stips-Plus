@@ -1,0 +1,6 @@
+# the app's signing key and its password: keep them, never share or upload them
+signing/
+local.properties
+.gradle/
+build/
+app/build/

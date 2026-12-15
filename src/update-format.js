@@ -1,0 +1,55 @@
+/*
+ * Stips++ — versions and GitHub releases (for updates.js). No DOM code, tested in Node.
+ */
+(function (root) {
+  'use strict';
+
+  const REPO = 'MIC986/Stips-Plus';
+  const LATEST_API = 'https://api.github.com/repos/' + REPO + '/releases/latest';
+  const RELEASES = 'https://github.com/' + REPO + '/releases';
+  // the app downloads an update only from here (and GitHub's own file host it sends you on to)
+  const APK_RX = new RegExp('^https://github\\.com/' + REPO.replace('/', '\\/') + '/releases/download/[^/?#]+/[^/?#]+\\.apk$');
+
+  /** "v1.2.0" / "1.2" -> [1, 2, 0]; null if it isn't a version. */
+  function parse(v) {
+    const m = /^v?(\d+)\.(\d+)(?:\.(\d+))?$/.exec(String(v || '').trim());
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3] || 0)] : null;
+  }
+
+  /** <0, 0, >0 like a sort; null when one isn't a version. */
+  function compare(a, b) {
+    const x = parse(a);
+    const y = parse(b);
+    if (!x || !y) return null;
+    for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
+    return 0;
+  }
+
+  const newer = (a, b) => (compare(a, b) || 0) > 0;
+
+  /** What we need from GitHub's "latest release" answer. */
+  function release(j) {
+    if (!j || typeof j !== 'object' || j.draft || j.prerelease) return null;
+    const version = parse(j.tag_name) ? String(j.tag_name).replace(/^v/, '') : null;
+    if (!version) return null;
+    const assets = Array.isArray(j.assets) ? j.assets : [];
+    const apk = assets.map((a) => a && a.browser_download_url).find((u) => typeof u === 'string' && APK_RX.test(u)) || null;
+    const page = typeof j.html_url === 'string' && j.html_url.indexOf('https://github.com/' + REPO + '/releases/') === 0 ? j.html_url : RELEASES;
+    return { version, apk, page };
+  }
+
+  // The "what's new" for each version, shown once after updating to it.
+  const NOTES = {
+    '1.0.0': [
+      ['history', 'המסרים שלי', 'כל מה שכתבתם בחברים לעט, גם מה שכבר ירד'],
+      ['bolt', 'עדכונים חיים גם במחשב', 'וגם הזמן ליד כל תשובה מתעדכן לבד'],
+      ['text_fields', 'עד 5 אותיות זהות ברצף', 'כןןןן! מי שאין לו סטיפס++ רואה (ן*4)'],
+      ['smart_display', 'סרטונים ומוזיקה יפים יותר', 'תמונה, שם השיר והאמן, ותמיכה ב-ImgBB'],
+      ['system_update', 'עדכונים', 'מעכשיו סטיפס++ יגיד כשיש גרסה חדשה'],
+    ],
+  };
+
+  const api = { REPO, LATEST_API, RELEASES, APK_RX, parse, compare, newer, release, NOTES };
+  root.StipsUpdateFormat = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

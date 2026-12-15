@@ -1,0 +1,251 @@
+/* Stips++ — "המסרים שלי" (pen-history.js): Stips's own pieces, in the theme's colors */
+
+/* ---- the bar on top of חברים לעט: a card like the posts under it ---- */
+.stx-ph-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 52px;
+  margin: 0 0 10px;
+  padding: 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));
+  background: var(--st-surface, #fff);
+  color: var(--st-text, rgba(0, 0, 0, 0.87));
+  font: bold 16px/1 Arial, Helvetica, sans-serif;
+  text-align: right;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  -webkit-tap-highlight-color: transparent;
+}
+.stx-ph-entry:hover { background: var(--st-surface-2, #f8f8f8); }
+.stx-ph-entry:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }
+.stx-ph-entry-icon { width: 24px; height: 24px; flex: none; color: var(--st-accent, #09c286); }
+.stx-ph-entry-text { flex: 1; }
+.stx-ph-entry-count {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  background: var(--st-accent-tint, rgba(9, 194, 134, 0.12));
+  color: var(--st-accent, #09c286);
+  font: bold 12.5px/22px Arial, Helvetica, sans-serif;
+  text-align: center;
+}
+.stx-ph-entry-count[hidden] { display: none; }
+.stx-ph-entry-chev { width: 22px; height: 22px; flex: none; color: var(--st-text-faint, rgba(0, 0, 0, 0.35)); }
+
+/* ---- the page: a dialog on a computer, the whole screen on a phone ---- */
+html.stx-ph-open { overflow: hidden; }
+.stx-ph-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0);
+  transition: background-color 0.2s;
+  direction: rtl;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.stx-ph-scrim.stx-ph-in { background: rgba(0, 0, 0, 0.32); }
+.stx-ph {
+  display: flex;
+  flex-direction: column;
+  width: min(600px, calc(100vw - 32px));
+  height: min(820px, calc(100vh - 48px));
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--st-bg, #ededed);
+  color: var(--st-text, rgba(0, 0, 0, 0.87));
+  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+  transition: opacity 0.18s, transform 0.18s;
+}
+.stx-ph-in .stx-ph { opacity: 1; transform: none; }
+@media only screen and (max-width: 899px) {
+  .stx-ph-scrim { align-items: stretch; }
+  .stx-ph { width: 100%; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }
+}
+
+.stx-ph-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 56px;
+  padding: 0 8px 0 16px;
+  background: var(--st-header-bg, #09c286);
+  color: var(--st-header-text, #fff);
+  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);
+  z-index: 1;
+}
+.stx-ph-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.stx-ph-back svg { width: 24px; height: 24px; transform: scaleX(-1); }
+.stx-ph-back:hover { background: rgba(255, 255, 255, 0.12); }
+.stx-ph-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }
+.stx-ph-head h2 { margin: 0; font: 400 20px/1.1 Arial, Helvetica, sans-serif; color: inherit; }
+.stx-ph-sub { margin-top: 2px; font-size: 12.5px; opacity: 0.85; }
+.stx-ph-sub:empty { display: none; }
+
+.stx-ph-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+/* the filters: Stips's tab look */
+.stx-ph-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--st-bg, #ededed);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.stx-ph-tabs[hidden] { display: none; }
+.stx-ph-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));
+  border-radius: 16px;
+  background: var(--st-surface, #fff);
+  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));
+  font: 14px/1 Arial, Helvetica, sans-serif;
+  cursor: pointer;
+}
+.stx-ph-tab-n { font-size: 12px; opacity: 0.7; }
+.stx-ph-tab[aria-selected="true"] {
+  border-color: var(--st-accent, #09c286);
+  background: var(--st-accent, #09c286);
+  color: var(--st-on-primary, #fff);
+}
+.stx-ph-tab:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }
+
+.stx-ph-note {
+  margin: 0 12px 8px;
+  font-size: 13px;
+  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));
+}
+.stx-ph-note[hidden] { display: none; }
+.stx-ph-note::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-left: 7px;
+  border: 2px solid var(--st-accent, #09c286);
+  border-left-color: transparent;
+  border-radius: 50%;
+  vertical-align: -1px;
+  animation: stx-ph-spin 0.8s linear infinite;
+}
+@keyframes stx-ph-spin { to { transform: rotate(360deg); } }
+
+/* ---- a post: like Stips's own card (text on white, a grey strip under it) ---- */
+.stx-ph-card {
+  margin: 0 0 12px;
+  background: var(--st-surface, #fff);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+}
+.stx-ph-text {
+  padding: 16px 16px 14px;
+  font: 18px/1.45 Arial, Helvetica, sans-serif;
+  color: var(--st-text, rgba(0, 0, 0, 0.87));
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.stx-ph-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--st-surface-2, #f8f8f8);
+  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));
+}
+.stx-ph-when { flex: 1; min-width: 0; }
+.stx-ph-date {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: bold 14px/1.3 Arial, Helvetica, sans-serif;
+  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));
+}
+.stx-ph-date svg { width: 15px; height: 15px; flex: none; opacity: 0.75; }
+.stx-ph-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--st-text-faint, rgba(0, 0, 0, 0.45));
+}
+.stx-ph-jumps { display: inline-flex; align-items: center; gap: 3px; }
+.stx-ph-jumps svg { width: 13px; height: 13px; color: var(--st-accent, #09c286); }
+
+.stx-ph-side { display: flex; align-items: center; gap: 6px; flex: none; }
+.stx-ph-badge {
+  padding: 3px 9px;
+  border-radius: 10px;
+  font: bold 12px/1.3 Arial, Helvetica, sans-serif;
+  white-space: nowrap;
+}
+.stx-ph-badge-board { background: var(--st-accent-tint, rgba(9, 194, 134, 0.12)); color: var(--st-accent, #09c286); }
+.stx-ph-badge-off { background: rgba(127, 127, 127, 0.12); color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }
+.stx-ph-badge-deleted { background: rgba(229, 57, 53, 0.1); color: #d32f2f; }
+.stx-ph-deleted .stx-ph-text { color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }
+
+.stx-ph-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--st-icon, #b5b5b5);
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
+}
+.stx-ph-copy svg { width: 18px; height: 18px; }
+.stx-ph-copy:hover,
+.stx-ph-copy:focus-visible { color: var(--st-accent, #09c286); background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); outline: none; }
+.stx-ph-copy.stx-ph-copied { color: var(--st-accent, #09c286); }
+
+/* nothing yet */
+.stx-ph-empty { padding: 56px 32px; text-align: center; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }
+.stx-ph-empty-icon { width: 56px; height: 56px; color: var(--st-accent, #09c286); opacity: 0.5; }
+.stx-ph-empty-title { margin-top: 12px; font: bold 18px/1.3 Arial, Helvetica, sans-serif; color: var(--st-text, rgba(0, 0, 0, 0.8)); }
+.stx-ph-empty-text { max-width: 320px; margin: 8px auto 0; font-size: 14.5px; line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stx-ph, .stx-ph-scrim { transition: none; }
+  .stx-ph-note::before { animation: none; }
+}

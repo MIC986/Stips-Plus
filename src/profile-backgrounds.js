@@ -1,5 +1,5 @@
 /*
- * Stips+ — the profile header backgrounds and colors.
+ * Stips++ — the profile header backgrounds and colors.
  *
  * Everything is drawn here (CSS gradients and small SVGs), nothing is
  * downloaded. Each background has a fixed number: that number is what is

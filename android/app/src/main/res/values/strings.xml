@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Stips++</string>
+    <string name="offline_title">אין חיבור לאינטרנט</string>
+    <string name="offline_text">בודקים את החיבור ומנסים שוב.</string>
+    <string name="retry">לנסות שוב</string>
+    <string name="saved">הקובץ נשמר</string>
+    <string name="save_failed">לא הצלחנו לשמור את הקובץ</string>
+    <string name="no_app">אין במכשיר אפליקציה שפותחת את הקישור הזה</string>
+</resources>

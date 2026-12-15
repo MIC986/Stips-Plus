@@ -1,5 +1,5 @@
 /*
- * Stips+ — Hebrew emoji names for the short codes (:פרצוף_עם_דמעות_שמחה:).
+ * Stips++ — Hebrew emoji names for the short codes (:פרצוף_עם_דמעות_שמחה:).
  * From the Unicode CLDR Hebrew emoji names (common/annotations/he.xml and
  * common/annotationsDerived/he.xml, Unicode-3.0 license), with nikud
  * removed and "_" for spaces and punctuation. Built into the extension:

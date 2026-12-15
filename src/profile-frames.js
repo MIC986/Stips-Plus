@@ -1,5 +1,5 @@
 /*
- * Stips+ — picture frames (drawn around the profile picture) and name styles.
+ * Stips++ — picture frames (drawn around the profile picture) and name styles.
  *
  * Each frame is one small SVG drawn here, some with gentle animation inside
  * it (which stops for anyone whose system asks for less motion). Nothing is

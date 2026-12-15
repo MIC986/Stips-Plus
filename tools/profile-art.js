@@ -7,7 +7,7 @@ const path = require('path');
 const B = require('../src/profile-backgrounds.js');
 const F = require('../src/profile-frames.js');
 
-// the Stips+ badge outline, the same shape the extension draws
+// the Stips++ badge outline, the same shape the extension draws
 const SEAL = (() => {
   const n = 9;
   const pt = (a, r) => [12 + r * Math.sin(a), 12 - r * Math.cos(a)].map((v) => Math.round(v * 100) / 100).join(' ');
@@ -48,9 +48,9 @@ const MSG = 'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z'
 
 const steps = [
   ['רקע, מסגרת וצבע לשם', `עשרות רקעים, ${F.list.length} מסגרות ומעברי צבע`],
-  ['תג סטיפס+ ליד השם', 'רואים מי עוד משתמש בתוסף'],
-  ['כל משתמשי סטיפס+ רואים אותו', 'בלי קשר לערכת הנושא שלהם'],
-  ['בלי סטיפס+? פרופיל רגיל', 'מי שאין לו את התוסף לא רואה שינוי'],
+  ['תג סטיפס++ ליד השם', 'רואים מי עוד משתמש בתוסף'],
+  ['כל משתמשי סטיפס++ רואים אותו', 'בלי קשר לערכת הנושא שלהם'],
+  ['בלי סטיפס++? פרופיל רגיל', 'מי שאין לו את התוסף לא רואה שינוי'],
 ];
 
 // the card

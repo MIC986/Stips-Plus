@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Stips+ mark (from icons/icon128.png). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M33.1,32.55 H69.4 A4.4,4.4 0 0 1 73.8,36.95 V46.85 A4.4,4.4 0 0 1 69.4,51.25 H33.1 A4.4,4.4 0 0 1 28.7,46.85 V36.95 A4.4,4.4 0 0 1 33.1,32.55 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M33.1,58.95 H56.2 A4.4,4.4 0 0 1 60.6,63.35 V71.05 A4.4,4.4 0 0 1 56.2,75.45 H33.1 A4.4,4.4 0 0 1 28.7,71.05 V63.35 A4.4,4.4 0 0 1 33.1,58.95 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M77.11,45.75 H79.29 A0.01,0.01 0 0 1 79.3,45.76 V67.74 A0.01,0.01 0 0 1 79.29,67.75 H77.11 A0.01,0.01 0 0 1 77.1,67.74 V45.76 A0.01,0.01 0 0 1 77.11,45.75 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M63.91,65.55 H79.29 A0.01,0.01 0 0 1 79.3,65.56 V67.74 A0.01,0.01 0 0 1 79.29,67.75 H63.91 A0.01,0.01 0 0 1 63.9,67.74 V65.56 A0.01,0.01 0 0 1 63.91,65.55 Z" />
+</vector>

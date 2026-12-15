@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The app's own signing key (made once by android/make-key.ps1, never shared or uploaded).
+def keyFile = rootProject.file('signing/stips-plus.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace 'app.stipsplus'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'app.stipsplus'
+        minSdk 26
+        targetSdk 35
+        versionCode 10000
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        release {
+            if (keyFile.exists()) {
+                storeFile rootProject.file('signing/' + key['storeFile'])
+                storePassword key['storePassword']
+                keyAlias key['keyAlias']
+                keyPassword key['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keyFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

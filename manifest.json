@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Stips+",
-  "short_name": "Stips+",
-  "version": "0.8.0",
-  "description": "פיצ'רים נוספים לסטיפס: תגובה לתגובה, תיוג @ עם התראות, אימוג'י, ערכות נושא, תמונות וסרטונים בהודעות, וניקוי קיר התודות.",
+  "name": "Stips++",
+  "short_name": "Stips++",
+  "version": "1.0.0",
+  "description": "פיצ'רים נוספים לסטיפס: תגובה לתגובה, תיוג @, אימוג'י, גיפים וסטיקרים, ערכות נושא, תמונות וסרטונים, ייצוא שאלות וניקוי קיר התודות.",
   "permissions": [
     "storage"
   ],
@@ -33,8 +33,11 @@
         "src/emoji-names.js",
         "src/emoji-names-he.js",
         "src/emoji.js",
+        "src/repeat.js",
         "src/profile-format.js",
-        "src/page-hook.js"
+        "src/pen-history-format.js",
+        "src/page-hook.js",
+        "src/live.js"
       ],
       "run_at": "document_start",
       "world": "MAIN"
@@ -46,29 +49,59 @@
       ],
       "js": [
         "src/net.js",
+        "src/idle.js",
+        "src/settings.js",
         "src/markers.js",
         "src/mention-format.js",
         "src/emoji-names.js",
         "src/emoji-names-he.js",
         "src/emoji.js",
+        "src/repeat.js",
+        "src/repeat-ui.js",
         "src/emoji-dom.js",
         "src/threads.js",
         "src/mentions.js",
         "src/media.js",
+        "src/sticker-list.js",
+        "src/gif-format.js",
+        "src/rich-box.js",
+        "src/gifs.js",
+        "src/vote-format.js",
+        "src/export-format.js",
+        "src/export.js",
+        "src/votes.js",
+        "src/time-format.js",
+        "src/times.js",
         "src/thanks.js",
         "src/profile-format.js",
         "src/profile-backgrounds.js",
         "src/profile-frames.js",
-        "src/profile.js"
+        "src/profile.js",
+        "src/settings-ui.js",
+        "src/pen-history-format.js",
+        "src/pen-history.js",
+        "src/update-format.js",
+        "src/updates.js",
+        "src/onboarding.js"
       ],
       "css": [
         "src/threads.css",
         "src/mentions.css",
         "src/media.css",
+        "src/gifs.css",
+        "src/rich-box.css",
+        "src/export.css",
+        "src/votes.css",
+        "src/times.css",
         "src/thanks.css",
         "src/brand.css",
         "src/emoji.css",
-        "src/profile.css"
+        "src/profile.css",
+        "src/settings.css",
+        "src/live.css",
+        "src/pen-history.css",
+        "src/updates.css",
+        "src/onboarding.css"
       ],
       "run_at": "document_idle"
     },
@@ -78,7 +111,9 @@
         "https://www.stips.co.il/*"
       ],
       "js": [
-        "src/themes-css.js",
+        "src/settings.js",
+        "src/theme-map.js",
+        "src/theme-base.js",
         "src/themes.js"
       ],
       "run_at": "document_start"
@@ -89,7 +124,9 @@
       "id": "stips-plus@stipsplus.addon",
       "strict_min_version": "128.0",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": [
+          "none"
+        ]
       }
     },
     "gecko_android": {

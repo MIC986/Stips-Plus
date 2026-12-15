@@ -1,4 +1,4 @@
-/* Stips+ — threaded replies. Colors and type follow the site (Arial, #09c286). */
+/* Stips++ — threaded replies. Colors and type follow the site (Arial, #09c286). */
 
 app-item-list.stx-threaded {
   --stx-accent: #09c286;
@@ -186,7 +186,7 @@ app-item.stx-new.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }
 
 .item-card .bottom > .stx-reply-btn {
   position: absolute;
-  left: 104px; /* the votes take 6px + 92px */
+  left: calc(12px + var(--stx-votes-w, 92px)); /* the votes start 6px in (votes.js measures them) */
   top: 50%;
   transform: translateY(-50%);
   display: inline-flex;
@@ -226,6 +226,12 @@ app-item.stx-new.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }
   outline: none;
 }
 .item-card .bottom > .stx-reply-btn:active { background: rgba(9, 194, 134, 0.16); }
+/* a finger is wider than a mouse: more room between the minus and "הגב",
+   so a tap on the minus doesn't land on "הגב" (the gap itself does nothing) */
+@media (pointer: coarse) {
+  .item-card .bottom > .stx-reply-btn { left: calc(26px + var(--stx-votes-w, 92px)); }
+  .item-card .bottom > .stx-reply-btn::before { left: -10px; }
+}
 /* answers without votes (e.g. your own): start at the edge */
 .item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn { left: 6px; }
 .item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn::before { display: none; }
@@ -293,20 +299,44 @@ app-item.stx-flash .item-card { animation: stx-flash 1.6s ease-out; }
 
 /* ---- toast ---- */
 
+/* like Stips's own messages (Material's snack bar): a dark bar at the bottom */
 .stx-toast {
   position: fixed;
   left: 50%;
   bottom: 24px;
   z-index: 2147483647;
-  transform: translate(-50%, 20px);
-  padding: 10px 18px;
-  border-radius: 20px;
-  background: rgba(40, 40, 40, 0.92);
-  color: #fff;
-  font: 14px Arial, sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: min(288px, calc(100vw - 24px));
+  max-width: min(568px, calc(100vw - 24px));
+  min-height: 48px;
+  transform: translate(-50%, 16px);
+  padding: 8px 16px;
+  border-radius: 4px;
+  background: #323232;
+  color: rgba(255, 255, 255, 0.87);
+  font: 14px/1.4 Arial, sans-serif;
   direction: rtl;
+  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s, transform 0.2s;
 }
-.stx-toast.stx-show { opacity: 1; transform: translate(-50%, 0); }
+.stx-toast.stx-show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.stx-toast-text { flex: 1; }
+.stx-toast-act {
+  flex: none;
+  margin: -4px 0 -4px -8px;
+  padding: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #4ee6b0;
+  font: bold 14px Arial, sans-serif;
+  cursor: pointer;
+}
+.stx-toast-act:hover { background: rgba(255, 255, 255, 0.08); }
+@media (max-width: 599px) { .stx-toast { bottom: 12px; } }

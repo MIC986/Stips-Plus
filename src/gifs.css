@@ -1,0 +1,137 @@
+/* Stips++ — GIFs and stickers: the button by each text box, the previews of what
+   was added, and the place a GIF or sticker takes in a post (its look is drawn
+   inside it, see gifs.js). Colors read the theme variables (--st-*). */
+
+/* ---------------------------------------------------------- in posts --- */
+
+/* Until it is drawn, the label and link inside it don't show. */
+stx-gif {
+  display: block;
+  max-width: 100%;
+  margin: 6px 0;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  color: transparent !important;
+  white-space: normal;
+}
+stx-gif[data-kind="sticker"] { width: 124px; height: 124px; }
+.chat-message-area stx-gif[data-kind="sticker"] { width: 104px; height: 104px; }
+stx-gif[data-kind="gif"] { min-height: 60px; }
+@media (max-width: 599px) {
+  stx-gif[data-kind="sticker"] { width: 104px; height: 104px; }
+}
+/* in the middle of a sentence: a big emoji in the line */
+stx-gif[data-kind="sticker"][data-inline] { display: inline-block; vertical-align: middle; width: 64px; height: 64px; margin: 0 2px; }
+
+/* ------------------------------------------------- the answer / question box --- */
+
+.stx-gf-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 2px;
+  direction: rtl;
+  font: 13px/1.3 Arial, sans-serif;
+}
+.stx-gf-row[hidden] { display: none; }
+.stx-gf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px 0 13px;
+  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));
+  border-radius: 15px;
+  background: var(--st-surface, #fff);
+  color: var(--st-text-dim, #757575);
+  font: bold 12.5px Arial, sans-serif;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.stx-gf-chip svg { width: 18px; height: 18px; flex: none; }
+.stx-gf-chip:hover,
+.stx-gf-chip[aria-expanded="true"] {
+  color: var(--st-accent, #09c286);
+  border-color: var(--st-accent, #09c286);
+  background: var(--st-accent-tint, rgba(9, 194, 134, 0.07));
+}
+.stx-gf-chip:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }
+
+.stx-gf-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+.stx-gf-strip:empty { display: none; }
+.stx-gf-att {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 9px;
+  background: var(--st-surface-2, #f3f3f3);
+  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));
+  overflow: visible;
+  animation: stx-gf-in 0.18s ease-out;
+}
+.stx-gf-att img { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; }
+.stx-gf-att-sticker img { width: 82%; height: 82%; object-fit: contain; }
+.stx-gf-att-x {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--st-text, #3d3d3d);
+  color: var(--st-surface, #fff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.stx-gf-att-x svg { width: 13px; height: 13px; }
+@keyframes stx-gf-in { from { transform: scale(0.85); opacity: 0; } }
+
+/* ---------------------------------------------------- the chat bar --- */
+
+.stx-gf-chatbar .message-input { padding-right: 94px !important; }
+.stx-gf-btn-chat {
+  position: absolute;
+  top: 14px;
+  right: 52px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--st-text-faint, #aaa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: color 0.15s, background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.stx-gf-btn-chat[hidden],
+.stx-gf-row[hidden] { display: none !important; }
+.stx-gf-btn-chat svg { width: 25px; height: 25px; }
+.stx-gf-btn-chat:hover,
+.stx-gf-btn-chat[aria-expanded="true"] { color: var(--st-accent, #09c286); background: var(--st-hover, rgba(0, 0, 0, 0.04)); }
+.stx-gf-btn-chat:focus-visible { outline: 2px solid var(--st-accent, #09c286); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stx-gf-att { animation: none; }
+  .stx-gf-chip, .stx-gf-btn-chat { transition: none; }
+}
+
+/* The "סטיפס++" link Stips++ adds under an answer with a GIF or sticker is for
+   people without Stips++: with Stips++ the GIF itself shows, so the link is
+   hidden (but not while the answer is being edited). */
+.item-links:not(.in-edit-view) li:has(> a[href="https://github.com/MIC986/Stips-Plus"]) { display: none; }
+.item-links:not(.in-edit-view):not(:has(li:not(:has(> a[href="https://github.com/MIC986/Stips-Plus"])))) { display: none; }

@@ -1,5 +1,5 @@
 /*
- * Stips+ — how a profile's look is kept inside its description.
+ * Stips++ — how a profile's look is kept inside its description.
  *
  * Stips has no place for it, so it rides at the very start of the user's own
  * profile description ("text_status") as a short run of invisible characters:
@@ -14,14 +14,14 @@
  *
  *   1 header color   R G B          4 name color      R G B
  *   2 header bg      catalog number 5 name gradient   its number
- *   3 picture frame  its number     6 flags           bit 0 = hide the Stips+ badge
+ *   3 picture frame  its number     6 flags           bit 0 = hide the Stips++ badge
  *
- * A block with no fields still says "this user has Stips+" (the badge).
+ * A block with no fields still says "this user has Stips++" (the badge).
  * Fields this version doesn't know are skipped, so newer looks never break
  * older copies. The start is used, not the end, so a quote ("…\n~name~") or a
- * link at the end keeps working. Nobody sees the characters: Stips+ takes them
+ * link at the end keeps working. Nobody sees the characters: Stips++ takes them
  * out before the site shows the text, and browsers draw them as nothing.
- * Anything we can't read (cut, changed, from a newer Stips+) is reported,
+ * Anything we can't read (cut, changed, from a newer Stips++) is reported,
  * never thrown.
  *
  * A look ("style"):
@@ -105,7 +105,7 @@
     return out;
   }
 
-  /** The invisible block for a look ({} = just "I have Stips+"), or '' for null. */
+  /** The invisible block for a look ({} = just "I have Stips++"), or '' for null. */
   function encode(style) {
     if (!style) return '';
     const s = normalize(style);
@@ -123,7 +123,7 @@
 
   /**
    * Split a description into the block and the text people see.
-   * status: 'none' (no block), 'ok', 'unsupported' (a newer Stips+ wrote it:
+   * status: 'none' (no block), 'ok', 'unsupported' (a newer Stips++ wrote it:
    * keep it as it is), or 'corrupt' (damaged: safe to replace).
    */
   function parse(text) {
@@ -165,7 +165,7 @@
     return parse(text).clean;
   }
 
-  /** Same look? (null = no Stips+ at all) */
+  /** Same look? (null = no Stips++ at all) */
   function same(a, b) {
     if (!a || !b) return !a && !b;
     return JSON.stringify(normalize(a)) === JSON.stringify(normalize(b));

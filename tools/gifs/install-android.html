@@ -166,9 +166,6 @@ html, body { margin: 0; }
 .qc div { flex: 1; display: flex; flex-direction: column; gap: 7px; padding-top: 3px; }
 .qc b { height: 9px; background: #dcdcdc; border-radius: 5px; }
 .qc b:last-child { width: 60%; background: #ececec; }
-.sfab { position: absolute; right: 10px; bottom: 70px; width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,.12); box-shadow: 0 2px 6px rgba(0,0,0,.25); display: grid; place-items: center; z-index: 5; }
-.sfab svg { width: 22px; height: 22px; fill: #3d3d3d; }
-.pulse { position: absolute; right: 4px; bottom: 64px; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #09c286; z-index: 4; }
 
 /* the finger */
 #finger { position: absolute; left: 0; top: 0; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: rgba(40, 40, 48, .28); border: 2px solid rgba(255,255,255,.9); box-shadow: 0 2px 8px rgba(0,0,0,.25); z-index: 9999; pointer-events: none; }
@@ -234,8 +231,6 @@ html, body { margin: 0; }
           <div class="qc"><i></i><div><b></b><b></b></div></div>
           <div class="qc"><i></i><div><b></b><b></b></div></div>
           <div class="qc"><i></i><div><b></b><b></b></div></div>
-          <div class="pulse" id="pulse"></div>
-          <div class="sfab"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></div>
         </div>
       </div>
       <div class="menu" id="menu">
@@ -521,11 +516,6 @@ function render(t) {
   fade('#d-added', addedOn ? eprog(t, T.tapAdd + 0.35, T.tapAdd + 0.55) : 0);
   $('#addbtn').classList.toggle('hover', t > T.tapAdd - 0.1);
   $('#okbtn').classList.toggle('hover', t > T.tapOk - 0.1);
-
-  // stips: pulse around the theme button
-  const pk = t >= T.enterS + 0.6 ? ((t - T.enterS - 0.6) % 1.4) / 1.4 : -1;
-  $('#pulse').style.display = pk >= 0 ? '' : 'none';
-  if (pk >= 0) { $('#pulse').style.transform = `scale(${0.8 + pk * 0.7})`; $('#pulse').style.opacity = 1 - pk; }
 
   renderFinger(t);
 }

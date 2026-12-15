@@ -1,0 +1,65 @@
+/* Stips++ — the question's export button. The window itself is styled inside its own shadow root (export.js). */
+
+/* beside the pin button, drawn like it */
+.page-item-card .bottom > .stx-ex-btn {
+  flex: none;
+  align-self: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--st-text-faint, #999);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.page-item-card .bottom > .stx-ex-btn svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+.page-item-card .bottom > .stx-ex-btn:hover {
+  background: var(--st-hover, rgba(0, 0, 0, 0.05));
+  color: var(--st-accent, #09c286);
+}
+.page-item-card .bottom > .stx-ex-btn:focus-visible {
+  outline: 2px solid var(--st-accent, #09c286);
+  outline-offset: 1px;
+}
+
+/* where the question has no such row: a small chip under it */
+.stx-ex-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 16px 12px;
+  height: 30px;
+  padding: 0 12px 0 14px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--st-surface-2, #f4f4f4);
+  color: var(--st-text-dim, #757575);
+  font: bold 13px/1 Arial, sans-serif;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.stx-ex-chip svg {
+  width: 17px;
+  height: 17px;
+}
+.stx-ex-chip:hover {
+  color: var(--st-accent, #09c286);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stx-ex-btn,
+  .stx-ex-chip {
+    transition: none;
+  }
+}

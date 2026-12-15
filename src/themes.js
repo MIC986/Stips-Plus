@@ -1,8 +1,10 @@
-/* Stips+ — themes (ערכות נושא).
+/* Stips++ — themes (ערכות נושא).
  *
  * Based on "Stips Themes" by uribij (https://gitlab.com/Uribij/stips-theme-selector):
- * the themes, the color math and the stylesheet (src/themes-css.js) come from it.
- * Stips+ adds a Hebrew picker, a row in Stips's own settings, and theme colors for
+ * the first palettes and the color math come from it. Stips's own stylesheet is
+ * recolored from theme tokens (src/theme-map.js, src/theme-base.js, and the page's
+ * inline component styles at run time), so every part of the site follows the theme.
+ * Stips++ adds a Hebrew picker, the settings screen's cards, and theme colors for
  * the extension's own parts (threads, mentions, media).
  *
  * Runs at document_start, so the theme is on before the page paints. The choice is
@@ -27,91 +29,91 @@
     {
       id: 'cream', name: 'קרם', scheme: 'light',
       colors: {
-        'bg': '#f4ecd8', 'surface': '#fbf6e9', 'surface-2': '#efe5cc',
-        'text': '#3b3226', 'text-dim': '#625543', 'text-faint': '#7a6c57',
-        'border': '#ddd0b3', 'accent': '#23845f', 'accent-2': '#a0522d', 'on-accent': '#ffffff',
-        'header-bg': '#1d7352', 'header-text': '#ffffff', 'link': '#7a4b1e',
-        'shadow': '0 1px 2px rgba(80, 60, 20, .18)',
+        'bg': '#ede5d3', 'surface': '#fbf7ee', 'surface-2': '#f4eddf',
+        'text': '#3a3128', 'text-dim': '#665848', 'text-faint': '#8f8069',
+        'border': '#e2d7c0', 'accent': '#1d7f5b', 'accent-2': '#a8632f', 'on-accent': '#ffffff',
+        'header-bg': '#2a7356', 'header-text': '#fffaf0', 'link': '#8a5627',
       },
     },
     {
       id: 'frost', name: 'כפור', scheme: 'light',
       colors: {
-        'bg': '#e5e9f0', 'surface': '#f4f6f9', 'surface-2': '#e9edf3',
-        'text': '#2e3440', 'text-dim': '#4c566a', 'text-faint': '#5f6b80',
-        'border': '#d3d9e3', 'accent': '#4c7a6e', 'accent-2': '#4c6a92', 'on-accent': '#ffffff',
-        'header-bg': '#435d82', 'header-text': '#ffffff', 'link': '#3e6596',
-        'shadow': '0 1px 2px rgba(46, 52, 64, .16)',
+        'bg': '#e4e9f0', 'surface': '#ffffff', 'surface-2': '#f3f6fa',
+        'text': '#243041', 'text-dim': '#536075', 'text-faint': '#7f8ba0',
+        'border': '#d8e0ea', 'accent': '#2770b5', 'accent-2': '#3f8f86', 'on-accent': '#ffffff',
+        'header-bg': '#3a6896', 'header-text': '#ffffff', 'link': '#2266a8',
+      },
+    },
+    {
+      id: 'lavender', name: 'לבנדר', scheme: 'light',
+      colors: {
+        'bg': '#ebe8f4', 'surface': '#ffffff', 'surface-2': '#f6f4fb',
+        'text': '#2e2a3f', 'text-dim': '#5d5775', 'text-faint': '#8a84a1',
+        'border': '#e0dcee', 'accent': '#6550b5', 'accent-2': '#b8507e', 'on-accent': '#ffffff',
+        'header-bg': '#6a55b8', 'header-text': '#ffffff', 'link': '#5a46ad',
       },
     },
     {
       id: 'midnight', name: 'חצות', scheme: 'dark',
       colors: {
-        'bg': '#121212', 'surface': '#1e1e1e', 'surface-2': '#262626',
-        'text': '#e4e4e4', 'text-dim': '#a8a8a8', 'text-faint': '#8a8a8a',
-        'border': '#333333', 'accent': '#09c286', 'accent-2': '#5163c4', 'on-accent': '#ffffff',
-        'header-bg': '#0b6e4f', 'header-text': '#ffffff', 'link': '#6cb6ff',
-        'shadow': '0 0 0 1px #2a2a2a',
+        'bg': '#111214', 'surface': '#1d1e21', 'surface-2': '#18191b',
+        'text': '#e7e8ea', 'text-dim': '#aeb2b8', 'text-faint': '#80858d',
+        'border': '#2d2f33', 'accent': '#1fd09a', 'accent-2': '#5b8def', 'on-accent': '#0b2a1f',
+        'header-bg': '#0d5a43', 'header-text': '#eafff7', 'link': '#7cb8ff',
       },
     },
     {
       id: 'amoled', name: 'שחור מלא', scheme: 'dark',
       colors: {
-        'bg': '#000000', 'surface': '#0b0b0b', 'surface-2': '#141414',
-        'text': '#e6e6e6', 'text-dim': '#9a9a9a', 'text-faint': '#7d7d7d',
-        'border': '#242424', 'accent': '#09c286', 'accent-2': '#4a5bbd', 'on-accent': '#ffffff',
-        'header-bg': '#000000', 'header-text': '#e6e6e6', 'link': '#6cb6ff',
-        'shadow': '0 0 0 1px #1c1c1c',
+        'bg': '#000000', 'surface': '#0d0d0d', 'surface-2': '#080808',
+        'text': '#ededed', 'text-dim': '#a3a3a3', 'text-faint': '#747474',
+        'border': '#222222', 'accent': '#1fd09a', 'accent-2': '#5b8def', 'on-accent': '#04140e',
+        'header-bg': '#000000', 'header-text': '#ededed', 'link': '#7cb8ff',
       },
     },
     {
       id: 'slate', name: 'כחול לילה', scheme: 'dark',
       colors: {
-        'bg': '#161b26', 'surface': '#1f2636', 'surface-2': '#283046',
-        'text': '#dfe6f3', 'text-dim': '#9aa7c0', 'text-faint': '#8290aa',
-        'border': '#323c55', 'accent': '#5aa9ff', 'accent-2': '#4659b8', 'on-accent': '#ffffff',
-        'header-bg': '#243255', 'header-text': '#dfe6f3', 'link': '#8cc0ff',
-        'shadow': '0 0 0 1px #2a3349',
+        'bg': '#10182a', 'surface': '#1a2436', 'surface-2': '#151e2f',
+        'text': '#e3e9f3', 'text-dim': '#a2afc4', 'text-faint': '#75839c',
+        'border': '#29354b', 'accent': '#58a8ff', 'accent-2': '#8a7dff', 'on-accent': '#071a33',
+        'header-bg': '#1b2d4f', 'header-text': '#e8eefa', 'link': '#8cc4ff',
       },
     },
     {
       id: 'tomorrow', name: 'פחם', scheme: 'dark',
       colors: {
-        'bg': '#1d1f21', 'surface': '#282a2e', 'surface-2': '#303337',
-        'text': '#c5c8c6', 'text-dim': '#a7a9a8', 'text-faint': '#919492',
-        'border': '#373b41', 'accent': '#b5bd68', 'accent-2': '#4f6f8f', 'on-accent': '#ffffff',
-        'header-bg': '#282a2e', 'header-text': '#c5c8c6', 'link': '#81a2be',
-        'shadow': '0 0 0 1px #33363b',
+        'bg': '#191a1c', 'surface': '#242629', 'surface-2': '#1f2023',
+        'text': '#e2e2df', 'text-dim': '#aaaaa5', 'text-faint': '#7f807c',
+        'border': '#35373b', 'accent': '#e6b85c', 'accent-2': '#d9825b', 'on-accent': '#2a1f08',
+        'header-bg': '#2b2d31', 'header-text': '#f0efe9', 'link': '#e8c07a',
       },
     },
     {
       id: 'forest', name: 'יער', scheme: 'dark',
       colors: {
-        'bg': '#0f1a14', 'surface': '#16251d', 'surface-2': '#1d3026',
-        'text': '#d9eadf', 'text-dim': '#8fae9b', 'text-faint': '#79998a',
-        'border': '#27422f', 'accent': '#09c286', 'accent-2': '#2b7353', 'on-accent': '#ffffff',
-        'header-bg': '#14532d', 'header-text': '#e6f4ea', 'link': '#7fe0b0',
-        'shadow': '0 0 0 1px #213a2a',
+        'bg': '#0d1611', 'surface': '#15231b', 'surface-2': '#111d16',
+        'text': '#dcebe1', 'text-dim': '#9db9a7', 'text-faint': '#71917d',
+        'border': '#22372a', 'accent': '#43dc9c', 'accent-2': '#c9b45a', 'on-accent': '#06210f',
+        'header-bg': '#163c2a', 'header-text': '#e5f6ec', 'link': '#86e3b8',
       },
     },
     {
       id: 'solarized', name: 'ים עמוק', scheme: 'dark',
       colors: {
-        'bg': '#002b36', 'surface': '#073642', 'surface-2': '#0b3c48',
-        'text': '#adbaba', 'text-dim': '#9aa8a8', 'text-faint': '#8c9c9e',
-        'border': '#0f4a58', 'accent': '#2aa198', 'accent-2': '#1f6e8c', 'on-accent': '#ffffff',
-        'header-bg': '#073642', 'header-text': '#adbaba', 'link': '#74a5fa',
-        'shadow': '0 0 0 1px #0d4553',
+        'bg': '#03212a', 'surface': '#0a323e', 'surface-2': '#072a34',
+        'text': '#d6e6e9', 'text-dim': '#96b5bb', 'text-faint': '#6b8f96',
+        'border': '#124453', 'accent': '#33cbbd', 'accent-2': '#e3a84f', 'on-accent': '#022420',
+        'header-bg': '#0b3c4b', 'header-text': '#e4f4f6', 'link': '#7cc9ff',
       },
     },
     {
       id: 'dracula', name: 'דרקולה', scheme: 'dark',
       colors: {
-        'bg': '#21222c', 'surface': '#282a36', 'surface-2': '#303241',
-        'text': '#f8f8f2', 'text-dim': '#b8bbd0', 'text-faint': '#9298b8',
-        'border': '#3c3f52', 'accent': '#50fa7b', 'accent-2': '#7457c6', 'on-accent': '#ffffff',
-        'header-bg': '#191a21', 'header-text': '#f8f8f2', 'link': '#8be9fd',
-        'shadow': '0 0 0 1px #343746',
+        'bg': '#1d1e28', 'surface': '#282a36', 'surface-2': '#22242f',
+        'text': '#f8f8f2', 'text-dim': '#bcbfd4', 'text-faint': '#8b8fad',
+        'border': '#393c50', 'accent': '#bd93f9', 'accent-2': '#ff79c6', 'on-accent': '#1d1230',
+        'header-bg': '#363a4f', 'header-text': '#f8f8f2', 'link': '#8be9fd',
       },
     },
   ];
@@ -120,7 +122,17 @@
     'text-dim': '#8a8a8a', 'border': '#e4e4e4', 'accent': '#09c286', 'header-bg': '#09c286',
   };
 
-  const root = document.documentElement;
+  // In the app the add-on can start before the page has its <html> element.
+  const rootEl = () => document.documentElement;
+  function whenRoot(fn) {
+    if (document.documentElement) return fn();
+    const mo = new MutationObserver(() => {
+      if (!document.documentElement) return;
+      mo.disconnect();
+      fn();
+    });
+    mo.observe(document, { childList: true });
+  }
   const byId = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
 
   // ------------------------------------------------------------ storage ---
@@ -175,21 +187,26 @@
   };
   const alpha = (hex, a) =>
     `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, ${a})`;
+  const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ');
   const derivedTokens = ({ colors: c, scheme }) => ({
     'surface-3': mix(c.surface, c.text, 0.1),
     'hover': alpha(c.text, 0.07),
     'border-strong': alpha(c.text, 0.38),
     'highlight': alpha(c['accent-2'], 0.16),
     'accent-soft': alpha(c.accent, 0.55),
-    'accent-tint': alpha(c.accent, 0.14),
+    'accent-tint': alpha(c.accent, scheme === 'dark' ? 0.16 : 0.12),
     'toggle-thumb': mix(c.surface, c.text, 0.8),
     'on-accent-dim': alpha(c['on-accent'], 0.72),
     'header-text-dim': alpha(c['header-text'], 0.9),
     'header-ink': alpha(c['header-text'], 0.45),
     'header-hover': alpha(c['header-text'], 0.1),
+    'header-bg-2': mix(c['header-bg'], scheme === 'dark' ? c.bg : c.accent, 0.45),
     'brand-fill': brandFill(c),
     'on-primary': onPrimary(c, scheme),
     'error': errorColor(c, scheme),
+    'ink-rgb': rgbOf(c.text),
+    'header-ink-rgb': rgbOf(c['header-text']),
+    'shadow': scheme === 'dark' ? `0 0 0 1px ${c.border}` : '0 1px 2px rgba(0, 0, 0, .12)',
   });
 
   // ------------------------------------------------- scope (from the original) ---
@@ -237,6 +254,14 @@
     }
     return out;
   }
+
+  // ----------------------------------------------- what recoloring misses ---
+  //
+  // Colors Stips sets in its HTML (style="...") or in pictures, and a few
+  // places where the same color means two things.
+
+  const FIXES = `
+  `;
 
   // ------------------------------------------- the extension's own parts ---
 
@@ -292,7 +317,7 @@
     return THEMES.filter((t) => t.colors)
       .map(
         (t) =>
-          `:root[data-stips-theme="${t.id}"] {\n  --st-scheme: ${t.scheme};\n` +
+          `:root[data-stips-theme="${t.id}"] {\n  --st-scheme: ${t.scheme};\n  color-scheme: ${t.scheme};\n` +
           Object.entries(Object.assign({}, t.colors, derivedTokens(t)))
             .map(([k, v]) => `  --st-${k}: ${v};`)
             .join('\n') +
@@ -301,12 +326,52 @@
       .join('\n');
   }
 
+  // Stips's own stylesheets, recolored (theme-map.js): the global one comes
+  // ready-made (theme-base.js); each component's own <style> is recolored here
+  // when Angular adds it, which is when the component is first shown.
+  const M = globalThis.StipsThemeMap;
+  const seen = new WeakSet();
+  let recolorOn = false;
+
+  function recolor(style) {
+    if (seen.has(style) || style.hasAttribute('data-stx-theme')) return;
+    if (style.id === 'stips-plus-css' || style.id === 'stx-themes') return;
+    seen.add(style);
+    const css = M ? M.themeCss(style.textContent || '', ON) : '';
+    if (!css) return;
+    const out = document.createElement('style');
+    out.setAttribute('data-stx-theme', 'auto');
+    out.textContent = css;
+    style.after(out);
+  }
+  function recolorAll() {
+    if (recolorOn) document.querySelectorAll('style').forEach(recolor);
+  }
+  function startRecolor() {
+    if (recolorOn) return;
+    recolorOn = true;
+    recolorAll();
+    // styles come into <head> (Angular) and sometimes into the page (ads, embeds)
+    new MutationObserver((muts) => {
+      for (const m of muts) {
+        for (const n of m.addedNodes) {
+          if (n.nodeName === 'STYLE') recolor(n);
+          else if (n.nodeType === 1 && n.firstElementChild && n.querySelector('style')) n.querySelectorAll('style').forEach(recolor);
+        }
+      }
+    }).observe(document, { childList: true, subtree: true });
+  }
+
   function addStyle() {
     const style = document.createElement('style');
     style.id = 'stx-themes';
+    style.setAttribute('data-stx-theme', 'base');
     style.textContent =
-      themeBlocks() + '\n' + (globalThis.StipsThemeCss ? globalThis.StipsThemeCss(scope, ON) : '') + '\n' + OWN_CSS;
-    (document.head || root).appendChild(style);
+      themeBlocks() + '\n' +
+      (globalThis.StipsThemeBase || '').split('__ON__').join(ON) + '\n' +
+      scope(FIXES) + '\n' +
+      OWN_CSS;
+    (document.head || rootEl()).appendChild(style);
     // The site appends its own styles to <head> later; keep ours last so it wins ties.
     const keepLast = () => {
       if (document.head && style.parentNode !== document.head) document.head.appendChild(style);
@@ -323,8 +388,12 @@
   function applyTheme(id) {
     const theme = byId(id);
     current = theme.id;
-    if (theme.colors) root.setAttribute('data-stips-theme', theme.id);
-    else root.removeAttribute('data-stips-theme');
+    const root = rootEl();
+    if (!root) return;
+    if (theme.colors) {
+      root.setAttribute('data-stips-theme', theme.id);
+      startRecolor();
+    } else root.removeAttribute('data-stips-theme');
     syncThemeColorMeta(theme);
     listeners.forEach((fn) => fn());
   }
@@ -341,7 +410,18 @@
     meta.setAttribute('content', theme.colors ? theme.colors['header-bg'] : originalThemeColor);
   }
 
-  const fabShown = () => read(KEY_FAB, 'on') !== 'off';
+  // Phones: the corner button starts off (the screen is small, and the theme
+  // row in Stips's settings does the same job). Computers: on. Either way,
+  // the switch in Stips's settings keeps whatever you choose.
+  const isPhone = () => {
+    try {
+      return /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent) ||
+        window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    } catch {
+      return false;
+    }
+  };
+  const fabShown = () => read(KEY_FAB, isPhone() ? 'off' : 'on') !== 'off';
   function setFabShown(on) {
     write(KEY_FAB, on ? 'on' : 'off');
     listeners.forEach((fn) => fn());
@@ -372,6 +452,8 @@
   --p-hover: var(--st-hover, rgba(0, 0, 0, .05));
 }
 :host([hidden]) { display: none; }
+/* computers: a little further from the edge (away from the scroll bar) */
+@media (min-width: 900px) and (pointer: fine) { :host { right: 34px; } }
 .fab {
   width: 40px; height: 40px;
   display: grid; place-items: center;
@@ -542,11 +624,9 @@
     }).observe(document.body, { childList: true });
   }
 
-  // -------------------------------------------- Stips settings screen ---
+  // ------------------------------------------------ the theme previews ---
   //
-  // The settings screen is a list of rows (app-actions-list). We add two rows that
-  // are copies of the site's own rows, so they look exactly like them: "ערכת נושא",
-  // which opens a grid of themes right under it, and a switch for the corner button.
+  // Small previews of each theme, for the settings screen (settings-ui.js).
 
   const SETTINGS_CSS = `
 .stx-set-value {
@@ -624,146 +704,18 @@ li.stx-set-panel { padding: 4px 16px 14px; }
     </button>`;
   }
 
-  function cleanClone(li) {
-    const copy = li.cloneNode(true);
-    copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
-    copy.querySelectorAll('.mat-ripple-element').forEach((n) => n.remove());
-    const a = copy.querySelector('a.single-line');
-    if (a) {
-      a.removeAttribute('href');
-      a.removeAttribute('target');
-      a.setAttribute('role', 'button');
-    }
-    return copy;
-  }
-
-  function setLabel(a, icon, text) {
-    const mi = a.querySelector('mat-icon');
-    if (mi) mi.textContent = icon;
-    const holder = (mi && mi.parentNode) || a.querySelector('.mat-button-wrapper') || a;
-    Array.from(holder.childNodes).forEach((n) => {
-      if (n.nodeType === 3) n.remove();
-    });
-    holder.insertBefore(document.createTextNode(text + ' '), mi ? mi.nextSibling : null);
-  }
-
-  function addSettingsRows(list) {
-    const rows = Array.from(list.children).filter((n) => n.tagName === 'LI' && !n.hasAttribute('data-stx-set'));
-    const linkRow = rows.find((li) => li.querySelector('a.single-line:not(.toggle-line) mat-icon'));
-    const toggleRow = rows.find((li) => li.querySelector('a.single-line.toggle-line mat-slide-toggle'));
-    if (!linkRow) return;
-    const lastToggle = rows.filter((li) => li.querySelector('.toggle-line')).pop();
-    const anchor = lastToggle || rows[rows.length - 1];
-
-    // "ערכת נושא" row
-    const themeLi = cleanClone(linkRow);
-    themeLi.setAttribute('data-stx-set', 'theme');
-    const ta = themeLi.querySelector('a.single-line');
-    ta.classList.add('stx-set-theme');
-    ta.setAttribute('aria-expanded', 'false');
-    setLabel(ta, 'palette', 'ערכת נושא');
-    const wrap = ta.querySelector('.mat-button-wrapper') || ta;
-    const value = document.createElement('span');
-    value.className = 'stx-set-value';
-    wrap.appendChild(value);
-    const chev = (ta.querySelector('mat-icon') || document.createElement('mat-icon')).cloneNode(false);
-    chev.classList.add('stx-set-chev');
-    chev.textContent = 'expand_more';
-    wrap.appendChild(chev);
-
-    // the grid of themes, opened under the row
-    const panel = document.createElement('li');
-    for (const attr of Array.from(linkRow.attributes)) if (attr.name.startsWith('_ngcontent')) panel.setAttribute(attr.name, '');
-    panel.className = 'stx-set-panel';
-    panel.setAttribute('data-stx-set', 'panel');
-    panel.hidden = true;
-    panel.innerHTML =
-      '<div class="stx-tg-head">בהירות</div><div class="stx-tg" role="radiogroup" aria-label="ערכות בהירות">' +
-      THEMES.filter((t) => t.scheme === 'light').map(themeCard).join('') +
-      '</div><div class="stx-tg-head">כהות</div><div class="stx-tg" role="radiogroup" aria-label="ערכות כהות">' +
-      THEMES.filter((t) => t.scheme === 'dark').map(themeCard).join('') +
-      '</div><div class="stx-set-credit">ערכות הנושא מבוססות על Stips Themes של <a href="https://gitlab.com/Uribij/stips-theme-selector" target="_blank" rel="noopener">uribij</a>. נוספו לסטיפס על ידי <bdi>Stips+</bdi>.</div>';
-
-    ta.addEventListener('click', (e) => {
-      e.preventDefault();
-      panel.hidden = !panel.hidden;
-      ta.setAttribute('aria-expanded', String(!panel.hidden));
-    });
-    panel.addEventListener('click', (e) => {
-      const card = e.target.closest('.stx-tc');
-      if (card) setTheme(card.dataset.id);
-    });
-
-    // corner button switch
-    let fabLi = null;
-    if (toggleRow) {
-      fabLi = cleanClone(toggleRow);
-      fabLi.setAttribute('data-stx-set', 'fab');
-      const fa = fabLi.querySelector('a.single-line');
-      const content = fabLi.querySelector('.mat-slide-toggle-content') || fa;
-      const mi = content.querySelector('mat-icon');
-      if (mi) mi.textContent = 'colorize';
-      Array.from(content.childNodes).forEach((n) => {
-        if (n.nodeType === 3) n.remove();
-      });
-      content.appendChild(document.createTextNode('כפתור ערכת נושא בפינת המסך '));
-      const input = fabLi.querySelector('input[type="checkbox"]');
-      if (input) input.tabIndex = -1;
-      fa.setAttribute('role', 'switch');
-      fa.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setFabShown(!fabShown());
-      });
-      fa.addEventListener('keydown', (e) => {
-        if (e.key === ' ' || e.key === 'Enter') {
-          e.preventDefault();
-          setFabShown(!fabShown());
-        }
-      });
-    }
-
-    anchor.after(themeLi);
-    themeLi.after(panel);
-    if (fabLi) panel.after(fabLi);
-
-    const update = () => {
-      if (!themeLi.isConnected) {
-        listeners.delete(update);
-        return;
-      }
-      value.textContent = byId(current).name;
-      panel.querySelectorAll('.stx-tc').forEach((c) => c.setAttribute('aria-checked', String(c.dataset.id === current)));
-      if (fabLi) {
-        const on = fabShown();
-        const tog = fabLi.querySelector('mat-slide-toggle');
-        if (tog) tog.classList.toggle('mat-checked', on);
-        const input = fabLi.querySelector('input[type="checkbox"]');
-        if (input) input.checked = on;
-        fabLi.querySelector('a.single-line').setAttribute('aria-checked', String(on));
-      }
-    };
-    listeners.add(update);
-    update();
-  }
-
   function watchSettings() {
     const style = document.createElement('style');
     style.textContent = SETTINGS_CSS;
     document.head.appendChild(style);
-    const check = () => {
-      document.querySelectorAll('app-settings ul.action-list').forEach((list) => {
-        if (!list.querySelector(':scope > [data-stx-set]')) addSettingsRows(list);
-      });
-    };
-    new MutationObserver(check).observe(document.body, { childList: true, subtree: true });
-    check();
   }
 
   // ------------------------------------------------------------ boot ---
 
-  addStyle();
-  applyTheme(current);
+  whenRoot(() => {
+    addStyle();
+    applyTheme(current);
+  });
 
   function onReady() {
     mountPicker();
@@ -785,6 +737,7 @@ li.stx-set-panel { padding: 4px 16px 14px; }
       return current;
     },
     set: setTheme,
+    card: themeCard,
     fabShown,
     setFabShown,
   };

@@ -1,5 +1,5 @@
 /*
- * Stips+ — emoji names for the short codes (:face_with_tears_of_joy:).
+ * Stips++ — emoji names for the short codes (:face_with_tears_of_joy:).
  * Generated from the Unicode character names (lowercase, "_" for spaces),
  * with a few clearer names for common emoji. Code point (hex) -> name.
  */

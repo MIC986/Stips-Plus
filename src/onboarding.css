@@ -1,0 +1,344 @@
+/* Stips++ — the app's welcome (onboarding.js).
+ * Drawn like Stips (its bar, its cards, its round green buttons) and only in the
+ * theme's own colors, so picking a theme changes the whole welcome at once. */
+
+.stx-ob {
+  --ob-bg: var(--st-bg, #eff1f0);
+  --ob-card: var(--st-surface, #fff);
+  --ob-card-2: var(--st-surface-2, #f4f6f5);
+  --ob-text: var(--st-text, rgba(0, 0, 0, 0.87));
+  --ob-dim: var(--st-text-dim, rgba(0, 0, 0, 0.6));
+  --ob-faint: var(--st-text-faint, rgba(0, 0, 0, 0.42));
+  --ob-line: var(--st-border, rgba(0, 0, 0, 0.08));
+  --ob-accent: var(--st-accent, #09c286);
+  --ob-tint: var(--st-accent-tint, rgba(9, 194, 134, 0.12));
+  --ob-on: var(--st-on-primary, #fff);
+  --ob-head: var(--st-header-bg, #09c286);
+  --ob-head-2: var(--st-header-bg-2, #0598b9);
+  --ob-head-text: var(--st-header-text, #fff);
+  --ob-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  flex-direction: column;
+  background: var(--ob-bg);
+  color: var(--ob-text);
+  font-family: Rubik, 'Open Sans Hebrew', Arial, sans-serif;
+  opacity: 0;
+  transform: scale(0.985);
+  transition: opacity 0.28s ease, transform 0.35s var(--ob-ease), background-color 0.35s, color 0.35s;
+}
+.stx-ob.stx-ob-in { opacity: 1; transform: none; }
+.stx-ob * { box-sizing: border-box; }
+html.stx-ob-open, html.stx-ob-open body { overflow: hidden !important; }
+.stx-ob .material-icons { font-family: 'Material Icons'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-smoothing: antialiased; }
+
+/* ------------------------------------------------------------ the bar --- */
+
+.stx-ob-bar {
+  flex: none;
+  padding-top: env(safe-area-inset-top);
+  background: linear-gradient(135deg, var(--ob-head) 0%, var(--ob-head) 45%, var(--ob-head-2) 100%);
+  color: var(--ob-head-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  transition: background 0.35s;
+}
+.stx-ob-bar-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 560px;
+  height: 56px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+.stx-ob-logo { display: inline-flex; align-items: flex-start; gap: 2px; }
+.stx-ob-word { font-size: 23px; font-weight: 700; letter-spacing: -0.3px; line-height: 1; }
+.stx-ob-chip { width: 25px; height: 15px; margin-top: -6px; color: #ffd23f; --stx-chip-ink: #077a55; transform: rotate(-8deg); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25)); }
+.stx-ob-skip {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  font: inherit;
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: background-color 0.15s, opacity 0.2s;
+}
+.stx-ob-skip:hover { background: rgba(255, 255, 255, 0.26); }
+.stx-ob-skip.stx-ob-hide { opacity: 0; pointer-events: none; }
+
+/* the steps: one short line per page, under the bar's content */
+.stx-ob-steps { display: flex; gap: 5px; max-width: 560px; margin: 0 auto; padding: 0 16px 10px; }
+.stx-ob-steps i { flex: 1; height: 3px; overflow: hidden; border-radius: 2px; background: rgba(255, 255, 255, 0.3); }
+.stx-ob-steps b { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--ob-head-text); transition: width 0.4s var(--ob-ease); }
+.stx-ob-steps i.stx-done b, .stx-ob-steps i.stx-on b { width: 100%; }
+
+/* ------------------------------------------------------------ the pages --- */
+
+.stx-ob-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.stx-ob-page {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 26px 18px 30px;
+  outline: none;
+  transition: transform 0.38s var(--ob-ease), opacity 0.3s ease;
+}
+/* right to left: the next page comes in from the left */
+.stx-ob-page.stx-ob-from-next { transform: translateX(-56px); opacity: 0; transition: none; }
+.stx-ob-page.stx-ob-from-back { transform: translateX(56px); opacity: 0; transition: none; }
+.stx-ob-page.stx-ob-leave { pointer-events: none; opacity: 0; }
+.stx-ob-page.stx-ob-to-back { transform: translateX(56px); }
+.stx-ob-page.stx-ob-to-next { transform: translateX(-56px); }
+.stx-ob-inner { display: flex; flex-direction: column; max-width: 460px; min-height: 100%; margin: 0 auto; }
+.stx-ob-hello .stx-ob-inner, .stx-ob-account .stx-ob-inner { justify-content: center; text-align: center; }
+
+.stx-ob-h { margin: 0 0 8px; font-size: 24px; font-weight: 700; line-height: 1.3; text-align: center; color: var(--ob-text); }
+.stx-ob-p { margin: 0 auto 20px; max-width: 360px; font-size: 15.5px; line-height: 1.6; text-align: center; color: var(--ob-dim); }
+.stx-ob-p b { color: var(--ob-text); }
+.stx-ob-note { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 4px auto 0; max-width: 340px; font-size: 12.5px; line-height: 1.5; color: var(--ob-faint); }
+.stx-ob-note .material-icons { flex: none; margin-top: 1px; font-size: 16px; }
+
+/* --- hello: a small Stips card, in the theme's colors --- */
+.stx-ob-art { position: relative; height: 220px; margin: 0 0 22px; }
+.stx-ob-mock {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  width: min(270px, 82%);
+  padding: 13px 14px 14px;
+  border: 1px solid var(--ob-line);
+  border-radius: 16px;
+  background: var(--ob-card);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  text-align: right;
+  transform: translateX(-50%) rotate(-2.5deg);
+  animation: stx-ob-pop 0.55s var(--ob-ease) both 0.1s;
+}
+.stx-ob-mock-back {
+  top: 22px;
+  height: 150px;
+  opacity: 0.55;
+  box-shadow: none;
+  transform: translateX(-44%) rotate(5deg);
+  animation-delay: 0s;
+}
+.stx-ob-mock-back i { display: block; height: 9px; margin: 8px 0 0 30%; border-radius: 5px; background: var(--ob-card-2); }
+.stx-ob-mock-back .stx-ob-l2 { margin-left: 50%; }
+.stx-ob-mock-who { display: flex; align-items: center; gap: 8px; }
+.stx-ob-mock-av { flex: none; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--ob-accent), var(--ob-head-2)); box-shadow: 0 0 0 2px var(--ob-card), 0 0 0 3.5px #f5b301; }
+.stx-ob-mock-name { flex: 1; display: inline-flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 700; color: #d81b60; }
+.stx-ob-mock-tag { padding: 0 5px; border-radius: 6px; background: var(--ob-accent); color: var(--ob-on); font-size: 10px; font-weight: 800; line-height: 15px; }
+.stx-ob-mock-time { padding: 2px 7px; border-radius: 9px; background: var(--ob-tint); color: var(--ob-accent); font-size: 11px; font-weight: 600; }
+.stx-ob-mock-q { margin: 10px 0 9px; font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--ob-text); }
+.stx-ob-mock-gif {
+  position: relative;
+  height: 58px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(110deg, var(--ob-tint) 0%, var(--ob-card-2) 45%, var(--ob-tint) 70%);
+  background-size: 220% 100%;
+  animation: stx-ob-shine 2.8s linear infinite;
+}
+.stx-ob-mock-gif span { position: absolute; bottom: 6px; left: 7px; padding: 1px 5px; border-radius: 4px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 9.5px; font-weight: 700; }
+.stx-ob-pill {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 14px 0 12px;
+  border-radius: 16px;
+  background: var(--ob-accent);
+  color: var(--ob-on);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  transform: translateX(-50%);
+  animation: stx-ob-drop 0.6s var(--ob-ease) both 0.55s, stx-ob-float 3.2s ease-in-out infinite 1.2s;
+}
+.stx-ob-pill .material-icons { font-size: 17px; }
+
+/* --- what --- */
+.stx-ob-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.stx-ob-grid li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 14px 13px 13px;
+  border: 1px solid var(--ob-line);
+  border-radius: 14px;
+  background: var(--ob-card);
+  animation: stx-ob-rise 0.45s var(--ob-ease) both;
+  animation-delay: calc(var(--i, 0) * 50ms + 80ms);
+}
+.stx-ob-ico {
+  display: grid !important;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 7px;
+  border-radius: 12px;
+  background: var(--ob-tint);
+  color: var(--ob-accent);
+  font-size: 22px !important;
+}
+.stx-ob-grid b { font-size: 14.5px; font-weight: 700; color: var(--ob-text); }
+.stx-ob-grid span:not(.material-icons) { font-size: 12.5px; line-height: 1.45; color: var(--ob-dim); }
+.stx-ob-more { margin: 16px 8px 0; font-size: 13px; line-height: 1.55; text-align: center; color: var(--ob-faint); }
+
+/* --- theme: the settings screen's own cards --- */
+.stx-ob-tg { margin: 0 -4px; padding: 0 !important; }
+
+/* --- settings: Stips-like cards of rows --- */
+.stx-ob-group {
+  margin: 0 0 14px;
+  overflow: hidden;
+  border: 1px solid var(--ob-line);
+  border-radius: 14px;
+  background: var(--ob-card);
+  animation: stx-ob-rise 0.45s var(--ob-ease) both 0.08s;
+}
+.stx-ob-group + .stx-ob-group { animation-delay: 0.16s; }
+.stx-ob-group h2 { margin: 0; padding: 13px 16px 3px; font-size: 13px; font-weight: 700; color: var(--ob-accent); }
+.stx-ob-group .stx-s-row { padding-inline: 16px; }
+.stx-ob-group .stx-s-seg { padding-inline: 16px; }
+.stx-ob-group .stx-s-row:last-child, .stx-ob-group .stx-s-seg:last-child { border-bottom: 0; }
+
+/* --- account --- */
+.stx-ob-acc { position: relative; align-self: center; margin: 0 0 18px; animation: stx-ob-pop 0.5s var(--ob-ease) both; }
+.stx-ob-acc-av {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--ob-tint);
+  color: var(--ob-accent);
+  box-shadow: 0 0 0 6px var(--ob-card), 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+.stx-ob-acc-av .material-icons { font-size: 58px; }
+.stx-ob-acc-av img { width: 100%; height: 100%; object-fit: cover; }
+.stx-ob-acc-ok {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--ob-bg);
+  border-radius: 50%;
+  background: var(--ob-accent);
+  color: var(--ob-on);
+}
+.stx-ob-acc-ok .material-icons { font-size: 20px; }
+.stx-ob-auth { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 340px; margin: 2px auto 14px; }
+.stx-ob-path {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px auto 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--ob-card);
+  border: 1px solid var(--ob-line);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: right;
+  color: var(--ob-dim);
+}
+.stx-ob-path > .material-icons { flex: none; font-size: 22px; color: var(--ob-accent); }
+.stx-ob-path b { color: var(--ob-text); }
+.stx-ob-inl { font-size: 17px !important; vertical-align: -3px; color: var(--ob-faint); }
+
+/* ------------------------------------------------------------ buttons --- */
+
+.stx-ob-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border: 1.5px solid transparent;
+  border-radius: 24px;
+  background: var(--ob-accent);
+  color: var(--ob-on);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.stx-ob-btn .material-icons { font-size: 20px; }
+.stx-ob-btn:hover { filter: brightness(1.05); }
+.stx-ob-btn:active { transform: scale(0.97); }
+.stx-ob-btn.stx-ob-outline { background: transparent; border-color: var(--ob-accent); color: var(--ob-accent); box-shadow: none; }
+.stx-ob-btn.stx-ob-ghost { background: transparent; border-color: var(--ob-line); color: var(--ob-dim); box-shadow: none; font-weight: 600; }
+
+/* ------------------------------------------------------------ the foot --- */
+
+.stx-ob-foot {
+  flex: none;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--ob-line);
+  background: var(--ob-card);
+  transition: background-color 0.35s;
+}
+.stx-ob-foot-in { display: flex; gap: 10px; max-width: 460px; margin: 0 auto; }
+.stx-ob-next { flex: 1; }
+.stx-ob-back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--ob-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ob-dim);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.stx-ob-back:hover { background: var(--ob-card-2); }
+.stx-ob-back.stx-ob-hide { display: none; }
+
+.stx-ob button:focus-visible { outline: 2px solid var(--ob-accent); outline-offset: 2px; }
+.stx-ob-bar button:focus-visible { outline-color: var(--ob-head-text); }
+
+/* ------------------------------------------------------------ motion --- */
+
+@keyframes stx-ob-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes stx-ob-pop { from { opacity: 0; scale: 0.92; } to { opacity: 1; scale: 1; } }
+@keyframes stx-ob-drop { from { opacity: 0; translate: 0 -12px; } to { opacity: 1; translate: 0 0; } }
+@keyframes stx-ob-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+@keyframes stx-ob-shine { from { background-position: 100% 0; } to { background-position: -120% 0; } }
+
+@media (min-width: 700px) {
+  .stx-ob-page { padding-top: 44px; }
+  .stx-ob-art { height: 236px; }
+}
+@media (max-height: 640px) {
+  .stx-ob-art { height: 180px; margin-bottom: 14px; }
+  .stx-ob-mock { top: 30px; }
+  .stx-ob-mock-gif { height: 40px; }
+  .stx-ob-acc-av { width: 84px; height: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stx-ob, .stx-ob-page, .stx-ob-steps b, .stx-ob-btn { transition: none; }
+  .stx-ob *, .stx-ob *::before { animation: none !important; }
+}

@@ -28,15 +28,15 @@
       <text x="372" y="282" direction="rtl" text-anchor="start" font-size="15.5" font-weight="400" fill="#6f6f6f">עשרות רקעים, 33 מסגרות ומעברי צבע</text>
       <circle cx="396" cy="330" r="14" fill="#05996a"/>
       <text x="396" y="336" text-anchor="middle" font-size="15" fill="#ffffff">2</text>
-      <text x="372" y="336" direction="rtl" text-anchor="start">תג סטיפס+ ליד השם</text>
+      <text x="372" y="336" direction="rtl" text-anchor="start">תג סטיפס++ ליד השם</text>
       <text x="372" y="362" direction="rtl" text-anchor="start" font-size="15.5" font-weight="400" fill="#6f6f6f">רואים מי עוד משתמש בתוסף</text>
       <circle cx="396" cy="410" r="14" fill="#05996a"/>
       <text x="396" y="416" text-anchor="middle" font-size="15" fill="#ffffff">3</text>
-      <text x="372" y="416" direction="rtl" text-anchor="start">כל משתמשי סטיפס+ רואים אותו</text>
+      <text x="372" y="416" direction="rtl" text-anchor="start">כל משתמשי סטיפס++ רואים אותו</text>
       <text x="372" y="442" direction="rtl" text-anchor="start" font-size="15.5" font-weight="400" fill="#6f6f6f">בלי קשר לערכת הנושא שלהם</text>
       <circle cx="396" cy="490" r="14" fill="#05996a"/>
       <text x="396" y="496" text-anchor="middle" font-size="15" fill="#ffffff">4</text>
-      <text x="372" y="496" direction="rtl" text-anchor="start">בלי סטיפס+? פרופיל רגיל</text>
+      <text x="372" y="496" direction="rtl" text-anchor="start">בלי סטיפס++? פרופיל רגיל</text>
       <text x="372" y="522" direction="rtl" text-anchor="start" font-size="15.5" font-weight="400" fill="#6f6f6f">מי שאין לו את התוסף לא רואה שינוי</text>
     </g>
   </g>

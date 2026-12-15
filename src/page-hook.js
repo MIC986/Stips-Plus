@@ -1,9 +1,9 @@
 /*
- * Stips+ — notifications (runs in the page, before the site's app).
+ * Stips++ — notifications (runs in the page, before the site's app).
  *
  * 1. Mentions
  * A mention reaches people as a normal Stips private message that says it was
- * sent automatically by Stips+ (see mention-format.js). For users of the
+ * sent automatically by Stips++ (see mention-format.js). For users of the
  * extension we move those messages out of the chats and into Stips' own
  * notifications screen ("עדכונים"):
  *
@@ -35,15 +35,30 @@
   const F = root.StipsMentionFormat;
   const M = root.StipsMarkers;
   const E = root.StipsEmoji || null;
+  const R = root.StipsRepeat || null; // "(a*5)" <-> "aaaaa" (repeat.js)
   const NET = root.StipsNet || { fetch: (u, o) => fetch(u, o) };
   const PF = root.StipsProfileFormat || null;
 
   /** Read an API answer, with emoji codes turned back into emoji. */
   function readJson(r) {
-    return r.text().then((t) => JSON.parse(E ? E.decode(t) : t));
+    return r.text().then((t) => JSON.parse(R ? R.decode(E ? E.decode(t) : t) : E ? E.decode(t) : t));
   }
   if (!F || !M || root.__stipsPlusHook) return;
   root.__stipsPlusHook = true;
+
+  // Stips's check that refuses a letter 3 times in a row (C_.doubleLetters,
+  // a few regular expressions): a run of up to 5 is fine, it is sent as
+  // "(a*5)" (repeat.js). 6 and more: Stips still says no, with its own message.
+  if (R) {
+    const origTest = RegExp.prototype.test;
+    RegExp.prototype.test = function (str) {
+      if (typeof str === 'string' && str.length > 2) {
+        const src = this.source;
+        if (src.length < 64 && src.indexOf('\\1{') !== -1 && src.indexOf('u05d') !== -1 && R.hasRun(str)) return origTest.call(this, R.forCheck(str));
+      }
+      return origTest.apply(this, arguments);
+    };
+  }
 
   const INBOX_KEY = 'stipsPlusMentionInbox';
   const SENT_KEY = 'stipsPlusMentionSent'; // written by mentions.js when it sends one
@@ -411,6 +426,133 @@
     return false;
   }
 
+  /**
+   * The vote numbers of a question's answers, as Stips sent them (for votes.js,
+   * which can't see Stips's data): kept for this tab, by question and page.
+   */
+  const VOTES_KEY = 'stipsPlusVoteData';
+  let voteStamp = 0;
+  function keepVotes(j, params) {
+    if (!params || params.method !== 'ans.for_item' || !params.askid || !Array.isArray(j.data)) return false;
+    const items = [];
+    for (const x of j.data) {
+      const d = x && x.data;
+      if (!d || (x.objType && x.objType !== 'ans') || d.votes_count == null || d.votes_score == null) continue;
+      const ex = x.extra || {};
+      items.push({
+        id: d.id,
+        name: d.name || '',
+        nick: (ex.item_profile && ex.item_profile.nickname) || '',
+        text: String(d.a || '').slice(0, 160),
+        count: d.votes_count,
+        score: d.votes_score,
+        vote: ex.userVote || 0,
+        time: typeof d.time === 'string' ? d.time : '',
+      });
+    }
+    const ask = String(params.askid);
+    // "after answer N" (new answers coming in live, live.js) adds to what is kept
+    const page = params.fromid ? 'from' + params.fromid : String(params.page || 1);
+    try {
+      const all = JSON.parse(sessionStorage.getItem(VOTES_KEY) || '{}') || {};
+      const q = all[ask] && typeof all[ask] === 'object' ? all[ask] : { pages: {} };
+      // the first page again means the list was loaded again from the start
+      if (page === '1') q.pages = {};
+      if (items.length || !params.fromid) q.pages[page] = items;
+      // always later than the last one, so the order holds even within one millisecond
+      q.at = voteStamp = Math.max(Date.now(), voteStamp + 1);
+      all[ask] = q;
+      // the 30 questions opened last (number-like keys keep no order of their own)
+      const asks = Object.keys(all).sort((a, b) => ((all[b] && all[b].at) || 0) - ((all[a] && all[a].at) || 0));
+      for (const k of asks.slice(30)) delete all[k];
+      sessionStorage.setItem(VOTES_KEY, JSON.stringify(all));
+    } catch (e) {
+      // full or blocked
+    }
+    tell('stx:votes', { ask });
+    return false;
+  }
+
+  // Exact times of questions, as Stips sends them (for times.js): { q<askId>: "2026/12/12 21:05:48" }.
+  // The "q" keeps the keys in the order they came, so the oldest seen go first.
+  const TIMES_KEY = 'stipsPlusTimes';
+
+  /** Every question in any of Stips's answers (lists, the home feed's topics, one question...). */
+  function keepTimes(j) {
+    const found = {};
+    let seen = 0;
+    const walk = (x, depth) => {
+      if (!x || typeof x !== 'object' || depth > 7 || ++seen > 5000) return;
+      if (x.objType === 'ask' && x.data && x.data.id && typeof x.data.time === 'string') {
+        found[x.data.id] = x.data.time;
+        return;
+      }
+      for (const k in x) if (x[k] && typeof x[k] === 'object') walk(x[k], depth + 1);
+    };
+    walk(j && j.data, 0);
+    const ids = Object.keys(found);
+    if (!ids.length) return false;
+    try {
+      const all = JSON.parse(sessionStorage.getItem(TIMES_KEY) || '{}') || {};
+      for (const id of ids) {
+        delete all['q' + id];
+        all['q' + id] = found[id];
+      }
+      const keys = Object.keys(all);
+      for (const k of keys.slice(0, Math.max(0, keys.length - 800))) delete all[k];
+      sessionStorage.setItem(TIMES_KEY, JSON.stringify(all));
+    } catch (e) {
+      // full or blocked
+    }
+    tell('stx:times', {});
+    return false;
+  }
+
+  // ---------------------------------------------- my pen-friend posts ---
+  // Kept as they pass by (pen-history-format.js; shown by pen-history.js).
+
+  function penStore(fn) {
+    const H = root.StipsPenHistory;
+    const me = myId();
+    if (!H || !me) return;
+    try {
+      const st = H.normalize(JSON.parse(localStorage.getItem(H.keyOf(me)) || 'null'));
+      if (fn(st, H, me)) localStorage.setItem(H.keyOf(me), JSON.stringify(st));
+    } catch (e) {
+      // full or blocked
+    }
+  }
+
+  function keepPen(j) {
+    const raws = [];
+    let seen = 0;
+    const walk = (x, depth) => {
+      if (!x || typeof x !== 'object' || depth > 6 || ++seen > 4000) return;
+      if (x.objType === 'penfriendsitem' && x.data) return void raws.push(x);
+      for (const k in x) if (x[k] && typeof x[k] === 'object') walk(x[k], depth + 1);
+    };
+    walk(j && j.data, 0);
+    if (raws.length) penStore((st, H, me) => H.merge(st, raws, me, Date.now()) > 0);
+  }
+
+  /** I posted on the board: keep it right away. */
+  function onPenPost(j, info) {
+    const o = info && info.omni;
+    if (!o || o.objType !== 'penfriendsitem' || !o.data) return;
+    if (info.rest === 'DELETE') {
+      const gone = Number(o.data.id) || 0;
+      if (gone) penStore((st) => (st.items[String(gone)] ? ((st.items[String(gone)].active = false), true) : false));
+      return;
+    }
+    const d = j && j.data;
+    const obj = d && (d.omniOmniObj || d);
+    const id = Number((obj && obj.data && obj.data.id) || (obj && obj.id) || o.data.id || 0);
+    const time = (obj && obj.data && obj.data.time) || '';
+    if (id && (o.data.msg || (obj && obj.data && obj.data.msg))) {
+      penStore((st, H) => H.posted(st, id, (obj && obj.data && obj.data.msg) || o.data.msg, time, Date.now()));
+    }
+  }
+
   /** I posted an answer: watch its question (and keep the answer id). */
   function onOmni(j, info) {
     const o = info && info.omni;
@@ -607,16 +749,16 @@
 
   // ------------------------------------------------------ profile looks ---
   //
-  // A profile's look (header, picture frame, name color, Stips+ badge) rides
+  // A profile's look (header, picture frame, name color, Stips++ badge) rides
   // invisibly at the start of its description (profile-format.js). When the
   // site loads a profile we take it out before the site shows the text, and
   // hand it to profile.js (event + session cache, which the content scripts
   // share with the page).
   //
-  // Every Stips+ user carries at least an empty block, which is what shows the
-  // Stips+ badge to others. Your own look is also kept in this browser: if it
+  // Every Stips++ user carries at least an empty block, which is what shows the
+  // Stips++ badge to others. Your own look is also kept in this browser: if it
   // goes missing from your description (say you edited it somewhere without
-  // Stips+), it is put back as soon as Stips+ sees your profile. When the site
+  // Stips++), it is put back as soon as Stips++ sees your profile. When the site
   // saves your description (its own edit box), the look is added back to what
   // it sends.
 
@@ -664,7 +806,7 @@
 
   /**
    * What to do with my own description as the server has it:
-   * 'adopt' it, 'restore' my saved look, or 'mark' it as a Stips+ user.
+   * 'adopt' it, 'restore' my saved look, or 'mark' it as a Stips++ user.
    */
   function mineDecision(p, st) {
     if (p.status === 'ok' || p.status === 'unsupported') return 'adopt';
@@ -702,7 +844,7 @@
 
   /**
    * The site saves my description (omniobj, user_profile_page): put my look
-   * (or at least the Stips+ mark) back at its start. Works on a query string
+   * (or at least the Stips++ mark) back at its start. Works on a query string
    * or a form body; anything else is returned as it was.
    */
   function withMyBlock(qs) {
@@ -729,6 +871,43 @@
     const block = st.block || PF.encode({});
     d.text_status = block + p.clean;
     writeMine(me, { block, style: st.style || PF.normalize(null), clean: p.clean });
+    parts[at] = 'omniobj=' + encodeURIComponent(JSON.stringify(om).replace(/\+/g, '~MODU_PLUS_SIGN~'));
+    return parts.join('&');
+  }
+
+  /**
+   * A new answer with a Stips++ GIF or sticker in it, and no link of its own:
+   * Stips's link field (the one link Stips shows with a title) gets "סטיפס++",
+   * leading to the Stips++ page, so people without Stips++ see where it came
+   * from. Only new answers (an edit could replace a link the writer chose).
+   */
+  const CREDIT_TEXT = 'נוסף על ידי סטיפס++';
+  const HOME_URL = 'https://github.com/MIC986/Stips-Plus';
+  const HOME_TITLE = 'סטיפס++';
+  const MEDIA_URL = /https:\/\/(?:fonts\.gstatic\.com\/s\/e\/notoemoji\/|commons\.wikimedia\.org\/wiki\/File:[^\s]+\.gif)/i;
+  function withCredit(qs) {
+    if (typeof qs !== 'string' || qs.indexOf('omniobj') === -1) return qs;
+    const parts = qs.split('&');
+    const dec = (s) => decodeURIComponent(s.replace(/\+/g, ' '));
+    let isOmni = false;
+    let rest = '';
+    let at = -1;
+    for (let i = 0; i < parts.length; i++) {
+      const eq = parts[i].indexOf('=');
+      if (eq === -1) continue;
+      const key = dec(parts[i].slice(0, eq));
+      const val = parts[i].slice(eq + 1);
+      if (key === 'name' && dec(val) === 'omniobj') isOmni = true;
+      else if (key === 'rest_action') rest = dec(val).toUpperCase();
+      else if (key === 'omniobj') at = i;
+    }
+    if (!isOmni || at < 0 || rest !== 'PUT') return qs;
+    const om = JSON.parse(dec(parts[at].slice(parts[at].indexOf('=') + 1)).replace(/~MODU_PLUS_SIGN~/g, '+'));
+    const d = om && om.objType === 'ans' && om.data;
+    if (!d || d.id || typeof d.a !== 'string' || d.link1) return qs;
+    if (d.a.indexOf(CREDIT_TEXT) === -1 || !MEDIA_URL.test(d.a)) return qs;
+    d.link1 = HOME_URL;
+    d.link1name = HOME_TITLE;
     parts[at] = 'omniobj=' + encodeURIComponent(JSON.stringify(om).replace(/\+/g, '~MODU_PLUS_SIGN~'));
     return parts.join('&');
   }
@@ -802,7 +981,7 @@
     });
   }
 
-  /** My block is missing or damaged: put back my look, or the Stips+ mark. */
+  /** My block is missing or damaged: put back my look, or the Stips++ mark. */
   let lastFix = 0;
   function fixMine(me) {
     if (Date.now() - lastFix < RESTORE_GAP || (NET.pausedFor && NET.pausedFor())) return;
@@ -855,7 +1034,7 @@
       module.exports = {
         onMessagesList, onConversation, onNotifications, onCount, load, save, INBOX_KEY, rememberMe,
         findReplies, rememberReplies, asksToScan, replyNotification, onAnswerList, onOmni, mineToScan,
-        onProfile, withMyBlock, mineDecision, MINE_KEY,
+        onProfile, withMyBlock, withCredit, keepVotes, VOTES_KEY, keepTimes, TIMES_KEY, mineDecision, MINE_KEY,
       };
     }
     return;
@@ -967,8 +1146,15 @@
     else if (info.name === 'notifications.list') changed = onNotifications(j, info.params);
     else if (info.name === 'messages.count') changed = onCount(j);
     else if (info.name === 'user.get_app_user') changed = rememberMe(j);
-    else if (info.name === 'objectlist') changed = onAnswerList(j, info.params);
-    else if (info.name === 'omniobj') changed = onOmni(j, info);
+    else if (info.name === 'objectlist') {
+      keepVotes(j, info.params);
+      if (info.params && /^penfriendsitem/.test(String(info.params.method || ''))) keepPen(j);
+      changed = onAnswerList(j, info.params);
+    }
+    else if (info.name === 'omniobj') {
+      onPenPost(j, info);
+      changed = onOmni(j, info);
+    }
     else if (info.name === 'profile.page_data') changed = onProfile(j, info.params);
     return changed ? JSON.stringify(j) : raw;
   }
@@ -994,8 +1180,88 @@
     }
   }
 
+  /*
+   * A reply ("^^ ...") counts answers up to the one it answers. Someone may
+   * have answered in the meantime, and then the count points one too high. So
+   * right before a reply is sent we count again on Stips's own list and fix
+   * the "^" if needed. threads.js says which answer it is:
+   * <html data-stx-reply-to="askid:answerid">.
+   */
+  function replyAt(qs) {
+    if (!M || typeof qs !== 'string' || qs.indexOf('omniobj') === -1) return null;
+    const to = (document.documentElement.getAttribute('data-stx-reply-to') || '').split(':');
+    if (to.length !== 2) return null;
+    const parts = qs.split('&');
+    const dec = (x) => decodeURIComponent(x.replace(/\+/g, ' '));
+    let isOmni = false;
+    let rest = '';
+    let at = -1;
+    for (let i = 0; i < parts.length; i++) {
+      const eq = parts[i].indexOf('=');
+      if (eq === -1) continue;
+      const key = dec(parts[i].slice(0, eq));
+      if (key === 'name' && dec(parts[i].slice(eq + 1)) === 'omniobj') isOmni = true;
+      else if (key === 'rest_action') rest = dec(parts[i].slice(eq + 1)).toUpperCase();
+      else if (key === 'omniobj') at = i;
+    }
+    if (!isOmni || at < 0 || rest !== 'PUT') return null;
+    const om = JSON.parse(dec(parts[at].slice(parts[at].indexOf('=') + 1)).replace(/~MODU_PLUS_SIGN~/g, '+'));
+    const d = om && om.objType === 'ans' && om.data;
+    if (!d || d.id || typeof d.a !== 'string' || String(d.askid) !== to[0]) return null;
+    const mk = M.parseMarker(d.a);
+    if (!mk || mk.where !== 'start') return null;
+    return { parts, at, om, d, mk, askId: to[0], target: Number(to[1]) };
+  }
+
+  async function fixReply(r) {
+    const ids = [];
+    for (let page = 1; page <= 40; page++) {
+      const j = await apiGet('objectlist', { askid: Number(r.askId), method: 'ans.for_item', page });
+      const data = j && Array.isArray(j.data) ? j.data : [];
+      if (!data.length) break;
+      for (const x of data) if (x && x.data) ids.push(Number(x.data.id));
+    }
+    const idx = ids.indexOf(r.target);
+    if (idx < 0) return null;
+    const dist = ids.length - idx; // my reply is the next answer
+    if (dist === r.mk.distance) return null;
+    r.d.a = r.d.a.replace(/^([ \t\u00a0]*)(?:\d{1,4}\^+|\^+\d{1,4}(?!\d)|\^+)/, '$1' + M.formatMarker(dist));
+    r.parts[r.at] = 'omniobj=' + encodeURIComponent(JSON.stringify(r.om).replace(/\+/g, '~MODU_PLUS_SIGN~'));
+    return r.parts.join('&');
+  }
+
+  const origHeader = XP.setRequestHeader;
+  XP.setRequestHeader = function (k, v) {
+    if (this.__stxApi) (this.__stxHeaders || (this.__stxHeaders = [])).push([k, v]);
+    return origHeader.apply(this, arguments);
+  };
+
+  /** Send a reply once its "^" is counted again (at most ~3 s; then as it was). */
+  function sendReplyLater(xhr, args, r, inUrl) {
+    let done = false;
+    const go = (fixed) => {
+      if (done) return;
+      done = true;
+      try {
+        if (fixed && inUrl) {
+          const q = xhr.__stxUrl.indexOf('?');
+          xhr.__stxUrl = xhr.__stxUrl.slice(0, q + 1) + fixed;
+          origOpen.call(xhr, xhr.__stxMethod || 'GET', xhr.__stxUrl, true);
+          for (const [k, v] of xhr.__stxHeaders || []) origHeader.call(xhr, k, v);
+        } else if (fixed) args[0] = fixed;
+      } catch (e) {
+        // send as it was
+      }
+      origSend.apply(xhr, args);
+    };
+    setTimeout(() => go(null), 3000);
+    fixReply(r).then(go, () => go(null));
+  }
+
   XP.open = function (method, url) {
     this.__stxUrl = String(url);
+    this.__stxMethod = String(method || 'GET');
+    this.__stxHeaders = null;
     this.__stx = null;
     this.__stxOut = undefined;
     this.__stxApi = isApi(this.__stxUrl);
@@ -1007,8 +1273,14 @@
         if (q !== -1) {
           let enc = this.__stxUrl.slice(q + 1);
           if (E) enc = E.encodeForm(enc);
+          if (R) enc = R.encodeForm(enc);
           try {
             enc = withMyBlock(enc);
+          } catch (err) {
+            // as it was
+          }
+          try {
+            enc = withCredit(enc);
           } catch (err) {
             // as it was
           }
@@ -1028,11 +1300,18 @@
 
   XP.send = function (body) {
     if (this.__stxApi && typeof body === 'string') {
-      // Emoji in the body (long requests are sent as POST), and my profile look.
+      // Emoji in the body (long requests are sent as POST), my profile look,
+      // and the Stips++ link on a new answer with a GIF or sticker.
       try {
         let enc = E ? E.encodeForm(body) : body;
+        if (R) enc = R.encodeForm(enc);
         try {
           enc = withMyBlock(enc);
+        } catch (err) {
+          // as it was
+        }
+        try {
+          enc = withCredit(enc);
         } catch (err) {
           // as it was
         }
@@ -1053,6 +1332,16 @@
     } catch (e) {
       this.__stx = null;
     }
+    if (this.__stxApi) {
+      try {
+        const q = this.__stxUrl.indexOf('?');
+        const inBody = typeof body === 'string' ? replyAt(body) : null;
+        const inUrl = inBody ? null : q !== -1 ? replyAt(this.__stxUrl.slice(q + 1)) : null;
+        if (inBody || inUrl) return void sendReplyLater(this, Array.prototype.slice.call(arguments), inBody || inUrl, !!inUrl);
+      } catch (e) {
+        // send as it was
+      }
+    }
     return origSend.apply(this, arguments);
   };
 
@@ -1062,6 +1351,7 @@
     let out = raw;
     try {
       if (E) out = E.decode(out);
+      if (R) out = R.decode(out);
     } catch (e) {
       out = raw;
     }
@@ -1070,6 +1360,14 @@
         out = transform(xhr.__stx, out);
       } catch (e) {
         // keep what we have
+      }
+    }
+    // exact times of questions, from whatever brought questions (times.js shows them)
+    if (raw.indexOf('"objType":"ask"') !== -1) {
+      try {
+        keepTimes(JSON.parse(raw));
+      } catch (e) {
+        // not JSON after all
       }
     }
     xhr.__stxRaw = raw;

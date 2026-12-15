@@ -1,5 +1,5 @@
 /*
- * Stips+ — emoji. No DOM, no network: shared by the page hook, the content
+ * Stips++ — emoji. No DOM, no network: shared by the page hook, the content
  * scripts and the node tests.
  *
  * Stips' server drops every character outside the Basic Multilingual Plane

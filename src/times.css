@@ -1,0 +1,63 @@
+/* Stips++ — exact times and the daily question limit (see times.js). */
+
+/* the exact time: part of Stips's own time text, in its font and color ("9 דקות · 21:05") */
+.stx-time {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+.stx-time::before {
+  content: '·';
+  margin: 0 0.35em;
+  opacity: 0.7;
+}
+.stx-time svg { display: none; }
+
+/* how many questions are left today: a line under your name in the question form */
+.add-item-profile > .stx-limit {
+  --used: 0;
+  --c: var(--st-accent, #09c286);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: -6px 0 6px;
+  padding: 0 9px 0 7px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--st-hover, rgba(0, 0, 0, 0.05));
+  color: var(--st-text-dim, #777);
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: default;
+  clear: none;
+}
+.add-item-profile > .stx-limit[data-avatar] {
+  margin-right: 51px; /* lined up with the name, after Stips's picture */
+}
+.add-item-profile > .stx-limit[data-level='low'] {
+  --c: #f29b1d;
+  color: #b86e00;
+}
+.add-item-profile > .stx-limit[data-level='none'] {
+  --c: #e2537a;
+  color: #c43562;
+  font-weight: bold;
+}
+.stx-limit-ring {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  border-radius: 50%;
+  background: conic-gradient(var(--c) calc(var(--used) * 360deg), var(--st-border, rgba(0, 0, 0, 0.14)) 0);
+  -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px);
+  mask: radial-gradient(circle, transparent 3.5px, #000 4px);
+}

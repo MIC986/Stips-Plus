@@ -1,5 +1,5 @@
 /*
- * Stips+ — parsing and writing of the "^" reply markers.
+ * Stips++ — parsing and writing of the "^" reply markers.
  *
  * Stips has no reply-to-answer feature, so people mark replies with carets:
  *   "^"   → the answer right above mine (1 up)

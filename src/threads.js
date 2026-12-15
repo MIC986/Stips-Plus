@@ -1,5 +1,5 @@
 /*
- * Stips+ — threaded replies ("תגובה לתגובה").
+ * Stips++ — threaded replies ("תגובה לתגובה").
  *
  * Reads the "^" markers people already use, nests each reply under the answer
  * it points to and collapses the replies TikTok-style. The reply button writes
@@ -44,7 +44,7 @@
   /** Set when any answer was sent from this page, so it isn't flagged as new. */
   let pendingOwn = null;
   /**
-   * Other Stips+ features (mentions) hook into rendering here:
+   * Other Stips++ features (mentions) hook into rendering here:
    * { listRead(list, nodes, aid), decorateHtml(node, html) -> html, version() }
    */
   const plugins = [];
@@ -217,17 +217,38 @@
   }
 
   let toastTimer = 0;
-  function toast(msg) {
+  /**
+   * A short message at the bottom, like Stips's own (a dark bar). It stays long
+   * enough to read; with an action ({ label, run }) a button too.
+   */
+  function toast(msg, opts) {
+    opts = opts || {};
     let t = document.querySelector('.stx-toast');
     if (!t) {
       t = el('div', 'stx-toast');
       t.setAttribute('role', 'status');
       document.body.appendChild(t);
     }
-    t.textContent = msg;
+    t.textContent = '';
+    const text = el('span', 'stx-toast-text');
+    text.textContent = msg;
+    t.appendChild(text);
+    if (opts.action) {
+      const b = el('button', 'stx-toast-act');
+      b.textContent = opts.action.label;
+      b.type = 'button';
+      b.addEventListener('mousedown', (e) => e.preventDefault()); // keep the keyboard
+      b.addEventListener('click', () => {
+        t.classList.remove('stx-show');
+        opts.action.run();
+      });
+      t.appendChild(b);
+    }
+    t.classList.toggle('stx-toast-has-act', !!opts.action);
     t.classList.add('stx-show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('stx-show'), 2600);
+    const ms = opts.ms || Math.min(9000, Math.max(2600, 1200 + String(msg).length * 55) + (opts.action ? 2500 : 0));
+    toastTimer = setTimeout(() => t.classList.remove('stx-show'), ms);
   }
 
   // ------------------------------------------------------- build the tree ---
@@ -625,6 +646,7 @@
     if (!prefix && lastPrefix && lastPrefix.aid === askId() && ta.value.startsWith(lastPrefix.prefix)) {
       prefix = lastPrefix.prefix;
     }
+    document.documentElement.removeAttribute('data-stx-reply-to');
     reply = {
       key: node.key,
       name: node.name,
@@ -705,6 +727,7 @@
     // so the box doesn't open next time already pointing at that answer.
     else if (r && r.prefix && r.ta.isConnected && r.ta.value.trim() === r.prefix.trim()) removePrefix(r);
     reply = null;
+    document.documentElement.removeAttribute('data-stx-reply-to');
     stopWatch();
     document.querySelectorAll('.stx-compose-banner').forEach((b) => b.remove());
     if (r && r.ta.isConnected && r.placeholder != null) r.ta.setAttribute('placeholder', r.placeholder);
@@ -804,7 +827,14 @@
     return all;
   }
 
-  const norm = (s) => s.replace(/\s+/g, ' ').trim().slice(0, 120);
+  // the page shows emoji and "aaaaa"; the list from the API has their codes
+  const shownText = (s) => {
+    const E = globalThis.StipsEmoji;
+    const R = globalThis.StipsRepeat;
+    const d = E ? E.decode(s) : s;
+    return R ? R.decode(d) : d;
+  };
+  const norm = (s) => shownText(s).replace(/\s+/g, ' ').trim().slice(0, 120);
 
   async function refreshFromApi() {
     const r = reply;
@@ -822,6 +852,8 @@
       });
       if (best < 0 && answers.length === nodes.length) best = domIdx;
       r.api = { idx: best, total: answers.length };
+      // page-hook.js counts the "^" again right before sending, with this answer's id
+      if (best >= 0 && answers[best].id) document.documentElement.setAttribute('data-stx-reply-to', id + ':' + answers[best].id);
       syncPrefix(false);
       renderBanner();
     } catch (e) {
@@ -944,15 +976,17 @@
 
   // ----------------------------------------------------------------- loop ---
 
+  const SETTING = (k) => !globalThis.StipsSettings || globalThis.StipsSettings.on(k);
   let scheduled = 0;
   function schedule() {
     if (scheduled) return;
-    scheduled = setTimeout(run, 60);
+    scheduled = (globalThis.StipsIdle ? globalThis.StipsIdle.later(run, 60) : setTimeout(run, 60)); // after a scroll stops (idle.js)
   }
 
   let viewAid = null; // the question on screen
   function run() {
     scheduled = 0;
+    if (!SETTING('threads')) return;
     // Left the question (closed it, or went to another one): the "new" marks
     // were for that visit only. Opening it again starts a new visit.
     const aid = askId();

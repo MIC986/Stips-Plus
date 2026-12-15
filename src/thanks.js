@@ -1,5 +1,5 @@
 /*
- * Stips+ — "delete all" for your own wall of thanks (קיר התודות).
+ * Stips++ — "delete all" for your own wall of thanks (קיר התודות).
  *
  * Stips lets you delete a thank-you note one at a time (the little arrow,
  * then "מחיקה"). On your own profile this adds a bar at the top of the wall

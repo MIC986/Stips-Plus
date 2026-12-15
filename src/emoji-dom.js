@@ -1,5 +1,5 @@
 /*
- * Stips+ — emoji in text that didn't come through the site's API.
+ * Stips++ — emoji in text that didn't come through the site's API.
  *
  * In the app every API answer is already decoded by the page hook. Two things
  * are not: the tab title, and the plain page Stips serves when a question link
@@ -17,8 +17,11 @@
 
   function fixText(node) {
     const v = node.nodeValue;
-    if (!v || v.indexOf(':') === -1) return;
-    const d = E.decode(v);
+    if (!v || (v.indexOf(':') === -1 && v.indexOf('*') === -1)) return;
+    const R = globalThis.StipsRepeat;
+    // Stips++'s own text that shows a code on purpose (e.g. "(ן*4)" in "what's new")
+    if (v.indexOf('*') !== -1 && node.parentElement && node.parentElement.closest('[data-stx-raw]')) return;
+    const d = R ? R.decode(E.decode(v)) : E.decode(v);
     if (d !== v) node.nodeValue = d;
   }
 
@@ -29,7 +32,8 @@
       return;
     }
     if (rootNode.nodeType !== 1 || SKIP.has(rootNode.nodeName) || rootNode.isContentEditable) return;
-    if (rootNode.textContent.indexOf(':') === -1) return;
+    const all = rootNode.textContent;
+    if (all.indexOf(':') === -1 && all.indexOf('*') === -1) return;
     const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) =>
         n.parentNode && (SKIP.has(n.parentNode.nodeName) || n.parentNode.isContentEditable)

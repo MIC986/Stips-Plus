@@ -7,6 +7,12 @@ globalThis.localStorage = {
   setItem: (k, v) => (mem[k] = String(v)),
   removeItem: (k) => delete mem[k],
 };
+const ses = {};
+globalThis.sessionStorage = {
+  getItem: (k) => (k in ses ? ses[k] : null),
+  setItem: (k, v) => (ses[k] = String(v)),
+  removeItem: (k) => delete ses[k],
+};
 globalThis.StipsMentionFormat = require('../src/mention-format.js');
 const F = globalThis.StipsMentionFormat;
 globalThis.StipsMarkers = require('../src/markers.js');
@@ -284,6 +290,74 @@ assert.strictEqual(H.load().me.name, 'דני');
   H.onMessagesList({ status: 'ok', data: { messages: [theirs] } });
   assert.deepStrictEqual(Object.keys(H.load().items), ['61'], 'the receiving account still gets it');
   delete mem.stipsPlusMentionSent;
+}
+
+// --- a new answer with a Stips+ GIF gets Stips's titled link to Stips+ (and nothing else does)
+{
+  const form = (om, rest) =>
+    'name=omniobj&rest_action=' + (rest || 'PUT') + '&omniobj=' + encodeURIComponent(JSON.stringify(om).replace(/\+/g, '~MODU_PLUS_SIGN~'));
+  const read = (qs) => JSON.parse(decodeURIComponent(qs.split('&omniobj=')[1]).replace(/~MODU_PLUS_SIGN~/g, '+'));
+  const text = 'הנה\nגיף: חתול · נוסף על ידי סטיפס++\nhttps://commons.wikimedia.org/wiki/File:Cat_Laptop.gif';
+  const ans = (data) => ({ objType: 'ans', data: Object.assign({ askid: 5, name: 'בדיקה', anonflg: false, a: text }, data) });
+  const out = read(H.withCredit(form(ans())));
+  assert.strictEqual(out.data.link1, 'https://github.com/MIC986/Stips-Plus');
+  assert.strictEqual(out.data.link1name, 'סטיפס++', 'the + survives the way the site sends it');
+  assert.strictEqual(out.data.a, text, 'the answer itself is unchanged');
+  const own = form(ans({ link1: 'https://example.com', link1name: 'שלי' }));
+  assert.strictEqual(H.withCredit(own), own, 'a link the writer added stays');
+  const edit = form(ans({ id: 77 }), 'POST');
+  assert.strictEqual(H.withCredit(edit), edit, 'editing an answer leaves its link alone');
+  const plain = form(ans({ a: 'סתם תשובה עם https://commons.wikimedia.org/wiki/File:A.gif' }));
+  assert.strictEqual(H.withCredit(plain), plain, 'a link pasted by hand is not ours');
+  const q = form({ objType: 'ask', data: { a: text } });
+  assert.strictEqual(H.withCredit(q), q, 'only answers');
+}
+
+// vote numbers, kept as Stips sends them (for votes.js)
+{
+  const a = (id, count, score, vote) => ({ objType: 'ans', data: { id, a: 'תשובה ' + id, name: 'שם ' + id, votes_count: count, votes_score: score }, extra: { userVote: vote, item_profile: { nickname: 'כינוי ' + id } } });
+  H.keepVotes({ data: [a(1, 5, 3, 1), a(2, 0, 0, 0), { objType: 'ans', data: { id: 3, a: 'x' } }] }, { method: 'ans.for_item', askid: 77, page: 1 });
+  let kept = JSON.parse(ses[H.VOTES_KEY])['77'];
+  assert.deepStrictEqual(kept.pages['1'].map((e) => [e.id, e.count, e.score, e.vote, e.nick]), [[1, 5, 3, 1, 'כינוי 1'], [2, 0, 0, 0, 'כינוי 2']], 'an answer without numbers is left out');
+  H.keepVotes({ data: [a(4, 2, 2, 0)] }, { method: 'ans.for_item', askid: 77, page: 2 });
+  kept = JSON.parse(ses[H.VOTES_KEY])['77'];
+  assert.deepStrictEqual(Object.keys(kept.pages), ['1', '2'], 'the next page is added');
+  H.keepVotes({ data: [a(1, 6, 4, 1)] }, { method: 'ans.for_item', askid: 77, page: 1 });
+  kept = JSON.parse(ses[H.VOTES_KEY])['77'];
+  assert.deepStrictEqual(Object.keys(kept.pages), ['1'], 'loading from the start again starts over');
+  assert.strictEqual(kept.pages['1'][0].count, 6);
+  H.keepVotes({ data: [a(9, 1, 1, 0)] }, { method: 'ask.list', askid: 78 });
+  assert.ok(!JSON.parse(ses[H.VOTES_KEY])['78'], 'only answer lists');
+  H.keepVotes({ data: [a(1, 6, 4, 1)] }, { method: 'ans.for_item', askid: 77, page: 1 });
+  H.keepVotes({ data: [a(5, 1, 1, 0)] }, { method: 'ans.for_item', askid: 77, page: 1, fromid: 4 });
+  kept = JSON.parse(ses[H.VOTES_KEY])['77'];
+  assert.deepStrictEqual(Object.keys(kept.pages), ['1', 'from4'], 'new answers coming in live are added, not a new start');
+  for (let q = 100; q < 140; q++) H.keepVotes({ data: [a(1, 1, 1, 0)] }, { method: 'ans.for_item', askid: q, page: 1 });
+  const asks = Object.keys(JSON.parse(ses[H.VOTES_KEY]));
+  assert.ok(asks.length === 30 && asks.includes('139') && !asks.includes('77'), 'only the last 30 questions are kept');
+  H.keepVotes({ data: [a(1, 1, 1, 0)] }, { method: 'ans.for_item', askid: 5, page: 1 });
+  assert.ok(JSON.parse(ses[H.VOTES_KEY])['5'], 'an older question opened now is kept');
+}
+
+// exact times of questions (for times.js), and of answers (kept with their votes)
+{
+  const q = (id, time) => ({ objType: 'ask', data: { id, q: 'שאלה', time } });
+  H.keepTimes({ data: [q(10, '2026/12/12 21:05:48'), q(11, '2026/12/12 21:06:00'), { objType: 'ans', data: { id: 12, time: '2026/12/12 22:00:00' } }] });
+  let t = JSON.parse(ses[H.TIMES_KEY]);
+  assert.deepStrictEqual(t, { q10: '2026/12/12 21:05:48', q11: '2026/12/12 21:06:00' }, 'questions only');
+  H.keepTimes({ data: { omniOmniObj: q(9, '2026/12/11 08:00:00') } });
+  t = JSON.parse(ses[H.TIMES_KEY]);
+  assert.strictEqual(t.q9, '2026/12/11 08:00:00', 'a question opened on its own');
+  for (let i = 1000; i < 1810; i++) H.keepTimes({ data: [q(i, '2026/12/12 10:00:00')] });
+  t = JSON.parse(ses[H.TIMES_KEY]);
+  assert.ok(Object.keys(t).length === 800 && !t.q9 && t.q1809, 'only the last 800 are kept');
+  H.keepTimes({ data: [q(7, '2026/01/01 10:00:00')] });
+  assert.ok(JSON.parse(ses[H.TIMES_KEY]).q7, 'an old question seen now is kept');
+  // the home feed: questions inside topics
+  H.keepTimes({ data: { results: [{ elementType: 'topic', items: [q(19813038, '2026/12/13 17:40:59')] }] } });
+  assert.strictEqual(JSON.parse(ses[H.TIMES_KEY]).q19813038, '2026/12/13 17:40:59', 'questions in the home feed');
+  H.keepVotes({ data: [{ objType: 'ans', data: { id: 5, a: 'x', votes_count: 1, votes_score: 1, time: '2026/12/12 23:00:00' }, extra: {} }] }, { method: 'ans.for_item', askid: 99, page: 1 });
+  assert.strictEqual(JSON.parse(ses[H.VOTES_KEY])['99'].pages['1'][0].time, '2026/12/12 23:00:00', 'answers keep their time');
 }
 
 console.log('ok: page hook tests passed');

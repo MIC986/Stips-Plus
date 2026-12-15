@@ -1,0 +1,126 @@
+/* Stips++ — "what's new" and the new-version bar (updates.js), in the theme's colors */
+
+.stx-up-scrim,
+.stx-up-bar {
+  direction: rtl;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.stx-up-scrim .material-icons,
+.stx-up-bar .material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  max-width: 1em;
+}
+
+/* ---- what's new: a small card in the middle ---- */
+.stx-up-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0);
+  transition: background-color 0.2s;
+}
+.stx-up-scrim.stx-up-in { background: rgba(0, 0, 0, 0.32); }
+.stx-up-card {
+  width: min(400px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: var(--st-surface, #fff);
+  color: var(--st-text, rgba(0, 0, 0, 0.87));
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  transform: translateY(12px) scale(0.98);
+  opacity: 0;
+  transition: transform 0.2s, opacity 0.2s;
+}
+.stx-up-in .stx-up-card { transform: none; opacity: 1; }
+.stx-up-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-radius: 14px 14px 0 0;
+  background: var(--st-header-bg, #09c286);
+  color: var(--st-header-text, #fff);
+}
+.stx-up-head .material-icons { font-size: 28px; }
+.stx-up-title { font: bold 18px/1.2 Arial, Helvetica, sans-serif; }
+.stx-up-sub { margin-top: 3px; font-size: 13px; opacity: 0.85; }
+.stx-up-list { margin: 0; padding: 8px 0; list-style: none; }
+.stx-up-list li { display: flex; align-items: flex-start; gap: 14px; padding: 9px 20px; }
+.stx-up-list li .material-icons { flex: none; width: 24px; font-size: 22px; color: var(--st-accent, #09c286); }
+.stx-up-list b { display: block; font-size: 15px; line-height: 1.3; }
+.stx-up-list span:not(.material-icons) { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }
+.stx-up-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 20px 18px; }
+.stx-up-more { font-size: 14px; color: var(--st-accent, #09c286); text-decoration: none; }
+.stx-up-more:hover { text-decoration: underline; }
+.stx-up-ok,
+.stx-up-go {
+  min-height: 38px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 19px;
+  background: var(--st-accent, #09c286);
+  color: #fff;
+  font: bold 15px/1 Arial, Helvetica, sans-serif;
+  cursor: pointer;
+}
+.stx-up-ok:focus-visible,
+.stx-up-go:focus-visible { outline: 2px solid var(--st-text, #000); outline-offset: 2px; }
+.stx-up-go:disabled { opacity: 0.6; cursor: default; }
+
+/* ---- a new version: a bar at the bottom ---- */
+.stx-up-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 99990;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(460px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 10px 12px 10px 8px;
+  border-radius: 12px;
+  background: var(--st-surface, #fff);
+  color: var(--st-text, rgba(0, 0, 0, 0.87));
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+  transform: translate(-50%, 140%);
+  transition: transform 0.25s;
+}
+.stx-up-bar.stx-up-in { transform: translate(-50%, 0); }
+.stx-up-bar > .material-icons { flex: none; font-size: 26px; color: var(--st-accent, #09c286); }
+.stx-up-bar-text { flex: 1; min-width: 0; }
+.stx-up-bar-text b { display: block; font-size: 14.5px; }
+.stx-up-bar-text span { display: block; margin-top: 2px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }
+.stx-up-go { min-height: 34px; padding: 0 16px; font-size: 14px; }
+.stx-up-later {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--st-text-faint, rgba(0, 0, 0, 0.45));
+  cursor: pointer;
+}
+.stx-up-later:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }
+.stx-up-later .material-icons { font-size: 20px; }
+/* phones: above Stips's bottom bar */
+@media (max-width: 899px) {
+  .stx-up-bar { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+}

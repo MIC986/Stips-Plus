@@ -6,6 +6,8 @@
 //
 //   node tools/build.js      ->  dist/stips-plus-X.Y.Z-chrome.zip
 //                                dist/stips-plus-X.Y.Z-firefox.zip
+//                                dist/stips-plus-X.Y.Z.user.js   (Safari / userscript)
+//                                android/app/src/main/assets/stips-plus.js (the app's copy)
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -79,3 +81,19 @@ for (const [label, man] of [['chrome', chrome], ['firefox', firefox]]) {
   fs.writeFileSync(file, zip(entries));
   console.log(`${path.relative(ROOT, file)}  (${entries.length} files)`);
 }
+
+// The same add-on for phones: the userscript (Safari on iPhone / iPad / Mac with
+// the "Userscripts" app), and the script inside the Android app (android/).
+const web = require('./web-bundle.js');
+const userscript = path.join(OUT, `stips-plus-${manifest.version}.user.js`);
+fs.writeFileSync(userscript, web.userscript());
+console.log(`${path.relative(ROOT, userscript)}`);
+// the same, with a name that stays: userscript managers update from
+// .../releases/latest/download/stips-plus.user.js (@updateURL), so put it in every release
+const userscriptLatest = path.join(OUT, 'stips-plus.user.js');
+fs.copyFileSync(userscript, userscriptLatest);
+console.log(`${path.relative(ROOT, userscriptLatest)}`);
+const asset = path.join(ROOT, 'android', 'app', 'src', 'main', 'assets', 'stips-plus.js');
+fs.mkdirSync(path.dirname(asset), { recursive: true });
+fs.writeFileSync(asset, web.bundle());
+console.log(`${path.relative(ROOT, asset)}  (build the app: see android/README.md)`);

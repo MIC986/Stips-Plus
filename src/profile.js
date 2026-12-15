@@ -1,16 +1,16 @@
 /*
- * Stips+ — profile looks.
+ * Stips++ — profile looks.
  *
  * Shows every profile the way its owner chose: the header (a color or one of
  * the backgrounds in profile-backgrounds.js), a frame around the picture and
- * a name color (profile-frames.js), plus a small Stips+ badge after the name
- * of everyone who has Stips+. Your own header gets a palette button to
+ * a name color (profile-frames.js), plus a small Stips++ badge after the name
+ * of everyone who has Stips++. Your own header gets a palette button to
  * choose yours, with a live preview.
  *
  * The look itself is read and saved by the page hook (page-hook.js), which
  * keeps it invisibly inside the profile description (profile-format.js) and
  * tells us about it with "stx:profile-look" events and a session cache.
- * A user without Stips+ has no look (null) and their profile is left alone.
+ * A user without Stips++ has no look (null) and their profile is left alone.
  *
  * It's drawn with inline !important styles, which win over any stylesheet,
  * so the site's themes and ours never change another user's profile.
@@ -55,7 +55,7 @@
     }
   }
 
-  /** Your own look (every Stips+ user has one, even if it's plain). */
+  /** Your own look (every Stips++ user has one, even if it's plain). */
   function myStyle() {
     const id = myId();
     if (id && looks[id]) return PF.normalize(looks[id]);
@@ -109,48 +109,32 @@
     return svg;
   }
 
-  // A seal with soft scallops (like a "verified" mark), in Stips+ green.
-  const SEAL = (() => {
-    const n = 9;
-    const pt = (a, r) => [12 + r * Math.sin(a), 12 - r * Math.cos(a)].map((v) => Math.round(v * 100) / 100).join(' ');
-    let d = 'M' + pt(0, 9.7);
-    for (let i = 0; i < n; i++) {
-      const a0 = (i / n) * 2 * Math.PI;
-      const step = (2 * Math.PI) / n;
-      d += 'Q' + pt(a0 + step / 2, 13.1) + ' ' + pt(a0 + step, 9.7);
-    }
-    return d + 'Z';
-  })();
-
+  // A seal with soft scallops (like a "verified" mark), in Stips++ green.
   let badgeSeq = 0;
-  /** The Stips+ badge. */
+  /**
+   * The Stips++ tag: a small rounded green chip with "++", the same green as
+   * Stips's top bar. It sits after the name like Stips's own small labels.
+   */
   function badge() {
     const b = el('span', 'stx-pf-badge');
-    b.title = 'משתמש/ת בסטיפס+';
+    b.title = 'משתמש/ת בסטיפס++';
     b.setAttribute('role', 'img');
-    b.setAttribute('aria-label', 'משתמש/ת בסטיפס+');
+    b.setAttribute('aria-label', 'משתמש/ת בסטיפס++');
     const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('viewBox', '0 0 26 16');
     svg.setAttribute('aria-hidden', 'true');
-    const add = (tag, attrs) => {
+    const add = (parent, tag, attrs) => {
       const n = document.createElementNS(NS, tag);
       for (const k of Object.keys(attrs)) n.setAttribute(k, attrs[k]);
-      svg.appendChild(n);
+      parent.appendChild(n);
+      return n;
     };
     const id = 'stx-badge-' + ++badgeSeq;
-    const grad = document.createElementNS(NS, 'linearGradient');
-    for (const [k, v] of [['id', id], ['x1', '0'], ['y1', '0'], ['x2', '0'], ['y2', '1']]) grad.setAttribute(k, v);
-    for (const [o, c] of [['0', '#2fe0a3'], ['1', '#07a874']]) {
-      const st = document.createElementNS(NS, 'stop');
-      st.setAttribute('offset', o);
-      st.setAttribute('stop-color', c);
-      grad.appendChild(st);
-    }
-    const defs = document.createElementNS(NS, 'defs');
-    defs.appendChild(grad);
-    svg.appendChild(defs);
-    add('path', { d: SEAL, fill: `url(#${id})`, stroke: '#06925f', 'stroke-width': '0.8', 'stroke-linejoin': 'round' });
-    add('path', { d: 'M12 7v10M7 12h10', stroke: '#ffffff', 'stroke-width': '3.1', 'stroke-linecap': 'round', fill: 'none' });
+    const grad = add(add(svg, 'defs', {}), 'linearGradient', { id, x1: '0', y1: '0', x2: '0', y2: '1' });
+    add(grad, 'stop', { offset: '0', 'stop-color': '#1bd598' });
+    add(grad, 'stop', { offset: '1', 'stop-color': '#08b27b' });
+    add(svg, 'rect', { x: '0.5', y: '0.5', width: '25', height: '15', rx: '7.5', fill: `url(#${id})` });
+    add(svg, 'path', { d: 'M8.6 4.3v7.4M4.9 8h7.4M17.4 4.3v7.4M13.7 8h7.4', stroke: '#fff', 'stroke-width': '2.5', 'stroke-linecap': 'round', fill: 'none' });
     b.appendChild(svg);
     return b;
   }
@@ -318,7 +302,7 @@
     }
   }
 
-  /** The name's color and the Stips+ badge after it. */
+  /** The name's color and the Stips++ badge after it. */
   function paintName(nick, style) {
     const member = !!style;
     nick.classList.toggle('stx-pf-member', member);
@@ -361,6 +345,11 @@
   }
 
   function refresh() {
+    if (!SETTING('looks')) {
+      unpaintAround();
+      return;
+    }
+    paintAround();
     for (const header of document.querySelectorAll(HEADER_SEL)) {
       const uid = headerUser(header);
       if (!uid) continue;
@@ -375,14 +364,18 @@
     fitTextarea();
   }
 
+  const SETTING = (k) => !globalThis.StipsSettings || globalThis.StipsSettings.on(k);
   let queued = false;
   function schedule() {
     if (queued) return;
     queued = true;
-    setTimeout(() => {
+    const go = () => {
       queued = false;
       refresh();
-    }, 30);
+    };
+    // after a scroll stops, not during it (idle.js): measuring posts mid-scroll is what stutters
+    if (globalThis.StipsIdle) globalThis.StipsIdle.later(go, 60);
+    else setTimeout(go, 60);
   }
 
   // Your description's edit box: leave room for the invisible look.
@@ -585,7 +578,7 @@
     return { node: sec, update };
   }
 
-  function openMenu(uid, header) {
+  function openMenu(uid, header, whoIn) {
     if (!uid || document.querySelector('.stx-pf-back')) return;
     const saved = myStyle();
     let draft = PF.normalize(saved);
@@ -595,7 +588,7 @@
     let busy = false;
     let pvCss = null;
     const lastFocus = document.activeElement;
-    const who = avatarOf(header);
+    const who = whoIn || avatarOf(header);
 
     const back = el('div', 'stx-pf-back');
     const box = el('div', 'stx-pf-dialog');
@@ -737,7 +730,7 @@
     const badgeTxt = el('span', 'stx-pf-switch-txt');
     const badgeTitle = el('b');
     badgeTitle.append('תג ', badge(), ' ליד השם שלי');
-    badgeTxt.append(badgeTitle, el('span', '', 'כך משתמשי סטיפס+ אחרים יידעו שגם לך יש אותו'));
+    badgeTxt.append(badgeTitle, el('span', '', 'כך משתמשי סטיפס++ אחרים יידעו שגם לך יש אותו'));
     badgeRow.append(badgeTxt, badgeInput, el('span', 'stx-pf-switch-ui'));
     badgeSec.appendChild(badgeRow);
     badgeInput.addEventListener('change', () => choose({ hideBadge: !badgeInput.checked }));
@@ -749,7 +742,7 @@
     const foot = el('div', 'stx-pf-foot');
     const note = el('div', 'stx-pf-note');
     note.appendChild(icon('info'));
-    note.appendChild(el('span', '', 'כל משתמשי סטיפס+ יראו את העיצוב בפרופיל שלך. מי שאין לו סטיפס+ יראה את הפרופיל הרגיל.'));
+    note.appendChild(el('span', '', 'כל משתמשי סטיפס++ יראו את העיצוב בפרופיל שלך. מי שאין לו סטיפס++ יראה את הפרופיל הרגיל.'));
     const err = el('div', 'stx-pf-err');
     err.setAttribute('role', 'alert');
     err.hidden = true;
@@ -886,7 +879,7 @@
         busy = false;
         close();
         if (PF.isPlain(style)) toast('הפרופיל חזר לעיצוב הרגיל');
-        else toast('העיצוב נשמר', 'כל משתמשי סטיפס+ יראו אותו בפרופיל שלך.');
+        else toast('העיצוב נשמר', 'כל משתמשי סטיפס++ יראו אותו בפרופיל שלך.');
       } catch (e) {
         busy = false;
         box.classList.remove('stx-busy');
@@ -938,12 +931,246 @@
     });
   }
 
+  // ------------------------------------------------ looks around the site ---
+  //
+  // Your look in the side menu (with a button to change it), and everyone's
+  // look next to their name in questions and answers: name color, a small
+  // frame and the ++ tag. Someone's look is in their profile description, so
+  // it takes one request for their profile, made only for names on screen,
+  // one at a time and kept for hours, so Stips sees few requests. Anonymous
+  // posts have no name to look up and are never touched.
+
+  const CACHE_KEY = 'stipsPlusLookCache'; // localStorage { uid: [style | 0, at] }
+  const TTL_MEMBER = 6 * 3600e3;
+  const TTL_NONE = 24 * 3600e3;
+  const MAX_PER_10_MIN = 60;
+  const POST_SEL = 'app-item-profile .item-profile';
+  const MENU_SEL = 'app-navigation-menu .profile-area';
+  const MINI_SCALE = 1.36; // a frame drawn a bit closer around a small picture
+
+  let cache = {};
+  try {
+    cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {};
+  } catch (e) {
+    cache = {};
+  }
+  function writeCache() {
+    try {
+      const ids = Object.keys(cache);
+      if (ids.length > 500) {
+        ids.sort((a, b) => cache[a][1] - cache[b][1]);
+        for (const id of ids.slice(0, ids.length - 400)) delete cache[id];
+      }
+      localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+    } catch (e) {
+      // full: fine
+    }
+  }
+
+  /** Someone's look as far as we know it, and whether it needs looking up. */
+  function lookOf(uid) {
+    if (isMine(uid)) return { fresh: true, style: preview && preview.userid === uid ? preview.style : myStyle() };
+    if (Object.prototype.hasOwnProperty.call(looks, uid)) return { fresh: true, style: looks[uid] };
+    const c = cache[uid];
+    if (!c) return { fresh: false, style: null };
+    const age = Date.now() - c[1];
+    return { fresh: age < (c[0] ? TTL_MEMBER : TTL_NONE), style: c[0] || null };
+  }
+
+  const wanted = [];
+  const asked = new Set();
+  let fetching = false;
+  let recent = [];
+  let pumpTimer = 0;
+
+  function want(uid) {
+    if (asked.has(uid)) return;
+    asked.add(uid);
+    wanted.push(uid);
+    pump();
+  }
+
+  function pump() {
+    if (fetching || !wanted.length || pumpTimer) return;
+    const net = globalThis.StipsNet;
+    const wait = (ms) => {
+      pumpTimer = setTimeout(() => {
+        pumpTimer = 0;
+        pump();
+      }, ms);
+    };
+    if (document.hidden) return; // goes on when the tab is shown
+    if (net && net.pausedFor()) return wait(net.pausedFor() + 1000);
+    recent = recent.filter((t) => Date.now() - t < 10 * 60e3);
+    if (recent.length >= MAX_PER_10_MIN) return wait(60e3);
+    const uid = wanted.shift();
+    fetching = true;
+    recent.push(Date.now());
+    fetchLook(uid)
+      .then((style) => {
+        cache[uid] = [style || 0, Date.now()];
+        writeCache();
+        schedule();
+      })
+      .catch(() => {})
+      .then(() => {
+        fetching = false;
+        wait(900);
+      });
+  }
+  document.addEventListener('visibilitychange', () => pump());
+
+  async function fetchLook(uid) {
+    const url = '/api?name=profile.page_data&api_params=' + encodeURIComponent(JSON.stringify({ userid: uid }));
+    const res = await (globalThis.StipsNet ? globalThis.StipsNet.fetch : fetch)(url, { credentials: 'include' });
+    const j = await res.json();
+    const page = j && j.data && j.data.user_profile_page;
+    const d = page && page.data;
+    const p = PF.parse(d && typeof d.text_status === 'string' ? d.text_status : '');
+    if (p.status === 'ok' || p.status === 'unsupported') return PF.normalize(p.style);
+    // in the app the page's own request hook already took the look out and told us
+    if (Object.prototype.hasOwnProperty.call(looks, uid)) return looks[uid];
+    return null;
+  }
+
+  const near = (n) => {
+    const r = n.getBoundingClientRect();
+    return r.bottom > -400 && r.top < innerHeight + 600 && (r.width || r.height);
+  };
+
+  /** A small frame around a picture (in a post or the side menu). */
+  function paintMini(av, id) {
+    const f = id ? FR.frameById(id) : null;
+    let fr = av.querySelector(':scope > .stx-pf-mini');
+    av.classList.toggle('stx-pf-has-mini', !!f);
+    if (!f) {
+      if (fr) fr.remove();
+      return;
+    }
+    if (!fr) {
+      fr = el('span', 'stx-pf-mini');
+      fr.setAttribute('aria-hidden', 'true');
+      av.appendChild(fr);
+    }
+    if (fr.getAttribute('data-stx-frame') !== String(f.id)) {
+      fr.style.setProperty('background-image', f.css, 'important');
+      fr.setAttribute('data-stx-frame', String(f.id));
+    }
+    const pic = av.querySelector('.img') || av.querySelector('img');
+    const at = pic && offsetIn(pic, av);
+    if (!at || !pic.offsetWidth) return;
+    const w = pic.offsetWidth;
+    const h = pic.offsetHeight;
+    const size = Math.min(w, h) * MINI_SCALE;
+    const px = (v) => Math.round(v * 10) / 10 + 'px';
+    fr.style.left = px(at.x + w / 2 - size / 2);
+    fr.style.top = px(at.y + h / 2 - size / 2);
+    fr.style.width = px(size);
+    fr.style.height = px(size);
+  }
+
+  /** The name's color and the small ++ tag after it. */
+  function paintSmallName(nick, style) {
+    nick.classList.add('stx-pf-small');
+    paintName(nick, style);
+  }
+
+  function unpaintName(nick) {
+    setProps(nick, null, NAME_PROPS);
+    nick.classList.remove('stx-pf-member', 'stx-pf-badged', 'stx-pf-grad', 'stx-pf-small');
+    nick.removeAttribute('data-stx-name');
+    const b = nick.querySelector(':scope > .stx-pf-badge');
+    if (b) b.remove();
+  }
+
+  function postUser(ip) {
+    const a = ip.querySelector('.name a.profile_link[href^="/profile/"]');
+    const m = a && /^\/profile\/(\d+)/.exec(a.getAttribute('href') || '');
+    return m ? { uid: Number(m[1]), link: a } : null;
+  }
+
+  function paintPosts() {
+    const on = SETTING('looksInPosts');
+    for (const ip of document.querySelectorAll(POST_SEL)) {
+      const who = postUser(ip);
+      const av = ip.querySelector('app-profile-avatar');
+      if (!who || !on) {
+        if (ip.classList.contains('stx-pf-post')) {
+          ip.classList.remove('stx-pf-post');
+          if (who) unpaintName(who.link);
+          if (av) paintMini(av, null);
+        }
+        continue;
+      }
+      const look = lookOf(who.uid);
+      if (!look.fresh && near(ip)) want(who.uid);
+      const style = look.style ? PF.normalize(look.style) : null;
+      if (!style && !ip.classList.contains('stx-pf-post')) continue;
+      ip.classList.toggle('stx-pf-post', !!style);
+      if (style) paintSmallName(who.link, style);
+      else unpaintName(who.link);
+      if (av) paintMini(av, style && style.frame);
+    }
+  }
+
+  function paintMenu() {
+    const area = document.querySelector(MENU_SEL);
+    if (!area) return;
+    const link = area.querySelector('a.nickname-and-avatar');
+    const m = link && /^\/profile\/(\d+)/.exec(link.getAttribute('href') || '');
+    const uid = myId() || (m ? Number(m[1]) : 0);
+    if (!uid) return;
+    const style = PF.normalize(lookOf(uid).style || myStyle());
+    // only the frame here: the menu keeps Stips's own name, without color or tag
+    const nick = area.querySelector('.nickname');
+    if (nick && nick.classList.contains('stx-pf-small')) unpaintName(nick);
+    const av = area.querySelector('app-profile-avatar');
+    if (!av) return;
+    av.classList.add('stx-pf-menu-av');
+    paintMini(av, style.frame);
+    // the button sits on the picture: the bar with Stips's settings and search
+    // buttons lies over the top of this area, and must stay clickable
+    if (!av.querySelector('.stx-pf-menu-btn')) {
+      const b = el('button', 'stx-pf-btn stx-pf-menu-btn');
+      b.type = 'button';
+      b.title = 'עיצוב הפרופיל';
+      b.setAttribute('aria-label', 'עיצוב הפרופיל');
+      b.appendChild(icon('palette'));
+      b.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const img = area.querySelector('app-profile-avatar img');
+        const letter = area.querySelector('app-profile-avatar .letter');
+        openMenu(uid, null, {
+          src: img && img.getAttribute('src'),
+          name: (nick && nick.textContent.trim()) || '',
+          letter: (letter && letter.textContent) || '',
+        });
+      });
+      av.appendChild(b);
+    }
+  }
+
+  function paintAround() {
+    paintMenu();
+    paintPosts();
+  }
+
+  function unpaintAround() {
+    for (const n of document.querySelectorAll('.stx-pf-small')) unpaintName(n);
+    for (const n of document.querySelectorAll('.stx-pf-has-mini')) paintMini(n, null);
+    for (const n of document.querySelectorAll('.stx-pf-menu-btn')) n.remove();
+    for (const n of document.querySelectorAll('.stx-pf-post')) n.classList.remove('stx-pf-post');
+  }
+
   // -------------------------------------------------------------- start ---
 
   function start() {
     refresh();
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
     window.addEventListener('resize', schedule);
+    window.addEventListener('scroll', schedule, { passive: true, capture: true });
+    if (globalThis.StipsSettings) globalThis.StipsSettings.watch('*', schedule);
   }
   if (document.body) start();
   else document.addEventListener('DOMContentLoaded', start, { once: true });

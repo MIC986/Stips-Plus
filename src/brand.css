@@ -1,4 +1,5 @@
-/* Stips+ — a small yellow "+" after the Stips logo in the top bar (on its left, since Hebrew reads right to left). */
+/* Stips++ — a small "++" chip after the Stips logo in the top bar (on its left,
+   since Hebrew reads right to left): yellow, like a sticker on the logo. */
 
 .logo-image > a[href="/"] {
   position: relative;
@@ -8,11 +9,12 @@
 .logo-image > a[href="/"]::after {
   content: '';
   position: absolute;
-  left: -13px;
-  top: -5px;
-  width: 13px;
+  left: -21px;
+  top: -3px;
+  width: 21px;
   height: 13px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.6v10.8M2.6 8h10.8' stroke='%23ffd23f' stroke-width='4.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
-  filter: drop-shadow(0 1px 1.2px rgba(0, 60, 40, 0.28));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Crect x='.5' y='.5' width='25' height='15' rx='7.5' fill='%23ffd23f'/%3E%3Cpath d='M8.6 4.9v6.2M5.5 8h6.2M17.4 4.9v6.2M14.3 8h6.2' stroke='%23077a55' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 1px 1.5px rgba(0, 60, 40, 0.3));
   pointer-events: none;
 }

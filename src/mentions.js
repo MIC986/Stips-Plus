@@ -1,5 +1,5 @@
 /*
- * Stips+ — @mentions.
+ * Stips++ — @mentions.
  *
  * - Typing "@" in the answer box opens a searchable list of people. First the
  *   people of this question, your Stips contacts and people you have chats
@@ -9,7 +9,7 @@
  *   plain text (Stips keeps the older versions, so we can check).
  * - After the answer is published, and only if you turned it on, each
  *   mentioned user gets a short private message through Stips that says it was
- *   sent automatically by Stips+. The answer is never held back by this.
+ *   sent automatically by Stips++. The answer is never held back by this.
  *
  * Everything goes through Stips' own API with your own session: no server of
  * ours, and only the questions you open are read.
@@ -107,7 +107,8 @@
       res = await NET.fetch('/api?' + body.toString(), { credentials: 'include' });
     }
     const text = await res.text();
-    return JSON.parse(EMO ? EMO.decode(text) : text);
+    const d = EMO ? EMO.decode(text) : text;
+    return JSON.parse(globalThis.StipsRepeat ? globalThis.StipsRepeat.decode(d) : d);
   }
 
   // The logged-in user, or null.
@@ -196,7 +197,7 @@
   function trace(step, extra) {
     const entry = Object.assign({ step, t: new Date().toISOString() }, extra || {});
     try {
-      console.info('[Stips+ mentions]', step, extra || '');
+      console.info('[Stips++ mentions]', step, extra || '');
     } catch (e) {
       // ignore
     }
@@ -699,7 +700,9 @@
     if (menu.ta) updateMenu(menu.ta);
   }
 
+  const SETTING = (k) => !globalThis.StipsSettings || globalThis.StipsSettings.on(k);
   function updateMenu(ta) {
+    if (!SETTING('mentions')) return closeMenu();
     const q2 = F.activeQuery(ta.value, ta.selectionStart);
     if (!q2 || ta.selectionStart !== ta.selectionEnd) return closeMenu();
     menu.ta = ta;
@@ -910,6 +913,7 @@
   }
 
   function updateBar(ta) {
+    if (!SETTING('mentions')) return;
     const form = ta.closest('app-add-item-form');
     if (!form) return;
     let bar = form.querySelector(':scope > .stx-mention-bar');
@@ -955,7 +959,7 @@
       : on && list.length > LIMITS.perAnswer
         ? 'רק ' + LIMITS.perAnswer + ' הראשונים יקבלו עדכון.'
         : on && !store.get(INTRO_KEY, false)
-          ? 'אחרי שהתשובה תתפרסם, Stips+ ישלח מהחשבון שלך הודעה קצרה שכתוב בה שהיא אוטומטית.'
+          ? 'אחרי שהתשובה תתפרסם, Stips++ ישלח מהחשבון שלך הודעה קצרה שכתוב בה שהיא אוטומטית.'
           : '';
     bar.querySelector('.stx-mb-main').textContent = main;
     const h = bar.querySelector('.stx-mb-help');

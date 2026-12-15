@@ -1,5 +1,5 @@
 /*
- * Stips+ — @mention text format. No DOM, no network: shared by the content
+ * Stips++ — @mention text format. No DOM, no network: shared by the content
  * script, the page hook and the node tests.
  *
  * In an answer a mention is plain text: "@" + the user's Stips nickname, so it
@@ -14,7 +14,7 @@
   'use strict';
 
   const ORIGIN = 'https://stips.co.il';
-  const SIGNATURE = 'הודעה אוטומטית מהתוסף Stips+';
+  const SIGNATURE = 'הודעה אוטומטית מהתוסף Stips++';
   const MAX_NAME = 30;
 
   function clip(s, n) {

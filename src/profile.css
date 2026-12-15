@@ -1,5 +1,5 @@
 /*
- * Stips+ — profile looks (header, picture frame, name, badge) and their menu.
+ * Stips++ — profile looks (header, picture frame, name, badge) and their menu.
  * The menu is built like the site's own panels: flat white cards on the
  * light gray page color, Arial, green tabs and buttons.
  */
@@ -17,7 +17,7 @@ app-user-profile .stx-pf-frame {
 }
 app-user-profile .stx-pf-framed .content .nickname { margin-top: 8px !important; }
 
-/* a Stips+ user's name: sized to the text (the gradient fits it) */
+/* a Stips++ user's name: sized to the text (the gradient fits it) */
 app-user-profile .content .nickname.stx-pf-member {
   width: fit-content !important;
   max-width: calc(100% - 64px);
@@ -26,25 +26,31 @@ app-user-profile .content .nickname.stx-pf-member {
   margin-right: auto !important;
 }
 /* room for the badge on the other side too, so the name stays centered */
-app-user-profile .content .nickname.stx-pf-badged { padding-inline-start: calc(12px + 1.25em) !important; }
+app-user-profile .content .nickname.stx-pf-badged { padding-inline-start: calc(12px + 1.6em) !important; }
 .stx-pf-grad { animation: stx-pf-shine 6s linear infinite; }
 @keyframes stx-pf-shine { to { background-position: 200% 0; } }
 
-/* the Stips+ badge: a small green seal with a plus, right after the name */
+/* the Stips++ tag: a small green "++" chip right after the name */
 .stx-pf-badge {
   display: inline-block;
-  width: 0.86em;
-  height: 0.86em;
-  margin-inline-start: 0.12em;
-  vertical-align: -0.12em;
+  width: 1.3em;
+  height: 0.8em;
+  margin-inline-start: 0.3em;
+  vertical-align: 0.02em;
   line-height: 0;
   cursor: default;
   -webkit-text-fill-color: initial;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
-  transition: transform 0.15s;
+  filter: drop-shadow(0 1px 1px rgba(0, 70, 45, 0.18));
+  transition: filter 0.15s;
+  -webkit-tap-highlight-color: transparent;
 }
 .stx-pf-badge svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.stx-pf-badge:hover { transform: scale(1.12) rotate(-8deg); }
+/* Only a mouse gets a hover effect, and it never moves the badge: on phones a
+   tap leaves "hover" stuck, and Firefox stops drawing a moved badge inside a
+   gradient name until the page scrolls. */
+@media (hover: hover) and (pointer: fine) {
+  .stx-pf-badge:hover { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)) brightness(1.1) saturate(1.15); }
+}
 .stx-pf-badge[hidden] { display: none; }
 
 /* the palette button on your own header (same size and feel as the message button) */
@@ -429,7 +435,7 @@ html.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }
 .stx-pf-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .stx-pf-switch-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .stx-pf-switch-txt b { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-size: 14px; }
-.stx-pf-switch-txt b .stx-pf-badge { width: 1.1em; height: 1.1em; margin: 0 1px; vertical-align: -0.2em; }
+.stx-pf-switch-txt b .stx-pf-badge { margin: 0 2px; }
 .stx-pf-switch-txt span { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); font-size: 12.5px; }
 .stx-pf-switch-ui {
   position: relative;
@@ -545,18 +551,59 @@ html.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }
 .stx-pf-toast-txt { display: flex; flex-direction: column; }
 .stx-pf-toast-txt span { font-size: 12.5px; opacity: 0.8; }
 
-/* phones: full screen, like the site's own pages there */
+/* phones: full screen like the site's own pages there, and quieter: less
+   height up top, one swipeable row for chips and colors instead of walls of
+   choices, smaller tiles, and the name samples stand still */
 @media (max-width: 600px) {
   .stx-pf-back { padding: 0; }
   .stx-pf-dialog { width: 100%; height: 100%; box-shadow: none; transform: translateY(24px); }
-  .stx-pf-swatches { grid-template-columns: repeat(var(--stx-cols-m, 8), 1fr); gap: 10px; }
-  .stx-pf-sec { padding: 12px 12px 14px; }
+  .stx-pf-head { height: 48px; padding: 0 14px 0 4px; }
+  .stx-pf-title { font-size: 17px; }
+  .stx-pf-preview { height: 128px; }
+  .stx-pf-pv-bg { height: 60px; }
+  .stx-pf-preview .stx-pf-pv-pic { top: 60px; width: 74px; height: 74px; margin: -37px 0 0 -37px; }
+  .stx-pf-pv-name { bottom: 6px; font-size: 16px; }
+  .stx-pf-pv-label { top: 6px; right: 6px; font-size: 11px; }
+  .stx-pf-tab { height: 42px; font-size: 13.5px; }
+  .stx-pf-panes { padding: 6px 0; }
+  .stx-pf-sec { padding: 10px 12px 12px; }
+  .stx-pf-sec + .stx-pf-sec { margin-top: 6px; }
+  .stx-pf-sec-h { margin-bottom: 8px; }
+  .stx-pf-chips, .stx-pf-swatches {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin-inline: -12px;
+    padding-inline: 12px;
+  }
+  .stx-pf-chips::-webkit-scrollbar, .stx-pf-swatches::-webkit-scrollbar { display: none; }
+  .stx-pf-chips { margin-bottom: 10px; }
+  .stx-pf-chip { flex: none; }
+  .stx-pf-swatches { gap: 10px; padding-top: 4px; padding-bottom: 4px; }
+  .stx-pf-swatch { flex: none; width: 32px; height: 32px; }
+  .stx-pf-grid { gap: 8px 6px; }
+  .stx-pf-tile-name { font-size: 11px; margin-top: 3px; }
+  .stx-pf-ngrid { gap: 6px; }
+  .stx-pf-ntile { padding: 7px 4px 6px; }
+  .stx-pf-nt-sample { font-size: 14px; }
+  .stx-pf-nt-grad { animation: none; }
+  .stx-pf-note { display: none; }
+  .stx-pf-actions { padding: 8px 10px 10px; }
   .stx-pf-long { display: none; }
   .stx-pf-short { display: inline; }
 }
-@media (max-width: 380px) {
+@media (max-width: 340px) {
   .stx-pf-fgrid { grid-template-columns: repeat(3, 1fr); }
   .stx-pf-grid { grid-template-columns: repeat(2, 1fr); }
+}
+/* touch screens: a tap leaves "hover" stuck, so no hover looks there */
+@media (hover: none) {
+  .stx-pf-swatch:hover { transform: none; }
+  .stx-pf-tile:not(.stx-on):hover .stx-pf-tile-bg { transform: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
+  .stx-pf-tile.stx-on:hover .stx-pf-tile-bg { transform: none; }
+  .stx-pf-ftile:not(.stx-on):hover, .stx-pf-ntile:not(.stx-on):hover, .stx-pf-tab:hover, .stx-pf-x:hover { background: transparent; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -564,3 +611,49 @@ html.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }
   .stx-pf-grad, .stx-pf-nt-grad { animation: none; }
   app-user-profile .profile-avatar-card > .background[data-stx-look] { animation: none; }
 }
+
+/* ---- looks around the site: posts and the side menu (profile.js) ---- */
+
+/* the ++ tag after a name in a post or the menu: small, like Stips's own labels */
+.stx-pf-small .stx-pf-badge {
+  width: max(1.3em, 18px);
+  height: max(0.8em, 11px);
+  margin-inline-start: 0.3em;
+  vertical-align: -0.05em;
+}
+.stx-pf-small.stx-pf-grad { display: inline-block; }
+
+/* a small frame drawn around a small picture */
+app-profile-avatar.stx-pf-has-mini { position: relative; display: inline-block; }
+.stx-pf-mini {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  background: center / contain no-repeat;
+}
+
+/* the side menu: a small round palette button on your picture */
+app-profile-avatar.stx-pf-menu-av { position: relative; }
+.stx-pf-menu-btn {
+  position: absolute !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: 2px !important;
+  left: 2px !important;
+  margin: 0 !important;
+  z-index: 2;
+  width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center;
+  border: 2px solid #fff !important;
+  border-radius: 50% !important;
+  background: var(--st-accent, #09c286) !important;
+  color: #fff !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.stx-pf-menu-btn:hover, .stx-pf-menu-btn:focus-visible { transform: scale(1.08); outline: none; background: var(--st-accent, #09c286) !important; }
+.stx-pf-menu-btn svg { width: 17px; height: 17px; filter: none; }
