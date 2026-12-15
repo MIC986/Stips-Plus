@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="he"><head><meta charset="utf-8"><link rel="stylesheet" href="art.css">
+<style>
+.page { left: 470px; top: 40px; width: 650px; height: 540px; background: #f2f2f2; }
+.ghost { background: #fff; margin: 12px 14px 0; height: 74px; border-radius: 4px; box-shadow: 0 1px 1px rgba(0,0,0,.1); padding: 14px; display: flex; gap: 12px; }
+.ghost i { width: 36px; height: 36px; border-radius: 50%; background: #e4efe9; flex: none; }
+.ghost div { flex: 1; display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.ghost b { height: 10px; background: #dcdcdc; border-radius: 5px; }
+.ghost b + b { width: 55%; background: #ececec; }
+.scrim { position: absolute; inset: 52px 0 0 0; background: rgba(0,0,0,.32); }
+.wn { position: absolute; left: 140px; top: 92px; width: 370px; background: #fff; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.25); overflow: hidden; }
+.wn .h { background: #09c286; color: #fff; padding: 16px 18px 13px; display: flex; gap: 12px; align-items: center; }
+.wn .h b { display: block; font-size: 18px; }
+.wn .h small { font-size: 12.5px; opacity: .9; }
+.wn ul { list-style: none; margin: 0; padding: 8px 18px 4px; }
+.wn li { display: flex; gap: 12px; padding: 8px 0; align-items: flex-start; }
+.wn li i { width: 30px; height: 30px; border-radius: 9px; background: #e3f7ef; flex: none; display: grid; place-items: center; }
+.wn li i svg { width: 17px; height: 17px; fill: none; stroke: #07a571; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.wn li b { display: block; font-size: 14px; }
+.wn li span { display: block; font-size: 12.5px; color: #777; margin-top: 3px; }
+.wn .f { padding: 8px 18px 16px; text-align: left; }
+.wn .ok { display: inline-block; font: bold 13.5px/34px Arial; padding: 0 20px; border-radius: 17px; background: #09c286; color: #fff; }
+.upbar { position: absolute; left: 14px; right: 14px; bottom: 16px; background: #fff; border-radius: 12px; box-shadow: 0 8px 26px rgba(0,0,0,.25); display: flex; align-items: center; gap: 12px; padding: 12px 14px; z-index: 3; }
+.upbar .ic { width: 36px; height: 36px; border-radius: 10px; background: #e3f7ef; display: grid; place-items: center; }
+.upbar b { display: block; font-size: 14.5px; }
+.upbar span { display: block; font-size: 12.5px; color: #777; margin-top: 3px; }
+.upbar .go { margin-right: auto; font: bold 13.5px/34px Arial; padding: 0 18px; border-radius: 17px; background: #09c286; color: #fff; }
+.upbar .x { color: #aaa; font-size: 20px; padding: 0 4px; }
+</style></head><body>
+<div id="stage">
+  <div class="ex">
+    <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/></svg></div>
+    <h1>תמיד בגרסה האחרונה</h1>
+    <div class="sub">סטיפס++ אומר לכם כשיש עדכון</div>
+    <div class="pts">
+      <div class="pt"><i class="n">1</i><b>הודעה קטנה כשיש גרסה חדשה</b><span>באפליקציה: לחיצה אחת, ו-Android מתקין</span></div>
+      <div class="pt"><i class="n">2</i><b>"מה חדש" אחרי כל עדכון</b><span>פעם אחת, ואז לא מפריע יותר</span></div>
+      <div class="pt"><i class="n">3</i><b>רק מ-GitHub של סטיפס++</b><span>בלי שרת משלנו, ואפשר לכבות בהגדרות</span></div>
+    </div>
+  </div>
+
+  <div class="card page">
+    <div class="bar"><span class="ham"></span><span class="lg">סטיפס<svg viewBox="0 0 16 16"><path d="M8 2.6v10.8M2.6 8h10.8" stroke="#ffd23f" stroke-width="4.2" stroke-linecap="round"/></svg></span><span class="me"></span></div>
+    <div class="ghost"><i></i><div><b></b><b></b></div></div>
+    <div class="ghost"><i></i><div><b></b><b></b></div></div>
+    <div class="ghost"><i></i><div><b></b><b></b></div></div>
+    <div class="ghost"><i></i><div><b></b><b></b></div></div>
+    <div class="ghost"><i></i><div><b></b><b></b></div></div>
+    <div class="scrim"></div>
+    <div class="wn">
+      <div class="h"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.4 5.6L20 8.3l-4.3 3.9 1.3 5.8L12 15l-5 3 1.3-5.8L4 8.3l5.6-.7z"/></svg><div><b>מה חדש בסטיפס++</b><small>גרסה 1.0.0</small></div></div>
+      <ul>
+        <li><i><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></i><div><b>המסרים שלי</b><span>כל מה שכתבתם בחברים לעט, גם מה שכבר ירד</span></div></li>
+        <li><i><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i><div><b>עדכונים חיים גם במחשב</b><span>וגם הזמן ליד כל תשובה מתעדכן לבד</span></div></li>
+        <li><i><svg viewBox="0 0 24 24"><path d="M5 19 10.5 5h1L17 19M7.4 13.5h7.2"/></svg></i><div><b>עד 5 אותיות זהות ברצף</b><span>כןןןן! מי שאין לו סטיפס++ רואה (ן*4)</span></div></li>
+      </ul>
+      <div class="f"><span class="ok">מעולה</span></div>
+    </div>
+    <div class="upbar">
+      <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#07a571" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg></span>
+      <div><b>גרסה חדשה של סטיפס++</b><span>1.1.0 · ההתקנה לוקחת כמה שניות</span></div>
+      <span class="go">עדכון</span><span class="x">✕</span>
+    </div>
+  </div>
+  <i class="mark" style="left:1086px;top:476px">1</i>
+  <i class="mark" style="left:968px;top:122px">2</i>
+</div>
+</body></html>

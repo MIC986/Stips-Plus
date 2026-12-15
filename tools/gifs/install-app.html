@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+#stage { position: relative; width: 960px; height: 600px; overflow: hidden; font-family: Arial, sans-serif;
+  background: radial-gradient(circle at 18% 30%, #c9f2e2 0, transparent 45%), radial-gradient(circle at 85% 75%, #cfe3ff 0, transparent 50%), linear-gradient(135deg, #e8f7f1, #e4ecfb); }
+.en { direction: ltr; unicode-bidi: isolate; font-weight: bold; color: #07a571; white-space: nowrap; }
+
+/* the steps (same as install-android.html) */
+#panel { position: absolute; right: 30px; top: 22px; width: 490px; direction: rtl; }
+#panel .kicker { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: bold; color: #07a571; background: #fff; border-radius: 13px; padding: 4px 11px 4px 9px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+#panel .kicker i { width: 9px; height: 9px; border-radius: 50%; background: #09c286; }
+#panel h1 { margin: 10px 0 12px; font-size: 25px; color: #1f2a26; }
+.step { position: relative; display: flex; gap: 13px; padding: 9px 12px; border-radius: 12px; margin-bottom: 5px; }
+.step .n { width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; font: bold 15px Arial; background: #fff; color: #9aa8a2; border: 2px solid #d5e3dd; }
+.step .tx { display: flex; flex-direction: column; gap: 5px; padding-top: 5px; min-width: 0; }
+.step b { font-size: 16.5px; color: #8b9893; }
+.step .hint { font-size: 14px; line-height: 1.5; color: #5d6b66; overflow: hidden; height: 0; }
+.step .hint .why { display: block; margin-top: 6px; padding: 7px 10px; border-radius: 8px; background: #fff6e0; color: #6b5310; font-size: 13px; }
+.step.now { background: #fff; box-shadow: 0 6px 22px rgba(20, 70, 50, .13); }
+.step.now .n { background: #09c286; border-color: #09c286; color: #fff; }
+.step.now b { color: #1f2a26; }
+.step.done .n { background: #dff5ec; border-color: #dff5ec; color: #07a571; }
+.step.done b { color: #4f5d58; }
+.step .only { font: bold 11px/18px Arial; padding: 0 7px; border-radius: 9px; background: #e8f0ff; color: #1a57c9; margin-right: 6px; vertical-align: 2px; }
+
+/* the phone */
+#phone { position: absolute; left: 78px; top: 14px; width: 290px; height: 572px; border-radius: 38px; background: #16181b; padding: 9px; box-shadow: 0 22px 50px rgba(20, 50, 40, .28), inset 0 0 0 2px #2b2f34; }
+#phone::before { content: ""; position: absolute; left: 50%; top: 16px; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: #0c0d0f; z-index: 90; }
+#screen { position: relative; width: 272px; height: 554px; border-radius: 30px; overflow: hidden; background: #fff; direction: ltr; font-family: Roboto, "Segoe UI", Arial, sans-serif; color: #15141a; }
+.status { position: absolute; top: 0; left: 0; right: 0; height: 26px; display: flex; align-items: center; justify-content: space-between; padding: 2px 20px 0; font-size: 11.5px; font-weight: 600; color: #15141a; z-index: 60; }
+.status.light { color: #fff; }
+.status .bat { width: 18px; height: 9px; border: 1.5px solid currentColor; border-radius: 2px; position: relative; display: inline-block; }
+.status .bat::after { content: ""; position: absolute; inset: 1px 3px 1px 1px; background: currentColor; }
+.gest { position: absolute; bottom: 6px; left: 50%; width: 92px; height: 4px; margin-left: -46px; border-radius: 2px; background: #15141a; opacity: .55; z-index: 80; }
+.scr { position: absolute; top: 26px; left: 0; right: 0; bottom: 0; background: #fff; }
+
+/* chrome (generic) */
+.cbar { height: 50px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 10px; background: #fff; border-bottom: 1px solid #e3e3e3; }
+.curl { flex: 1; height: 36px; border-radius: 18px; background: #eef1f4; display: flex; align-items: center; gap: 7px; padding: 0 12px; font-size: 13px; white-space: nowrap; overflow: hidden; }
+.curl .dim { color: #70757a; }
+.ctabs { width: 21px; height: 21px; border: 2px solid #3c4043; border-radius: 5px; font: bold 11px/17px Arial; text-align: center; flex: none; }
+.cmenu { width: 22px; text-align: center; font-size: 20px; color: #3c4043; }
+.cbody { position: absolute; top: 50px; left: 0; right: 0; bottom: 0; overflow: hidden; }
+.gh { background: #fff; color: #1f2328; font-family: -apple-system, "Segoe UI", Arial, sans-serif; height: 100%; }
+.gh .top { height: 44px; background: #24292f; display: flex; align-items: center; padding: 0 12px; gap: 10px; color: #fff; font-size: 13px; }
+.gh .top i { width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+.gh .body { padding: 12px 14px; }
+.gh .crumb { font-size: 11.5px; color: #59636e; }
+.gh h2 { font-size: 20px; margin: 6px 0 4px; display: flex; align-items: center; gap: 8px; }
+.latest { font-size: 10.5px; font-weight: 600; color: #1a7f37; border: 1px solid #1a7f37; border-radius: 10px; padding: 1px 7px; }
+.gh .notes { direction: rtl; text-align: right; font-family: Arial; font-size: 13px; color: #333; padding: 8px 0 12px; border-bottom: 1px solid #d1d9e0; line-height: 1.45; }
+.assets { margin-top: 12px; border: 1px solid #d1d9e0; border-radius: 6px; }
+.assets .hd { padding: 8px 10px; font-weight: 600; font-size: 12.5px; background: #f6f8fa; border-bottom: 1px solid #d1d9e0; }
+.asset { display: flex; align-items: center; gap: 8px; padding: 10px 10px; font-size: 12px; border-bottom: 1px solid #eef1f4; }
+.asset:last-child { border-bottom: 0; }
+.asset a { color: #0969da; font-weight: 600; white-space: nowrap; }
+.asset .sz { margin-left: auto; color: #59636e; font-size: 11px; }
+.asset.hl { background: #eaf3ff; }
+.fic { width: 13px; height: 15px; border: 1.5px solid #59636e; border-radius: 2px; flex: none; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -4px 18px rgba(0,0,0,.18); padding: 18px 18px 26px; z-index: 40; }
+.sheet .t { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.sheet p { font-size: 12.5px; color: #5f6368; margin: 0; line-height: 1.45; }
+.btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.btn { height: 34px; padding: 0 15px; border-radius: 17px; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: #0b57d0; }
+.btn.pri { background: #0b57d0; color: #fff; }
+.btn.hover { filter: brightness(.88); background-color: #e3e9f5; }
+.btn.pri.hover { background: #0a4cb6; }
+.snack { position: absolute; left: 10px; right: 10px; bottom: 22px; border-radius: 8px; background: #303134; color: #fff; font-size: 12px; padding: 0 12px; height: 48px; display: flex; align-items: center; gap: 10px; z-index: 45; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+.snack .a { margin-left: auto; color: #a8c7fa; font-weight: 700; font-size: 12.5px; padding: 6px 4px; border-radius: 4px; }
+.snack .a.hover { background: rgba(255,255,255,.12); }
+.snack .pr { position: absolute; left: 0; bottom: 0; height: 3px; background: #a8c7fa; border-radius: 0 0 0 8px; }
+
+/* dialogs (generic Android / One UI-like) */
+.dim-bg { position: absolute; inset: 0; background: rgba(0,0,0,.45); z-index: 48; }
+.dialog { position: absolute; left: 14px; right: 14px; bottom: 26px; background: #fff; border-radius: 24px; padding: 20px 20px 12px; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+.dialog .dh { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.dialog .dh img { width: 34px; height: 34px; border-radius: 9px; }
+.dialog p { font-size: 12.5px; color: #4a4a55; margin: 10px 0 0; line-height: 1.5; }
+.dialog .row2 { display: flex; margin-top: 14px; border-top: 1px solid #eee; }
+.dialog .row2 div { flex: 1; text-align: center; font-size: 13.5px; font-weight: 700; color: #3e6bd8; padding: 12px 0 4px; border-radius: 10px; }
+.dialog .row2 div.hover { background: #eef2fb; }
+.shield { width: 34px; height: 34px; border-radius: 50%; background: #e8efff; display: grid; place-items: center; flex: none; }
+.prog { height: 4px; border-radius: 2px; background: #e3e9f5; margin-top: 14px; overflow: hidden; }
+.prog i { display: block; height: 100%; background: #0b57d0; }
+
+/* settings screens (One UI-like) */
+.set { background: #f6f6f8; }
+.set .bigt { padding: 36px 22px 18px; font-size: 26px; font-weight: 400; color: #111; }
+.set .appbar { height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 15px; }
+.set .back { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; }
+.set .back.hover { background: #e4e4e8; }
+.grp { background: #fff; margin: 0 12px 12px; border-radius: 22px; padding: 4px 0; }
+.sw { display: flex; align-items: center; gap: 10px; padding: 14px 18px; font-size: 14.5px; }
+.sw.big { padding: 18px 18px; font-size: 16px; font-weight: 600; }
+.sw small { display: block; font-size: 11.5px; color: #7a7a80; font-weight: 400; margin-top: 3px; }
+.tg { margin-left: auto; width: 42px; height: 24px; border-radius: 12px; background: #c9c9ce; position: relative; flex: none; }
+.tg i { position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.tg.on { background: #3e6bd8; }
+.tg.on i { left: 21px; }
+.desc { padding: 2px 24px 14px; font-size: 12px; color: #6d6d73; line-height: 1.5; }
+.sw.hl { background: rgba(62,107,216,.08); }
+.shieldbig { width: 84px; height: 84px; margin: 6px auto 10px; border-radius: 50%; background: #e8efff; display: grid; place-items: center; }
+
+/* the app */
+.app { background: #f2f2f2; direction: rtl; font-family: Arial; }
+.app .tb2 { height: 46px; background: #09c286; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
+.app .tb2 .ham { width: 18px; height: 12px; border-top: 2px solid #fff; border-bottom: 2px solid #fff; position: relative; }
+.app .tb2 .ham::after { content: ""; position: absolute; left: 0; right: 0; top: 3px; border-top: 2px solid #fff; }
+.app .tb2 .lg { font: bold 22px Arial; position: relative; }
+.app .tb2 .lg svg { position: absolute; left: -12px; top: -3px; width: 12px; height: 12px; }
+.app .tb2 .me { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.35); }
+.app .sec { padding: 12px 12px 6px; font-size: 13px; color: #444; font-weight: bold; }
+.qc { background: #fff; margin: 0 8px 8px; padding: 10px; display: flex; gap: 10px; box-shadow: 0 1px 1px rgba(0,0,0,.18); }
+.qc i { width: 34px; height: 34px; border-radius: 50%; background: #e4efe9; flex: none; }
+.qc div { flex: 1; display: flex; flex-direction: column; gap: 7px; padding-top: 3px; }
+.qc b { height: 9px; background: #dcdcdc; border-radius: 5px; }
+.qc b:last-child { width: 60%; background: #ececec; }
+.splash { position: absolute; inset: 0; background: #09c286; display: grid; place-items: center; z-index: 20; }
+.splash img { width: 86px; height: 86px; border-radius: 22px; box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+.wn { position: absolute; left: 14px; right: 14px; top: 110px; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,.3); z-index: 12; }
+.wn .h { background: #09c286; color: #fff; padding: 12px 14px; font-weight: bold; font-size: 15px; }
+.wn .h small { display: block; font-weight: normal; font-size: 11.5px; opacity: .9; margin-top: 3px; }
+.wn ul { list-style: none; margin: 0; padding: 6px 14px; font-size: 12.5px; }
+.wn li { padding: 6px 0; display: flex; gap: 8px; align-items: center; }
+.wn li i { width: 8px; height: 8px; border-radius: 50%; background: #09c286; flex: none; }
+.wn .ok { margin: 4px 14px 12px; display: inline-block; font: bold 12.5px/30px Arial; padding: 0 16px; border-radius: 15px; background: #09c286; color: #fff; }
+.appscrim { position: absolute; inset: 0; background: rgba(0,0,0,.32); z-index: 11; }
+.home { position: absolute; inset: 0; background: linear-gradient(160deg, #314a6e, #182437); }
+
+#finger { position: absolute; left: 0; top: 0; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: rgba(40, 40, 48, .28); border: 2px solid rgba(255,255,255,.9); box-shadow: 0 2px 8px rgba(0,0,0,.25); z-index: 9999; pointer-events: none; }
+#tapring { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 3px solid #09c286; z-index: 9998; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="panel">
+    <div class="kicker"><i></i>אנדרואיד · אפליקציה</div>
+    <h1>מתקינים את אפליקציית סטיפס++</h1>
+    <div id="steps"></div>
+  </div>
+
+  <div id="phone"><div id="screen">
+    <div class="status" id="status"><span>9:41</span><span><span class="bat"></span></span></div>
+
+    <!-- Chrome -->
+    <div class="scr" id="s-chrome">
+      <div class="cbar"><div class="curl"><svg width="11" height="13" viewBox="0 0 12 14"><path fill="#3c4043" d="M2 6V4a4 4 0 0 1 8 0v2h1v8H1V6h1zm2 0h4V4a2 2 0 0 0-4 0v2z"/></svg>github.com<span class="dim">/…/releases/latest</span></div><div class="ctabs">1</div><div class="cmenu">⋮</div></div>
+      <div class="cbody">
+        <div class="gh">
+          <div class="top"><i></i><span>Stips-Plus</span></div>
+          <div class="body">
+            <div class="crumb">Releases › v1.0.0</div>
+            <h2>Stips++ 1.0.0 <span class="latest">Latest</span></h2>
+            <div class="notes">גרסה 1.0.0: עדכונים חיים, המסרים שלי, ועדכון אוטומטי 🚀</div>
+            <div class="assets">
+              <div class="hd">Assets 7</div>
+              <div class="asset"><span class="fic"></span><a>stips-plus-1.0.0-chrome.zip</a><span class="sz">337 KB</span></div>
+              <div class="asset"><span class="fic"></span><a>stips-plus-1.0.0-firefox.zip</a><span class="sz">337 KB</span></div>
+              <div class="asset" id="as-apk"><span class="fic"></span><a id="apk-link">stips-plus-1.0.0.apk</a><span class="sz">1.16 MB</span></div>
+              <div class="asset"><span class="fic"></span><a>stips-plus.user.js</a><span class="sz">1.26 MB</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sheet" id="harm">
+        <div class="t">File might be harmful</div>
+        <p>Do you want to download stips-plus-1.0.0.apk anyway?</p>
+        <div class="btns"><div class="btn">Cancel</div><div class="btn pri" id="dlany">Download anyway</div></div>
+      </div>
+      <div class="snack" id="snack"><span id="snackt"></span><span class="a" id="snacka">Open</span><i class="pr" id="snackpr"></i></div>
+    </div>
+
+    <!-- Auto Blocker (Samsung settings) -->
+    <div class="scr set" id="s-ab">
+      <div class="appbar"><span class="back" id="abback">‹</span></div>
+      <div class="bigt" style="padding-top:6px">Auto Blocker</div>
+      <div class="shieldbig"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#3e6bd8"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+      <div class="grp"><div class="sw big" id="abrow"><span id="abstate">On</span><span class="tg on" id="abtg"><i></i></span></div></div>
+      <div class="desc">Auto Blocker protects your phone by blocking apps from unauthorized sources and other risky activity.</div>
+    </div>
+
+    <!-- Install unknown apps -->
+    <div class="scr set" id="s-unk">
+      <div class="appbar"><span class="back" id="unkback">‹</span></div>
+      <div class="bigt" style="padding-top:6px;font-size:23px">Install unknown apps</div>
+      <div class="grp"><div class="sw" style="font-weight:600"><span style="width:28px;height:28px;border-radius:50%;background:conic-gradient(#ea4335 0 33%,#fbbc04 0 66%,#34a853 0);display:grid;place-items:center"><i style="width:12px;height:12px;border-radius:50%;background:#4285f4;border:2px solid #fff"></i></span>Chrome</div></div>
+      <div class="grp"><div class="sw" id="allowrow">Allow from this source<span class="tg" id="allowtg"><i></i></span></div></div>
+      <div class="desc">Your phone and personal data are more vulnerable to attack by unknown apps.</div>
+    </div>
+
+    <!-- the app -->
+    <div class="scr app" id="s-app">
+      <div class="tb2"><span class="ham"></span><span class="lg">סטיפס<svg viewBox="0 0 16 16"><path d="M8 2.6v10.8M2.6 8h10.8" stroke="#ffd23f" stroke-width="4.2" stroke-linecap="round"/></svg></span><span class="me"></span></div>
+      <div class="sec">שאלות חמות</div>
+      <div class="qc"><i></i><div><b></b><b></b></div></div>
+      <div class="qc"><i></i><div><b></b><b></b></div></div>
+      <div class="qc"><i></i><div><b></b><b></b></div></div>
+      <div class="qc"><i></i><div><b></b><b></b></div></div>
+      <div class="qc"><i></i><div><b></b><b></b></div></div>
+      <div class="qc"><i></i><div><b></b><b></b></div></div>
+      <div class="appscrim" id="appscrim"></div>
+      <div class="wn" id="wn"><div class="h">מה חדש בסטיפס++<small>גרסה 1.0.0</small></div>
+        <ul><li><i></i>המסרים שלי</li><li><i></i>עדכונים חיים גם במחשב</li><li><i></i>עד 5 אותיות זהות ברצף</li></ul>
+        <span class="ok">מעולה</span></div>
+      <div class="splash" id="splash"><img src="../../icons/icon128.png" alt=""></div>
+    </div>
+
+    <!-- dialogs -->
+    <div class="dim-bg" id="dim"></div>
+    <div class="dialog" id="d-ab">
+      <div class="dh"><span class="shield"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#3e6bd8"/></svg></span>Blocked by Auto Blocker</div>
+      <p>Installing apps from unauthorized sources is blocked to protect your phone. You can change this in Settings.</p>
+      <div class="row2"><div>OK</div><div id="absettings">Settings</div></div>
+    </div>
+    <div class="dialog" id="d-unk">
+      <div class="dh">Chrome</div>
+      <p>For your security, your phone currently isn't allowed to install unknown apps from this source. You can change this in Settings.</p>
+      <div class="row2"><div>Cancel</div><div id="unksettings">Settings</div></div>
+    </div>
+    <div class="dialog" id="d-inst">
+      <div class="dh"><img src="../../icons/icon128.png" alt="">Stips++</div>
+      <p id="insttxt">Do you want to install this app?</p>
+      <div class="prog" id="instprog"><i id="instfill"></i></div>
+      <div class="row2" id="instbtns"><div id="instl">Cancel</div><div id="instr">Install</div></div>
+    </div>
+    <div class="gest"></div>
+  </div></div>
+
+  <div id="tapring"></div>
+  <div id="finger"></div>
+</div>
+
+<script src="anim.js"></script>
+<script>
+const STEPS = [
+  [0, 'מורידים את האפליקציה', 'בגרסה האחרונה ב-GitHub לוחצים על הקובץ שנגמר ב-<span class="en">.apk</span>, ומאשרים <span class="en">Download anyway</span>. ואז <span class="en">Open</span>.'],
+  [4.8, 'מכבים את Auto Blocker<span class="only">רק בסמסונג</span>', 'הגדרות ← אבטחה ופרטיות ← <span class="en">Auto Blocker</span> ← כיבוי.<span class="why"><b>למה?</b> בטלפוני Galaxy שבהם הוא דלוק, הוא חוסם כל אפליקציה שלא באה מ-Google Play או מ-Galaxy Store, גם כשהיא בטוחה. סטיפס++ לא בחנות, אז צריך לכבות אותו לרגע. אפשר להדליק אותו שוב אחרי ההתקנה. לא סמסונג, או שההודעה הזו לא קפצה? מדלגים על השלב.</span>'],
+  [12.4, 'מאשרים התקנה מ-Chrome', 'אנדרואיד שואל פעם אחת: <span class="en">Settings</span> ← מדליקים <span class="en">Allow from this source</span> ← חוזרים.'],
+  [17.0, 'מתקינים', 'לוחצים <span class="en">Install</span>. אם Play Protect שואל, בוחרים <span class="en">More details</span> ← <span class="en">Install anyway</span>.'],
+  [21.4, 'זהו! פותחים את סטיפס++', 'אפליקציה משלה, עם התראות ועדכונים אוטומטיים מ-GitHub.'],
+];
+$('#steps').innerHTML = STEPS.map((s, i) => `<div class="step" id="st${i}"><div class="n">${i + 1}</div><div class="tx"><b>${s[1]}</b><div class="hint">${s[2]}</div></div></div>`).join('');
+
+const T = {
+  tapApk: 1.3, harm: 1.5, tapAny: 2.7, dl: [2.9, 3.9], tapOpen: 4.6, ab: 4.9,
+  tapAbSet: 8.0, abScr: 8.2, tapAbTg: 9.4, tapAbBack: 11.6,
+  tapOpen2: 12.6, unk: 12.9, tapUnkSet: 14.2, unkScr: 14.4, tapAllow: 15.4, tapUnkBack: 16.6,
+  inst: 16.9, tapInstall: 18.3, installed: 19.7, tapOpenApp: 21.0, splash: 21.2, page: 21.9, wn: 22.3,
+};
+const TAPS = [
+  { t: T.tapApk, el: '#apk-link', dx: 70 },
+  { t: T.tapAny, el: '#dlany' },
+  { t: T.tapOpen, el: '#snacka' },
+  { t: T.tapAbSet, el: '#absettings' },
+  { t: T.tapAbTg, el: '#abtg' },
+  { t: T.tapAbBack, el: '#abback' },
+  { t: T.tapOpen2, el: '#snacka' },
+  { t: T.tapUnkSet, el: '#unksettings' },
+  { t: T.tapAllow, el: '#allowtg' },
+  { t: T.tapUnkBack, el: '#unkback' },
+  { t: T.tapInstall, el: '#instr' },
+  { t: T.tapOpenApp, el: '#instr' },
+];
+function pos(p) {
+  const r = $(p.el).getBoundingClientRect(), st = $('#stage').getBoundingClientRect();
+  return { x: r.left - st.left + (p.dx != null ? p.dx : r.width / 2), y: r.top - st.top + (p.dy != null ? p.dy : r.height / 2) };
+}
+function renderFinger(t) {
+  const f = $('#finger'), ring = $('#tapring');
+  let best = null, op = 0;
+  TAPS.forEach((p) => {
+    if (t < p.t - 0.32 || t > p.t + 0.28) return;
+    best = p; op = Math.min(eprog(t, p.t - 0.32, p.t - 0.12), 1 - eprog(t, p.t + 0.08, p.t + 0.28));
+  });
+  if (!best) f.style.display = 'none';
+  else {
+    const c = pos(best), press = t >= best.t - 0.06 && t < best.t + 0.1;
+    f.style.display = ''; f.style.opacity = op;
+    f.style.transform = `translate(${c.x}px, ${c.y}px) scale(${press ? 0.82 : 1.1 - 0.1 * op})`;
+  }
+  let rp = null;
+  for (const p of TAPS) if (t >= p.t && t < p.t + 0.5) rp = p;
+  if (!rp) ring.style.display = 'none';
+  else {
+    const c = pos(rp), k = (t - rp.t) / 0.5;
+    ring.style.display = ''; ring.style.transform = `translate(${c.x}px, ${c.y}px) scale(${0.4 + k * 1.1})`; ring.style.opacity = 0.8 * (1 - k);
+  }
+}
+const near = (t, x) => t > x - 0.1 && t < x + 0.2;
+function screen(id) { ['#s-chrome', '#s-ab', '#s-unk', '#s-app'].forEach((s) => show(s, s === id)); }
+function dlg(id, on, from) { const k = on ? eprog(window.__t, from, from + 0.25) : 0; fade(id, k); $(id).style.transform = `translateY(${(1 - k) * 30}px)`; }
+
+function render(t) {
+  window.__t = t;
+  let si = 0; STEPS.forEach((s, i) => { if (t >= s[0]) si = i; });
+  STEPS.forEach((s, i) => {
+    const el = $('#st' + i);
+    el.classList.toggle('now', i === si);
+    el.classList.toggle('done', i < si);
+    el.querySelector('.n').textContent = i < si || (i === 4 && si === 4) ? '✓' : String(i + 1);
+    const k = i === si ? eprog(t, s[0], s[0] + 0.45) : 0;
+    const hint = el.querySelector('.hint');
+    hint.style.height = (k ? hint.scrollHeight * k : 0) + 'px';
+    hint.style.opacity = k;
+  });
+
+  let scr = '#s-chrome';
+  if (t >= T.abScr && t < T.tapAbBack + 0.1) scr = '#s-ab';
+  else if (t >= T.unkScr && t < T.tapUnkBack + 0.1) scr = '#s-unk';
+  else if (t >= T.splash) scr = '#s-app';
+  screen(scr);
+  $('#status').classList.toggle('light', t >= T.splash && t < T.page);
+
+  // chrome
+  $('#as-apk').classList.toggle('hl', t > 0.9 && t < 4);
+  const sh = t >= T.harm && t < T.tapAny + 0.25 ? Math.min(eprog(t, T.harm, T.harm + 0.3), 1 - eprog(t, T.tapAny + 0.05, T.tapAny + 0.25)) : 0;
+  fade('#harm', sh > 0 ? 1 : 0); $('#harm').style.transform = `translateY(${(1 - sh) * 100}%)`;
+  $('#dlany').classList.toggle('hover', near(t, T.tapAny));
+  const dp = prog(t, T.dl[0], T.dl[1]);
+  const sn = t >= T.dl[0] && t < T.inst ? eprog(t, T.dl[0], T.dl[0] + 0.2) : 0;
+  fade('#snack', sn);
+  $('#snackt').textContent = dp < 1 ? `Downloading… ${(1.16 * dp).toFixed(2)} MB` : 'stips-plus-1.0.0.apk · 1.16 MB';
+  $('#snackpr').style.width = dp < 1 ? dp * 100 + '%' : '0';
+  $('#snacka').style.visibility = dp < 1 ? 'hidden' : 'visible';
+  $('#snacka').classList.toggle('hover', near(t, T.tapOpen) || near(t, T.tapOpen2));
+
+  // auto blocker
+  const abOn = t >= T.ab && t < T.tapAbSet + 0.1;
+  dlg('#d-ab', abOn, T.ab);
+  $('#absettings').classList.toggle('hover', near(t, T.tapAbSet));
+  const abOff = t >= T.tapAbTg;
+  $('#abtg').classList.toggle('on', !abOff);
+  $('#abstate').textContent = abOff ? 'Off' : 'On';
+  $('#abrow').classList.toggle('hl', abOff && t < T.tapAbTg + 1.4);
+  $('#abback').classList.toggle('hover', near(t, T.tapAbBack));
+
+  // unknown sources
+  const unkOn = t >= T.unk && t < T.tapUnkSet + 0.1;
+  dlg('#d-unk', unkOn, T.unk);
+  $('#unksettings').classList.toggle('hover', near(t, T.tapUnkSet));
+  const allow = t >= T.tapAllow;
+  $('#allowtg').classList.toggle('on', allow);
+  $('#allowrow').classList.toggle('hl', allow && t < T.tapAllow + 1.2);
+  $('#unkback').classList.toggle('hover', near(t, T.tapUnkBack));
+
+  // install
+  const instOn = t >= T.inst && t < T.tapOpenApp + 0.1;
+  dlg('#d-inst', instOn, T.inst);
+  const ip = prog(t, T.tapInstall + 0.1, T.installed);
+  const installing = t >= T.tapInstall + 0.1 && t < T.installed;
+  const done = t >= T.installed;
+  $('#insttxt').textContent = done ? 'App installed.' : installing ? 'Installing…' : 'Do you want to install this app?';
+  show('#instprog', installing);
+  $('#instfill').style.width = ip * 100 + '%';
+  show('#instbtns', !installing);
+  $('#instl').textContent = done ? 'Done' : 'Cancel';
+  $('#instr').textContent = done ? 'Open' : 'Install';
+  $('#instr').classList.toggle('hover', near(t, T.tapInstall) || near(t, T.tapOpenApp));
+  fade('#dim', abOn || unkOn || instOn ? 1 : 0);
+
+  // the app
+  fade('#splash', t < T.page ? 1 : 1 - eprog(t, T.page, T.page + 0.3));
+  const w = t >= T.wn ? eprog(t, T.wn, T.wn + 0.35) : 0;
+  fade('#wn', w); fade('#appscrim', w);
+  $('#wn').style.transform = `translateY(${(1 - w) * 14}px) scale(${0.97 + 0.03 * w})`;
+
+  renderFinger(t);
+}
+window.DURATION = 26;
+render(0);
+</script>
+</body>
+</html>

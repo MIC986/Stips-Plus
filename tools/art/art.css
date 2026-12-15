@@ -1,0 +1,39 @@
+/* README feature pictures: the same look as docs/images/*.svg (1200 × 620) */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; }
+#stage { position: relative; width: 1200px; height: 620px; border-radius: 28px; overflow: hidden; direction: rtl;
+  font-family: Arial, "Segoe UI", Helvetica, sans-serif; color: #2b2b2b;
+  background: radial-gradient(circle at 80px 600px, rgba(9,194,134,.06) 0 190px, transparent 191px),
+    radial-gradient(circle, rgba(9,194,134,.13) 1.4px, transparent 1.6px) 0 0 / 24px 24px,
+    linear-gradient(135deg, #f3fcf8, #e2f7ee); }
+
+/* the explanation column (left side, text right-aligned like the SVGs) */
+.ex { position: absolute; left: 60px; top: 62px; width: 350px; }
+.ico { width: 58px; height: 58px; border-radius: 16px; background: #09c286; display: grid; place-items: center; margin-right: 0; }
+.ico svg { width: 32px; height: 32px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ex h1 { margin: 16px 0 6px; font-size: 34px; line-height: 1.1; }
+.ex .sub { font-size: 18px; color: #6f6f6f; }
+.pts { margin-top: 38px; display: flex; flex-direction: column; gap: 26px; }
+.pt { position: relative; padding-right: 38px; }
+.pt .n { position: absolute; right: 0; top: -3px; width: 28px; height: 28px; border-radius: 50%; background: #05996a; color: #fff; font: bold 15px/28px Arial; text-align: center; }
+.pt b { display: block; font-size: 19px; }
+.pt span { display: block; margin-top: 6px; font-size: 15.5px; color: #6f6f6f; }
+
+/* the mockup side */
+.card { position: absolute; background: #fff; border-radius: 16px; box-shadow: 0 14px 36px rgba(10, 92, 64, .16); overflow: hidden; }
+.mark { position: absolute; width: 28px; height: 28px; border-radius: 50%; background: #05996a; color: #fff; font: bold 15px/28px Arial; text-align: center; box-shadow: 0 0 0 4px #fff; z-index: 5; }
+
+/* Stips pieces */
+.bar { height: 52px; background: #09c286; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; }
+.bar .lg { font: bold 24px Arial; position: relative; }
+.bar .lg svg { position: absolute; left: -13px; top: -4px; width: 13px; height: 13px; }
+.bar .ham { width: 20px; height: 14px; border-top: 2.5px solid #fff; border-bottom: 2.5px solid #fff; position: relative; }
+.bar .ham::after { content: ""; position: absolute; left: 0; right: 0; top: 3.5px; border-top: 2.5px solid #fff; }
+.bar .me { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.35); }
+.av { width: 34px; height: 34px; border-radius: 50%; color: #fff; font: bold 15px/34px Arial; text-align: center; flex: none; }
+.who { display: flex; align-items: center; gap: 10px; }
+.who .nm { font-weight: bold; font-size: 14.5px; }
+.who .tm { font-size: 12px; color: #9a9a9a; margin-top: 3px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 16px; border-radius: 17px; background: #09c286; color: #fff; font: bold 14px Arial; box-shadow: 0 6px 16px rgba(9,194,134,.35); }
+.chip { display: inline-block; font: bold 11px/18px Arial; padding: 0 8px; border-radius: 9px; background: #e3f7ef; color: #07a571; }
+.muted { color: #9a9a9a; }

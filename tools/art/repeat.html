@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="he"><head><meta charset="utf-8"><link rel="stylesheet" href="art.css">
+<style>
+.q { left: 470px; top: 52px; width: 650px; padding: 0 0 18px; }
+.qh { padding: 16px 20px 14px; border-bottom: 1px solid #eee; }
+.qh .t { font-size: 19px; font-weight: bold; margin-top: 10px; }
+.a { padding: 14px 20px 0; }
+.a .msg { font-size: 22px; margin: 10px 0 0; }
+.hl { background: #dff6ec; color: #057a54; border-radius: 5px; padding: 0 4px; }
+.flow { position: absolute; left: 470px; top: 318px; width: 650px; display: flex; align-items: stretch; gap: 0; }
+.st { flex: 1; background: #fff; border-radius: 14px; box-shadow: 0 10px 26px rgba(10,92,64,.13); padding: 16px 14px 18px; text-align: center; position: relative; }
+.st small { display: block; font-size: 13px; color: #7a7a7a; font-weight: bold; }
+.st .big { font-size: 30px; font-weight: bold; margin-top: 12px; }
+.st .big.code { color: #8a6d00; background: #fff4cc; border-radius: 8px; display: inline-block; padding: 2px 10px; font-size: 26px; }
+.st .who2 { font-size: 12.5px; color: #9a9a9a; margin-top: 10px; }
+.arr { width: 44px; display: grid; place-items: center; flex: none; }
+.arr i { width: 32px; height: 32px; border-radius: 50%; background: #09c286; display: grid; place-items: center; box-shadow: 0 0 0 5px #fff; }
+.rule { position: absolute; left: 470px; top: 492px; width: 650px; display: flex; gap: 12px; }
+.rule div { flex: 1; background: rgba(255,255,255,.7); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: #555; display: flex; gap: 10px; align-items: center; }
+.rule b { font-size: 17px; }
+.ok { color: #07a571; } .no { color: #c62828; }
+</style></head><body>
+<div id="stage">
+  <div class="ex">
+    <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 19 9.5 5h1L16 19M6.4 13.5h7.2" /><path d="M19 7v6M16 10h6" /></svg></div>
+    <h1>כןןןן! אותיות ברצף</h1>
+    <div class="sub">עד 5 אותיות זהות, בלי שסטיפס יחסום</div>
+    <div class="pts">
+      <div class="pt"><i class="n">1</i><b>כותבים כרגיל</b><span>"כןןןן", "וואאאאו", "חחחחח"</span></div>
+      <div class="pt"><i class="n">2</i><b>נשמר בקיצור קטן</b><span>סטיפס מקבל (ן*4), וההודעה לא נחסמת</span></div>
+      <div class="pt"><i class="n">3</i><b>כולם עם התוסף רואים את המקור</b><span>ומי שבלי סטיפס++ עדיין מבין מה כתבתם</span></div>
+    </div>
+  </div>
+
+  <div class="card q">
+    <div class="qh">
+      <div class="who"><span class="av" style="background:#7c6cf0">ד</span><div><div class="nm">דניאל</div><div class="tm">לפני 3 דקות</div></div></div>
+      <div class="t">יצאו כבר הציונים של המתכונת?</div>
+    </div>
+    <div class="a">
+      <div class="who"><span class="av" style="background:#f06292">נ</span><div><div class="nm">נועה</div><div class="tm">עכשיו</div></div></div>
+      <div class="msg"><span class="hl">כןןןן</span>!!! עברתי, ממש <span class="hl">וואאאאו</span></div>
+    </div>
+  </div>
+
+  <div class="flow">
+    <div class="st"><small>אתם כותבים</small><div class="big">כןןןן</div><div class="who2">האות ן, 4 פעמים</div></div>
+    <div class="arr"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></i></div>
+    <div class="st"><small>נשמר בסטיפס</small><div class="big code">כ(ן*4)</div><div class="who2">ככה רואה מי שבלי התוסף</div></div>
+    <div class="arr"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></i></div>
+    <div class="st"><small>כולם עם סטיפס++ רואים</small><div class="big" style="color:#057a54">כןןןן</div><div class="who2">בדיוק כמו שכתבתם</div></div>
+  </div>
+
+  <div class="rule">
+    <div><b class="ok">✓</b>עד 5 אותיות זהות ברצף</div>
+    <div><b class="no">✕</b>6 ומעלה עדיין חסום: זה הכלל של סטיפס</div>
+  </div>
+  <i class="mark" style="left:1086px;top:300px">1</i>
+  <i class="mark" style="left:786px;top:300px">2</i>
+  <i class="mark" style="left:566px;top:300px">3</i>
+</div>
+</body></html>

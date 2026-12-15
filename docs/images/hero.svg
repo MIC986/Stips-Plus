@@ -36,7 +36,7 @@
   <!-- title -->
   <text x="1066" y="150" direction="ltr" text-anchor="end" font-size="92" font-weight="700" fill="#ffffff">Stips++</text>
   <text x="1192" y="232" direction="rtl" text-anchor="start" font-size="34" font-weight="700" fill="#ffffff">כל מה שחסר לסטיפס, בתוסף אחד</text>
-  <text x="1192" y="276" direction="rtl" text-anchor="start" font-size="22" fill="#ffffff" fill-opacity="0.9">תוסף לדפדפן שהופך את סטיפס לנוח, חכם ומהנה יותר</text>
+  <text x="1192" y="276" direction="rtl" text-anchor="start" font-size="22" fill="#ffffff" fill-opacity="0.9">במחשב, באנדרואיד ובאייפון: סטיפס נוח, חכם ומהנה יותר</text>
 
   <!-- browser chips -->
   <g font-size="18" font-weight="700" fill="#ffffff">
@@ -46,6 +46,10 @@
     <text x="1024" y="339" text-anchor="middle">Edge</text>
     <rect x="862" y="312" width="106" height="42" rx="21" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-opacity="0.45"/>
     <text x="915" y="339" text-anchor="middle">Firefox</text>
+    <rect x="744" y="312" width="106" height="42" rx="21" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-opacity="0.45"/>
+    <text x="797" y="339" text-anchor="middle">Android</text>
+    <rect x="644" y="312" width="88" height="42" rx="21" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-opacity="0.45"/>
+    <text x="688" y="339" text-anchor="middle">iPhone</text>
   </g>
   <text x="1192" y="392" direction="rtl" text-anchor="start" font-size="17" fill="#ffffff" fill-opacity="0.8">חינם · בלי שרת · בלי מעקב</text>
 

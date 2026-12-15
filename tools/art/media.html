@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="he"><head><meta charset="utf-8"><link rel="stylesheet" href="art.css">
+<style>
+.post { left: 470px; top: 62px; width: 650px; padding: 18px 20px; }
+.msg { font-size: 17px; margin: 12px 0 4px; line-height: 1.6; }
+.lnk { color: #07a571; direction: ltr; unicode-bidi: isolate; font-size: 14.5px; }
+.grid { display: flex; gap: 14px; margin-top: 12px; }
+.mi { flex: 1; border-radius: 12px; overflow: hidden; background: #f4f4f4; border: 1px solid #e8e8e8; position: relative; }
+.pic { height: 186px; position: relative; overflow: hidden; background: linear-gradient(#ffcf8a, #ff9a76 55%, #c76b8f); }
+.pic .sun { position: absolute; left: 140px; top: 70px; width: 70px; height: 70px; border-radius: 50%; background: #ffe7a8; opacity: .9; }
+.pic svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 120px; }
+.cap { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 12.5px; color: #8a8a8a; background: #fff; }
+.cap .b { font: bold 10.5px/18px Arial; padding: 0 7px; border-radius: 9px; color: #fff; }
+.cap .lbl { color: #3d3d3d; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vid { height: 186px; position: relative; background: radial-gradient(circle at 70% 30%, #3b6d8f 0, transparent 55%), linear-gradient(135deg, #1d3b52, #0b1620); overflow: hidden; }
+.vid .hill { position: absolute; left: -20px; right: -20px; bottom: -40px; height: 110px; border-radius: 50%; background: #2c5a3f; }
+.vid .ball { position: absolute; left: 150px; top: 110px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.4); }
+.vid .goal { position: absolute; left: 30px; top: 50px; width: 110px; height: 62px; border: 4px solid #e8eef2; border-bottom: 0; }
+.vid .site { position: absolute; left: 10px; top: 10px; font: bold 11px/20px Arial; padding: 0 8px; border-radius: 10px; background: rgba(0,0,0,.55); color: #fff; }
+.play { position: absolute; left: 50%; top: 50%; width: 62px; height: 44px; margin: -22px 0 0 -31px; border-radius: 12px; background: #ff0033; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+.aud { margin-top: 14px; border-radius: 12px; overflow: hidden; border: 1px solid #e8e8e8; }
+.abar { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: linear-gradient(90deg, #1e3b2c, #121212); color: #fff; }
+.cover { width: 62px; height: 62px; border-radius: 8px; background: linear-gradient(135deg, #ff7e5f, #feb47b 50%, #7b4397); flex: none; position: relative; box-shadow: 0 4px 10px rgba(0,0,0,.35); }
+.cover::after { content: ""; position: absolute; left: 18px; top: 18px; width: 26px; height: 26px; border-radius: 50%; border: 3px solid rgba(255,255,255,.85); }
+.aw b { display: block; font-size: 16.5px; }
+.aw span { display: block; font-size: 13px; color: #b3b3b3; margin-top: 5px; }
+.aplay { margin-right: auto; width: 44px; height: 44px; border-radius: 50%; background: #1ed760; display: grid; place-items: center; }
+</style></head><body>
+<div id="stage">
+  <div class="ex">
+    <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="#fff"/></svg></div>
+    <h1>תמונות, סרטונים ומוזיקה</h1>
+    <div class="sub">רואים ושומעים ישר בתוך ההודעה</div>
+    <div class="pts">
+      <div class="pt"><i class="n">1</i><b>תמונה מ-ImgBB, Imgur ועוד</b><span>מתחת לטקסט, ולחיצה מגדילה</span></div>
+      <div class="pt"><i class="n">2</i><b>סרטונים מ-YouTube, TikTok ועוד</b><span>עם תמונה ושם הסרטון, ומתנגן בדף</span></div>
+      <div class="pt"><i class="n">3</i><b>Spotify ו-SoundCloud</b><span>עטיפה, שם השיר והאמן. לחיצה ומנגן</span></div>
+    </div>
+  </div>
+
+  <div class="card post">
+    <div class="who"><span class="av" style="background:#f06292">נ</span><div><div class="nm">נועה</div><div class="tm">לפני 10 דקות</div></div></div>
+    <div class="msg">הטיול היה מטורף 😍 הנה השקיעה, הגול של איתי, והשיר שלא הפסקנו לשמוע<br>
+      <span class="lnk">ibb.co/x7Kp2Lm</span> &nbsp; <span class="lnk">youtu.be/aX93kLm2</span> &nbsp; <span class="lnk">open.spotify.com/track/…</span></div>
+    <div class="grid">
+      <div class="mi">
+        <div class="pic"><div class="sun"></div>
+          <svg viewBox="0 0 300 120" preserveAspectRatio="none"><path d="M0 70 60 30 110 62 170 14 230 58 300 26V120H0z" fill="#6b4a6e"/><path d="M0 92 80 60 150 86 220 56 300 80V120H0z" fill="#3f3354"/><rect y="104" width="300" height="16" fill="#2c3e66"/></svg>
+        </div>
+        <div class="cap"><span class="b" style="background:#1f6feb">ImgBB</span><span>תמונה</span></div>
+      </div>
+      <div class="mi">
+        <div class="vid"><div class="goal"></div><div class="hill"></div><div class="ball"></div><span class="site">YouTube</span>
+          <span class="play"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span></div>
+        <div class="cap"><span class="b" style="background:#ff0033">YouTube</span><span class="lbl">הגול של איתי מהטורניר 🔥</span></div>
+      </div>
+    </div>
+    <div class="aud">
+      <div class="abar"><span class="cover"></span><div class="aw"><b>קיץ על החוף</b><span>להקת הגלים</span></div>
+        <span class="aplay"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#000"/></svg></span></div>
+      <div class="cap"><span class="b" style="background:#1db954">Spotify</span><span>מוזיקה</span></div>
+    </div>
+  </div>
+  <i class="mark" style="left:1086px;top:200px">1</i>
+  <i class="mark" style="left:768px;top:200px">2</i>
+  <i class="mark" style="left:1086px;top:424px">3</i>
+</div>
+</body></html>

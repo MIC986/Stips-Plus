@@ -178,9 +178,9 @@ html, body { margin: 0; }
   <!-- the steps -->
   <div id="panel">
     <div class="kicker"><i></i>Firefox לאנדרואיד</div>
-    <h1>מתקינים את סטיפס+ בטלפון</h1>
+    <h1>מתקינים את סטיפס++ ב-Firefox</h1>
     <div id="steps"></div>
-    <div class="foot" id="foot">אין לכם <span class="en">Nightly</span>? מתקינים מ-Google Play את <b>Firefox Nightly</b>. כשסטיפס+ יופיע באתר התוספים של Firefox, אפשר יהיה להתקין גם ב-Firefox הרגיל, בלחיצה אחת.</div>
+    <div class="foot" id="foot">אין לכם <span class="en">Nightly</span>? מתקינים מ-Google Play את <b>Firefox Nightly</b>. כשסטיפס++ יופיע באתר התוספים של Firefox, אפשר יהיה להתקין גם ב-Firefox הרגיל, בלחיצה אחת.</div>
   </div>
 
   <!-- the phone -->
@@ -199,13 +199,13 @@ html, body { margin: 0; }
         <div class="pane gh" id="p-gh">
           <div class="top"><i></i><span>stips-plus</span></div>
           <div class="body">
-            <div class="crumb">Releases › v0.8.0</div>
-            <h2>Stips+ 0.8.0 <span class="latest">Latest</span></h2>
-            <div class="notes">גרסה חדשה: עיצוב הפרופיל, ועכשיו גם בטלפון 📱</div>
+            <div class="crumb">Releases › v1.0.0</div>
+            <h2>Stips++ 1.0.0 <span class="latest">Latest</span></h2>
+            <div class="notes">גרסה 1.0.0: עדכונים חיים, המסרים שלי ועוד 🚀</div>
             <div class="assets">
-              <div class="hd">Assets 3</div>
-              <div class="asset"><span class="zipic"></span><a>stips-plus-0.8.0-chrome.zip</a><span class="sz">191 KB</span></div>
-              <div class="asset" id="as-ff"><span class="zipic"></span><a id="as-link">stips-plus-0.8.0-firefox.zip</a><span class="sz">191 KB</span></div>
+              <div class="hd">Assets 7</div>
+              <div class="asset"><span class="zipic"></span><a>stips-plus-1.0.0-chrome.zip</a><span class="sz">337 KB</span></div>
+              <div class="asset" id="as-ff"><span class="zipic"></span><a id="as-link">stips-plus-1.0.0-firefox.zip</a><span class="sz">337 KB</span></div>
               <div class="asset"><span class="zipic"></span><a>Source code (zip)</a></div>
             </div>
           </div>
@@ -243,7 +243,7 @@ html, body { margin: 0; }
       </div>
       <div class="sheet" id="sheet">
         <div class="t">Download file?</div>
-        <div class="f"><div class="fi"><span class="zipic"></span></div><div><div>stips-plus-0.8.0-firefox.zip</div><div class="sm">191 KB</div></div></div>
+        <div class="f"><div class="fi"><span class="zipic"></span></div><div><div>stips-plus-1.0.0-firefox.zip</div><div class="sm">337 KB</div></div></div>
         <div class="btns"><div class="btn">Cancel</div><div class="btn pri" id="dlbtn">Download</div></div>
       </div>
       <div class="snack" id="snack"><span id="snackt"></span><span class="a" id="snacka">OPEN</span><i class="pr" id="snackpr"></i></div>
@@ -289,7 +289,7 @@ html, body { margin: 0; }
       <div class="appbar"><span class="back">☰</span>Downloads</div>
       <div class="chips"><span class="on">Downloads</span><span>Images</span><span>Documents</span></div>
       <div class="lbl">Today</div>
-      <div class="frow" id="pickrow"><div class="fi" style="background:#fff3d6"><span class="zipic"></span></div><div>stips-plus-0.8.0-firefox.zip<small>191 kB · ZIP archive</small></div></div>
+      <div class="frow" id="pickrow"><div class="fi" style="background:#fff3d6"><span class="zipic"></span></div><div>stips-plus-1.0.0-firefox.zip<small>337 kB · ZIP archive</small></div></div>
       <div class="lbl">Earlier</div>
       <div class="frow"><div class="fi" style="background:#e3f0ff">🖼</div><div>IMG_2041.jpg<small>2.4 MB · Image</small></div></div>
       <div class="frow"><div class="fi" style="background:#ffe5e5">📄</div><div>school-schedule.pdf<small>310 kB · PDF</small></div></div>
@@ -298,13 +298,13 @@ html, body { margin: 0; }
     <!-- dialogs -->
     <div class="dim-bg" id="dim"></div>
     <div class="dialog" id="d-add">
-      <div class="dh"><img src="../../icons/icon48.png">Add Stips+?</div>
+      <div class="dh"><img src="../../icons/icon48.png">Add Stips++?</div>
       <p>It requires your permission to:</p>
       <ul><li>Access your data for sites in the stips.co.il domain</li><li>Access your data for 3 other sites</li></ul>
       <div class="btns"><div class="btn">Cancel</div><div class="btn pri" id="addbtn">Add</div></div>
     </div>
     <div class="dialog" id="d-added">
-      <div class="dh"><img src="../../icons/icon48.png">Stips+ was added to Firefox Nightly</div>
+      <div class="dh"><img src="../../icons/icon48.png">Stips++ was added to Firefox Nightly</div>
       <p>Open it from the Add-ons menu, or just go to Stips.</p>
       <div class="btns"><div class="btn pri" id="okbtn">Okay, got it</div></div>
     </div>
@@ -449,7 +449,7 @@ function render(t) {
   fade('#snack', sn);
   $('#snack').style.transform = `translateY(${(1 - sn) * 14}px)`;
   const dp = prog(t, T.dlStart, T.dlDone);
-  $('#snackt').textContent = dp < 1 ? `Downloading… ${Math.round(191 * dp)} KB` : 'Download completed';
+  $('#snackt').textContent = dp < 1 ? `Downloading… ${Math.round(337 * dp)} KB` : 'Download completed';
   $('#snackpr').style.width = dp < 1 ? (dp * 100) + '%' : '0';
   $('#snacka').style.visibility = dp < 1 ? 'hidden' : 'visible';
 
