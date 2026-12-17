@@ -937,12 +937,14 @@
   // look next to their name in questions and answers: name color, a small
   // frame and the ++ tag. Someone's look is in their profile description, so
   // it takes one request for their profile, made only for names on screen,
-  // one at a time and kept for hours, so Stips sees few requests. Anonymous
+  // one at a time and at most 60 in 10 minutes. It's looked at again every
+  // half hour (two hours for someone without Stips++), so a new look, or
+  // someone who just got Stips++, shows up by itself. Anonymous
   // posts have no name to look up and are never touched.
 
   const CACHE_KEY = 'stipsPlusLookCache'; // localStorage { uid: [style | 0, at] }
-  const TTL_MEMBER = 6 * 3600e3;
-  const TTL_NONE = 24 * 3600e3;
+  const TTL_MEMBER = 30 * 60e3;
+  const TTL_NONE = 2 * 3600e3;
   const MAX_PER_10_MIN = 60;
   const POST_SEL = 'app-item-profile .item-profile';
   const MENU_SEL = 'app-navigation-menu .profile-area';
@@ -978,14 +980,16 @@
   }
 
   const wanted = [];
-  const asked = new Set();
+  const asked = new Map(); // uid -> when it was put in line
   let fetching = false;
   let recent = [];
   let pumpTimer = 0;
 
   function want(uid) {
-    if (asked.has(uid)) return;
-    asked.add(uid);
+    // once per page, unless what we know got old while the page stayed open
+    const at = asked.get(uid);
+    if (at && Date.now() - at < TTL_MEMBER) return;
+    asked.set(uid, Date.now());
     wanted.push(uid);
     pump();
   }
@@ -1171,6 +1175,18 @@
     window.addEventListener('resize', schedule);
     window.addEventListener('scroll', schedule, { passive: true, capture: true });
     if (globalThis.StipsSettings) globalThis.StipsSettings.watch('*', schedule);
+    // a page left open: names on it are looked at again when what we know gets old
+    setInterval(() => !document.hidden && schedule(), 5 * 60e3);
+    // another tab learned someone's look: use it here too
+    window.addEventListener('storage', (e) => {
+      if (e.key !== CACHE_KEY || !e.newValue) return;
+      try {
+        Object.assign(cache, JSON.parse(e.newValue) || {});
+        schedule();
+      } catch (err) {
+        // ignore
+      }
+    });
   }
   if (document.body) start();
   else document.addEventListener('DOMContentLoaded', start, { once: true });

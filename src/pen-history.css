@@ -2,6 +2,9 @@
 
 /* ---- the bar on top of חברים לעט: a card like the posts under it ---- */
 .stx-ph-entry {
+  /* above the phone's pull-to-refresh strip (an invisible layer at z-index 2 that took the tap) */
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: center;
   gap: 10px;

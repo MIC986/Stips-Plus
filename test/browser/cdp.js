@@ -24,7 +24,7 @@ async function launch({ width = 1280, height = 860, port = 9333, real = false, a
   // (real: the real stips.co.il, for looking at the add-on on the live site; see real.js)
   const profile = path.join(os.tmpdir(), profileName || (real ? 'stips-plus-real-profile' : 'stips-plus-test-profile'));
   const map = real ? [] : ['--host-resolver-rules=MAP stips.co.il 127.0.0.1, MAP www.stips.co.il 127.0.0.1'];
-  const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + profile, '--no-first-run', ...map, '--no-default-browser-check', '--hide-scrollbars', '--window-size=' + width + ',' + height, ...args, 'about:blank'], { stdio: 'ignore' });
+  const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + profile, '--no-first-run', '--mute-audio', ...map, '--no-default-browser-check', '--hide-scrollbars', '--window-size=' + width + ',' + height, ...args, 'about:blank'], { stdio: 'ignore' });
   let ws = '';
   for (let i = 0; i < 60 && !ws; i++) {
     await sleep(250);

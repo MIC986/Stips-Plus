@@ -11,7 +11,9 @@
  * time: when it was posted (Israel's time, as Stips sends it); addtime: the
  * last time it was bumped to the top; jumps: how many times it was bumped;
  * first/last: when we first/last saw it on the board (ms); gone: it was
- * looked for on the board and wasn't there anymore.
+ * looked for on the board and wasn't there anymore; replaced: a newer post of
+ * mine took its place (Stips keeps one post per person on the board: posting
+ * a new one takes the old one off).
  */
 (function (root) {
   'use strict';
@@ -61,6 +63,7 @@
       if (JSON.stringify(next) !== JSON.stringify(old)) changed++;
       st.items[id] = next;
     }
+    settle(st);
     trim(st);
     return changed;
   }
@@ -78,6 +81,7 @@
       last: now,
       gone: false,
     });
+    settle(st);
     trim(st);
     return true;
   }
@@ -97,6 +101,25 @@
     }
   }
 
+  /**
+   * One post per person on the board: every post of mine older than my newest
+   * is off it, unless it was seen on the board after the newest one appeared.
+   */
+  function settle(st) {
+    st = normalize(st);
+    let newest = null;
+    for (const it of Object.values(st.items)) if (!newest || Number(it.id) > Number(newest.id)) newest = it;
+    if (!newest) return st;
+    for (const it of Object.values(st.items)) {
+      if (it === newest || it.active === false) continue;
+      const seenSince = it.last && newest.first && it.last > newest.first;
+      if (seenSince) continue;
+      it.gone = true;
+      it.replaced = true;
+    }
+    return st;
+  }
+
   function trim(st) {
     const ids = Object.keys(st.items);
     if (ids.length <= MAX) return;
@@ -106,7 +129,7 @@
 
   /** Newest first. */
   function list(st) {
-    return Object.values(normalize(st).items).sort((a, b) => b.id - a.id);
+    return Object.values(settle(normalize(st)).items).sort((a, b) => b.id - a.id);
   }
 
   /** Where a post stands: 'deleted' | 'board' | 'off' | 'unknown'. */
@@ -117,7 +140,7 @@
     return 'board';
   }
 
-  const api = { KEY, keyOf, mine, empty, normalize, merge, posted, boardSeen, list, status };
+  const api = { KEY, keyOf, mine, empty, normalize, merge, posted, boardSeen, settle, list, status };
   root.StipsPenHistory = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

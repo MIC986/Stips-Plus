@@ -268,7 +268,7 @@
     }
 
     const side = el('div', 'stx-ph-side', foot);
-    el('span', 'stx-ph-badge stx-ph-badge-' + st, side, WORDS[st] || '');
+    el('span', 'stx-ph-badge stx-ph-badge-' + st, side, st === 'off' && it.replaced ? 'הוחלף במסר חדש' : WORDS[st] || '');
     const copy = el('button', 'stx-ph-copy', side);
     copy.type = 'button';
     copy.title = 'העתקת הטקסט';

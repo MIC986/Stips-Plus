@@ -117,6 +117,8 @@ const WIN_PASTE = (sel) => `
     check(!yt.before && /^https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?autoplay=1/.test(yt.src || ''), "nothing from YouTube runs until it's played, then its privacy-mode player", yt);
     check(yt.audio && yt.link, 'the Spotify link gets a play bar, and the YouTube link is clickable', yt);
     await b.shotOf(path.join(SHOTS, '03b-video-music.png'), '#answers app-item:nth-child(7)', 6);
+    // stop it: one look is enough, it shouldn't keep playing while the rest runs
+    await b.ev(`document.querySelectorAll('#answers iframe').forEach((f) => { f.src = 'about:blank'; }); return 1`);
 
     console.log('— a GIF from Win + . (paste)');
     const p1 = await b.ev(WIN_PASTE(`document.querySelector('#answer-form textarea')`));
