@@ -67,7 +67,9 @@
         ['liveQuestions', 'dynamic_feed', 'שאלות חדשות', 'בראשי, בכל השאלות ובכל הקטגוריות'],
         ['liveAnswers', 'forum', 'תשובות חדשות', 'בתוך שאלה פתוחה'],
         ['livePen', 'people', 'מסרים חדשים בחברים לעט', ''],
+        ['liveCounts', 'update', 'מספרים מתעדכנים', 'תשובות, נעיצות, לייקים והזמן שעבר'],
         ['liveMode', 'bolt', 'איך מוצג מה שחדש', '', { choices: [['auto', 'נכנס לבד'], ['button', 'כפתור "חדשות"']] }],
+        ['liveEvery', 'speed', 'כל כמה זמן לבדוק', '', { choices: [['fast', 'מהר'], ['normal', 'רגיל'], ['saver', 'חוסך נתונים']] }],
       ],
     },
     {
@@ -143,7 +145,7 @@
       '<div class="stx-s" role="dialog" aria-modal="true" aria-labelledby="stx-s-heading" dir="rtl">' +
       '<div class="stx-s-bar">' +
       '<button type="button" class="stx-s-back" aria-label="סגירה"><span class="material-icons" aria-hidden="true">arrow_forward</span></button>' +
-      '<h2 id="stx-s-heading"><span>הגדרות</span> <span class="stx-s-brand">סטיפס</span></h2>' +
+      '<h2 id="stx-s-heading">הגדרות סטיפס++</h2>' +
       '</div>' +
       '<div class="stx-s-body">' +
       SECTIONS.map(
@@ -161,7 +163,6 @@
       `<p class="stx-s-ver">סטיפס++ ${esc(version())} · לא קשור לצוות סטיפס</p>` +
       '</section>' +
       '</div></div>';
-    p.querySelector('.stx-s-brand').after(chip('stx-s-chip'));
 
     p.addEventListener('click', (e) => {
       if (e.target === p) return close();
@@ -321,11 +322,8 @@
 
   function setLabel(a, text) {
     const mi = a.querySelector('mat-icon');
-    if (mi) {
-      mi.textContent = '';
-      mi.classList.add('stx-s-mi');
-      mi.appendChild(chip('stx-s-michip'));
-    }
+    // one of Stips's own icons, like every other row there
+    if (mi) mi.textContent = 'tune';
     const holder = (mi && mi.parentNode) || a.querySelector('.mat-button-wrapper') || a;
     Array.from(holder.childNodes).forEach((n) => {
       if (n.nodeType === 3) n.remove();

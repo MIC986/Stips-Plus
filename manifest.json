@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Stips++",
   "short_name": "Stips++",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "פיצ'רים נוספים לסטיפס: תגובה לתגובה, תיוג @, אימוג'י, גיפים וסטיקרים, ערכות נושא, תמונות וסרטונים, ייצוא שאלות וניקוי קיר התודות.",
   "permissions": [
     "storage"

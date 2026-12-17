@@ -14,7 +14,7 @@
   border-radius: 18px;
   background: var(--st-accent, #09c286);
   color: var(--st-on-accent, #fff);
-  font: 500 14px/1 Rubik, 'Open Sans Hebrew', Arial, sans-serif;
+  font: bold 14px/1 Arial, Helvetica, sans-serif;
   box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);
   cursor: pointer;
   opacity: 0;
@@ -45,3 +45,11 @@ app-item.stx-live-new { animation: stx-live-in 2.6s ease-out; }
   .stx-live-pill { transition: none; }
   app-item.stx-live-new { animation: none; }
 }
+
+/* a number that changed by itself (answers, pins, likes): a short tint */
+.stx-live-bump { animation: stx-live-bump 1.2s ease-out; border-radius: 2px; }
+@keyframes stx-live-bump {
+  0%, 30% { color: var(--st-accent, #0bc48a); background-color: var(--st-accent-tint, rgba(11, 196, 138, 0.14)); }
+  100% { background-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .stx-live-bump { animation: none; } }

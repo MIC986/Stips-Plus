@@ -1,9 +1,9 @@
-/* Stips++ 1.0.0 for the Stips++ app and the userscript. Made by tools/build.js from src/: don't edit. */
+/* Stips++ 1.1.0 for the Stips++ app and the userscript. Made by tools/build.js from src/: don't edit. */
 (function () {
   'use strict';
   if (window.top !== window || window.__stipsPlusWeb) return;
   if (!/^(?:www\.)?stips\.co\.il$/.test(location.hostname)) return;
-  window.__stipsPlusWeb = "1.0.0";
+  window.__stipsPlusWeb = "1.1.0";
 
   // ------------------------------------------------- the app's part (Android) ---
   // The app gives "StipsPlusNative" to stips.co.il only. Messages are JSON.
@@ -111,7 +111,7 @@
   }
 
   // ------------------------------------------------------------------- CSS ---
-  const CSS = "/* src/threads.css */\n/* Stips++ — threaded replies. Colors and type follow the site (Arial, #09c286). */\n\napp-item-list.stx-threaded {\n  --stx-accent: #09c286;\n  --stx-accent-dark: #07a571;\n  --stx-muted: #5e5e5e;\n  --stx-icon: #b5b5b5; /* between the site's vote arrows (#e5e5e5) and score (#bbb) */\n  --stx-line: #dcdcdc;\n  --stx-indent: 22px;\n  display: flex !important;\n  flex-direction: column !important;\n}\n@media (max-width: 600px) {\n  app-item-list.stx-threaded { --stx-indent: 14px; }\n}\n\n/* Things in the list that aren't answers keep their place. */\napp-item-list.stx-threaded > .response-count-title { order: -2; }\napp-item-list.stx-threaded > .stx-new-summary { order: -1; }\napp-item-list.stx-threaded > :not(app-item):not(.stx-toggle):not(.response-count-title):not(.stx-new-summary) { order: 999999; }\n\n.stx-hidden { display: none !important; }\n\n/* ---- replies: indent + thread line ---- */\n\napp-item.stx-reply {\n  position: relative;\n  margin-right: calc(var(--stx-depth, 1) * var(--stx-indent));\n}\napp-item.stx-reply::before {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: -10px;\n  bottom: 6px;\n  border-right: 2px solid var(--stx-line);\n}\napp-item.stx-reply::after {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: 22px;\n  width: 9px;\n  border-top: 2px solid var(--stx-line);\n}\n@media (max-width: 600px) {\n  app-item.stx-reply::before, app-item.stx-reply::after { right: -9px; }\n  app-item.stx-reply::after { width: 6px; }\n}\napp-item.stx-reply .item-card { margin-bottom: 6px; }\napp-item.stx-reply .item-card .content { padding-top: 10px; padding-bottom: 10px; }\n\n/* \"replying to\" chip at the top of a reply */\n.stx-replyto {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  max-width: 100%;\n  margin: -2px 0 5px;\n  padding: 0;\n  border: 0;\n  background: none;\n  font: 12.5px/16px Arial, sans-serif;\n  color: #8a8a8a;\n  text-align: right;\n  white-space: nowrap;\n  overflow: hidden;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-replyto svg { flex: none; width: 14px; height: 14px; transform: scaleX(-1); color: #c0c0c0; }\n.stx-replyto b { flex: none; color: var(--stx-accent-dark); font-weight: bold; }\n.stx-replyto .stx-snip { overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.stx-replyto .stx-snip::before { content: \"·\"; margin: 0 4px; color: #c4c4c4; }\n.stx-replyto:hover b { text-decoration: underline; }\n\n/* ---- show / hide replies row (TikTok style) ---- */\n\n.stx-toggle {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: -2px calc(var(--stx-depth, 1) * var(--stx-indent)) 10px 0;\n  min-height: 24px;\n  font: bold 13px Arial, sans-serif;\n  color: var(--stx-muted);\n}\n.stx-toggle .stx-dash {\n  flex: none;\n  width: 22px;\n  border-top: 1px solid #c4c4c4;\n}\n.stx-link {\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 2px;\n  border: 0;\n  background: none;\n  font: inherit;\n  color: inherit;\n  cursor: pointer;\n  border-radius: 4px;\n}\n.stx-link svg { width: 18px; height: 18px; }\n.stx-link:hover { color: var(--stx-accent-dark); }\n.stx-link.stx-hide { color: #9a9a9a; font-weight: normal; }\n.stx-link.stx-hide:hover { color: var(--stx-accent-dark); }\n.stx-link + .stx-link { margin-right: 8px; }\n\n/* ---- new since your last visit ---- */\n\n/* badge on a folded thread: \"הצג 7 תגובות (3 חדשות)\" */\n.stx-new-count {\n  display: inline-flex;\n  align-items: center;\n  height: 18px;\n  margin-right: 6px;\n  padding: 0 7px;\n  border-radius: 9px;\n  background: var(--stx-accent);\n  color: #fff;\n  font: bold 11.5px/1 Arial, sans-serif;\n  white-space: nowrap;\n}\n.stx-toggle.stx-has-new { color: var(--stx-accent-dark); }\n.stx-toggle.stx-has-new .stx-dash { border-top-color: var(--stx-accent); }\n.stx-toggle.stx-has-new .stx-link:not(.stx-hide):hover { color: #058a5e; }\n\n/* \"חדש\" next to the time of answers you haven't seen before */\n.stx-new-pill {\n  display: inline-block;\n  margin-right: 6px;\n  padding: 1px 6px;\n  border-radius: 8px;\n  background: #e3f8f0;\n  color: #07a571;\n  font: bold 11px/14px Arial, sans-serif;\n  vertical-align: 1px;\n}\n/* green edge on the right of a new answer's card */\napp-item.stx-new .item-card { box-shadow: inset -3px 0 0 #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\napp-item.stx-new.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\n\n/* bar under \"N תשובות\" when new replies wait inside folded threads */\n.stx-new-summary {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 0 0 10px;\n  padding: 7px 12px;\n  border-radius: 2px;\n  background: #effaf6;\n  box-shadow: inset -3px 0 0 #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #3d3d3d;\n  direction: rtl;\n}\n.stx-new-dot {\n  flex: none;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: #09c286;\n  box-shadow: 0 0 0 3px rgba(9, 194, 134, 0.2);\n}\n.stx-ns-text { flex: 1; min-width: 0; }\n.stx-ns-open {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 6px 3px 2px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  font: bold 13px Arial, sans-serif;\n  color: #07a571;\n  cursor: pointer;\n}\n.stx-ns-open svg { width: 18px; height: 18px; }\n.stx-ns-open:hover { background: rgba(9, 194, 134, 0.1); }\n.stx-ns-open:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- reply button: sits right after the votes, on their center line ---- */\n\n.item-card .bottom > .stx-reply-btn {\n  position: absolute;\n  left: calc(12px + var(--stx-votes-w, 92px)); /* the votes start 6px in (votes.js measures them) */\n  top: 50%;\n  transform: translateY(-50%);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 30px;\n  margin: 0;\n  padding: 0 9px 0 11px;\n  border: 0;\n  border-radius: 15px;\n  background: transparent;\n  font: 13px/1 Arial, sans-serif;\n  color: var(--stx-icon, #b5b5b5);\n  white-space: nowrap;\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n  transition: color 0.15s, background-color 0.15s;\n}\n/* hairline between the votes and the button */\n.item-card .bottom > .stx-reply-btn::before {\n  content: \"\";\n  position: absolute;\n  left: -3px;\n  top: 8px;\n  bottom: 8px;\n  border-left: 1px solid #e4e4e4;\n}\n.item-card .bottom > .stx-reply-btn svg {\n  width: 19px;\n  height: 19px;\n  transform: scaleX(-1); /* points back, right-to-left */\n}\n.item-card .bottom > .stx-reply-btn:hover,\n.item-card .bottom > .stx-reply-btn:focus-visible {\n  color: var(--stx-accent-dark, #07a571);\n  background: rgba(9, 194, 134, 0.09);\n  outline: none;\n}\n.item-card .bottom > .stx-reply-btn:active { background: rgba(9, 194, 134, 0.16); }\n/* a finger is wider than a mouse: more room between the minus and \"הגב\",\n   so a tap on the minus doesn't land on \"הגב\" (the gap itself does nothing) */\n@media (pointer: coarse) {\n  .item-card .bottom > .stx-reply-btn { left: calc(26px + var(--stx-votes-w, 92px)); }\n  .item-card .bottom > .stx-reply-btn::before { left: -10px; }\n}\n/* answers without votes (e.g. your own): start at the edge */\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn { left: 6px; }\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn::before { display: none; }\n/* the answer being replied to */\napp-item.stx-target .item-card .bottom > .stx-reply-btn { color: var(--stx-accent-dark, #07a571); }\n\n/* keyboard focus for our other buttons */\n.stx-link:focus-visible, .stx-replyto:focus-visible, .stx-cb-close:focus-visible {\n  outline: 2px solid rgba(9, 194, 134, 0.5);\n  outline-offset: 1px;\n}\n\n/* ---- highlights ---- */\n\napp-item.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\napp-item.stx-flash .item-card { animation: stx-flash 1.6s ease-out; }\n@keyframes stx-flash {\n  0%, 30% { box-shadow: 0 0 0 2px #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); background: #f0fbf7; }\n  100% { box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\n}\n\n/* ---- composer banner ---- */\n\n.stx-compose-banner {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #effaf6;\n  border-right: 3px solid #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #444;\n  direction: rtl;\n}\n.stx-compose-banner > svg { flex: none; width: 16px; height: 16px; transform: scaleX(-1); color: #09c286; }\n.stx-cb-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-cb-text b { color: #07a571; }\n.stx-cb-text .stx-snip { color: #888; }\n.stx-cb-text .stx-snip::before { content: \"·\"; margin: 0 5px; color: #c4c4c4; }\n/* Shown the way the site's right-to-left text shows it (\"^34\" reads as \"34^\"). */\n.stx-marker {\n  flex: none;\n  direction: rtl;\n  unicode-bidi: isolate;\n  padding: 1px 6px;\n  border: 1px solid #cdeee2;\n  border-radius: 4px;\n  background: #fff;\n  font: bold 12px/16px Consolas, monospace;\n  color: #07a571;\n}\n.stx-marker:empty { display: none; }\n.stx-cb-close {\n  flex: none;\n  display: inline-flex;\n  padding: 3px;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: #888;\n  cursor: pointer;\n}\n.stx-cb-close svg { width: 16px; height: 16px; }\n.stx-cb-close:hover { background: rgba(0, 0, 0, 0.06); color: #333; }\n\n/* ---- toast ---- */\n\n/* like Stips's own messages (Material's snack bar): a dark bar at the bottom */\n.stx-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 2147483647;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(288px, calc(100vw - 24px));\n  max-width: min(568px, calc(100vw - 24px));\n  min-height: 48px;\n  transform: translate(-50%, 16px);\n  padding: 8px 16px;\n  border-radius: 4px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font: 14px/1.4 Arial, sans-serif;\n  direction: rtl;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.2s, transform 0.2s;\n}\n.stx-toast.stx-show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }\n.stx-toast-text { flex: 1; }\n.stx-toast-act {\n  flex: none;\n  margin: -4px 0 -4px -8px;\n  padding: 8px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-toast-act:hover { background: rgba(255, 255, 255, 0.08); }\n@media (max-width: 599px) { .stx-toast { bottom: 12px; } }\n\n/* src/mentions.css */\n/* Stips++ — @mentions. Same type and greens as the rest of Stips++ (Arial, #09c286). */\n\n/* ---- \"@name\" in an answer ---- */\na.stx-mention {\n  color: #07a571;\n  font-weight: bold;\n  text-decoration: none;\n  border-radius: 3px;\n  cursor: pointer;\n  unicode-bidi: isolate;\n}\na.stx-mention:hover { text-decoration: underline; }\na.stx-mention:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- autocomplete list (looks like the site's material menus) ---- */\n.stx-mention-menu {\n  position: fixed;\n  z-index: 2147483000;\n  max-height: 290px;\n  overflow-y: auto;\n  padding: 6px 0;\n  border-radius: 4px;\n  background: #fff;\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);\n  direction: rtl;\n  font: 14px Arial, sans-serif;\n  animation: stx-mm-in 0.12s ease-out;\n}\n@keyframes stx-mm-in {\n  from { opacity: 0; transform: translateY(4px); }\n  to { opacity: 1; transform: none; }\n}\n.stx-mm-item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 44px;\n  padding: 5px 14px;\n  box-sizing: border-box;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-mm-item.stx-active { background: rgba(9, 194, 134, 0.09); }\n.stx-mm-avatar {\n  position: relative;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 50%;\n  overflow: hidden;\n  color: #fff;\n  font: bold 15px Arial, sans-serif;\n}\n.stx-mm-avatar img {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mm-text { display: flex; flex-direction: column; min-width: 0; }\n.stx-mm-name {\n  font-weight: bold;\n  color: #333;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-mm-item.stx-active .stx-mm-name { color: #07a571; }\n.stx-mm-src { font-size: 12px; color: #8a8a8a; line-height: 15px; }\n.stx-mm-empty { padding: 10px 14px; font-size: 13px; color: #8a8a8a; }\n\n/* ---- \"they will get an update\" bar above the answer box ---- */\n.stx-mention-bar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #fafafa;\n  border-right: 3px solid #dcdcdc;\n  font: 13px/17px Arial, sans-serif;\n  color: #555;\n  direction: rtl;\n}\n.stx-mention-bar.stx-on { background: #effaf6; border-right-color: #09c286; }\n.stx-mention-bar > svg { flex: none; width: 16px; height: 16px; color: #b5b5b5; }\n.stx-mention-bar.stx-on > svg { color: #09c286; }\n.stx-mb-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }\n.stx-mb-main { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-mb-help { font-size: 12px; line-height: 15px; color: #8a8a8a; }\n\n/* material-like slide toggle */\n.stx-switch {\n  position: relative;\n  flex: none;\n  width: 36px;\n  height: 20px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  cursor: pointer;\n}\n.stx-switch::before {\n  content: \"\";\n  position: absolute;\n  top: 3px;\n  right: 0;\n  left: 0;\n  height: 14px;\n  border-radius: 7px;\n  background: rgba(0, 0, 0, 0.38);\n  transition: background-color 0.15s;\n}\n.stx-switch > span {\n  position: absolute;\n  top: 0;\n  right: 0;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fafafa;\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\n  transition: transform 0.15s, background-color 0.15s;\n}\n.stx-switch[aria-checked=\"true\"]::before { background: rgba(9, 194, 134, 0.5); }\n.stx-switch[aria-checked=\"true\"] > span { background: #09c286; transform: translateX(-16px); }\n/* anonymous answer: locked off */\n.stx-mention-bar.stx-anon { background: #f6f6f6; border-right-color: #d0d0d0; }\n.stx-mention-bar.stx-anon .stx-mb-main { color: #888; }\n.stx-switch:disabled { cursor: not-allowed; opacity: 0.45; }\n.stx-switch:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 2px; border-radius: 10px; }\n\n/* ---- mention in Stips' notifications screen ---- */\n.stx-ntf-at {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  font: bold 12px/1 Arial, sans-serif;\n  vertical-align: 1px;\n}\n\n/* ---- \"X replied to your answer\" notification ---- */\n.stx-ntf-re {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  vertical-align: -4px;\n}\n.stx-ntf-re svg { width: 13px; height: 13px; }\n.stx-ntf-quote {\n  display: block;\n  margin-top: 3px;\n  color: #777;\n  font-size: 13px;\n  font-style: normal;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.stx-ntf-quote::before { content: '\"'; }\n.stx-ntf-quote::after { content: '\"'; }\n\n/* src/media.css */\n/* Stips++ — pictures and videos inside posts. Site look: Arial, #09c286, soft cards.\n   Colors read the theme variables (--st-*) when a theme is on. */\n\na.stx-mlink {\n  color: var(--st-link, #07a571);\n  text-decoration: none;\n  word-break: break-all;\n  unicode-bidi: isolate;\n}\na.stx-mlink:hover { text-decoration: underline; }\n\n.stx-media-box {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 10px 0 4px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-mi {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  max-width: min(100%, 520px);\n  border-radius: 10px;\n  overflow: hidden;\n  background: var(--st-surface-2, #f6f6f6);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-media-box.stx-multi {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  max-width: 520px;\n  gap: 8px;\n}\n.stx-multi .stx-mi { max-width: none; }\n.stx-multi .stx-mi-img .stx-mi-frame { height: 190px; aspect-ratio: auto !important; }\n.stx-multi .stx-mi-img .stx-mi-frame img { width: 100%; height: 100%; max-height: none; object-fit: cover; }\n.stx-compact.stx-multi .stx-mi-img .stx-mi-frame { height: 120px; }\n.stx-multi .stx-mi-video { grid-column: 1 / -1; width: auto; }\n.stx-mi.stx-failed { display: none; }\n\n/* the picture / poster area */\n.stx-mi-frame {\n  position: relative;\n  display: block;\n  width: 100%;\n  min-width: 160px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: var(--st-surface-3, #ececec);\n  cursor: zoom-in;\n  overflow: hidden;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-mi-img .stx-mi-frame img {\n  display: block;\n  max-width: 100%;\n  max-height: 420px;\n  width: auto;\n  height: auto;\n  margin: 0 auto;\n  object-fit: contain;\n  transition: opacity 0.25s;\n}\n.stx-compact .stx-mi-img .stx-mi-frame img { max-height: 260px; }\n.stx-mi-img.stx-loading .stx-mi-frame { min-height: 150px; }\n.stx-mi-img.stx-loading .stx-mi-frame img { opacity: 0; }\n.stx-mi-img.stx-loading .stx-mi-frame::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);\n  background-size: 200% 100%;\n  animation: stx-shimmer 1.2s linear infinite;\n}\n@keyframes stx-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }\n\n.stx-mi-zoom {\n  position: absolute;\n  top: 8px;\n  left: 8px;\n  display: flex;\n  width: 30px;\n  height: 30px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.45);\n  color: #fff;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-mi-zoom svg { width: 18px; height: 18px; }\n.stx-mi-frame:hover .stx-mi-zoom, .stx-mi-frame:focus-visible .stx-mi-zoom { opacity: 1; }\n.stx-mi-frame:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n\n/* video */\n.stx-mi-video { width: min(100%, 520px); }\n.stx-compact .stx-mi-video { width: min(100%, 280px); }\n.stx-mi-play { cursor: pointer; background: #111; }\n.stx-mi-poster {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mi-playbtn {\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  display: flex;\n  width: 62px;\n  height: 62px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  background: rgba(255, 255, 255, 0.95);\n  color: var(--st-accent, #09c286);\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);\n  transition: transform 0.15s;\n}\n.stx-mi-playbtn svg { width: 34px; height: 34px; margin-left: 4px; }\n.stx-mi-play:hover .stx-mi-playbtn { transform: translate(-50%, -50%) scale(1.08); }\n.stx-compact .stx-mi-playbtn { width: 48px; height: 48px; }\n.stx-compact .stx-mi-playbtn svg { width: 26px; height: 26px; }\n.stx-mi-player { cursor: default; background: #000; }\n.stx-mi-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }\n\n/* source line under the picture / video */\n.stx-mi-cap {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  padding: 7px 10px;\n  color: var(--st-text-dim, #8a8a8a) !important;\n  text-decoration: none !important;\n  font-size: 12.5px;\n}\n.stx-mi-cap:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-cap:hover .stx-mi-label { text-decoration: underline; }\n.stx-mi-cap svg { flex: none; width: 14px; height: 14px; margin-right: auto; opacity: 0.7; }\n.stx-mi-host {\n  flex: none;\n  padding: 2px 7px;\n  border-radius: 9px;\n  font-weight: bold;\n  font-size: 11px;\n  line-height: 14px;\n  color: #fff;\n  direction: ltr;\n}\n.stx-h-imgbb { background: #2a7ae2; }\n.stx-h-postimages { background: #6d4ad8; }\n.stx-h-streamable { background: #0f90fa; }\n.stx-mi-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n\n/* enlarged picture */\n.stx-lightbox {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 48px 16px 64px;\n  box-sizing: border-box;\n  background: rgba(10, 10, 10, 0.9);\n  opacity: 0;\n  transition: opacity 0.18s;\n  cursor: zoom-out;\n}\n.stx-lightbox.stx-show { opacity: 1; }\n.stx-lightbox img {\n  max-width: 100%;\n  max-height: 100%;\n  border-radius: 6px;\n  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);\n  cursor: default;\n}\n.stx-lb-close {\n  position: absolute;\n  top: 12px;\n  left: 12px;\n  display: flex;\n  width: 40px;\n  height: 40px;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff;\n  cursor: pointer;\n}\n.stx-lb-close:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-close svg { width: 24px; height: 24px; }\n.stx-lb-open {\n  position: absolute;\n  bottom: 18px;\n  left: 50%;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 16px;\n  border-radius: 20px;\n  transform: translateX(-50%);\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff !important;\n  font: bold 13px Arial, sans-serif;\n  text-decoration: none !important;\n  direction: rtl;\n  white-space: nowrap;\n}\n.stx-lb-open:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-open svg { width: 15px; height: 15px; }\n\n/* ---- more sites ---- */\n.stx-h-imgur { background: #1bb76e; }\n.stx-h-reddit { background: #ff4500; }\n.stx-h-x { background: #0f1419; }\n.stx-h-discord { background: #5865f2; }\n.stx-h-wikimedia { background: #36c; }\n.stx-h-pinterest { background: #e60023; }\n.stx-h-tumblr { background: #001935; }\n.stx-h-imgbox { background: #2b6cb0; }\n.stx-h-gyazo { background: #1e88e5; }\n.stx-h-googlephotos { background: #4285f4; }\n.stx-h-unsplash { background: #111; }\n.stx-h-youtube { background: #f00; }\n.stx-h-vimeo { background: #1ab7ea; }\n.stx-h-tiktok { background: #111; }\n.stx-h-instagram { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }\n.stx-h-twitch { background: #9146ff; }\n.stx-h-dailymotion { background: #0d0d0d; }\n.stx-h-spotify { background: #1db954; }\n.stx-h-soundcloud { background: #ff5500; }\n\n/* tall videos (Shorts, TikTok, Instagram): not wider than a phone screen */\n.stx-mi-video.stx-mi-tall { width: min(100%, 300px); }\n.stx-compact .stx-mi-video.stx-mi-tall { width: min(100%, 210px); }\n@media only screen and (max-width: 899px) {\n  /* on a phone a tall video would fill the whole screen: like a phone held in the hand */\n  .stx-mi-video.stx-mi-tall { width: min(62%, 240px); }\n}\n/* a video site with no preview picture: its name on a soft dark backdrop */\n.stx-mi-sitemark {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  align-items: flex-end;\n  padding: 12px 14px;\n  color: rgba(255, 255, 255, 0.78);\n  font: bold 15px/1 system-ui, sans-serif;\n  direction: ltr;\n  background: radial-gradient(circle at 50% 45%, #3a3a3a, #121212 70%);\n}\n/* once the site's picture came: just the picture */\n.stx-mi-has-poster .stx-mi-sitemark { display: none; }\n.stx-mi-poster { z-index: 1; }\n.stx-mi-poster:not([src]) { display: none; }\n.stx-mi-playbtn { z-index: 2; }\n.stx-mi-site-twitch .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #6b3fd6, #1d1035 75%); }\n.stx-mi-site-tiktok .stx-mi-sitemark {\n  background: radial-gradient(circle at 30% 25%, rgba(37, 244, 238, 0.45), transparent 45%), radial-gradient(circle at 75% 80%, rgba(254, 44, 85, 0.5), transparent 50%), #111;\n  justify-content: center;\n  align-items: flex-end;\n  padding-bottom: 22px;\n  font-size: 18px;\n}\n.stx-mi-site-instagram .stx-mi-sitemark { background: linear-gradient(160deg, #833ab4, #c13584 45%, #e1306c 70%, #fd8d32); }\n.stx-mi-site-vimeo .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #1f6f8f, #0b2833 75%); }\n\n/* short clips play like a GIF */\n.stx-mi-clip .stx-mi-frame { background: #000; }\n.stx-mi-clip video { display: block; width: 100%; max-height: 420px; }\n.stx-compact .stx-mi-clip video { max-height: 260px; }\n\n/* music: the cover, the name and the artist (a card like the pictures), then the site's own player */\n.stx-mi-audio { width: min(100%, 440px); }\n.stx-mi-audiobar {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  padding: 10px;\n  border: 0;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: inherit;\n  text-align: start;\n  cursor: pointer;\n}\n.stx-mi-audiobar:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-audiobar:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-mi-cover {\n  position: relative;\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 64px;\n  height: 64px;\n  border-radius: 8px;\n  overflow: hidden;\n  background: #1db954;\n  color: rgba(255, 255, 255, 0.9);\n}\n.stx-mi-site-soundcloud .stx-mi-cover { background: linear-gradient(135deg, #ff7700, #ff3300); }\n.stx-mi-cover svg { width: 30px; height: 30px; }\n.stx-mi-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }\n.stx-mi-cover:not(.stx-mi-has-cover) img { display: none; }\n.stx-mi-audiowords { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }\n.stx-mi-audiotxt {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font: bold 15px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n}\n.stx-mi-audioby {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.55));\n}\n.stx-mi-audioplay {\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 42px;\n  height: 42px;\n  border-radius: 50%;\n  color: #fff;\n  background: var(--st-accent, #09c286);\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);\n  transition: transform 0.15s;\n}\n.stx-mi-audiobar:hover .stx-mi-audioplay { transform: scale(1.06); }\n.stx-mi-audioplay svg { width: 24px; height: 24px; margin-left: 3px; }\n.stx-mi-audioplayer { position: relative; background: var(--st-surface-2, #f4f4f4); }\n.stx-mi-audioplayer iframe { display: block; width: 100%; height: 100%; border: 0; }\n\n/* src/gifs.css */\n/* Stips++ — GIFs and stickers: the button by each text box, the previews of what\n   was added, and the place a GIF or sticker takes in a post (its look is drawn\n   inside it, see gifs.js). Colors read the theme variables (--st-*). */\n\n/* ---------------------------------------------------------- in posts --- */\n\n/* Until it is drawn, the label and link inside it don't show. */\nstx-gif {\n  display: block;\n  max-width: 100%;\n  margin: 6px 0;\n  font-size: 0 !important;\n  line-height: 0 !important;\n  color: transparent !important;\n  white-space: normal;\n}\nstx-gif[data-kind=\"sticker\"] { width: 124px; height: 124px; }\n.chat-message-area stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\nstx-gif[data-kind=\"gif\"] { min-height: 60px; }\n@media (max-width: 599px) {\n  stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\n}\n/* in the middle of a sentence: a big emoji in the line */\nstx-gif[data-kind=\"sticker\"][data-inline] { display: inline-block; vertical-align: middle; width: 64px; height: 64px; margin: 0 2px; }\n\n/* ------------------------------------------------- the answer / question box --- */\n\n.stx-gf-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin: 4px 0 2px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-gf-row[hidden] { display: none; }\n.stx-gf-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 30px;\n  padding: 0 11px 0 13px;\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n  border-radius: 15px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text-dim, #757575);\n  font: bold 12.5px Arial, sans-serif;\n  cursor: pointer;\n  transition: background 0.15s, color 0.15s, border-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-chip svg { width: 18px; height: 18px; flex: none; }\n.stx-gf-chip:hover,\n.stx-gf-chip[aria-expanded=\"true\"] {\n  color: var(--st-accent, #09c286);\n  border-color: var(--st-accent, #09c286);\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.07));\n}\n.stx-gf-chip:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n.stx-gf-strip { display: flex; flex-wrap: wrap; gap: 6px; }\n.stx-gf-strip:empty { display: none; }\n.stx-gf-att {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 46px;\n  height: 46px;\n  border-radius: 9px;\n  background: var(--st-surface-2, #f3f3f3);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n  overflow: visible;\n  animation: stx-gf-in 0.18s ease-out;\n}\n.stx-gf-att img { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; }\n.stx-gf-att-sticker img { width: 82%; height: 82%; object-fit: contain; }\n.stx-gf-att-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  width: 20px;\n  height: 20px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: var(--st-text, #3d3d3d);\n  color: var(--st-surface, #fff);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n}\n.stx-gf-att-x svg { width: 13px; height: 13px; }\n@keyframes stx-gf-in { from { transform: scale(0.85); opacity: 0; } }\n\n/* ---------------------------------------------------- the chat bar --- */\n\n.stx-gf-chatbar .message-input { padding-right: 94px !important; }\n.stx-gf-btn-chat {\n  position: absolute;\n  top: 14px;\n  right: 52px;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #aaa);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  z-index: 2;\n  transition: color 0.15s, background 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-btn-chat[hidden],\n.stx-gf-row[hidden] { display: none !important; }\n.stx-gf-btn-chat svg { width: 25px; height: 25px; }\n.stx-gf-btn-chat:hover,\n.stx-gf-btn-chat[aria-expanded=\"true\"] { color: var(--st-accent, #09c286); background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-gf-btn-chat:focus-visible { outline: 2px solid var(--st-accent, #09c286); }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-gf-att { animation: none; }\n  .stx-gf-chip, .stx-gf-btn-chat { transition: none; }\n}\n\n/* The \"סטיפס++\" link Stips++ adds under an answer with a GIF or sticker is for\n   people without Stips++: with Stips++ the GIF itself shows, so the link is\n   hidden (but not while the answer is being edited). */\n.item-links:not(.in-edit-view) li:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"]) { display: none; }\n.item-links:not(.in-edit-view):not(:has(li:not(:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"])))) { display: none; }\n\n/* src/rich-box.css */\n/* Stips++ — GIFs and stickers as pictures in the box (rich-box.js). The editor\n   takes the look of Stips's own box (its font, padding, border are copied). */\n\ntextarea.stx-rb-hidden {\n  position: absolute !important;\n  width: 1px !important;\n  height: 1px !important;\n  min-height: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n  overflow: hidden !important;\n}\n\n.stx-rb {\n  display: block;\n  width: 100%;\n  max-height: 60vh;\n  overflow-y: auto;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  outline: none;\n  cursor: text;\n}\n.stx-rb[data-placeholder]:empty::before { content: attr(data-placeholder); color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }\n\n.stx-rb-chip {\n  position: relative;\n  /* on a line of its own, as it will be in the post */\n  display: table;\n  margin: 6px 0;\n  line-height: 0;\n  border-radius: 8px;\n  cursor: grab;\n  user-select: none;\n  -webkit-user-select: none;\n  transition: opacity 0.15s, box-shadow 0.15s;\n}\n.stx-rb-chip img { display: block; border-radius: 8px; pointer-events: none; }\n.stx-rb-gif img { height: 96px; max-width: 200px; object-fit: cover; background: var(--st-surface-2, #f3f3f3); }\n.stx-rb-sticker img { width: 64px; height: 64px; }\n.stx-rb-chip:hover, .stx-rb-chip:focus-within { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\n.stx-rb-dragging { opacity: 0.35; }\n.stx-rb-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  display: grid;\n  place-items: center;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  border: 2px solid var(--st-surface, #fff);\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.72);\n  color: #fff;\n  cursor: pointer;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-rb-x svg { width: 14px; height: 14px; fill: currentColor; }\n.stx-rb-chip:hover .stx-rb-x, .stx-rb-focus .stx-rb-chip .stx-rb-x { opacity: 1; }\n@media (hover: none) { .stx-rb-x { opacity: 1; } }\n\n/* the small previews under the box aren't needed while the box shows the pictures */\n.stx-gf-row.stx-rb-on .stx-gf-strip { display: none; }\n\n/* src/export.css */\n/* Stips++ — the question's export button. The window itself is styled inside its own shadow root (export.js). */\n\n/* beside the pin button, drawn like it */\n.page-item-card .bottom > .stx-ex-btn {\n  flex: none;\n  align-self: center;\n  width: 40px;\n  height: 40px;\n  margin: 0 2px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #999);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.page-item-card .bottom > .stx-ex-btn svg {\n  width: 22px;\n  height: 22px;\n  display: block;\n}\n.page-item-card .bottom > .stx-ex-btn:hover {\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-accent, #09c286);\n}\n.page-item-card .bottom > .stx-ex-btn:focus-visible {\n  outline: 2px solid var(--st-accent, #09c286);\n  outline-offset: 1px;\n}\n\n/* where the question has no such row: a small chip under it */\n.stx-ex-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  margin: 2px 16px 12px;\n  height: 30px;\n  padding: 0 12px 0 14px;\n  border: 0;\n  border-radius: 15px;\n  background: var(--st-surface-2, #f4f4f4);\n  color: var(--st-text-dim, #757575);\n  font: bold 13px/1 Arial, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n}\n.stx-ex-chip svg {\n  width: 17px;\n  height: 17px;\n}\n.stx-ex-chip:hover {\n  color: var(--st-accent, #09c286);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ex-btn,\n  .stx-ex-chip {\n    transition: none;\n  }\n}\n\n/* src/votes.css */\n/* Stips++ — answer votes (see votes.js). Stips's own pieces are left as they\n   are; the numbers we add sit in the same row, in the same gray as Stips's\n   number, and take the theme's colors. */\n\napp-item-votes .votesArea > .stx-vc { display: none; }\n\n/* likes and dislikes, each next to its arrow */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .score { display: none !important; }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 7px;\n  min-width: 10px;\n  margin: 0 9px 0 3px; /* Stips's arrow reaches 10px past its own box */\n  font-size: 17px;\n  line-height: 22px;\n  color: var(--st-text-dim, #bbb);\n  text-align: center;\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  transition: color .15s;\n}\n/* the number of the arrow you chose takes its color */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-up[data-selected] { color: var(--st-accent, rgba(9, 194, 134, 0.85)); }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-down[data-selected] { color: #e2537a; }\n\n/* the share of likes */\napp-item-votes .votesArea > .stx-vpct {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 11px;\n  margin-right: 8px;\n  font-size: 12px;\n  line-height: 16px;\n  color: var(--st-text-faint, #c4c4c4);\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  white-space: nowrap;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  app-item-votes .votesArea > .stx-vc { transition: none; }\n}\n\n/* a long name stops (with \"…\") before the votes, which can be wider now */\n/* (!important: Stips's own width rule for this area is more specific) */\n.item-card .bottom[style*=\"--stx-side-w\"] .profile-area { width: calc(100% - var(--stx-side-w) - 6px) !important; min-width: 0; flex-wrap: nowrap !important; }\n.item-card .bottom[style*=\"--stx-side-w\"] .profile-area > *,\n.item-card .bottom[style*=\"--stx-side-w\"] .profile-area .item-profile,\n.item-card .bottom[style*=\"--stx-side-w\"] .profile-area .name-area { min-width: 0; max-width: 100%; }\n\n/* Stips's \"שלח פרח\" in a full row: its own pill with only the flower (votes.js decides) */\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button { width: 38px; padding: 2px 0; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .send-text { display: none; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .answer-flower { right: 7px; }\n/* the flower keeps its size; the name and the time give way */\n.item-card .bottom[style*=\"--stx-side-w\"] .profile-area > app-item-flower { flex: none; min-width: auto; }\n.item-card .bottom[style*=\"--stx-side-w\"] .profile-area > app-item-profile { flex: 0 1 auto; overflow: hidden; }\n\n/* narrow screens: the reply button keeps only its arrow */\n.item-card .bottom[data-stx-tight] > .stx-reply-btn { padding: 0 8px; }\n.item-card .bottom[data-stx-tight] > .stx-reply-btn > span {\n  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;\n}\n.item-card .bottom[data-stx-tight] app-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc { margin: 0 8px 0 1px; }\n.item-card .bottom[data-stx-tight] app-item-votes .votesArea > .stx-vpct { margin-right: 5px; }\n\n/* src/times.css */\n/* Stips++ — exact times and the daily question limit (see times.js). */\n\n/* the exact time: part of Stips's own time text, in its font and color (\"9 דקות · 21:05\") */\n.stx-time {\n  display: inline;\n  margin: 0;\n  padding: 0;\n  background: none;\n  color: inherit;\n  font: inherit;\n  white-space: nowrap;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n}\n.stx-time::before {\n  content: '·';\n  margin: 0 0.35em;\n  opacity: 0.7;\n}\n.stx-time svg { display: none; }\n\n/* how many questions are left today: a line under your name in the question form */\n.add-item-profile > .stx-limit {\n  --used: 0;\n  --c: var(--st-accent, #09c286);\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: max-content;\n  max-width: 100%;\n  box-sizing: border-box;\n  margin: -6px 0 6px;\n  padding: 0 9px 0 7px;\n  height: 22px;\n  border-radius: 11px;\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-text-dim, #777);\n  font-size: 12.5px;\n  white-space: nowrap;\n  cursor: default;\n  clear: none;\n}\n.add-item-profile > .stx-limit[data-avatar] {\n  margin-right: 51px; /* lined up with the name, after Stips's picture */\n}\n.add-item-profile > .stx-limit[data-level='low'] {\n  --c: #f29b1d;\n  color: #b86e00;\n}\n.add-item-profile > .stx-limit[data-level='none'] {\n  --c: #e2537a;\n  color: #c43562;\n  font-weight: bold;\n}\n.stx-limit-ring {\n  width: 13px;\n  height: 13px;\n  flex: none;\n  border-radius: 50%;\n  background: conic-gradient(var(--c) calc(var(--used) * 360deg), var(--st-border, rgba(0, 0, 0, 0.14)) 0);\n  -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px);\n  mask: radial-gradient(circle, transparent 3.5px, #000 4px);\n}\n\n/* src/thanks.css */\n/* Stips++ — \"delete all\" bar on your own wall of thanks. Same card look as the notes under it. */\n\n.stx-tw-bar {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 50px;\n  margin: 14px 0 10px;\n  padding: 7px 14px 7px 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: var(--st-shadow, 0 1px 1px 0 rgba(0, 0, 0, 0.23));\n  font: 14px/1.35 Arial, sans-serif;\n  color: var(--st-text-dim, #5e5e5e);\n  direction: rtl;\n  overflow: hidden;\n  box-sizing: border-box;\n}\n.stx-tw-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }\n.stx-tw-lines { min-width: 0; display: flex; flex-direction: column; }\n.stx-tw-sub { display: none; font-size: 12px; opacity: 0.8; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-sub { display: block; }\n.stx-tw-info svg { flex: none; width: 19px; height: 19px; color: var(--st-accent, #09c286); }\n.stx-tw-bar[data-state=\"done\"] .stx-tw-info { color: var(--st-accent, #07a571); font-weight: bold; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-text { font-variant-numeric: tabular-nums; }\n\n.stx-tw-btn {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  margin: 0;\n  padding: 0 14px 0 12px;\n  border: 0;\n  border-radius: 17px;\n  background: transparent;\n  font: 14px/1 Arial, sans-serif;\n  color: var(--st-error, #d93a3a);\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-tw-btn[hidden] { display: none; }\n.stx-tw-btn svg { width: 19px; height: 19px; }\n.stx-tw-btn:hover { background: rgba(217, 58, 58, 0.09); }\n.stx-tw-btn:active { background: rgba(217, 58, 58, 0.16); }\n.stx-tw-btn.stx-neutral { color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-btn.stx-neutral:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-btn:disabled { opacity: 0.6; cursor: default; background: transparent; }\n.stx-tw-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n.stx-tw-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(127, 127, 127, 0.15); }\n.stx-tw-progress[hidden] { display: none; }\n.stx-tw-progress i { position: absolute; right: 0; top: 0; bottom: 0; width: 0; background: var(--st-error, #d93a3a); transition: width 0.2s ease-out; }\n\n.stx-tw-spin {\n  width: 14px;\n  height: 14px;\n  border: 2px solid currentColor;\n  border-left-color: transparent;\n  border-radius: 50%;\n  animation: stx-tw-spin 0.7s linear infinite;\n}\n@keyframes stx-tw-spin { to { transform: rotate(360deg); } }\n\n/* a deleted note folds away */\n.item-wrapper.stx-tw-gone {\n  overflow: hidden;\n  max-height: 0 !important;\n  opacity: 0;\n  transition: max-height 0.3s ease, opacity 0.2s ease;\n}\n\n/* ---- confirmation (looks like the site's material dialogs) ---- */\n.stx-tw-back {\n  position: fixed;\n  inset: 0;\n  z-index: 3000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  background: rgba(0, 0, 0, 0.32);\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-tw-back.stx-show { opacity: 1; }\n.stx-tw-dialog {\n  width: min(430px, 100%);\n  box-sizing: border-box;\n  padding: 22px 24px 14px;\n  border-radius: 6px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, #3d3d3d);\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  font: 15px/1.5 Arial, sans-serif;\n  direction: rtl;\n  text-align: right;\n  transform: scale(0.96);\n  transition: transform 0.15s;\n}\n.stx-tw-back.stx-show .stx-tw-dialog { transform: none; }\n.stx-tw-dhead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }\n.stx-tw-dicon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(217, 58, 58, 0.1); color: var(--st-error, #d93a3a); }\n.stx-tw-dicon svg { width: 22px; height: 22px; }\n.stx-tw-dtitle { font-size: 19px; font-weight: bold; color: var(--st-text, #222); }\n.stx-tw-dbody { margin-bottom: 8px; }\n.stx-tw-dlist { margin: 0 0 6px; padding: 0 18px 0 0; color: var(--st-text-dim, #5e5e5e); font-size: 14px; }\n.stx-tw-dlist li { margin: 3px 0; }\n.stx-tw-dlist b { color: var(--st-text, #222); }\n.stx-tw-dtime {\n  display: flex;\n  gap: 10px;\n  margin: 12px 0 2px;\n  padding: 10px 12px;\n  border-radius: 6px;\n  background: rgba(9, 194, 134, 0.09);\n  color: var(--st-text-dim, #5e5e5e);\n  font-size: 13.5px;\n  line-height: 1.45;\n}\n.stx-tw-dtime > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--st-accent, #09c286); }\n.stx-tw-dtime b { display: block; margin-bottom: 2px; font-size: 14.5px; color: var(--st-text, #222); }\n.stx-tw-dactions { display: flex; justify-content: flex-start; flex-direction: row-reverse; gap: 8px; margin-top: 16px; }\n.stx-tw-dactions button {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 4px;\n  font: bold 14px/1 Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-tw-dactions button svg { width: 18px; height: 18px; }\n.stx-tw-dno { background: transparent; color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-dno:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-dyes { background: var(--st-error, #d93a3a); color: #fff; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2); }\n.stx-tw-dyes:hover { filter: brightness(0.94); }\n.stx-tw-dactions button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* src/brand.css */\n/* Stips++ — a small \"++\" chip after the Stips logo in the top bar (on its left,\n   since Hebrew reads right to left): yellow, like a sticker on the logo. */\n\n.logo-image > a[href=\"/\"] {\n  position: relative;\n  display: inline-block;\n  vertical-align: middle;\n}\n.logo-image > a[href=\"/\"]::after {\n  content: '';\n  position: absolute;\n  left: -21px;\n  top: -3px;\n  width: 21px;\n  height: 13px;\n  background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Crect x='.5' y='.5' width='25' height='15' rx='7.5' fill='%23ffd23f'/%3E%3Cpath d='M8.6 4.9v6.2M5.5 8h6.2M17.4 4.9v6.2M14.3 8h6.2' stroke='%23077a55' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E\") center / contain no-repeat;\n  transform: rotate(-8deg);\n  filter: drop-shadow(0 1px 1.5px rgba(0, 60, 40, 0.3));\n  pointer-events: none;\n}\n\n/* src/emoji.css */\n/* Stips++ — emoji in a question title over a photo: a light shadow instead of the title's heavy black glow. */\n.item-image .title .stx-emo {\n  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);\n}\n\n/* src/profile.css */\n/*\n * Stips++ — profile looks (header, picture frame, name, badge) and their menu.\n * The menu is built like the site's own panels: flat white cards on the\n * light gray page color, Arial, green tabs and buttons.\n */\n\napp-user-profile .profile-avatar-card > .background { position: relative; }\napp-user-profile .profile-avatar-card > .background[data-stx-look] { animation: stx-pf-in 0.35s ease-out; }\n@keyframes stx-pf-in { from { filter: saturate(0.6) brightness(1.08); } to { filter: none; } }\n\n/* the frame around the picture: placed and sized by profile.js from the picture itself */\napp-user-profile .stx-pf-frame {\n  position: absolute;\n  z-index: 1;\n  background: center / 100% 100% no-repeat;\n  pointer-events: none;\n}\napp-user-profile .stx-pf-framed .content .nickname { margin-top: 8px !important; }\n\n/* a Stips++ user's name: sized to the text (the gradient fits it) */\napp-user-profile .content .nickname.stx-pf-member {\n  width: fit-content !important;\n  max-width: calc(100% - 64px);\n  box-sizing: content-box !important;\n  margin-left: auto !important;\n  margin-right: auto !important;\n}\n/* room for the badge on the other side too, so the name stays centered */\napp-user-profile .content .nickname.stx-pf-badged { padding-inline-start: calc(12px + 1.6em) !important; }\n.stx-pf-grad { animation: stx-pf-shine 6s linear infinite; }\n@keyframes stx-pf-shine { to { background-position: 200% 0; } }\n\n/* the Stips++ tag: a small green \"++\" chip right after the name */\n.stx-pf-badge {\n  display: inline-block;\n  width: 1.3em;\n  height: 0.8em;\n  margin-inline-start: 0.3em;\n  vertical-align: 0.02em;\n  line-height: 0;\n  cursor: default;\n  -webkit-text-fill-color: initial;\n  filter: drop-shadow(0 1px 1px rgba(0, 70, 45, 0.18));\n  transition: filter 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-pf-badge svg { display: block; width: 100%; height: 100%; overflow: visible; }\n/* Only a mouse gets a hover effect, and it never moves the badge: on phones a\n   tap leaves \"hover\" stuck, and Firefox stops drawing a moved badge inside a\n   gradient name until the page scrolls. */\n@media (hover: hover) and (pointer: fine) {\n  .stx-pf-badge:hover { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)) brightness(1.1) saturate(1.15); }\n}\n.stx-pf-badge[hidden] { display: none; }\n\n/* the palette button on your own header (same size and feel as the message button) */\n.stx-pf-btn {\n  position: absolute;\n  top: 0;\n  right: 0;\n  z-index: 2;\n  width: 40px;\n  height: 40px;\n  margin: 8px;\n  padding: 8px;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: rgba(255, 255, 255, 0.85);\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s, transform 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-pf-btn svg { display: block; width: 24px; height: 24px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)); }\n.stx-pf-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }\n.stx-pf-btn:active { transform: scale(0.94); }\n.stx-pf-btn:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.9); outline-offset: -2px; }\n.stx-pf-light .stx-pf-btn { color: rgba(0, 0, 0, 0.62); }\n.stx-pf-light .stx-pf-btn svg { filter: none; }\n.stx-pf-light .stx-pf-btn:hover { background: rgba(0, 0, 0, 0.07); color: rgba(0, 0, 0, 0.8); }\n\n/* --------------------------------------------------------------- the panel --- */\n\nhtml.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }\n\n.stx-pf-back {\n  position: fixed;\n  inset: 0;\n  z-index: 3000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  background: rgba(0, 0, 0, 0.6);\n  opacity: 0;\n  transition: opacity 0.2s;\n}\n.stx-pf-back.stx-show { opacity: 1; }\n.stx-pf-dialog {\n  display: flex;\n  flex-direction: column;\n  width: 520px;\n  max-width: 100%;\n  height: min(780px, calc(100vh - 48px));\n  height: min(780px, calc(100dvh - 48px)); /* phones: not under the address bar */\n  box-sizing: border-box;\n  background: var(--st-bg, #f6f6f6);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: rgba(0, 0, 0, 0.57) 0 2px 10px 0, rgba(0, 0, 0, 0.44) 0 0 15px 0;\n  font: 14px/1.4 Arial, sans-serif;\n  direction: rtl;\n  text-align: right;\n  overflow: hidden;\n  transform: translateY(10px);\n  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);\n}\n.stx-pf-back.stx-show .stx-pf-dialog { transform: none; }\n.stx-pf-dialog button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }\n.stx-pf-dialog [hidden] { display: none !important; }\n\n/* title bar */\n.stx-pf-head {\n  flex: none;\n  display: flex;\n  align-items: center;\n  height: 56px;\n  padding: 0 16px 0 6px;\n  background: var(--st-surface, #fff);\n}\n.stx-pf-title { flex: 1; font-size: 20px; font-weight: 500; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-pf-x {\n  flex: none;\n  width: 40px;\n  height: 40px;\n  padding: 8px;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n  cursor: pointer;\n}\n.stx-pf-x svg { width: 24px; height: 24px; display: block; }\n.stx-pf-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n\n/* live preview: the top of your profile, smaller */\n.stx-pf-preview {\n  position: relative;\n  flex: none;\n  height: 170px;\n  background: var(--st-surface, #fff);\n  overflow: hidden;\n}\n.stx-pf-pv-bg { height: 80px; background-color: rgb(89, 107, 208); }\n.stx-pf-pv-bg.stx-pf-swap { animation: stx-pf-swap 0.25s ease-out; }\n@keyframes stx-pf-swap { from { opacity: 0.55; } to { opacity: 1; } }\n.stx-pf-preview .stx-pf-pv-pic { position: absolute; top: 80px; left: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; }\n.stx-pf-pv-pic .stx-pf-pic-img { box-shadow: 0 0 0 3px var(--st-surface, #fff); }\n.stx-pf-has-frame .stx-pf-pv-pic .stx-pf-pic-img { box-shadow: none; }\n.stx-pf-pv-name {\n  position: absolute;\n  bottom: 10px;\n  left: 0;\n  right: 0;\n  text-align: center;\n  font-size: 18px;\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\n  white-space: nowrap;\n}\n.stx-pf-pv-nm { display: inline-block; max-width: 70%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; line-height: 1.3; }\n.stx-pf-pv-label {\n  position: absolute;\n  top: 8px;\n  right: 8px;\n  max-width: 60%;\n  padding: 2px 10px;\n  border-radius: 12px;\n  background: rgba(0, 0, 0, 0.35);\n  color: #fff;\n  font-size: 12px;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-pf-preview.stx-pf-light .stx-pf-pv-label { background: rgba(255, 255, 255, 0.7); color: rgba(0, 0, 0, 0.75); }\n\n/* a picture with room for its frame: picture = the middle 70% */\n.stx-pf-pic { position: relative; display: block; }\n.stx-pf-pic-img {\n  position: absolute;\n  inset: 15%;\n  border-radius: 50%;\n  overflow: hidden;\n  background: #ffc107;\n  color: #fff;\n  font: bold 20px/1 Arial, sans-serif;\n  display: grid;\n  place-items: center;\n}\n.stx-pf-pic-img img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.stx-pf-pic-frame { position: absolute; inset: 0; background: center / 100% 100% no-repeat; pointer-events: none; }\n\n/* tabs, exactly like the profile's own tabs */\n.stx-pf-tabs {\n  position: relative;\n  flex: none;\n  display: flex;\n  background: var(--st-surface, #fff);\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);\n  z-index: 1;\n}\n.stx-pf-tab {\n  flex: 1;\n  height: 48px;\n  border: 0;\n  background: transparent;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font-size: 14px;\n  font-weight: 500;\n  opacity: 0.6;\n  cursor: pointer;\n  transition: opacity 0.15s, background-color 0.15s;\n}\n.stx-pf-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-pf-tab.stx-on { opacity: 1; }\n.stx-pf-ink {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: calc(100% / 3);\n  height: 2px;\n  background: var(--st-accent, #09c286);\n  transition: transform 0.5s cubic-bezier(0.35, 0, 0.25, 1);\n}\n\n/* the scrolling area under the tabs: white sections on the page gray */\n.stx-pf-panes { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 8px 0; }\n.stx-pf-sec { background: var(--st-surface, #fff); padding: 12px 16px 14px; }\n.stx-pf-sec + .stx-pf-sec { margin-top: 8px; }\n.stx-pf-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin-bottom: 10px; }\n.stx-pf-sec-t { font-size: 14px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.75)); }\n\n/* choice chips */\n.stx-pf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }\n.stx-pf-chip {\n  height: 30px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 15px;\n  background: var(--st-surface-2, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font-size: 13px;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n}\n.stx-pf-chip:hover { filter: brightness(0.96); }\n.stx-pf-chip.stx-on { background: var(--st-accent, #09c286); color: #fff; font-weight: bold; }\n\n/* backgrounds */\n.stx-pf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }\n.stx-pf-tile {\n  position: relative;\n  display: block;\n  min-width: 0;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  cursor: pointer;\n  text-align: center;\n}\n.stx-pf-tile-bg {\n  display: block;\n  aspect-ratio: 2.4;\n  border-radius: 4px;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\n  transition: transform 0.15s, box-shadow 0.15s;\n}\n.stx-pf-tile:hover .stx-pf-tile-bg { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18); }\n.stx-pf-tile.stx-on .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-tile-name {\n  display: block;\n  margin-top: 5px;\n  font-size: 12px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-pf-tile.stx-on .stx-pf-tile-name, .stx-pf-ftile.stx-on .stx-pf-tile-name { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\n.stx-pf-tile-ck {\n  position: absolute;\n  top: 5px;\n  right: 5px;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  display: grid;\n  place-items: center;\n  background: var(--st-accent, #09c286);\n  color: #fff;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n  opacity: 0;\n  transform: scale(0.5);\n  transition: opacity 0.15s, transform 0.15s;\n}\n.stx-pf-tile-ck svg { width: 14px; height: 14px; }\n.stx-pf-tile.stx-on .stx-pf-tile-ck { opacity: 1; transform: none; }\n.stx-pf-tile:focus-visible { outline: none; }\n.stx-pf-tile:focus-visible .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\n\n/* colors */\n.stx-pf-swatches { display: grid; grid-template-columns: repeat(var(--stx-cols, 12), 1fr); gap: 8px; }\n.stx-pf-swatch {\n  position: relative;\n  aspect-ratio: 1;\n  min-width: 0;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  cursor: pointer;\n  color: #fff;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\n  transition: transform 0.15s, box-shadow 0.15s;\n}\n.stx-pf-swatch.stx-pf-light { color: rgba(0, 0, 0, 0.7); }\n.stx-pf-swatch svg { width: 62%; height: 62%; opacity: 0; transform: scale(0.5); transition: opacity 0.15s, transform 0.15s; }\n.stx-pf-swatch:hover { transform: scale(1.1); }\n.stx-pf-swatch.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-swatch.stx-on svg { opacity: 1; transform: none; }\n.stx-pf-swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\n\n/* \"your own color\": a small button that opens the color picker */\n.stx-pf-own {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 30px;\n  padding: 0 6px 0 12px;\n  border-radius: 15px;\n  background: var(--st-surface-2, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font-size: 13px;\n  cursor: pointer;\n  transition: box-shadow 0.15s, filter 0.15s;\n}\n.stx-pf-own:hover { filter: brightness(0.96); }\n.stx-pf-own-dot {\n  width: 22px;\n  height: 22px;\n  border-radius: 50%;\n  display: grid;\n  place-items: center;\n  background: conic-gradient(#f44336, #ffeb3b, #4caf50, #00bcd4, #3f51b5, #e91e63, #f44336);\n  color: #444;\n}\n.stx-pf-own-dot svg { width: 13px; height: 13px; padding: 2px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); }\n.stx-pf-own.stx-on { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\n.stx-pf-own.stx-on .stx-pf-own-dot { background: var(--stx-own); }\n.stx-pf-own-txt[dir='ltr'] { font-family: monospace; font-size: 13px; }\n.stx-pf-own input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }\n.stx-pf-own:focus-within { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* frames */\n.stx-pf-fgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }\n.stx-pf-ftile {\n  position: relative;\n  display: block;\n  min-width: 0;\n  padding: 4px 2px 6px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  cursor: pointer;\n  text-align: center;\n  transition: background-color 0.15s;\n}\n.stx-pf-ftile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-pf-ftile.stx-on { background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\n.stx-pf-ftile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-pf-ftile .stx-pf-pic { width: 86%; margin: 0 auto; aspect-ratio: 1; }\n.stx-pf-ft-none {\n  position: absolute;\n  top: 4%;\n  left: 4%;\n  width: 26%;\n  height: 26%;\n  border-radius: 50%;\n  display: grid;\n  place-items: center;\n  background: var(--st-surface, #fff);\n  color: var(--st-text-dim, #9e9e9e);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\n}\n.stx-pf-ft-none svg { width: 80%; height: 80%; }\n\n/* name */\n.stx-pf-ngrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }\n.stx-pf-ntile {\n  min-width: 0;\n  padding: 9px 6px 7px;\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.1));\n  border-radius: 4px;\n  background: transparent;\n  cursor: pointer;\n  text-align: center;\n  transition: background-color 0.15s, border-color 0.15s;\n}\n.stx-pf-ntile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-pf-ntile.stx-on { border-color: transparent; background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\n.stx-pf-ntile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n.stx-pf-nt-sample {\n  display: inline-block;\n  max-width: 100%;\n  vertical-align: top;\n  font: bold 16px/1.35 Arial, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-pf-nt-grad {\n  background-size: 200% 100%;\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent;\n  -webkit-text-fill-color: transparent;\n  animation: stx-pf-shine 6s linear infinite;\n}\n.stx-pf-nt-label { display: block; margin-top: 2px; font-size: 11.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-pf-ntile.stx-on .stx-pf-nt-label { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\n\n/* a switch, like the site's slide toggles */\n.stx-pf-switch { display: flex; align-items: center; gap: 14px; cursor: pointer; }\n.stx-pf-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }\n.stx-pf-switch-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }\n.stx-pf-switch-txt b { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-size: 14px; }\n.stx-pf-switch-txt b .stx-pf-badge { margin: 0 2px; }\n.stx-pf-switch-txt span { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); font-size: 12.5px; }\n.stx-pf-switch-ui {\n  position: relative;\n  flex: none;\n  width: 36px;\n  height: 14px;\n  margin: 0 4px;\n  border-radius: 7px;\n  background: rgba(0, 0, 0, 0.38);\n  transition: background-color 0.15s;\n}\n.stx-pf-switch-ui::after {\n  content: '';\n  position: absolute;\n  top: -3px;\n  right: -2px;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fafafa;\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\n  transition: transform 0.15s, background-color 0.15s;\n}\n.stx-pf-switch input:checked + .stx-pf-switch-ui { background: rgba(9, 194, 134, 0.54); }\n.stx-pf-switch input:checked + .stx-pf-switch-ui::after { transform: translateX(-20px); background: var(--st-accent, #09c286); }\n.stx-pf-switch input:focus-visible + .stx-pf-switch-ui { outline: 2px solid var(--st-accent, #09c286); outline-offset: 5px; }\n\n/* bottom: note, error, buttons */\n.stx-pf-foot { flex: none; background: var(--st-surface, #fff); box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.08); z-index: 1; }\n.stx-pf-note {\n  display: flex;\n  gap: 8px;\n  padding: 10px 16px 0;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font-size: 12.5px;\n  line-height: 1.45;\n}\n.stx-pf-note svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--st-accent, #09c286); }\n.stx-pf-err {\n  margin: 10px 16px 0;\n  padding: 8px 12px;\n  border-radius: 4px;\n  background: rgba(217, 58, 58, 0.09);\n  color: var(--st-error, #c62828);\n  font-size: 13px;\n}\n.stx-pf-actions { display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; }\n.stx-pf-spacer { flex: 1; }\n.stx-pf-actions button {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  min-width: 64px;\n  justify-content: center;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 4px;\n  background: transparent;\n  font: 500 14px/1 Arial, sans-serif;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 0.15s, opacity 0.15s, filter 0.15s;\n}\n.stx-pf-actions button:disabled { cursor: default; opacity: 0.4; }\n.stx-pf-reset { padding: 0 8px !important; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-pf-reset svg { width: 18px; height: 18px; }\n.stx-pf-short { display: none; }\n.stx-pf-reset:not(:disabled):hover, .stx-pf-cancel:not(:disabled):hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-pf-cancel { color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-pf-save { background: var(--st-accent, #09c286) !important; color: #fff; }\n.stx-pf-save:not(:disabled):hover { filter: brightness(0.94); }\n.stx-pf-actions button:focus-visible, .stx-pf-chip:focus-visible, .stx-pf-tab:focus-visible, .stx-pf-x:focus-visible {\n  outline: 2px solid var(--st-accent, #09c286);\n  outline-offset: 1px;\n}\n.stx-pf-busy .stx-pf-panes, .stx-pf-busy .stx-pf-tabs, .stx-pf-busy .stx-pf-reset { pointer-events: none; }\n.stx-pf-spin {\n  width: 14px;\n  height: 14px;\n  border: 2px solid currentColor;\n  border-left-color: transparent;\n  border-radius: 50%;\n  animation: stx-pf-spin 0.7s linear infinite;\n}\n@keyframes stx-pf-spin { to { transform: rotate(360deg); } }\n\n/* toast, like the site's snack bar */\n.stx-pf-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 3100;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  max-width: min(420px, calc(100vw - 32px));\n  padding: 11px 16px;\n  border-radius: 4px;\n  background: #323232;\n  color: #fff;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  font: 14px/1.4 Arial, sans-serif;\n  direction: rtl;\n  opacity: 0;\n  transform: translate(-50%, 16px);\n  transition: opacity 0.2s, transform 0.2s;\n  pointer-events: none;\n}\n.stx-pf-toast.stx-show { opacity: 1; transform: translate(-50%, 0); }\n.stx-pf-toast-ic { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #09c286; }\n.stx-pf-toast-ic svg { width: 15px; height: 15px; }\n.stx-pf-toast-txt { display: flex; flex-direction: column; }\n.stx-pf-toast-txt span { font-size: 12.5px; opacity: 0.8; }\n\n/* phones: full screen like the site's own pages there, and quieter: less\n   height up top, one swipeable row for chips and colors instead of walls of\n   choices, smaller tiles, and the name samples stand still */\n@media (max-width: 600px) {\n  .stx-pf-back { padding: 0; }\n  .stx-pf-dialog { width: 100%; height: 100%; box-shadow: none; transform: translateY(24px); }\n  .stx-pf-head { height: 48px; padding: 0 14px 0 4px; }\n  .stx-pf-title { font-size: 17px; }\n  .stx-pf-preview { height: 128px; }\n  .stx-pf-pv-bg { height: 60px; }\n  .stx-pf-preview .stx-pf-pv-pic { top: 60px; width: 74px; height: 74px; margin: -37px 0 0 -37px; }\n  .stx-pf-pv-name { bottom: 6px; font-size: 16px; }\n  .stx-pf-pv-label { top: 6px; right: 6px; font-size: 11px; }\n  .stx-pf-tab { height: 42px; font-size: 13.5px; }\n  .stx-pf-panes { padding: 6px 0; }\n  .stx-pf-sec { padding: 10px 12px 12px; }\n  .stx-pf-sec + .stx-pf-sec { margin-top: 6px; }\n  .stx-pf-sec-h { margin-bottom: 8px; }\n  .stx-pf-chips, .stx-pf-swatches {\n    display: flex;\n    flex-wrap: nowrap;\n    overflow-x: auto;\n    overscroll-behavior-x: contain;\n    scrollbar-width: none;\n    margin-inline: -12px;\n    padding-inline: 12px;\n  }\n  .stx-pf-chips::-webkit-scrollbar, .stx-pf-swatches::-webkit-scrollbar { display: none; }\n  .stx-pf-chips { margin-bottom: 10px; }\n  .stx-pf-chip { flex: none; }\n  .stx-pf-swatches { gap: 10px; padding-top: 4px; padding-bottom: 4px; }\n  .stx-pf-swatch { flex: none; width: 32px; height: 32px; }\n  .stx-pf-grid { gap: 8px 6px; }\n  .stx-pf-tile-name { font-size: 11px; margin-top: 3px; }\n  .stx-pf-ngrid { gap: 6px; }\n  .stx-pf-ntile { padding: 7px 4px 6px; }\n  .stx-pf-nt-sample { font-size: 14px; }\n  .stx-pf-nt-grad { animation: none; }\n  .stx-pf-note { display: none; }\n  .stx-pf-actions { padding: 8px 10px 10px; }\n  .stx-pf-long { display: none; }\n  .stx-pf-short { display: inline; }\n}\n@media (max-width: 340px) {\n  .stx-pf-fgrid { grid-template-columns: repeat(3, 1fr); }\n  .stx-pf-grid { grid-template-columns: repeat(2, 1fr); }\n}\n/* touch screens: a tap leaves \"hover\" stuck, so no hover looks there */\n@media (hover: none) {\n  .stx-pf-swatch:hover { transform: none; }\n  .stx-pf-tile:not(.stx-on):hover .stx-pf-tile-bg { transform: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }\n  .stx-pf-tile.stx-on:hover .stx-pf-tile-bg { transform: none; }\n  .stx-pf-ftile:not(.stx-on):hover, .stx-pf-ntile:not(.stx-on):hover, .stx-pf-tab:hover, .stx-pf-x:hover { background: transparent; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-pf-back, .stx-pf-dialog, .stx-pf-toast, .stx-pf-ink, .stx-pf-tile-bg, .stx-pf-swatch, .stx-pf-badge { transition: none; }\n  .stx-pf-grad, .stx-pf-nt-grad { animation: none; }\n  app-user-profile .profile-avatar-card > .background[data-stx-look] { animation: none; }\n}\n\n/* ---- looks around the site: posts and the side menu (profile.js) ---- */\n\n/* the ++ tag after a name in a post or the menu: small, like Stips's own labels */\n.stx-pf-small .stx-pf-badge {\n  width: max(1.3em, 18px);\n  height: max(0.8em, 11px);\n  margin-inline-start: 0.3em;\n  vertical-align: -0.05em;\n}\n.stx-pf-small.stx-pf-grad { display: inline-block; }\n\n/* a small frame drawn around a small picture */\napp-profile-avatar.stx-pf-has-mini { position: relative; display: inline-block; }\n.stx-pf-mini {\n  position: absolute;\n  z-index: 1;\n  pointer-events: none;\n  background: center / contain no-repeat;\n}\n\n/* the side menu: a small round palette button on your picture */\napp-profile-avatar.stx-pf-menu-av { position: relative; }\n.stx-pf-menu-btn {\n  position: absolute !important;\n  top: auto !important;\n  right: auto !important;\n  bottom: 2px !important;\n  left: 2px !important;\n  margin: 0 !important;\n  z-index: 2;\n  width: 30px !important;\n  height: 30px !important;\n  padding: 0 !important;\n  display: grid !important;\n  place-items: center;\n  border: 2px solid #fff !important;\n  border-radius: 50% !important;\n  background: var(--st-accent, #09c286) !important;\n  color: #fff !important;\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);\n  cursor: pointer;\n  transition: transform 0.15s;\n}\n.stx-pf-menu-btn:hover, .stx-pf-menu-btn:focus-visible { transform: scale(1.08); outline: none; background: var(--st-accent, #09c286) !important; }\n.stx-pf-menu-btn svg { width: 17px; height: 17px; filter: none; }\n\n/* src/settings.css */\n/* Stips++ — the settings screen (settings-ui.js), drawn like Stips's settings page:\n   the green bar, rows 46px high with a grey icon on the right, a thin line\n   between rows, Stips's green switches. Theme colors when a theme is on. */\n\nhtml.stx-s-open, html.stx-s-open body { overflow: hidden !important; }\n\n.stx-s-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.18s;\n  font-family: Arial, Helvetica, sans-serif;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-s-scrim.stx-s-in { background: rgba(0, 0, 0, 0.32); }\n\n.stx-s {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  width: min(560px, calc(100vw - 32px));\n  max-height: min(820px, calc(100vh - 48px));\n  border-radius: 4px;\n  overflow: hidden;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-s-in .stx-s { opacity: 1; transform: none; }\n\n/* phones: a full screen, like Stips's own pages */\n@media only screen and (max-width: 899px) {\n  .stx-s-scrim { align-items: stretch; }\n  .stx-s { width: 100%; max-height: none; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-s-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  height: 56px;\n  padding: 0 8px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-s-bar h2 {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: 0;\n  font: 400 20px/1 Arial, Helvetica, sans-serif;\n  color: inherit;\n}\n.stx-s-chip {\n  width: 23px;\n  height: 14px;\n  margin: -10px 1px 0 0;\n  color: #ffd23f;\n  --stx-chip-ink: #077a55;\n  transform: rotate(-8deg);\n  filter: drop-shadow(0 1px 1px rgba(0, 60, 40, 0.3));\n}\n.stx-s-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-s-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-s-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n\n.stx-s-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding-bottom: env(safe-area-inset-bottom, 0);\n}\n\n.stx-s-sec { padding: 0; }\n.stx-s-sec + .stx-s-sec { border-top: 8px solid var(--st-bg, #ededed); }\n.stx-s-sec h3 {\n  margin: 0;\n  padding: 16px 16px 6px;\n  font: bold 13px/1.2 Arial, Helvetica, sans-serif;\n  color: var(--st-accent, #09c286);\n}\n.stx-s-sechint { margin: -2px 16px 6px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n\n.stx-s-row {\n  display: flex;\n  align-items: center;\n  gap: 0;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 46px;\n  margin: 0;\n  padding: 7px 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 15px/1.3 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  user-select: none;\n}\nlabel.stx-s-row:hover, .stx-s-link:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-s-row:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-s-themes, .stx-s-choice { border-bottom: 0; cursor: default; padding-bottom: 2px; }\n.stx-s-ico {\n  flex: none;\n  width: 24px;\n  margin-left: 24px;\n  font-size: 24px;\n  opacity: 0.7;\n  color: inherit;\n}\n.stx-s-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 2px; }\n.stx-s-title { color: var(--st-text, rgba(0, 0, 0, 0.6)); }\n.stx-s-hint { font-size: 12.5px; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n.stx-s-row .stx-switch { margin-right: 12px; }\n.stx-s-row.stx-s-dis { cursor: default; }\n.stx-s-row.stx-s-dis .stx-s-txt, .stx-s-row.stx-s-dis .stx-s-ico { opacity: 0.45; }\n\n/* a choice of two or three (Stips has none; drawn like its tabs: green underline) */\n.stx-s-seg {\n  display: flex;\n  gap: 8px;\n  padding: 4px 64px 12px 16px;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-seg button {\n  flex: 0 1 auto;\n  height: 32px;\n  padding: 0 14px;\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.16));\n  border-radius: 16px;\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 13.5px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s, border-color 0.15s;\n}\n.stx-s-seg button:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-s-seg button[aria-checked=\"true\"] {\n  border-color: transparent;\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.14));\n  color: var(--st-accent, #068a5f);\n  font-weight: bold;\n}\n.stx-s-seg button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n/* themes: small previews of each */\n.stx-s-tg {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));\n  gap: 12px 10px;\n  padding: 6px 64px 4px 16px;\n}\n@media only screen and (max-width: 420px) { .stx-s-tg { padding-left: 16px; padding-right: 16px; grid-template-columns: repeat(3, 1fr); } }\n.stx-s-credit {\n  padding: 8px 16px 12px 16px;\n  font-size: 11.5px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.4));\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-credit a { color: inherit !important; text-decoration: underline; }\n\n.stx-s-link { border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\n.stx-s-ver { margin: 0; padding: 14px 16px 22px; font-size: 12px; color: var(--st-text-faint, rgba(0, 0, 0, 0.4)); }\n\n.stx-s-reload {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 48px;\n  padding: 6px 16px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font-size: 14px;\n  animation: stx-s-up 0.2s ease-out;\n}\n.stx-s-reload span { flex: 1; }\n.stx-s-reload button {\n  padding: 8px 10px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-s-reload button:hover { background: rgba(255, 255, 255, 0.08); }\n@keyframes stx-s-up { from { transform: translateY(100%); } }\n\n/* our row in Stips's settings page and side menu: the \"++\" chip in place of the icon */\nmat-icon.stx-s-mi { display: inline-flex !important; align-items: center; justify-content: center; }\n.stx-s-michip { width: 22px; height: 14px; color: var(--st-accent, #09c286); }\napp-navigation-menu .stx-s-michip { color: #ffd23f; --stx-chip-ink: #077a55; }\n.stx-s-entry { cursor: pointer; }\n\n/* the parts that are off (settings.js) */\nhtml[data-stx-off~=\"logoMark\"] .logo-image > a[href=\"/\"]::after { display: none !important; }\nhtml[data-stx-off~=\"times\"] .stx-time { display: none !important; }\nhtml[data-stx-off~=\"limit\"] .stx-limit { display: none !important; }\nhtml[data-stx-off~=\"exportButton\"] .stx-ex-btn { display: none !important; }\nhtml[data-stx-off~=\"thanksTools\"] .stx-tw-bar { display: none !important; }\nhtml[data-stx-off~=\"gifButton\"] .stx-gf-btn, html[data-stx-off~=\"gifButton\"] .stx-gf-chip { display: none !important; }\nhtml[data-stx-off~=\"votesShare\"] .stx-vpct { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] .stx-new-pill, html[data-stx-off~=\"newMarks\"] .stx-new-count,\nhtml[data-stx-off~=\"newMarks\"] .stx-new-dot, html[data-stx-off~=\"newMarks\"] .stx-new-summary { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] app-item.stx-new .item-card { box-shadow: var(--st-shadow, 0 1px 2px rgba(0, 0, 0, 0.1)) !important; }\n\n/* src/live.css */\n/* Stips++ — live updates (live.js): the \"new\" button and the soft flash on new items. */\n\n.stx-live-pill {\n  position: fixed;\n  top: 72px;\n  left: 50%;\n  z-index: 1001;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px 0 14px;\n  border: 0;\n  border-radius: 18px;\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-accent, #fff);\n  font: 500 14px/1 Rubik, 'Open Sans Hebrew', Arial, sans-serif;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  cursor: pointer;\n  opacity: 0;\n  transform: translate(-50%, -12px);\n  transition: opacity 0.2s, transform 0.2s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-live-pill.stx-show { opacity: 1; transform: translate(-50%, 0); }\n/* the ☰ menu, search or a window is open: out of the way until it closes */\n.stx-live-pill.stx-live-covered { opacity: 0 !important; pointer-events: none; visibility: hidden; }\n.stx-live-pill:hover { filter: brightness(1.06); }\n.stx-live-pill:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }\n.stx-live-pill svg { width: 18px; height: 18px; flex: none; }\n/* new answers are below you: the button sits at the bottom */\n.stx-live-pill.stx-live-down { top: auto; bottom: 84px; transform: translate(-50%, 12px); }\n.stx-live-pill.stx-live-down.stx-show { transform: translate(-50%, 0); }\n@media (min-width: 900px) { .stx-live-pill { top: 80px; } }\n\n/* a new item fades in with a soft tint */\napp-item.stx-live-new { animation: stx-live-in 2.6s ease-out; }\n@keyframes stx-live-in {\n  0% { opacity: 0; transform: translateY(-6px); background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  12% { opacity: 1; transform: none; }\n  40% { background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  100% { background-color: transparent; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-live-pill { transition: none; }\n  app-item.stx-live-new { animation: none; }\n}\n\n/* src/pen-history.css */\n/* Stips++ — \"המסרים שלי\" (pen-history.js): Stips's own pieces, in the theme's colors */\n\n/* ---- the bar on top of חברים לעט: a card like the posts under it ---- */\n.stx-ph-entry {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 52px;\n  margin: 0 0 10px;\n  padding: 0 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: bold 16px/1 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ph-entry:hover { background: var(--st-surface-2, #f8f8f8); }\n.stx-ph-entry:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-ph-entry-icon { width: 24px; height: 24px; flex: none; color: var(--st-accent, #09c286); }\n.stx-ph-entry-text { flex: 1; }\n.stx-ph-entry-count {\n  min-width: 22px;\n  height: 22px;\n  padding: 0 7px;\n  box-sizing: border-box;\n  border-radius: 11px;\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.12));\n  color: var(--st-accent, #09c286);\n  font: bold 12.5px/22px Arial, Helvetica, sans-serif;\n  text-align: center;\n}\n.stx-ph-entry-count[hidden] { display: none; }\n.stx-ph-entry-chev { width: 22px; height: 22px; flex: none; color: var(--st-text-faint, rgba(0, 0, 0, 0.35)); }\n\n/* ---- the page: a dialog on a computer, the whole screen on a phone ---- */\nhtml.stx-ph-open { overflow: hidden; }\n.stx-ph-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n}\n.stx-ph-scrim.stx-ph-in { background: rgba(0, 0, 0, 0.32); }\n.stx-ph {\n  display: flex;\n  flex-direction: column;\n  width: min(600px, calc(100vw - 32px));\n  height: min(820px, calc(100vh - 48px));\n  border-radius: 4px;\n  overflow: hidden;\n  background: var(--st-bg, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-ph-in .stx-ph { opacity: 1; transform: none; }\n@media only screen and (max-width: 899px) {\n  .stx-ph-scrim { align-items: stretch; }\n  .stx-ph { width: 100%; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-ph-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 56px;\n  padding: 0 8px 0 16px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-ph-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-ph-back svg { width: 24px; height: 24px; transform: scaleX(-1); }\n.stx-ph-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-ph-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n.stx-ph-head h2 { margin: 0; font: 400 20px/1.1 Arial, Helvetica, sans-serif; color: inherit; }\n.stx-ph-sub { margin-top: 2px; font-size: 12.5px; opacity: 0.85; }\n.stx-ph-sub:empty { display: none; }\n\n.stx-ph-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px));\n}\n\n/* the filters: Stips's tab look */\n.stx-ph-tabs {\n  position: sticky;\n  top: 0;\n  z-index: 1;\n  display: flex;\n  gap: 8px;\n  padding: 10px 12px;\n  background: var(--st-bg, #ededed);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.stx-ph-tabs[hidden] { display: none; }\n.stx-ph-tab {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  flex: none;\n  height: 32px;\n  padding: 0 14px;\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n  border-radius: 16px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-ph-tab-n { font-size: 12px; opacity: 0.7; }\n.stx-ph-tab[aria-selected=\"true\"] {\n  border-color: var(--st-accent, #09c286);\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n}\n.stx-ph-tab:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n.stx-ph-note {\n  margin: 0 12px 8px;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n}\n.stx-ph-note[hidden] { display: none; }\n.stx-ph-note::before {\n  content: \"\";\n  display: inline-block;\n  width: 10px;\n  height: 10px;\n  margin-left: 7px;\n  border: 2px solid var(--st-accent, #09c286);\n  border-left-color: transparent;\n  border-radius: 50%;\n  vertical-align: -1px;\n  animation: stx-ph-spin 0.8s linear infinite;\n}\n@keyframes stx-ph-spin { to { transform: rotate(360deg); } }\n\n/* ---- a post: like Stips's own card (text on white, a grey strip under it) ---- */\n.stx-ph-card {\n  margin: 0 0 12px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);\n}\n.stx-ph-text {\n  padding: 16px 16px 14px;\n  font: 18px/1.45 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.stx-ph-foot {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px 16px;\n  background: var(--st-surface-2, #f8f8f8);\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\n}\n.stx-ph-when { flex: 1; min-width: 0; }\n.stx-ph-date {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  font: bold 14px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n}\n.stx-ph-date svg { width: 15px; height: 15px; flex: none; opacity: 0.75; }\n.stx-ph-meta {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 2px 12px;\n  margin-top: 3px;\n  font-size: 13px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.45));\n}\n.stx-ph-jumps { display: inline-flex; align-items: center; gap: 3px; }\n.stx-ph-jumps svg { width: 13px; height: 13px; color: var(--st-accent, #09c286); }\n\n.stx-ph-side { display: flex; align-items: center; gap: 6px; flex: none; }\n.stx-ph-badge {\n  padding: 3px 9px;\n  border-radius: 10px;\n  font: bold 12px/1.3 Arial, Helvetica, sans-serif;\n  white-space: nowrap;\n}\n.stx-ph-badge-board { background: var(--st-accent-tint, rgba(9, 194, 134, 0.12)); color: var(--st-accent, #09c286); }\n.stx-ph-badge-off { background: rgba(127, 127, 127, 0.12); color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-badge-deleted { background: rgba(229, 57, 53, 0.1); color: #d32f2f; }\n.stx-ph-deleted .stx-ph-text { color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n\n.stx-ph-copy {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 34px;\n  height: 34px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: var(--st-icon, #b5b5b5);\n  cursor: pointer;\n  transition: color 0.15s, background-color 0.15s;\n}\n.stx-ph-copy svg { width: 18px; height: 18px; }\n.stx-ph-copy:hover,\n.stx-ph-copy:focus-visible { color: var(--st-accent, #09c286); background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); outline: none; }\n.stx-ph-copy.stx-ph-copied { color: var(--st-accent, #09c286); }\n\n/* nothing yet */\n.stx-ph-empty { padding: 56px 32px; text-align: center; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-empty-icon { width: 56px; height: 56px; color: var(--st-accent, #09c286); opacity: 0.5; }\n.stx-ph-empty-title { margin-top: 12px; font: bold 18px/1.3 Arial, Helvetica, sans-serif; color: var(--st-text, rgba(0, 0, 0, 0.8)); }\n.stx-ph-empty-text { max-width: 320px; margin: 8px auto 0; font-size: 14.5px; line-height: 1.5; }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ph, .stx-ph-scrim { transition: none; }\n  .stx-ph-note::before { animation: none; }\n}\n\n/* src/updates.css */\n/* Stips++ — \"what's new\" and the new-version bar (updates.js), in the theme's colors */\n\n.stx-up-scrim,\n.stx-up-bar {\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n}\n.stx-up-scrim .material-icons,\n.stx-up-bar .material-icons {\n  font-family: 'Material Icons';\n  font-weight: normal;\n  font-style: normal;\n  line-height: 1;\n  letter-spacing: normal;\n  text-transform: none;\n  white-space: nowrap;\n  direction: ltr;\n  -webkit-font-smoothing: antialiased;\n  overflow: hidden;\n  max-width: 1em;\n}\n\n/* ---- what's new: a small card in the middle ---- */\n.stx-up-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100001;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n}\n.stx-up-scrim.stx-up-in { background: rgba(0, 0, 0, 0.32); }\n.stx-up-card {\n  width: min(400px, 100%);\n  max-height: calc(100vh - 32px);\n  overflow: auto;\n  box-sizing: border-box;\n  border-radius: 14px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);\n  transform: translateY(12px) scale(0.98);\n  opacity: 0;\n  transition: transform 0.2s, opacity 0.2s;\n}\n.stx-up-in .stx-up-card { transform: none; opacity: 1; }\n.stx-up-head {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 18px 20px 14px;\n  border-radius: 14px 14px 0 0;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n}\n.stx-up-head .material-icons { font-size: 28px; }\n.stx-up-title { font: bold 18px/1.2 Arial, Helvetica, sans-serif; }\n.stx-up-sub { margin-top: 3px; font-size: 13px; opacity: 0.85; }\n.stx-up-list { margin: 0; padding: 8px 0; list-style: none; }\n.stx-up-list li { display: flex; align-items: flex-start; gap: 14px; padding: 9px 20px; }\n.stx-up-list li .material-icons { flex: none; width: 24px; font-size: 22px; color: var(--st-accent, #09c286); }\n.stx-up-list b { display: block; font-size: 15px; line-height: 1.3; }\n.stx-up-list span:not(.material-icons) { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-up-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 20px 18px; }\n.stx-up-more { font-size: 14px; color: var(--st-accent, #09c286); text-decoration: none; }\n.stx-up-more:hover { text-decoration: underline; }\n.stx-up-ok,\n.stx-up-go {\n  min-height: 38px;\n  padding: 0 22px;\n  border: 0;\n  border-radius: 19px;\n  background: var(--st-accent, #09c286);\n  color: #fff;\n  font: bold 15px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-up-ok:focus-visible,\n.stx-up-go:focus-visible { outline: 2px solid var(--st-text, #000); outline-offset: 2px; }\n.stx-up-go:disabled { opacity: 0.6; cursor: default; }\n\n/* ---- a new version: a bar at the bottom ---- */\n.stx-up-bar {\n  position: fixed;\n  left: 50%;\n  bottom: 16px;\n  z-index: 99990;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: min(460px, calc(100vw - 24px));\n  box-sizing: border-box;\n  padding: 10px 12px 10px 8px;\n  border-radius: 12px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);\n  transform: translate(-50%, 140%);\n  transition: transform 0.25s;\n}\n.stx-up-bar.stx-up-in { transform: translate(-50%, 0); }\n.stx-up-bar > .material-icons { flex: none; font-size: 26px; color: var(--st-accent, #09c286); }\n.stx-up-bar-text { flex: 1; min-width: 0; }\n.stx-up-bar-text b { display: block; font-size: 14.5px; }\n.stx-up-bar-text span { display: block; margin-top: 2px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-up-go { min-height: 34px; padding: 0 16px; font-size: 14px; }\n.stx-up-later {\n  flex: none;\n  width: 32px;\n  height: 32px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.45));\n  cursor: pointer;\n}\n.stx-up-later:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-up-later .material-icons { font-size: 20px; }\n/* phones: above Stips's bottom bar */\n@media (max-width: 899px) {\n  .stx-up-bar { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }\n}\n\n/* src/onboarding.css */\n/* Stips++ — the app's welcome (onboarding.js).\n * Drawn like Stips (its bar, its cards, its round green buttons) and only in the\n * theme's own colors, so picking a theme changes the whole welcome at once. */\n\n.stx-ob {\n  --ob-bg: var(--st-bg, #eff1f0);\n  --ob-card: var(--st-surface, #fff);\n  --ob-card-2: var(--st-surface-2, #f4f6f5);\n  --ob-text: var(--st-text, rgba(0, 0, 0, 0.87));\n  --ob-dim: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  --ob-faint: var(--st-text-faint, rgba(0, 0, 0, 0.42));\n  --ob-line: var(--st-border, rgba(0, 0, 0, 0.08));\n  --ob-accent: var(--st-accent, #09c286);\n  --ob-tint: var(--st-accent-tint, rgba(9, 194, 134, 0.12));\n  --ob-on: var(--st-on-primary, #fff);\n  --ob-head: var(--st-header-bg, #09c286);\n  --ob-head-2: var(--st-header-bg-2, #0598b9);\n  --ob-head-text: var(--st-header-text, #fff);\n  --ob-ease: cubic-bezier(0.2, 0.8, 0.2, 1);\n\n  position: fixed;\n  inset: 0;\n  z-index: 10050;\n  display: flex;\n  flex-direction: column;\n  background: var(--ob-bg);\n  color: var(--ob-text);\n  font-family: Rubik, 'Open Sans Hebrew', Arial, sans-serif;\n  opacity: 0;\n  transform: scale(0.985);\n  transition: opacity 0.28s ease, transform 0.35s var(--ob-ease), background-color 0.35s, color 0.35s;\n}\n.stx-ob.stx-ob-in { opacity: 1; transform: none; }\n.stx-ob * { box-sizing: border-box; }\nhtml.stx-ob-open, html.stx-ob-open body { overflow: hidden !important; }\n.stx-ob .material-icons { font-family: 'Material Icons'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-smoothing: antialiased; }\n\n/* ------------------------------------------------------------ the bar --- */\n\n.stx-ob-bar {\n  flex: none;\n  padding-top: env(safe-area-inset-top);\n  background: linear-gradient(135deg, var(--ob-head) 0%, var(--ob-head) 45%, var(--ob-head-2) 100%);\n  color: var(--ob-head-text);\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);\n  transition: background 0.35s;\n}\n.stx-ob-bar-in {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  max-width: 560px;\n  height: 56px;\n  margin: 0 auto;\n  padding: 0 16px;\n}\n.stx-ob-logo { display: inline-flex; align-items: flex-start; gap: 2px; }\n.stx-ob-word { font-size: 23px; font-weight: 700; letter-spacing: -0.3px; line-height: 1; }\n.stx-ob-chip { width: 25px; height: 15px; margin-top: -6px; color: #ffd23f; --stx-chip-ink: #077a55; transform: rotate(-8deg); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25)); }\n.stx-ob-skip {\n  height: 34px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 17px;\n  background: rgba(255, 255, 255, 0.16);\n  color: inherit;\n  font: inherit;\n  font-size: 14.5px;\n  cursor: pointer;\n  transition: background-color 0.15s, opacity 0.2s;\n}\n.stx-ob-skip:hover { background: rgba(255, 255, 255, 0.26); }\n.stx-ob-skip.stx-ob-hide { opacity: 0; pointer-events: none; }\n\n/* the steps: one short line per page, under the bar's content */\n.stx-ob-steps { display: flex; gap: 5px; max-width: 560px; margin: 0 auto; padding: 0 16px 10px; }\n.stx-ob-steps i { flex: 1; height: 3px; overflow: hidden; border-radius: 2px; background: rgba(255, 255, 255, 0.3); }\n.stx-ob-steps b { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--ob-head-text); transition: width 0.4s var(--ob-ease); }\n.stx-ob-steps i.stx-done b, .stx-ob-steps i.stx-on b { width: 100%; }\n\n/* ------------------------------------------------------------ the pages --- */\n\n.stx-ob-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }\n.stx-ob-page {\n  position: absolute;\n  inset: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 26px 18px 30px;\n  outline: none;\n  transition: transform 0.38s var(--ob-ease), opacity 0.3s ease;\n}\n/* right to left: the next page comes in from the left */\n.stx-ob-page.stx-ob-from-next { transform: translateX(-56px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-from-back { transform: translateX(56px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-leave { pointer-events: none; opacity: 0; }\n.stx-ob-page.stx-ob-to-back { transform: translateX(56px); }\n.stx-ob-page.stx-ob-to-next { transform: translateX(-56px); }\n.stx-ob-inner { display: flex; flex-direction: column; max-width: 460px; min-height: 100%; margin: 0 auto; }\n.stx-ob-hello .stx-ob-inner, .stx-ob-account .stx-ob-inner { justify-content: center; text-align: center; }\n\n.stx-ob-h { margin: 0 0 8px; font-size: 24px; font-weight: 700; line-height: 1.3; text-align: center; color: var(--ob-text); }\n.stx-ob-p { margin: 0 auto 20px; max-width: 360px; font-size: 15.5px; line-height: 1.6; text-align: center; color: var(--ob-dim); }\n.stx-ob-p b { color: var(--ob-text); }\n.stx-ob-note { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 4px auto 0; max-width: 340px; font-size: 12.5px; line-height: 1.5; color: var(--ob-faint); }\n.stx-ob-note .material-icons { flex: none; margin-top: 1px; font-size: 16px; }\n\n/* --- hello: a small Stips card, in the theme's colors --- */\n.stx-ob-art { position: relative; height: 220px; margin: 0 0 22px; }\n.stx-ob-mock {\n  position: absolute;\n  top: 34px;\n  left: 50%;\n  width: min(270px, 82%);\n  padding: 13px 14px 14px;\n  border: 1px solid var(--ob-line);\n  border-radius: 16px;\n  background: var(--ob-card);\n  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);\n  text-align: right;\n  transform: translateX(-50%) rotate(-2.5deg);\n  animation: stx-ob-pop 0.55s var(--ob-ease) both 0.1s;\n}\n.stx-ob-mock-back {\n  top: 22px;\n  height: 150px;\n  opacity: 0.55;\n  box-shadow: none;\n  transform: translateX(-44%) rotate(5deg);\n  animation-delay: 0s;\n}\n.stx-ob-mock-back i { display: block; height: 9px; margin: 8px 0 0 30%; border-radius: 5px; background: var(--ob-card-2); }\n.stx-ob-mock-back .stx-ob-l2 { margin-left: 50%; }\n.stx-ob-mock-who { display: flex; align-items: center; gap: 8px; }\n.stx-ob-mock-av { flex: none; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--ob-accent), var(--ob-head-2)); box-shadow: 0 0 0 2px var(--ob-card), 0 0 0 3.5px #f5b301; }\n.stx-ob-mock-name { flex: 1; display: inline-flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 700; color: #d81b60; }\n.stx-ob-mock-tag { padding: 0 5px; border-radius: 6px; background: var(--ob-accent); color: var(--ob-on); font-size: 10px; font-weight: 800; line-height: 15px; }\n.stx-ob-mock-time { padding: 2px 7px; border-radius: 9px; background: var(--ob-tint); color: var(--ob-accent); font-size: 11px; font-weight: 600; }\n.stx-ob-mock-q { margin: 10px 0 9px; font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--ob-text); }\n.stx-ob-mock-gif {\n  position: relative;\n  height: 58px;\n  overflow: hidden;\n  border-radius: 10px;\n  background: linear-gradient(110deg, var(--ob-tint) 0%, var(--ob-card-2) 45%, var(--ob-tint) 70%);\n  background-size: 220% 100%;\n  animation: stx-ob-shine 2.8s linear infinite;\n}\n.stx-ob-mock-gif span { position: absolute; bottom: 6px; left: 7px; padding: 1px 5px; border-radius: 4px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 9.5px; font-weight: 700; }\n.stx-ob-pill {\n  position: absolute;\n  top: 0;\n  left: 50%;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 32px;\n  padding: 0 14px 0 12px;\n  border-radius: 16px;\n  background: var(--ob-accent);\n  color: var(--ob-on);\n  font-size: 13.5px;\n  font-weight: 600;\n  white-space: nowrap;\n  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);\n  transform: translateX(-50%);\n  animation: stx-ob-drop 0.6s var(--ob-ease) both 0.55s, stx-ob-float 3.2s ease-in-out infinite 1.2s;\n}\n.stx-ob-pill .material-icons { font-size: 17px; }\n\n/* --- what --- */\n.stx-ob-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; list-style: none; }\n.stx-ob-grid li {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 3px;\n  padding: 14px 13px 13px;\n  border: 1px solid var(--ob-line);\n  border-radius: 14px;\n  background: var(--ob-card);\n  animation: stx-ob-rise 0.45s var(--ob-ease) both;\n  animation-delay: calc(var(--i, 0) * 50ms + 80ms);\n}\n.stx-ob-ico {\n  display: grid !important;\n  place-items: center;\n  width: 38px;\n  height: 38px;\n  margin-bottom: 7px;\n  border-radius: 12px;\n  background: var(--ob-tint);\n  color: var(--ob-accent);\n  font-size: 22px !important;\n}\n.stx-ob-grid b { font-size: 14.5px; font-weight: 700; color: var(--ob-text); }\n.stx-ob-grid span:not(.material-icons) { font-size: 12.5px; line-height: 1.45; color: var(--ob-dim); }\n.stx-ob-more { margin: 16px 8px 0; font-size: 13px; line-height: 1.55; text-align: center; color: var(--ob-faint); }\n\n/* --- theme: the settings screen's own cards --- */\n.stx-ob-tg { margin: 0 -4px; padding: 0 !important; }\n\n/* --- settings: Stips-like cards of rows --- */\n.stx-ob-group {\n  margin: 0 0 14px;\n  overflow: hidden;\n  border: 1px solid var(--ob-line);\n  border-radius: 14px;\n  background: var(--ob-card);\n  animation: stx-ob-rise 0.45s var(--ob-ease) both 0.08s;\n}\n.stx-ob-group + .stx-ob-group { animation-delay: 0.16s; }\n.stx-ob-group h2 { margin: 0; padding: 13px 16px 3px; font-size: 13px; font-weight: 700; color: var(--ob-accent); }\n.stx-ob-group .stx-s-row { padding-inline: 16px; }\n.stx-ob-group .stx-s-seg { padding-inline: 16px; }\n.stx-ob-group .stx-s-row:last-child, .stx-ob-group .stx-s-seg:last-child { border-bottom: 0; }\n\n/* --- account --- */\n.stx-ob-acc { position: relative; align-self: center; margin: 0 0 18px; animation: stx-ob-pop 0.5s var(--ob-ease) both; }\n.stx-ob-acc-av {\n  display: grid;\n  place-items: center;\n  width: 104px;\n  height: 104px;\n  overflow: hidden;\n  border-radius: 50%;\n  background: var(--ob-tint);\n  color: var(--ob-accent);\n  box-shadow: 0 0 0 6px var(--ob-card), 0 8px 24px rgba(0, 0, 0, 0.1);\n}\n.stx-ob-acc-av .material-icons { font-size: 58px; }\n.stx-ob-acc-av img { width: 100%; height: 100%; object-fit: cover; }\n.stx-ob-acc-ok {\n  position: absolute;\n  bottom: 0;\n  left: 0;\n  display: grid;\n  place-items: center;\n  width: 34px;\n  height: 34px;\n  border: 3px solid var(--ob-bg);\n  border-radius: 50%;\n  background: var(--ob-accent);\n  color: var(--ob-on);\n}\n.stx-ob-acc-ok .material-icons { font-size: 20px; }\n.stx-ob-auth { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 340px; margin: 2px auto 14px; }\n.stx-ob-path {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin: 22px auto 0;\n  padding: 12px 14px;\n  border-radius: 12px;\n  background: var(--ob-card);\n  border: 1px solid var(--ob-line);\n  font-size: 14px;\n  line-height: 1.5;\n  text-align: right;\n  color: var(--ob-dim);\n}\n.stx-ob-path > .material-icons { flex: none; font-size: 22px; color: var(--ob-accent); }\n.stx-ob-path b { color: var(--ob-text); }\n.stx-ob-inl { font-size: 17px !important; vertical-align: -3px; color: var(--ob-faint); }\n\n/* ------------------------------------------------------------ buttons --- */\n\n.stx-ob-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  height: 48px;\n  padding: 0 24px;\n  border: 1.5px solid transparent;\n  border-radius: 24px;\n  background: var(--ob-accent);\n  color: var(--ob-on);\n  font: inherit;\n  font-size: 16px;\n  font-weight: 700;\n  cursor: pointer;\n  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);\n  transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.12s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ob-btn .material-icons { font-size: 20px; }\n.stx-ob-btn:hover { filter: brightness(1.05); }\n.stx-ob-btn:active { transform: scale(0.97); }\n.stx-ob-btn.stx-ob-outline { background: transparent; border-color: var(--ob-accent); color: var(--ob-accent); box-shadow: none; }\n.stx-ob-btn.stx-ob-ghost { background: transparent; border-color: var(--ob-line); color: var(--ob-dim); box-shadow: none; font-weight: 600; }\n\n/* ------------------------------------------------------------ the foot --- */\n\n.stx-ob-foot {\n  flex: none;\n  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));\n  border-top: 1px solid var(--ob-line);\n  background: var(--ob-card);\n  transition: background-color 0.35s;\n}\n.stx-ob-foot-in { display: flex; gap: 10px; max-width: 460px; margin: 0 auto; }\n.stx-ob-next { flex: 1; }\n.stx-ob-back {\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 48px;\n  height: 48px;\n  border: 1px solid var(--ob-line);\n  border-radius: 50%;\n  background: transparent;\n  color: var(--ob-dim);\n  cursor: pointer;\n  transition: background-color 0.15s;\n}\n.stx-ob-back:hover { background: var(--ob-card-2); }\n.stx-ob-back.stx-ob-hide { display: none; }\n\n.stx-ob button:focus-visible { outline: 2px solid var(--ob-accent); outline-offset: 2px; }\n.stx-ob-bar button:focus-visible { outline-color: var(--ob-head-text); }\n\n/* ------------------------------------------------------------ motion --- */\n\n@keyframes stx-ob-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }\n@keyframes stx-ob-pop { from { opacity: 0; scale: 0.92; } to { opacity: 1; scale: 1; } }\n@keyframes stx-ob-drop { from { opacity: 0; translate: 0 -12px; } to { opacity: 1; translate: 0 0; } }\n@keyframes stx-ob-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }\n@keyframes stx-ob-shine { from { background-position: 100% 0; } to { background-position: -120% 0; } }\n\n@media (min-width: 700px) {\n  .stx-ob-page { padding-top: 44px; }\n  .stx-ob-art { height: 236px; }\n}\n@media (max-height: 640px) {\n  .stx-ob-art { height: 180px; margin-bottom: 14px; }\n  .stx-ob-mock { top: 30px; }\n  .stx-ob-mock-gif { height: 40px; }\n  .stx-ob-acc-av { width: 84px; height: 84px; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-ob, .stx-ob-page, .stx-ob-steps b, .stx-ob-btn { transition: none; }\n  .stx-ob *, .stx-ob *::before { animation: none !important; }\n}\n";
+  const CSS = "/* src/threads.css */\n/* Stips++ — threaded replies. Colors and type follow the site (Arial, #09c286). */\n\napp-item-list.stx-threaded {\n  --stx-accent: #09c286;\n  --stx-accent-dark: #07a571;\n  --stx-muted: #5e5e5e;\n  --stx-icon: #b5b5b5; /* between the site's vote arrows (#e5e5e5) and score (#bbb) */\n  --stx-line: #dcdcdc;\n  --stx-indent: 22px;\n  display: flex !important;\n  flex-direction: column !important;\n}\n@media (max-width: 600px) {\n  app-item-list.stx-threaded { --stx-indent: 14px; }\n}\n\n/* Things in the list that aren't answers keep their place. */\napp-item-list.stx-threaded > .response-count-title { order: -2; }\napp-item-list.stx-threaded > .stx-new-summary { order: -1; }\napp-item-list.stx-threaded > :not(app-item):not(.stx-toggle):not(.response-count-title):not(.stx-new-summary) { order: 999999; }\n\n.stx-hidden { display: none !important; }\n\n/* ---- replies: indent + thread line ---- */\n\napp-item.stx-reply {\n  position: relative;\n  margin-right: calc(var(--stx-depth, 1) * var(--stx-indent));\n}\napp-item.stx-reply::before {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: -10px;\n  bottom: 6px;\n  border-right: 2px solid var(--stx-line);\n}\napp-item.stx-reply::after {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: 22px;\n  width: 9px;\n  border-top: 2px solid var(--stx-line);\n}\n@media (max-width: 600px) {\n  app-item.stx-reply::before, app-item.stx-reply::after { right: -9px; }\n  app-item.stx-reply::after { width: 6px; }\n}\napp-item.stx-reply .item-card { margin-bottom: 6px; }\napp-item.stx-reply .item-card .content { padding-top: 10px; padding-bottom: 10px; }\n\n/* \"replying to\" chip at the top of a reply */\n.stx-replyto {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  max-width: 100%;\n  margin: -2px 0 5px;\n  padding: 0;\n  border: 0;\n  background: none;\n  font: 12.5px/16px Arial, sans-serif;\n  color: #8a8a8a;\n  text-align: right;\n  white-space: nowrap;\n  overflow: hidden;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-replyto svg { flex: none; width: 14px; height: 14px; transform: scaleX(-1); color: #c0c0c0; }\n.stx-replyto b { flex: none; color: var(--stx-accent-dark); font-weight: bold; }\n.stx-replyto .stx-snip { overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.stx-replyto .stx-snip::before { content: \"·\"; margin: 0 4px; color: #c4c4c4; }\n.stx-replyto:hover b { text-decoration: underline; }\n\n/* ---- show / hide replies row (TikTok style) ---- */\n\n.stx-toggle {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: -2px calc(var(--stx-depth, 1) * var(--stx-indent)) 10px 0;\n  min-height: 24px;\n  font: bold 13px Arial, sans-serif;\n  color: var(--stx-muted);\n}\n.stx-toggle .stx-dash {\n  flex: none;\n  width: 22px;\n  border-top: 1px solid #c4c4c4;\n}\n.stx-link {\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 2px;\n  border: 0;\n  background: none;\n  font: inherit;\n  color: inherit;\n  cursor: pointer;\n  border-radius: 4px;\n}\n.stx-link svg { width: 18px; height: 18px; }\n.stx-link:hover { color: var(--stx-accent-dark); }\n.stx-link.stx-hide { color: #9a9a9a; font-weight: normal; }\n.stx-link.stx-hide:hover { color: var(--stx-accent-dark); }\n.stx-link + .stx-link { margin-right: 8px; }\n\n/* ---- new since your last visit ---- */\n\n/* badge on a folded thread: \"הצג 7 תגובות (3 חדשות)\" */\n.stx-new-count {\n  display: inline-flex;\n  align-items: center;\n  height: 18px;\n  margin-right: 6px;\n  padding: 0 7px;\n  border-radius: 9px;\n  background: var(--stx-accent);\n  color: #fff;\n  font: bold 11.5px/1 Arial, sans-serif;\n  white-space: nowrap;\n}\n.stx-toggle.stx-has-new { color: var(--stx-accent-dark); }\n.stx-toggle.stx-has-new .stx-dash { border-top-color: var(--stx-accent); }\n.stx-toggle.stx-has-new .stx-link:not(.stx-hide):hover { color: #058a5e; }\n\n/* \"חדש\" next to the time of answers you haven't seen before */\n.stx-new-pill {\n  display: inline-block;\n  margin-right: 6px;\n  padding: 1px 6px;\n  border-radius: 8px;\n  background: #e3f8f0;\n  color: #07a571;\n  font: bold 11px/14px Arial, sans-serif;\n  vertical-align: 1px;\n}\n/* green edge on the right of a new answer's card */\napp-item.stx-new .item-card { box-shadow: inset -3px 0 0 #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\napp-item.stx-new.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\n\n/* bar under \"N תשובות\" when new replies wait inside folded threads */\n.stx-new-summary {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 0 0 10px;\n  padding: 7px 12px;\n  border-radius: 2px;\n  background: #effaf6;\n  box-shadow: inset -3px 0 0 #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #3d3d3d;\n  direction: rtl;\n}\n.stx-new-dot {\n  flex: none;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: #09c286;\n  box-shadow: 0 0 0 3px rgba(9, 194, 134, 0.2);\n}\n.stx-ns-text { flex: 1; min-width: 0; }\n.stx-ns-open {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 6px 3px 2px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  font: bold 13px Arial, sans-serif;\n  color: #07a571;\n  cursor: pointer;\n}\n.stx-ns-open svg { width: 18px; height: 18px; }\n.stx-ns-open:hover { background: rgba(9, 194, 134, 0.1); }\n.stx-ns-open:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- reply button: sits right after the votes, on their center line ---- */\n\n.item-card .bottom > .stx-reply-btn {\n  position: absolute;\n  left: calc(12px + var(--stx-votes-w, 92px)); /* the votes start 6px in (votes.js measures them) */\n  top: 50%;\n  transform: translateY(-50%);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 30px;\n  margin: 0;\n  padding: 0 9px 0 11px;\n  border: 0;\n  border-radius: 15px;\n  background: transparent;\n  font: 13px/1 Arial, sans-serif;\n  color: var(--stx-icon, #b5b5b5);\n  white-space: nowrap;\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n  transition: color 0.15s, background-color 0.15s;\n}\n/* hairline between the votes and the button */\n.item-card .bottom > .stx-reply-btn::before {\n  content: \"\";\n  position: absolute;\n  left: -3px;\n  top: 8px;\n  bottom: 8px;\n  border-left: 1px solid #e4e4e4;\n}\n.item-card .bottom > .stx-reply-btn svg {\n  width: 19px;\n  height: 19px;\n  transform: scaleX(-1); /* points back, right-to-left */\n}\n.item-card .bottom > .stx-reply-btn:hover,\n.item-card .bottom > .stx-reply-btn:focus-visible {\n  color: var(--stx-accent-dark, #07a571);\n  background: rgba(9, 194, 134, 0.09);\n  outline: none;\n}\n.item-card .bottom > .stx-reply-btn:active { background: rgba(9, 194, 134, 0.16); }\n/* a finger is wider than a mouse: more room between the minus and \"הגב\",\n   so a tap on the minus doesn't land on \"הגב\" (the gap itself does nothing) */\n@media (pointer: coarse) {\n  .item-card .bottom > .stx-reply-btn { left: calc(26px + var(--stx-votes-w, 92px)); }\n  .item-card .bottom > .stx-reply-btn::before { left: -10px; }\n}\n/* answers without votes (e.g. your own): start at the edge */\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn { left: 6px; }\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn::before { display: none; }\n/* the answer being replied to */\napp-item.stx-target .item-card .bottom > .stx-reply-btn { color: var(--stx-accent-dark, #07a571); }\n\n/* keyboard focus for our other buttons */\n.stx-link:focus-visible, .stx-replyto:focus-visible, .stx-cb-close:focus-visible {\n  outline: 2px solid rgba(9, 194, 134, 0.5);\n  outline-offset: 1px;\n}\n\n/* ---- highlights ---- */\n\napp-item.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\napp-item.stx-flash .item-card { animation: stx-flash 1.6s ease-out; }\n@keyframes stx-flash {\n  0%, 30% { box-shadow: 0 0 0 2px #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); background: #f0fbf7; }\n  100% { box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\n}\n\n/* ---- composer banner ---- */\n\n.stx-compose-banner {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #effaf6;\n  border-right: 3px solid #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #444;\n  direction: rtl;\n}\n.stx-compose-banner > svg { flex: none; width: 16px; height: 16px; transform: scaleX(-1); color: #09c286; }\n.stx-cb-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-cb-text b { color: #07a571; }\n.stx-cb-text .stx-snip { color: #888; }\n.stx-cb-text .stx-snip::before { content: \"·\"; margin: 0 5px; color: #c4c4c4; }\n/* Shown the way the site's right-to-left text shows it (\"^34\" reads as \"34^\"). */\n.stx-marker {\n  flex: none;\n  direction: rtl;\n  unicode-bidi: isolate;\n  padding: 1px 6px;\n  border: 1px solid #cdeee2;\n  border-radius: 4px;\n  background: #fff;\n  font: bold 12px/16px Consolas, monospace;\n  color: #07a571;\n}\n.stx-marker:empty { display: none; }\n.stx-cb-close {\n  flex: none;\n  display: inline-flex;\n  padding: 3px;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: #888;\n  cursor: pointer;\n}\n.stx-cb-close svg { width: 16px; height: 16px; }\n.stx-cb-close:hover { background: rgba(0, 0, 0, 0.06); color: #333; }\n\n/* ---- toast ---- */\n\n/* like Stips's own messages (Material's snack bar): a dark bar at the bottom */\n.stx-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 2147483647;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(288px, calc(100vw - 24px));\n  max-width: min(568px, calc(100vw - 24px));\n  min-height: 48px;\n  transform: translate(-50%, 16px);\n  padding: 8px 16px;\n  border-radius: 4px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font: 14px/1.4 Arial, sans-serif;\n  direction: rtl;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.2s, transform 0.2s;\n}\n.stx-toast.stx-show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }\n.stx-toast-text { flex: 1; }\n.stx-toast-act {\n  flex: none;\n  margin: -4px 0 -4px -8px;\n  padding: 8px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-toast-act:hover { background: rgba(255, 255, 255, 0.08); }\n@media (max-width: 599px) { .stx-toast { bottom: 12px; } }\n\n/* src/mentions.css */\n/* Stips++ — @mentions. Same type and greens as the rest of Stips++ (Arial, #09c286). */\n\n/* ---- \"@name\" in an answer ---- */\na.stx-mention {\n  color: #07a571;\n  font-weight: bold;\n  text-decoration: none;\n  border-radius: 3px;\n  cursor: pointer;\n  unicode-bidi: isolate;\n}\na.stx-mention:hover { text-decoration: underline; }\na.stx-mention:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- autocomplete list (looks like the site's material menus) ---- */\n.stx-mention-menu {\n  position: fixed;\n  z-index: 2147483000;\n  max-height: 290px;\n  overflow-y: auto;\n  padding: 6px 0;\n  border-radius: 4px;\n  background: #fff;\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);\n  direction: rtl;\n  font: 14px Arial, sans-serif;\n  animation: stx-mm-in 0.12s ease-out;\n}\n@keyframes stx-mm-in {\n  from { opacity: 0; transform: translateY(4px); }\n  to { opacity: 1; transform: none; }\n}\n.stx-mm-item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 44px;\n  padding: 5px 14px;\n  box-sizing: border-box;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-mm-item.stx-active { background: rgba(9, 194, 134, 0.09); }\n.stx-mm-avatar {\n  position: relative;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 50%;\n  overflow: hidden;\n  color: #fff;\n  font: bold 15px Arial, sans-serif;\n}\n.stx-mm-avatar img {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mm-text { display: flex; flex-direction: column; min-width: 0; }\n.stx-mm-name {\n  font-weight: bold;\n  color: #333;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-mm-item.stx-active .stx-mm-name { color: #07a571; }\n.stx-mm-src { font-size: 12px; color: #8a8a8a; line-height: 15px; }\n.stx-mm-empty { padding: 10px 14px; font-size: 13px; color: #8a8a8a; }\n\n/* ---- \"they will get an update\" bar above the answer box ---- */\n.stx-mention-bar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #fafafa;\n  border-right: 3px solid #dcdcdc;\n  font: 13px/17px Arial, sans-serif;\n  color: #555;\n  direction: rtl;\n}\n.stx-mention-bar.stx-on { background: #effaf6; border-right-color: #09c286; }\n.stx-mention-bar > svg { flex: none; width: 16px; height: 16px; color: #b5b5b5; }\n.stx-mention-bar.stx-on > svg { color: #09c286; }\n.stx-mb-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }\n.stx-mb-main { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-mb-help { font-size: 12px; line-height: 15px; color: #8a8a8a; }\n\n/* material-like slide toggle */\n.stx-switch {\n  position: relative;\n  flex: none;\n  width: 36px;\n  height: 20px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  cursor: pointer;\n}\n.stx-switch::before {\n  content: \"\";\n  position: absolute;\n  top: 3px;\n  right: 0;\n  left: 0;\n  height: 14px;\n  border-radius: 7px;\n  background: rgba(0, 0, 0, 0.38);\n  transition: background-color 0.15s;\n}\n.stx-switch > span {\n  position: absolute;\n  top: 0;\n  right: 0;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fafafa;\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\n  transition: transform 0.15s, background-color 0.15s;\n}\n.stx-switch[aria-checked=\"true\"]::before { background: rgba(9, 194, 134, 0.5); }\n.stx-switch[aria-checked=\"true\"] > span { background: #09c286; transform: translateX(-16px); }\n/* anonymous answer: locked off */\n.stx-mention-bar.stx-anon { background: #f6f6f6; border-right-color: #d0d0d0; }\n.stx-mention-bar.stx-anon .stx-mb-main { color: #888; }\n.stx-switch:disabled { cursor: not-allowed; opacity: 0.45; }\n.stx-switch:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 2px; border-radius: 10px; }\n\n/* ---- mention in Stips' notifications screen ---- */\n.stx-ntf-at {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  font: bold 12px/1 Arial, sans-serif;\n  vertical-align: 1px;\n}\n\n/* ---- \"X replied to your answer\" notification ---- */\n.stx-ntf-re {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  vertical-align: -4px;\n}\n.stx-ntf-re svg { width: 13px; height: 13px; }\n.stx-ntf-quote {\n  display: block;\n  margin-top: 3px;\n  color: #777;\n  font-size: 13px;\n  font-style: normal;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.stx-ntf-quote::before { content: '\"'; }\n.stx-ntf-quote::after { content: '\"'; }\n\n/* src/media.css */\n/* Stips++ — pictures and videos inside posts. Site look: Arial, #09c286, soft cards.\n   Colors read the theme variables (--st-*) when a theme is on. */\n\na.stx-mlink {\n  color: var(--st-link, #07a571);\n  text-decoration: none;\n  word-break: break-all;\n  unicode-bidi: isolate;\n}\na.stx-mlink:hover { text-decoration: underline; }\n\n.stx-media-box {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 10px 0 4px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-mi {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  max-width: min(100%, 520px);\n  border-radius: 10px;\n  overflow: hidden;\n  background: var(--st-surface-2, #f6f6f6);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-media-box.stx-multi {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  max-width: 520px;\n  gap: 8px;\n}\n.stx-multi .stx-mi { max-width: none; }\n.stx-multi .stx-mi-img .stx-mi-frame { height: 190px; aspect-ratio: auto !important; }\n.stx-multi .stx-mi-img .stx-mi-frame img { width: 100%; height: 100%; max-height: none; object-fit: cover; }\n.stx-compact.stx-multi .stx-mi-img .stx-mi-frame { height: 120px; }\n.stx-multi .stx-mi-video { grid-column: 1 / -1; width: auto; }\n.stx-mi.stx-failed { display: none; }\n\n/* the picture / poster area */\n.stx-mi-frame {\n  position: relative;\n  display: block;\n  width: 100%;\n  min-width: 160px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: var(--st-surface-3, #ececec);\n  cursor: zoom-in;\n  overflow: hidden;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-mi-img .stx-mi-frame img {\n  display: block;\n  max-width: 100%;\n  max-height: 420px;\n  width: auto;\n  height: auto;\n  margin: 0 auto;\n  object-fit: contain;\n  transition: opacity 0.25s;\n}\n.stx-compact .stx-mi-img .stx-mi-frame img { max-height: 260px; }\n.stx-mi-img.stx-loading .stx-mi-frame { min-height: 150px; }\n.stx-mi-img.stx-loading .stx-mi-frame img { opacity: 0; }\n.stx-mi-img.stx-loading .stx-mi-frame::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);\n  background-size: 200% 100%;\n  animation: stx-shimmer 1.2s linear infinite;\n}\n@keyframes stx-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }\n\n.stx-mi-zoom {\n  position: absolute;\n  top: 8px;\n  left: 8px;\n  display: flex;\n  width: 30px;\n  height: 30px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.45);\n  color: #fff;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-mi-zoom svg { width: 18px; height: 18px; }\n.stx-mi-frame:hover .stx-mi-zoom, .stx-mi-frame:focus-visible .stx-mi-zoom { opacity: 1; }\n.stx-mi-frame:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n\n/* video */\n.stx-mi-video { width: min(100%, 520px); }\n.stx-compact .stx-mi-video { width: min(100%, 280px); }\n.stx-mi-play { cursor: pointer; background: #111; }\n.stx-mi-poster {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mi-playbtn {\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  display: flex;\n  width: 62px;\n  height: 62px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  background: rgba(255, 255, 255, 0.95);\n  color: var(--st-accent, #09c286);\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);\n  transition: transform 0.15s;\n}\n.stx-mi-playbtn svg { width: 34px; height: 34px; margin-left: 4px; }\n.stx-mi-play:hover .stx-mi-playbtn { transform: translate(-50%, -50%) scale(1.08); }\n.stx-compact .stx-mi-playbtn { width: 48px; height: 48px; }\n.stx-compact .stx-mi-playbtn svg { width: 26px; height: 26px; }\n.stx-mi-player { cursor: default; background: #000; }\n.stx-mi-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }\n\n/* source line under the picture / video */\n.stx-mi-cap {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  padding: 7px 10px;\n  color: var(--st-text-dim, #8a8a8a) !important;\n  text-decoration: none !important;\n  font-size: 12.5px;\n}\n.stx-mi-cap:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-cap:hover .stx-mi-label { text-decoration: underline; }\n.stx-mi-cap svg { flex: none; width: 14px; height: 14px; margin-right: auto; opacity: 0.7; }\n.stx-mi-host {\n  flex: none;\n  padding: 2px 7px;\n  border-radius: 9px;\n  font-weight: bold;\n  font-size: 11px;\n  line-height: 14px;\n  color: #fff;\n  direction: ltr;\n}\n.stx-h-imgbb { background: #2a7ae2; }\n.stx-h-postimages { background: #6d4ad8; }\n.stx-h-streamable { background: #0f90fa; }\n.stx-mi-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n\n/* enlarged picture */\n.stx-lightbox {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 48px 16px 64px;\n  box-sizing: border-box;\n  background: rgba(10, 10, 10, 0.9);\n  opacity: 0;\n  transition: opacity 0.18s;\n  cursor: zoom-out;\n}\n.stx-lightbox.stx-show { opacity: 1; }\n.stx-lightbox img {\n  max-width: 100%;\n  max-height: 100%;\n  border-radius: 6px;\n  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);\n  cursor: default;\n}\n.stx-lb-close {\n  position: absolute;\n  top: 12px;\n  left: 12px;\n  display: flex;\n  width: 40px;\n  height: 40px;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff;\n  cursor: pointer;\n}\n.stx-lb-close:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-close svg { width: 24px; height: 24px; }\n.stx-lb-open {\n  position: absolute;\n  bottom: 18px;\n  left: 50%;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 16px;\n  border-radius: 20px;\n  transform: translateX(-50%);\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff !important;\n  font: bold 13px Arial, sans-serif;\n  text-decoration: none !important;\n  direction: rtl;\n  white-space: nowrap;\n}\n.stx-lb-open:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-open svg { width: 15px; height: 15px; }\n\n/* ---- more sites ---- */\n.stx-h-imgur { background: #1bb76e; }\n.stx-h-reddit { background: #ff4500; }\n.stx-h-x { background: #0f1419; }\n.stx-h-discord { background: #5865f2; }\n.stx-h-wikimedia { background: #36c; }\n.stx-h-pinterest { background: #e60023; }\n.stx-h-tumblr { background: #001935; }\n.stx-h-imgbox { background: #2b6cb0; }\n.stx-h-gyazo { background: #1e88e5; }\n.stx-h-googlephotos { background: #4285f4; }\n.stx-h-unsplash { background: #111; }\n.stx-h-youtube { background: #f00; }\n.stx-h-vimeo { background: #1ab7ea; }\n.stx-h-tiktok { background: #111; }\n.stx-h-instagram { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }\n.stx-h-twitch { background: #9146ff; }\n.stx-h-dailymotion { background: #0d0d0d; }\n.stx-h-spotify { background: #1db954; }\n.stx-h-soundcloud { background: #ff5500; }\n\n/* tall videos (Shorts, TikTok, Instagram): not wider than a phone screen */\n.stx-mi-video.stx-mi-tall { width: min(100%, 300px); }\n.stx-compact .stx-mi-video.stx-mi-tall { width: min(100%, 210px); }\n@media only screen and (max-width: 899px) {\n  /* on a phone a tall video would fill the whole screen: like a phone held in the hand */\n  .stx-mi-video.stx-mi-tall { width: min(62%, 240px); }\n}\n/* a video site with no preview picture: its name on a soft dark backdrop */\n.stx-mi-sitemark {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  align-items: flex-end;\n  padding: 12px 14px;\n  color: rgba(255, 255, 255, 0.78);\n  font: bold 15px/1 system-ui, sans-serif;\n  direction: ltr;\n  background: radial-gradient(circle at 50% 45%, #3a3a3a, #121212 70%);\n}\n/* once the site's picture came: just the picture */\n.stx-mi-has-poster .stx-mi-sitemark { display: none; }\n.stx-mi-poster { z-index: 1; }\n.stx-mi-poster:not([src]) { display: none; }\n.stx-mi-playbtn { z-index: 2; }\n.stx-mi-site-twitch .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #6b3fd6, #1d1035 75%); }\n.stx-mi-site-tiktok .stx-mi-sitemark {\n  background: radial-gradient(circle at 30% 25%, rgba(37, 244, 238, 0.45), transparent 45%), radial-gradient(circle at 75% 80%, rgba(254, 44, 85, 0.5), transparent 50%), #111;\n  justify-content: center;\n  align-items: flex-end;\n  padding-bottom: 22px;\n  font-size: 18px;\n}\n.stx-mi-site-instagram .stx-mi-sitemark { background: linear-gradient(160deg, #833ab4, #c13584 45%, #e1306c 70%, #fd8d32); }\n.stx-mi-site-vimeo .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #1f6f8f, #0b2833 75%); }\n\n/* short clips play like a GIF */\n.stx-mi-clip .stx-mi-frame { background: #000; }\n.stx-mi-clip video { display: block; width: 100%; max-height: 420px; }\n.stx-compact .stx-mi-clip video { max-height: 260px; }\n\n/* music: the cover, the name and the artist (a card like the pictures), then the site's own player */\n.stx-mi-audio { width: min(100%, 440px); }\n.stx-mi-audiobar {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  padding: 10px;\n  border: 0;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: inherit;\n  text-align: start;\n  cursor: pointer;\n}\n.stx-mi-audiobar:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-audiobar:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-mi-cover {\n  position: relative;\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 64px;\n  height: 64px;\n  border-radius: 8px;\n  overflow: hidden;\n  background: #1db954;\n  color: rgba(255, 255, 255, 0.9);\n}\n.stx-mi-site-soundcloud .stx-mi-cover { background: linear-gradient(135deg, #ff7700, #ff3300); }\n.stx-mi-cover svg { width: 30px; height: 30px; }\n.stx-mi-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }\n.stx-mi-cover:not(.stx-mi-has-cover) img { display: none; }\n.stx-mi-audiowords { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }\n.stx-mi-audiotxt {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font: bold 15px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n}\n.stx-mi-audioby {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.55));\n}\n.stx-mi-audioplay {\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 42px;\n  height: 42px;\n  border-radius: 50%;\n  color: #fff;\n  background: var(--st-accent, #09c286);\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);\n  transition: transform 0.15s;\n}\n.stx-mi-audiobar:hover .stx-mi-audioplay { transform: scale(1.06); }\n.stx-mi-audioplay svg { width: 24px; height: 24px; margin-left: 3px; }\n.stx-mi-audioplayer { position: relative; background: var(--st-surface-2, #f4f4f4); }\n.stx-mi-audioplayer iframe { display: block; width: 100%; height: 100%; border: 0; }\n\n/* src/gifs.css */\n/* Stips++ — GIFs and stickers: the button by each text box, the previews of what\n   was added, and the place a GIF or sticker takes in a post (its look is drawn\n   inside it, see gifs.js). Colors read the theme variables (--st-*). */\n\n/* ---------------------------------------------------------- in posts --- */\n\n/* Until it is drawn, the label and link inside it don't show. */\nstx-gif {\n  display: block;\n  max-width: 100%;\n  margin: 6px 0;\n  font-size: 0 !important;\n  line-height: 0 !important;\n  color: transparent !important;\n  white-space: normal;\n}\nstx-gif[data-kind=\"sticker\"] { width: 124px; height: 124px; }\n.chat-message-area stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\nstx-gif[data-kind=\"gif\"] { min-height: 60px; }\n@media (max-width: 599px) {\n  stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\n}\n/* in the middle of a sentence: a big emoji in the line */\nstx-gif[data-kind=\"sticker\"][data-inline] { display: inline-block; vertical-align: middle; width: 64px; height: 64px; margin: 0 2px; }\n\n/* ------------------------------------------------- the answer / question box --- */\n\n.stx-gf-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin: 4px 0 2px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-gf-row[hidden] { display: none; }\n.stx-gf-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 32px;\n  padding: 0 10px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-text-dim, #757575);\n  font: 500 14px Arial, sans-serif;\n  cursor: pointer;\n  transition: background 0.15s, color 0.15s, border-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-chip svg { width: 18px; height: 18px; flex: none; }\n.stx-gf-chip:hover,\n.stx-gf-chip[aria-expanded=\"true\"] {\n  color: var(--st-accent, #09c286);\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n}\n.stx-gf-chip:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n.stx-gf-strip { display: flex; flex-wrap: wrap; gap: 6px; }\n.stx-gf-strip:empty { display: none; }\n.stx-gf-att {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 46px;\n  height: 46px;\n  border-radius: 9px;\n  background: var(--st-surface-2, #f3f3f3);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n  overflow: visible;\n  animation: stx-gf-in 0.18s ease-out;\n}\n.stx-gf-att img { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; }\n.stx-gf-att-sticker img { width: 82%; height: 82%; object-fit: contain; }\n.stx-gf-att-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  width: 20px;\n  height: 20px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: var(--st-text, #3d3d3d);\n  color: var(--st-surface, #fff);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n}\n.stx-gf-att-x svg { width: 13px; height: 13px; }\n@keyframes stx-gf-in { from { transform: scale(0.85); opacity: 0; } }\n\n/* ---------------------------------------------------- the chat bar --- */\n\n.stx-gf-chatbar .message-input { padding-right: 94px !important; }\n.stx-gf-btn-chat {\n  position: absolute;\n  top: 14px;\n  right: 52px;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #aaa);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  z-index: 2;\n  transition: color 0.15s, background 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-btn-chat[hidden],\n.stx-gf-row[hidden] { display: none !important; }\n.stx-gf-btn-chat svg { width: 25px; height: 25px; }\n.stx-gf-btn-chat:hover,\n.stx-gf-btn-chat[aria-expanded=\"true\"] { color: var(--st-accent, #09c286); background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-gf-btn-chat:focus-visible { outline: 2px solid var(--st-accent, #09c286); }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-gf-att { animation: none; }\n  .stx-gf-chip, .stx-gf-btn-chat { transition: none; }\n}\n\n/* The \"סטיפס++\" link Stips++ adds under an answer with a GIF or sticker is for\n   people without Stips++: with Stips++ the GIF itself shows, so the link is\n   hidden (but not while the answer is being edited). */\n.item-links:not(.in-edit-view) li:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"]) { display: none; }\n.item-links:not(.in-edit-view):not(:has(li:not(:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"])))) { display: none; }\n\n/* src/rich-box.css */\n/* Stips++ — GIFs and stickers as pictures in the box (rich-box.js). The editor\n   takes the look of Stips's own box (its font, padding, border are copied). */\n\ntextarea.stx-rb-hidden {\n  position: absolute !important;\n  width: 1px !important;\n  height: 1px !important;\n  min-height: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n  overflow: hidden !important;\n}\n\n.stx-rb {\n  display: block;\n  width: 100%;\n  max-height: 60vh;\n  overflow-y: auto;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  outline: none;\n  cursor: text;\n}\n.stx-rb[data-placeholder]:empty::before { content: attr(data-placeholder); color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }\n\n.stx-rb-chip {\n  position: relative;\n  /* on a line of its own, as it will be in the post */\n  display: table;\n  margin: 6px 0;\n  line-height: 0;\n  border-radius: 8px;\n  cursor: grab;\n  user-select: none;\n  -webkit-user-select: none;\n  transition: opacity 0.15s, box-shadow 0.15s;\n}\n.stx-rb-chip img { display: block; border-radius: 8px; pointer-events: none; }\n.stx-rb-gif img { height: 96px; max-width: 200px; object-fit: cover; background: var(--st-surface-2, #f3f3f3); }\n.stx-rb-sticker img { width: 64px; height: 64px; }\n.stx-rb-chip:hover, .stx-rb-chip:focus-within { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\n.stx-rb-dragging { opacity: 0.35; }\n.stx-rb-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  display: grid;\n  place-items: center;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  border: 2px solid var(--st-surface, #fff);\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.72);\n  color: #fff;\n  cursor: pointer;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-rb-x svg { width: 14px; height: 14px; fill: currentColor; }\n.stx-rb-chip:hover .stx-rb-x, .stx-rb-focus .stx-rb-chip .stx-rb-x { opacity: 1; }\n@media (hover: none) { .stx-rb-x { opacity: 1; } }\n\n/* the small previews under the box aren't needed while the box shows the pictures */\n.stx-gf-row.stx-rb-on .stx-gf-strip { display: none; }\n\n/* src/export.css */\n/* Stips++ — the question's export button. The window itself is styled inside its own shadow root (export.js). */\n\n/* beside the pin button, drawn like it */\n.page-item-card .bottom > .stx-ex-btn {\n  flex: none;\n  align-self: center;\n  width: 40px;\n  height: 40px;\n  margin: 0 2px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #999);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.page-item-card .bottom > .stx-ex-btn svg {\n  width: 22px;\n  height: 22px;\n  display: block;\n}\n.page-item-card .bottom > .stx-ex-btn:hover {\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-accent, #09c286);\n}\n.page-item-card .bottom > .stx-ex-btn:focus-visible {\n  outline: 2px solid var(--st-accent, #09c286);\n  outline-offset: 1px;\n}\n\n/* where the question has no such row: a small chip under it */\n.stx-ex-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  margin: 2px 16px 12px;\n  height: 36px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-text-dim, #757575);\n  font: 500 14px/1 Arial, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n}\n.stx-ex-chip svg {\n  width: 17px;\n  height: 17px;\n}\n.stx-ex-chip:hover {\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-accent, #09c286);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ex-btn,\n  .stx-ex-chip {\n    transition: none;\n  }\n}\n\n/* src/votes.css */\n/* Stips++ — answer votes (see votes.js). Stips's own pieces are left as they\n   are; the numbers we add sit in the same row, in the same gray as Stips's\n   number, and take the theme's colors. */\n\napp-item-votes .votesArea > .stx-vc { display: none; }\n\n/* likes and dislikes, each next to its arrow */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .score { display: none !important; }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 7px;\n  min-width: 10px;\n  margin: 0 9px 0 3px; /* Stips's arrow reaches 10px past its own box */\n  font-size: 17px;\n  line-height: 22px;\n  color: var(--st-text-dim, #bbb);\n  text-align: center;\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  transition: color .15s;\n}\n/* the number of the arrow you chose takes its color */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-up[data-selected] { color: var(--st-accent, rgba(9, 194, 134, 0.85)); }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-down[data-selected] { color: #e2537a; }\n\n/* the share of likes */\napp-item-votes .votesArea > .stx-vpct {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 11px;\n  margin-right: 8px;\n  font-size: 12px;\n  line-height: 16px;\n  color: var(--st-text-faint, #c4c4c4);\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  white-space: nowrap;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  app-item-votes .votesArea > .stx-vc { transition: none; }\n}\n\n/* a long name stops (with \"…\") before the votes, which can be wider now */\n/* (!important: Stips's own width rule for this area is more specific) */\n.item-card .bottom[data-stx-fit] .profile-area { width: calc(100% - var(--stx-side-w) - 6px) !important; min-width: 0; flex-wrap: nowrap !important; }\n.item-card .bottom[data-stx-fit] .profile-area > *,\n.item-card .bottom[data-stx-fit] .profile-area .item-profile,\n.item-card .bottom[data-stx-fit] .profile-area .name-area { min-width: 0; max-width: 100%; }\n\n/* Stips's \"שלח פרח\" in a full row: its own pill with only the flower (votes.js decides) */\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button { width: 38px; padding: 2px 0; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .send-text { display: none; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .answer-flower { right: 7px; }\n/* the flower keeps its size; the name and the time give way */\n.item-card .bottom[data-stx-fit] .profile-area > app-item-flower { flex: none; min-width: auto; }\n.item-card .bottom[data-stx-fit] .profile-area > app-item-profile { flex: 0 1 auto; overflow: hidden; }\n\n/* narrow screens: the reply button keeps only its arrow */\n.item-card .bottom[data-stx-tight] > .stx-reply-btn { padding: 0 8px; }\n.item-card .bottom[data-stx-tight] > .stx-reply-btn > span {\n  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;\n}\n.item-card .bottom[data-stx-tight] app-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc { margin: 0 8px 0 1px; }\n.item-card .bottom[data-stx-tight] app-item-votes .votesArea > .stx-vpct { margin-right: 5px; }\n\n/* src/times.css */\n/* Stips++ — exact times and the daily question limit (see times.js). */\n\n/* the exact time: part of Stips's own time text, in its font and color (\"9 דקות · 21:05\") */\n.stx-time {\n  display: inline;\n  margin: 0;\n  padding: 0;\n  background: none;\n  color: inherit;\n  font: inherit;\n  white-space: nowrap;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n}\n.stx-time::before {\n  content: '·';\n  margin: 0 0.35em;\n  opacity: 0.7;\n}\n.stx-time svg { display: none; }\n\n/* how many questions are left today: a line under your name in the question form */\n.add-item-profile > .stx-limit {\n  --used: 0;\n  --c: var(--st-accent, #09c286);\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: max-content;\n  max-width: 100%;\n  box-sizing: border-box;\n  margin: -6px 0 6px;\n  padding: 0 9px 0 7px;\n  height: 22px;\n  border-radius: 11px;\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-text-dim, #777);\n  font-size: 12.5px;\n  white-space: nowrap;\n  cursor: default;\n  clear: none;\n}\n.add-item-profile > .stx-limit[data-avatar] {\n  margin-right: 51px; /* lined up with the name, after Stips's picture */\n}\n.add-item-profile > .stx-limit[data-level='low'] {\n  --c: #f29b1d;\n  color: #b86e00;\n}\n.add-item-profile > .stx-limit[data-level='none'] {\n  --c: #e2537a;\n  color: #c43562;\n  font-weight: bold;\n}\n.stx-limit-ring {\n  width: 13px;\n  height: 13px;\n  flex: none;\n  border-radius: 50%;\n  background: conic-gradient(var(--c) calc(var(--used) * 360deg), var(--st-border, rgba(0, 0, 0, 0.14)) 0);\n  -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px);\n  mask: radial-gradient(circle, transparent 3.5px, #000 4px);\n}\n\n/* src/thanks.css */\n/* Stips++ — \"delete all\" bar on your own wall of thanks. Same card look as the notes under it. */\n\n.stx-tw-bar {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 50px;\n  margin: 14px 0 10px;\n  padding: 7px 14px 7px 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: var(--st-shadow, 0 1px 1px 0 rgba(0, 0, 0, 0.23));\n  font: 14px/1.35 Arial, sans-serif;\n  color: var(--st-text-dim, #5e5e5e);\n  direction: rtl;\n  overflow: hidden;\n  box-sizing: border-box;\n}\n.stx-tw-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }\n.stx-tw-lines { min-width: 0; display: flex; flex-direction: column; }\n.stx-tw-sub { display: none; font-size: 12px; opacity: 0.8; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-sub { display: block; }\n.stx-tw-info svg { flex: none; width: 19px; height: 19px; color: var(--st-accent, #09c286); }\n.stx-tw-bar[data-state=\"done\"] .stx-tw-info { color: var(--st-accent, #07a571); font-weight: bold; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-text { font-variant-numeric: tabular-nums; }\n\n.stx-tw-btn {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  margin: 0;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  font: 14px/1 Arial, sans-serif;\n  color: var(--st-error, #d93a3a);\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-tw-btn[hidden] { display: none; }\n.stx-tw-btn svg { width: 19px; height: 19px; }\n.stx-tw-btn:hover { background: rgba(217, 58, 58, 0.09); }\n.stx-tw-btn:active { background: rgba(217, 58, 58, 0.16); }\n.stx-tw-btn.stx-neutral { color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-btn.stx-neutral:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-btn:disabled { opacity: 0.6; cursor: default; background: transparent; }\n.stx-tw-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n.stx-tw-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(127, 127, 127, 0.15); }\n.stx-tw-progress[hidden] { display: none; }\n.stx-tw-progress i { position: absolute; right: 0; top: 0; bottom: 0; width: 0; background: var(--st-error, #d93a3a); transition: width 0.2s ease-out; }\n\n.stx-tw-spin {\n  width: 14px;\n  height: 14px;\n  border: 2px solid currentColor;\n  border-left-color: transparent;\n  border-radius: 50%;\n  animation: stx-tw-spin 0.7s linear infinite;\n}\n@keyframes stx-tw-spin { to { transform: rotate(360deg); } }\n\n/* a deleted note folds away */\n.item-wrapper.stx-tw-gone {\n  overflow: hidden;\n  max-height: 0 !important;\n  opacity: 0;\n  transition: max-height 0.3s ease, opacity 0.2s ease;\n}\n\n/* ---- confirmation (looks like the site's material dialogs) ---- */\n.stx-tw-back {\n  position: fixed;\n  inset: 0;\n  z-index: 3000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  background: rgba(0, 0, 0, 0.32);\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-tw-back.stx-show { opacity: 1; }\n.stx-tw-dialog {\n  width: min(430px, 100%);\n  box-sizing: border-box;\n  padding: 22px 24px 14px;\n  border-radius: 6px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, #3d3d3d);\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  font: 15px/1.5 Arial, sans-serif;\n  direction: rtl;\n  text-align: right;\n  transform: scale(0.96);\n  transition: transform 0.15s;\n}\n.stx-tw-back.stx-show .stx-tw-dialog { transform: none; }\n.stx-tw-dhead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }\n.stx-tw-dicon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(217, 58, 58, 0.1); color: var(--st-error, #d93a3a); }\n.stx-tw-dicon svg { width: 22px; height: 22px; }\n.stx-tw-dtitle { font-size: 19px; font-weight: bold; color: var(--st-text, #222); }\n.stx-tw-dbody { margin-bottom: 8px; }\n.stx-tw-dlist { margin: 0 0 6px; padding: 0 18px 0 0; color: var(--st-text-dim, #5e5e5e); font-size: 14px; }\n.stx-tw-dlist li { margin: 3px 0; }\n.stx-tw-dlist b { color: var(--st-text, #222); }\n.stx-tw-dtime {\n  display: flex;\n  gap: 10px;\n  margin: 12px 0 2px;\n  padding: 10px 12px;\n  border-radius: 6px;\n  background: rgba(9, 194, 134, 0.09);\n  color: var(--st-text-dim, #5e5e5e);\n  font-size: 13.5px;\n  line-height: 1.45;\n}\n.stx-tw-dtime > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--st-accent, #09c286); }\n.stx-tw-dtime b { display: block; margin-bottom: 2px; font-size: 14.5px; color: var(--st-text, #222); }\n.stx-tw-dactions { display: flex; justify-content: flex-start; flex-direction: row-reverse; gap: 8px; margin-top: 16px; }\n.stx-tw-dactions button {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 4px;\n  font: bold 14px/1 Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-tw-dactions button svg { width: 18px; height: 18px; }\n.stx-tw-dno { background: transparent; color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-dno:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-dyes { background: var(--st-error, #d93a3a); color: #fff; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2); }\n.stx-tw-dyes:hover { filter: brightness(0.94); }\n.stx-tw-dactions button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* src/brand.css */\n/* Stips++ — a small \"++\" chip after the Stips logo in the top bar (on its left,\n   since Hebrew reads right to left): yellow, like a sticker on the logo. */\n\n.logo-image > a[href=\"/\"] {\n  position: relative;\n  display: inline-block;\n  vertical-align: middle;\n}\n.logo-image > a[href=\"/\"]::after {\n  content: '';\n  position: absolute;\n  left: -21px;\n  top: -3px;\n  width: 21px;\n  height: 13px;\n  background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Crect x='.5' y='.5' width='25' height='15' rx='7.5' fill='%23ffd23f'/%3E%3Cpath d='M8.6 4.9v6.2M5.5 8h6.2M17.4 4.9v6.2M14.3 8h6.2' stroke='%23077a55' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E\") center / contain no-repeat;\n  transform: rotate(-8deg);\n  filter: drop-shadow(0 1px 1.5px rgba(0, 60, 40, 0.3));\n  pointer-events: none;\n}\n\n/* src/emoji.css */\n/* Stips++ — emoji in a question title over a photo: a light shadow instead of the title's heavy black glow. */\n.item-image .title .stx-emo {\n  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);\n}\n\n/* src/profile.css */\n/*\n * Stips++ — profile looks (header, picture frame, name, badge) and their menu.\n * The menu is built like the site's own panels: flat white cards on the\n * light gray page color, Arial, green tabs and buttons.\n */\n\napp-user-profile .profile-avatar-card > .background { position: relative; }\napp-user-profile .profile-avatar-card > .background[data-stx-look] { animation: stx-pf-in 0.35s ease-out; }\n@keyframes stx-pf-in { from { filter: saturate(0.6) brightness(1.08); } to { filter: none; } }\n\n/* the frame around the picture: placed and sized by profile.js from the picture itself */\napp-user-profile .stx-pf-frame {\n  position: absolute;\n  z-index: 1;\n  background: center / 100% 100% no-repeat;\n  pointer-events: none;\n}\napp-user-profile .stx-pf-framed .content .nickname { margin-top: 8px !important; }\n\n/* a Stips++ user's name: sized to the text (the gradient fits it) */\napp-user-profile .content .nickname.stx-pf-member {\n  width: fit-content !important;\n  max-width: calc(100% - 64px);\n  box-sizing: content-box !important;\n  margin-left: auto !important;\n  margin-right: auto !important;\n}\n/* room for the badge on the other side too, so the name stays centered */\napp-user-profile .content .nickname.stx-pf-badged { padding-inline-start: calc(12px + 1.6em) !important; }\n.stx-pf-grad { animation: stx-pf-shine 6s linear infinite; }\n@keyframes stx-pf-shine { to { background-position: 200% 0; } }\n\n/* the Stips++ tag: a small green \"++\" chip right after the name */\n.stx-pf-badge {\n  display: inline-block;\n  width: 1.3em;\n  height: 0.8em;\n  margin-inline-start: 0.3em;\n  vertical-align: 0.02em;\n  line-height: 0;\n  cursor: default;\n  -webkit-text-fill-color: initial;\n  filter: drop-shadow(0 1px 1px rgba(0, 70, 45, 0.18));\n  transition: filter 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-pf-badge svg { display: block; width: 100%; height: 100%; overflow: visible; }\n/* Only a mouse gets a hover effect, and it never moves the badge: on phones a\n   tap leaves \"hover\" stuck, and Firefox stops drawing a moved badge inside a\n   gradient name until the page scrolls. */\n@media (hover: hover) and (pointer: fine) {\n  .stx-pf-badge:hover { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)) brightness(1.1) saturate(1.15); }\n}\n.stx-pf-badge[hidden] { display: none; }\n\n/* the palette button on your own header (same size and feel as the message button) */\n.stx-pf-btn {\n  position: absolute;\n  top: 0;\n  right: 0;\n  z-index: 2;\n  width: 40px;\n  height: 40px;\n  margin: 8px;\n  padding: 8px;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: rgba(255, 255, 255, 0.85);\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s, transform 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-pf-btn svg { display: block; width: 24px; height: 24px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)); }\n.stx-pf-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }\n.stx-pf-btn:active { transform: scale(0.94); }\n.stx-pf-btn:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.9); outline-offset: -2px; }\n.stx-pf-light .stx-pf-btn { color: rgba(0, 0, 0, 0.62); }\n.stx-pf-light .stx-pf-btn svg { filter: none; }\n.stx-pf-light .stx-pf-btn:hover { background: rgba(0, 0, 0, 0.07); color: rgba(0, 0, 0, 0.8); }\n\n/* --------------------------------------------------------------- the panel --- */\n\nhtml.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }\n\n.stx-pf-back {\n  position: fixed;\n  inset: 0;\n  z-index: 3000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  background: rgba(0, 0, 0, 0.6);\n  opacity: 0;\n  transition: opacity 0.2s;\n}\n.stx-pf-back.stx-show { opacity: 1; }\n.stx-pf-dialog {\n  display: flex;\n  flex-direction: column;\n  width: 520px;\n  max-width: 100%;\n  height: min(780px, calc(100vh - 48px));\n  height: min(780px, calc(100dvh - 48px)); /* phones: not under the address bar */\n  box-sizing: border-box;\n  background: var(--st-bg, #f6f6f6);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: rgba(0, 0, 0, 0.57) 0 2px 10px 0, rgba(0, 0, 0, 0.44) 0 0 15px 0;\n  font: 14px/1.4 Arial, sans-serif;\n  direction: rtl;\n  text-align: right;\n  overflow: hidden;\n  transform: translateY(10px);\n  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);\n}\n.stx-pf-back.stx-show .stx-pf-dialog { transform: none; }\n.stx-pf-dialog button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }\n.stx-pf-dialog [hidden] { display: none !important; }\n\n/* title bar */\n.stx-pf-head {\n  flex: none;\n  display: flex;\n  align-items: center;\n  height: 56px;\n  padding: 0 16px 0 6px;\n  background: var(--st-surface, #fff);\n}\n.stx-pf-title { flex: 1; font-size: 20px; font-weight: 500; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-pf-x {\n  flex: none;\n  width: 40px;\n  height: 40px;\n  padding: 8px;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n  cursor: pointer;\n}\n.stx-pf-x svg { width: 24px; height: 24px; display: block; }\n.stx-pf-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n\n/* live preview: the top of your profile, smaller */\n.stx-pf-preview {\n  position: relative;\n  flex: none;\n  height: 170px;\n  background: var(--st-surface, #fff);\n  overflow: hidden;\n}\n.stx-pf-pv-bg { height: 80px; background-color: rgb(89, 107, 208); }\n.stx-pf-pv-bg.stx-pf-swap { animation: stx-pf-swap 0.25s ease-out; }\n@keyframes stx-pf-swap { from { opacity: 0.55; } to { opacity: 1; } }\n.stx-pf-preview .stx-pf-pv-pic { position: absolute; top: 80px; left: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; }\n.stx-pf-pv-pic .stx-pf-pic-img { box-shadow: 0 0 0 3px var(--st-surface, #fff); }\n.stx-pf-has-frame .stx-pf-pv-pic .stx-pf-pic-img { box-shadow: none; }\n.stx-pf-pv-name {\n  position: absolute;\n  bottom: 10px;\n  left: 0;\n  right: 0;\n  text-align: center;\n  font-size: 18px;\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\n  white-space: nowrap;\n}\n.stx-pf-pv-nm { display: inline-block; max-width: 70%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; line-height: 1.3; }\n.stx-pf-pv-label {\n  position: absolute;\n  top: 8px;\n  right: 8px;\n  max-width: 60%;\n  padding: 2px 10px;\n  border-radius: 12px;\n  background: rgba(0, 0, 0, 0.35);\n  color: #fff;\n  font-size: 12px;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-pf-preview.stx-pf-light .stx-pf-pv-label { background: rgba(255, 255, 255, 0.7); color: rgba(0, 0, 0, 0.75); }\n\n/* a picture with room for its frame: picture = the middle 70% */\n.stx-pf-pic { position: relative; display: block; }\n.stx-pf-pic-img {\n  position: absolute;\n  inset: 15%;\n  border-radius: 50%;\n  overflow: hidden;\n  background: #ffc107;\n  color: #fff;\n  font: bold 20px/1 Arial, sans-serif;\n  display: grid;\n  place-items: center;\n}\n.stx-pf-pic-img img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.stx-pf-pic-frame { position: absolute; inset: 0; background: center / 100% 100% no-repeat; pointer-events: none; }\n\n/* tabs, exactly like the profile's own tabs */\n.stx-pf-tabs {\n  position: relative;\n  flex: none;\n  display: flex;\n  background: var(--st-surface, #fff);\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);\n  z-index: 1;\n}\n.stx-pf-tab {\n  flex: 1;\n  height: 48px;\n  border: 0;\n  background: transparent;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font-size: 14px;\n  font-weight: 500;\n  opacity: 0.6;\n  cursor: pointer;\n  transition: opacity 0.15s, background-color 0.15s;\n}\n.stx-pf-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-pf-tab.stx-on { opacity: 1; }\n.stx-pf-ink {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: calc(100% / 3);\n  height: 2px;\n  background: var(--st-accent, #09c286);\n  transition: transform 0.5s cubic-bezier(0.35, 0, 0.25, 1);\n}\n\n/* the scrolling area under the tabs: white sections on the page gray */\n.stx-pf-panes { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 8px 0; }\n.stx-pf-sec { background: var(--st-surface, #fff); padding: 12px 16px 14px; }\n.stx-pf-sec + .stx-pf-sec { margin-top: 8px; }\n.stx-pf-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin-bottom: 10px; }\n.stx-pf-sec-t { font-size: 14px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.75)); }\n\n/* choice chips */\n.stx-pf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }\n.stx-pf-chip {\n  height: 30px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 15px;\n  background: var(--st-surface-2, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font-size: 13px;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n}\n.stx-pf-chip:hover { filter: brightness(0.96); }\n.stx-pf-chip.stx-on { background: var(--st-accent, #09c286); color: #fff; font-weight: bold; }\n\n/* backgrounds */\n.stx-pf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }\n.stx-pf-tile {\n  position: relative;\n  display: block;\n  min-width: 0;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  cursor: pointer;\n  text-align: center;\n}\n.stx-pf-tile-bg {\n  display: block;\n  aspect-ratio: 2.4;\n  border-radius: 4px;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\n  transition: transform 0.15s, box-shadow 0.15s;\n}\n.stx-pf-tile:hover .stx-pf-tile-bg { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18); }\n.stx-pf-tile.stx-on .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-tile-name {\n  display: block;\n  margin-top: 5px;\n  font-size: 12px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-pf-tile.stx-on .stx-pf-tile-name, .stx-pf-ftile.stx-on .stx-pf-tile-name { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\n.stx-pf-tile-ck {\n  position: absolute;\n  top: 5px;\n  right: 5px;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  display: grid;\n  place-items: center;\n  background: var(--st-accent, #09c286);\n  color: #fff;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n  opacity: 0;\n  transform: scale(0.5);\n  transition: opacity 0.15s, transform 0.15s;\n}\n.stx-pf-tile-ck svg { width: 14px; height: 14px; }\n.stx-pf-tile.stx-on .stx-pf-tile-ck { opacity: 1; transform: none; }\n.stx-pf-tile:focus-visible { outline: none; }\n.stx-pf-tile:focus-visible .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\n\n/* colors */\n.stx-pf-swatches { display: grid; grid-template-columns: repeat(var(--stx-cols, 12), 1fr); gap: 8px; }\n.stx-pf-swatch {\n  position: relative;\n  aspect-ratio: 1;\n  min-width: 0;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  cursor: pointer;\n  color: #fff;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\n  transition: transform 0.15s, box-shadow 0.15s;\n}\n.stx-pf-swatch.stx-pf-light { color: rgba(0, 0, 0, 0.7); }\n.stx-pf-swatch svg { width: 62%; height: 62%; opacity: 0; transform: scale(0.5); transition: opacity 0.15s, transform 0.15s; }\n.stx-pf-swatch:hover { transform: scale(1.1); }\n.stx-pf-swatch.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-swatch.stx-on svg { opacity: 1; transform: none; }\n.stx-pf-swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\n\n/* \"your own color\": a small button that opens the color picker */\n.stx-pf-own {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 30px;\n  padding: 0 6px 0 12px;\n  border-radius: 15px;\n  background: var(--st-surface-2, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font-size: 13px;\n  cursor: pointer;\n  transition: box-shadow 0.15s, filter 0.15s;\n}\n.stx-pf-own:hover { filter: brightness(0.96); }\n.stx-pf-own-dot {\n  width: 22px;\n  height: 22px;\n  border-radius: 50%;\n  display: grid;\n  place-items: center;\n  background: conic-gradient(#f44336, #ffeb3b, #4caf50, #00bcd4, #3f51b5, #e91e63, #f44336);\n  color: #444;\n}\n.stx-pf-own-dot svg { width: 13px; height: 13px; padding: 2px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); }\n.stx-pf-own.stx-on { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\n.stx-pf-own.stx-on .stx-pf-own-dot { background: var(--stx-own); }\n.stx-pf-own-txt[dir='ltr'] { font-family: monospace; font-size: 13px; }\n.stx-pf-own input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }\n.stx-pf-own:focus-within { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* frames */\n.stx-pf-fgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }\n.stx-pf-ftile {\n  position: relative;\n  display: block;\n  min-width: 0;\n  padding: 4px 2px 6px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  cursor: pointer;\n  text-align: center;\n  transition: background-color 0.15s;\n}\n.stx-pf-ftile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-pf-ftile.stx-on { background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\n.stx-pf-ftile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-pf-ftile .stx-pf-pic { width: 86%; margin: 0 auto; aspect-ratio: 1; }\n.stx-pf-ft-none {\n  position: absolute;\n  top: 4%;\n  left: 4%;\n  width: 26%;\n  height: 26%;\n  border-radius: 50%;\n  display: grid;\n  place-items: center;\n  background: var(--st-surface, #fff);\n  color: var(--st-text-dim, #9e9e9e);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\n}\n.stx-pf-ft-none svg { width: 80%; height: 80%; }\n\n/* name */\n.stx-pf-ngrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }\n.stx-pf-ntile {\n  min-width: 0;\n  padding: 9px 6px 7px;\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.1));\n  border-radius: 4px;\n  background: transparent;\n  cursor: pointer;\n  text-align: center;\n  transition: background-color 0.15s, border-color 0.15s;\n}\n.stx-pf-ntile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-pf-ntile.stx-on { border-color: transparent; background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\n.stx-pf-ntile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n.stx-pf-nt-sample {\n  display: inline-block;\n  max-width: 100%;\n  vertical-align: top;\n  font: bold 16px/1.35 Arial, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-pf-nt-grad {\n  background-size: 200% 100%;\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent;\n  -webkit-text-fill-color: transparent;\n  animation: stx-pf-shine 6s linear infinite;\n}\n.stx-pf-nt-label { display: block; margin-top: 2px; font-size: 11.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-pf-ntile.stx-on .stx-pf-nt-label { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\n\n/* a switch, like the site's slide toggles */\n.stx-pf-switch { display: flex; align-items: center; gap: 14px; cursor: pointer; }\n.stx-pf-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }\n.stx-pf-switch-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }\n.stx-pf-switch-txt b { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-size: 14px; }\n.stx-pf-switch-txt b .stx-pf-badge { margin: 0 2px; }\n.stx-pf-switch-txt span { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); font-size: 12.5px; }\n.stx-pf-switch-ui {\n  position: relative;\n  flex: none;\n  width: 36px;\n  height: 14px;\n  margin: 0 4px;\n  border-radius: 7px;\n  background: rgba(0, 0, 0, 0.38);\n  transition: background-color 0.15s;\n}\n.stx-pf-switch-ui::after {\n  content: '';\n  position: absolute;\n  top: -3px;\n  right: -2px;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fafafa;\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\n  transition: transform 0.15s, background-color 0.15s;\n}\n.stx-pf-switch input:checked + .stx-pf-switch-ui { background: rgba(9, 194, 134, 0.54); }\n.stx-pf-switch input:checked + .stx-pf-switch-ui::after { transform: translateX(-20px); background: var(--st-accent, #09c286); }\n.stx-pf-switch input:focus-visible + .stx-pf-switch-ui { outline: 2px solid var(--st-accent, #09c286); outline-offset: 5px; }\n\n/* bottom: note, error, buttons */\n.stx-pf-foot { flex: none; background: var(--st-surface, #fff); box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.08); z-index: 1; }\n.stx-pf-note {\n  display: flex;\n  gap: 8px;\n  padding: 10px 16px 0;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font-size: 12.5px;\n  line-height: 1.45;\n}\n.stx-pf-note svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--st-accent, #09c286); }\n.stx-pf-err {\n  margin: 10px 16px 0;\n  padding: 8px 12px;\n  border-radius: 4px;\n  background: rgba(217, 58, 58, 0.09);\n  color: var(--st-error, #c62828);\n  font-size: 13px;\n}\n.stx-pf-actions { display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; }\n.stx-pf-spacer { flex: 1; }\n.stx-pf-actions button {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  min-width: 64px;\n  justify-content: center;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 4px;\n  background: transparent;\n  font: 500 14px/1 Arial, sans-serif;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 0.15s, opacity 0.15s, filter 0.15s;\n}\n.stx-pf-actions button:disabled { cursor: default; opacity: 0.4; }\n.stx-pf-reset { padding: 0 8px !important; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-pf-reset svg { width: 18px; height: 18px; }\n.stx-pf-short { display: none; }\n.stx-pf-reset:not(:disabled):hover, .stx-pf-cancel:not(:disabled):hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-pf-cancel { color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-pf-save { background: var(--st-accent, #09c286) !important; color: #fff; }\n.stx-pf-save:not(:disabled):hover { filter: brightness(0.94); }\n.stx-pf-actions button:focus-visible, .stx-pf-chip:focus-visible, .stx-pf-tab:focus-visible, .stx-pf-x:focus-visible {\n  outline: 2px solid var(--st-accent, #09c286);\n  outline-offset: 1px;\n}\n.stx-pf-busy .stx-pf-panes, .stx-pf-busy .stx-pf-tabs, .stx-pf-busy .stx-pf-reset { pointer-events: none; }\n.stx-pf-spin {\n  width: 14px;\n  height: 14px;\n  border: 2px solid currentColor;\n  border-left-color: transparent;\n  border-radius: 50%;\n  animation: stx-pf-spin 0.7s linear infinite;\n}\n@keyframes stx-pf-spin { to { transform: rotate(360deg); } }\n\n/* toast, like the site's snack bar */\n.stx-pf-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 3100;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  max-width: min(420px, calc(100vw - 32px));\n  padding: 11px 16px;\n  border-radius: 4px;\n  background: #323232;\n  color: #fff;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  font: 14px/1.4 Arial, sans-serif;\n  direction: rtl;\n  opacity: 0;\n  transform: translate(-50%, 16px);\n  transition: opacity 0.2s, transform 0.2s;\n  pointer-events: none;\n}\n.stx-pf-toast.stx-show { opacity: 1; transform: translate(-50%, 0); }\n.stx-pf-toast-ic { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #09c286; }\n.stx-pf-toast-ic svg { width: 15px; height: 15px; }\n.stx-pf-toast-txt { display: flex; flex-direction: column; }\n.stx-pf-toast-txt span { font-size: 12.5px; opacity: 0.8; }\n\n/* phones: full screen like the site's own pages there, and quieter: less\n   height up top, one swipeable row for chips and colors instead of walls of\n   choices, smaller tiles, and the name samples stand still */\n@media (max-width: 600px) {\n  .stx-pf-back { padding: 0; }\n  .stx-pf-dialog { width: 100%; height: 100%; box-shadow: none; transform: translateY(24px); }\n  .stx-pf-head { height: 48px; padding: 0 14px 0 4px; }\n  .stx-pf-title { font-size: 17px; }\n  .stx-pf-preview { height: 128px; }\n  .stx-pf-pv-bg { height: 60px; }\n  .stx-pf-preview .stx-pf-pv-pic { top: 60px; width: 74px; height: 74px; margin: -37px 0 0 -37px; }\n  .stx-pf-pv-name { bottom: 6px; font-size: 16px; }\n  .stx-pf-pv-label { top: 6px; right: 6px; font-size: 11px; }\n  .stx-pf-tab { height: 42px; font-size: 13.5px; }\n  .stx-pf-panes { padding: 6px 0; }\n  .stx-pf-sec { padding: 10px 12px 12px; }\n  .stx-pf-sec + .stx-pf-sec { margin-top: 6px; }\n  .stx-pf-sec-h { margin-bottom: 8px; }\n  .stx-pf-chips, .stx-pf-swatches {\n    display: flex;\n    flex-wrap: nowrap;\n    overflow-x: auto;\n    overscroll-behavior-x: contain;\n    scrollbar-width: none;\n    margin-inline: -12px;\n    padding-inline: 12px;\n  }\n  .stx-pf-chips::-webkit-scrollbar, .stx-pf-swatches::-webkit-scrollbar { display: none; }\n  .stx-pf-chips { margin-bottom: 10px; }\n  .stx-pf-chip { flex: none; }\n  .stx-pf-swatches { gap: 10px; padding-top: 4px; padding-bottom: 4px; }\n  .stx-pf-swatch { flex: none; width: 32px; height: 32px; }\n  .stx-pf-grid { gap: 8px 6px; }\n  .stx-pf-tile-name { font-size: 11px; margin-top: 3px; }\n  .stx-pf-ngrid { gap: 6px; }\n  .stx-pf-ntile { padding: 7px 4px 6px; }\n  .stx-pf-nt-sample { font-size: 14px; }\n  .stx-pf-nt-grad { animation: none; }\n  .stx-pf-note { display: none; }\n  .stx-pf-actions { padding: 8px 10px 10px; }\n  .stx-pf-long { display: none; }\n  .stx-pf-short { display: inline; }\n}\n@media (max-width: 340px) {\n  .stx-pf-fgrid { grid-template-columns: repeat(3, 1fr); }\n  .stx-pf-grid { grid-template-columns: repeat(2, 1fr); }\n}\n/* touch screens: a tap leaves \"hover\" stuck, so no hover looks there */\n@media (hover: none) {\n  .stx-pf-swatch:hover { transform: none; }\n  .stx-pf-tile:not(.stx-on):hover .stx-pf-tile-bg { transform: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }\n  .stx-pf-tile.stx-on:hover .stx-pf-tile-bg { transform: none; }\n  .stx-pf-ftile:not(.stx-on):hover, .stx-pf-ntile:not(.stx-on):hover, .stx-pf-tab:hover, .stx-pf-x:hover { background: transparent; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-pf-back, .stx-pf-dialog, .stx-pf-toast, .stx-pf-ink, .stx-pf-tile-bg, .stx-pf-swatch, .stx-pf-badge { transition: none; }\n  .stx-pf-grad, .stx-pf-nt-grad { animation: none; }\n  app-user-profile .profile-avatar-card > .background[data-stx-look] { animation: none; }\n}\n\n/* ---- looks around the site: posts and the side menu (profile.js) ---- */\n\n/* the ++ tag after a name in a post or the menu: small, like Stips's own labels */\n.stx-pf-small .stx-pf-badge {\n  width: max(1.3em, 18px);\n  height: max(0.8em, 11px);\n  margin-inline-start: 0.3em;\n  vertical-align: -0.05em;\n}\n.stx-pf-small.stx-pf-grad { display: inline-block; }\n\n/* a small frame drawn around a small picture */\napp-profile-avatar.stx-pf-has-mini { position: relative; display: inline-block; }\n.stx-pf-mini {\n  position: absolute;\n  z-index: 1;\n  pointer-events: none;\n  background: center / contain no-repeat;\n}\n\n/* the side menu: a small round palette button on your picture */\napp-profile-avatar.stx-pf-menu-av { position: relative; }\n.stx-pf-menu-btn {\n  position: absolute !important;\n  top: auto !important;\n  right: auto !important;\n  bottom: 2px !important;\n  left: 2px !important;\n  margin: 0 !important;\n  z-index: 2;\n  width: 30px !important;\n  height: 30px !important;\n  padding: 0 !important;\n  display: grid !important;\n  place-items: center;\n  border: 2px solid #fff !important;\n  border-radius: 50% !important;\n  background: var(--st-accent, #09c286) !important;\n  color: #fff !important;\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);\n  cursor: pointer;\n  transition: transform 0.15s;\n}\n.stx-pf-menu-btn:hover, .stx-pf-menu-btn:focus-visible { transform: scale(1.08); outline: none; background: var(--st-accent, #09c286) !important; }\n.stx-pf-menu-btn svg { width: 17px; height: 17px; filter: none; }\n\n/* src/settings.css */\n/* Stips++ — the settings screen (settings-ui.js), drawn like Stips's settings page:\n   the green bar, rows 46px high with a grey icon on the right, a thin line\n   between rows, Stips's green switches. Theme colors when a theme is on. */\n\nhtml.stx-s-open, html.stx-s-open body { overflow: hidden !important; }\n\n.stx-s-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.18s;\n  font-family: Arial, Helvetica, sans-serif;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-s-scrim.stx-s-in { background: rgba(0, 0, 0, 0.32); }\n\n.stx-s {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  width: min(560px, calc(100vw - 32px));\n  max-height: min(820px, calc(100vh - 48px));\n  border-radius: 2px;\n  overflow: hidden;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-s-in .stx-s { opacity: 1; transform: none; }\n\n/* phones: a full screen, like Stips's own pages */\n@media only screen and (max-width: 899px) {\n  .stx-s-scrim { align-items: stretch; }\n  .stx-s { width: 100%; max-height: none; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-s-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  height: 56px;\n  padding: 0 8px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-s-bar h2 {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: 0;\n  font: 500 20px/1 Arial, Helvetica, sans-serif;\n  color: inherit;\n}\n.stx-s-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-s-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-s-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n\n.stx-s-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding-bottom: env(safe-area-inset-bottom, 0);\n}\n\n.stx-s-sec { padding: 0; }\n.stx-s-sec + .stx-s-sec { border-top: 8px solid var(--st-bg, #ededed); }\n.stx-s-sec h3 {\n  margin: 0;\n  padding: 16px 16px 6px;\n  font: bold 13px/1.2 Arial, Helvetica, sans-serif;\n  color: var(--st-accent, #09c286);\n}\n.stx-s-sechint { margin: -2px 16px 6px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n\n.stx-s-row {\n  display: flex;\n  align-items: center;\n  gap: 0;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 48px;\n  margin: 0;\n  padding: 8px 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 15px/1.3 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  user-select: none;\n}\nlabel.stx-s-row:hover, .stx-s-link:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-s-row:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-s-themes, .stx-s-choice { border-bottom: 0; cursor: default; padding-bottom: 2px; }\n.stx-s-ico {\n  flex: none;\n  width: 24px;\n  margin-left: 24px;\n  font-size: 24px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n}\n.stx-s-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 2px; }\n.stx-s-title { color: var(--st-text, rgba(0, 0, 0, 0.6)); }\n.stx-s-hint { font-size: 12.5px; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n.stx-s-row .stx-switch { margin-right: 12px; }\n.stx-s-row.stx-s-dis { cursor: default; }\n.stx-s-row.stx-s-dis .stx-s-txt, .stx-s-row.stx-s-dis .stx-s-ico { opacity: 0.45; }\n\n/* a choice of two or three (Stips has none; drawn like its tabs: green underline) */\n.stx-s-seg {\n  display: flex;\n  gap: 8px;\n  padding: 4px 64px 12px 16px;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-seg button {\n  flex: 0 1 auto;\n  height: 32px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 16px;\n  background: var(--st-hover, rgba(0, 0, 0, 0.07));\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font: 14px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;\n}\n.stx-s-seg button:hover { background: var(--st-border, rgba(0, 0, 0, 0.12)); }\n.stx-s-seg button[aria-checked=\"true\"] {\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);\n}\n.stx-s-seg button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n/* themes: small previews of each */\n.stx-s-tg {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));\n  gap: 12px 10px;\n  padding: 6px 64px 4px 16px;\n}\n@media only screen and (max-width: 420px) { .stx-s-tg { padding-left: 16px; padding-right: 16px; grid-template-columns: repeat(3, 1fr); } }\n.stx-s-credit {\n  padding: 8px 16px 12px 16px;\n  font-size: 11.5px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.4));\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-credit a { color: inherit !important; text-decoration: underline; }\n\n.stx-s-link { border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\n.stx-s-ver { margin: 0; padding: 14px 16px 22px; font-size: 12px; color: var(--st-text-faint, rgba(0, 0, 0, 0.4)); }\n\n.stx-s-reload {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 48px;\n  padding: 6px 16px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font-size: 14px;\n  animation: stx-s-up 0.2s ease-out;\n}\n.stx-s-reload span { flex: 1; }\n.stx-s-reload button {\n  padding: 8px 10px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-s-reload button:hover { background: rgba(255, 255, 255, 0.08); }\n@keyframes stx-s-up { from { transform: translateY(100%); } }\n\n/* our row in Stips's settings page and side menu */\n.stx-s-entry { cursor: pointer; }\n\n/* the parts that are off (settings.js) */\nhtml[data-stx-off~=\"logoMark\"] .logo-image > a[href=\"/\"]::after { display: none !important; }\nhtml[data-stx-off~=\"times\"] .stx-time { display: none !important; }\nhtml[data-stx-off~=\"limit\"] .stx-limit { display: none !important; }\nhtml[data-stx-off~=\"exportButton\"] .stx-ex-btn { display: none !important; }\nhtml[data-stx-off~=\"thanksTools\"] .stx-tw-bar { display: none !important; }\nhtml[data-stx-off~=\"gifButton\"] .stx-gf-btn, html[data-stx-off~=\"gifButton\"] .stx-gf-chip { display: none !important; }\nhtml[data-stx-off~=\"votesShare\"] .stx-vpct { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] .stx-new-pill, html[data-stx-off~=\"newMarks\"] .stx-new-count,\nhtml[data-stx-off~=\"newMarks\"] .stx-new-dot, html[data-stx-off~=\"newMarks\"] .stx-new-summary { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] app-item.stx-new .item-card { box-shadow: var(--st-shadow, 0 1px 2px rgba(0, 0, 0, 0.1)) !important; }\n\n/* src/live.css */\n/* Stips++ — live updates (live.js): the \"new\" button and the soft flash on new items. */\n\n.stx-live-pill {\n  position: fixed;\n  top: 72px;\n  left: 50%;\n  z-index: 1001;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px 0 14px;\n  border: 0;\n  border-radius: 18px;\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-accent, #fff);\n  font: bold 14px/1 Arial, Helvetica, sans-serif;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  cursor: pointer;\n  opacity: 0;\n  transform: translate(-50%, -12px);\n  transition: opacity 0.2s, transform 0.2s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-live-pill.stx-show { opacity: 1; transform: translate(-50%, 0); }\n/* the ☰ menu, search or a window is open: out of the way until it closes */\n.stx-live-pill.stx-live-covered { opacity: 0 !important; pointer-events: none; visibility: hidden; }\n.stx-live-pill:hover { filter: brightness(1.06); }\n.stx-live-pill:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }\n.stx-live-pill svg { width: 18px; height: 18px; flex: none; }\n/* new answers are below you: the button sits at the bottom */\n.stx-live-pill.stx-live-down { top: auto; bottom: 84px; transform: translate(-50%, 12px); }\n.stx-live-pill.stx-live-down.stx-show { transform: translate(-50%, 0); }\n@media (min-width: 900px) { .stx-live-pill { top: 80px; } }\n\n/* a new item fades in with a soft tint */\napp-item.stx-live-new { animation: stx-live-in 2.6s ease-out; }\n@keyframes stx-live-in {\n  0% { opacity: 0; transform: translateY(-6px); background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  12% { opacity: 1; transform: none; }\n  40% { background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  100% { background-color: transparent; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-live-pill { transition: none; }\n  app-item.stx-live-new { animation: none; }\n}\n\n/* a number that changed by itself (answers, pins, likes): a short tint */\n.stx-live-bump { animation: stx-live-bump 1.2s ease-out; border-radius: 2px; }\n@keyframes stx-live-bump {\n  0%, 30% { color: var(--st-accent, #0bc48a); background-color: var(--st-accent-tint, rgba(11, 196, 138, 0.14)); }\n  100% { background-color: transparent; }\n}\n@media (prefers-reduced-motion: reduce) { .stx-live-bump { animation: none; } }\n\n/* src/pen-history.css */\n/* Stips++ — \"המסרים שלי\" (pen-history.js): Stips's own pieces, in the theme's colors */\n\n/* ---- the bar on top of חברים לעט: a card like the posts under it ---- */\n.stx-ph-entry {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 52px;\n  margin: 0 0 10px;\n  padding: 0 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: 16px/1 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23);\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ph-entry:hover { background: var(--st-surface-2, #f8f8f8); }\n.stx-ph-entry:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-ph-entry-icon { width: 24px; height: 24px; flex: none; margin-left: 14px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-ph-entry-text { flex: 1; }\n.stx-ph-entry-count {\n  min-width: 22px;\n  height: 22px;\n  padding: 0 7px;\n  box-sizing: border-box;\n  border-radius: 11px;\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  font: bold 12.5px/22px Arial, Helvetica, sans-serif;\n  text-align: center;\n}\n.stx-ph-entry-count[hidden] { display: none; }\n.stx-ph-entry-chev { width: 22px; height: 22px; flex: none; color: var(--st-text-faint, rgba(0, 0, 0, 0.35)); }\n\n/* ---- the page: a dialog on a computer, the whole screen on a phone ---- */\nhtml.stx-ph-open { overflow: hidden; }\n.stx-ph-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n}\n.stx-ph-scrim.stx-ph-in { background: rgba(0, 0, 0, 0.32); }\n.stx-ph {\n  display: flex;\n  flex-direction: column;\n  width: min(600px, calc(100vw - 32px));\n  height: min(820px, calc(100vh - 48px));\n  border-radius: 4px;\n  overflow: hidden;\n  background: var(--st-bg, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-ph-in .stx-ph { opacity: 1; transform: none; }\n@media only screen and (max-width: 899px) {\n  .stx-ph-scrim { align-items: stretch; }\n  .stx-ph { width: 100%; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-ph-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 56px;\n  padding: 0 8px 0 16px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-ph-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-ph-back svg { width: 24px; height: 24px; transform: scaleX(-1); }\n.stx-ph-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-ph-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n.stx-ph-head h2 { margin: 0; font: 400 20px/1.1 Arial, Helvetica, sans-serif; color: inherit; }\n.stx-ph-sub { margin-top: 2px; font-size: 12.5px; opacity: 0.85; }\n.stx-ph-sub:empty { display: none; }\n\n.stx-ph-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px));\n}\n\n/* the filters: Stips's tabs (a line under the chosen one) */\n.stx-ph-tabs {\n  position: sticky;\n  top: 0;\n  z-index: 1;\n  display: flex;\n  margin-bottom: 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.stx-ph-tabs[hidden] { display: none; }\n.stx-ph-tab {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  flex: 1 0 auto;\n  min-width: 72px;\n  height: 48px;\n  padding: 0 16px;\n  border: 0;\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 500 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: color 0.15s, background-color 0.15s;\n}\n.stx-ph-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-ph-tab::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  height: 2px;\n  background: var(--st-accent, #09c286);\n  transform: scaleX(0);\n  transition: transform 0.2s;\n}\n.stx-ph-tab-n { font-size: 12.5px; opacity: 0.7; }\n.stx-ph-tab[aria-selected=\"true\"] { color: var(--st-accent, #09c286); }\n.stx-ph-tab[aria-selected=\"true\"]::after { transform: none; }\n.stx-ph-tab:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n\n.stx-ph-note {\n  margin: 10px 16px 8px;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n}\n.stx-ph-note[hidden] { display: none; }\n.stx-ph-note::before {\n  content: \"\";\n  display: inline-block;\n  width: 10px;\n  height: 10px;\n  margin-left: 7px;\n  border: 2px solid var(--st-accent, #09c286);\n  border-left-color: transparent;\n  border-radius: 50%;\n  vertical-align: -1px;\n  animation: stx-ph-spin 0.8s linear infinite;\n}\n@keyframes stx-ph-spin { to { transform: rotate(360deg); } }\n\n/* ---- a post: like Stips's own card (text on white, a grey strip under it) ---- */\n.stx-ph-card {\n  margin: 0 0 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);\n}\n.stx-ph-text {\n  padding: 16px 16px 14px;\n  font: 18px/1.45 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.stx-ph-foot {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px 16px;\n  background: var(--st-surface-2, #f8f8f8);\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\n}\n.stx-ph-when { flex: 1; min-width: 0; }\n.stx-ph-date {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  font: bold 14px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n}\n.stx-ph-date svg { width: 15px; height: 15px; flex: none; opacity: 0.75; }\n.stx-ph-meta {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 2px 12px;\n  margin-top: 3px;\n  font-size: 13px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.45));\n}\n.stx-ph-jumps { display: inline-flex; align-items: center; gap: 3px; }\n.stx-ph-jumps svg { width: 13px; height: 13px; color: var(--st-accent, #09c286); }\n\n.stx-ph-side { display: flex; align-items: center; gap: 6px; flex: none; }\n.stx-ph-badge {\n  padding: 3px 8px;\n  border-radius: 2px;\n  font: bold 12px/1.3 Arial, Helvetica, sans-serif;\n  white-space: nowrap;\n}\n.stx-ph-badge-board { background: var(--st-accent-tint, rgba(9, 194, 134, 0.12)); color: var(--st-accent, #09c286); }\n.stx-ph-badge-off { background: rgba(127, 127, 127, 0.12); color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-badge-deleted { background: rgba(229, 57, 53, 0.1); color: #d32f2f; }\n.stx-ph-deleted .stx-ph-text { color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n\n.stx-ph-copy {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 34px;\n  height: 34px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: var(--st-icon, #b5b5b5);\n  cursor: pointer;\n  transition: color 0.15s, background-color 0.15s;\n}\n.stx-ph-copy svg { width: 18px; height: 18px; }\n.stx-ph-copy:hover,\n.stx-ph-copy:focus-visible { color: var(--st-accent, #09c286); background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); outline: none; }\n.stx-ph-copy.stx-ph-copied { color: var(--st-accent, #09c286); }\n\n/* nothing yet */\n.stx-ph-empty { padding: 56px 32px; text-align: center; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-empty-icon { width: 56px; height: 56px; color: var(--st-accent, #09c286); opacity: 0.5; }\n.stx-ph-empty-title { margin-top: 12px; font: bold 18px/1.3 Arial, Helvetica, sans-serif; color: var(--st-text, rgba(0, 0, 0, 0.8)); }\n.stx-ph-empty-text { max-width: 320px; margin: 8px auto 0; font-size: 14.5px; line-height: 1.5; }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ph, .stx-ph-scrim { transition: none; }\n  .stx-ph-note::before { animation: none; }\n}\n\n/* src/updates.css */\n/* Stips++ — \"what's new\" and the new-version bar (updates.js).\n   Drawn with Stips's own parts: a dialog with its green bar and 2px corners,\n   and Material's snackbar (dark, one line, a text button) for the new version. */\n\n.stx-up-scrim,\n.stx-up-bar {\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-up-scrim .material-icons,\n.stx-up-bar .material-icons {\n  font-family: 'Material Icons';\n  font-weight: normal;\n  font-style: normal;\n  line-height: 1;\n  letter-spacing: normal;\n  text-transform: none;\n  white-space: nowrap;\n  direction: ltr;\n  -webkit-font-smoothing: antialiased;\n  overflow: hidden;\n  max-width: 1em;\n}\n\n/* ---- what's new: a dialog ---- */\n.stx-up-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100001;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px 16px;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n}\n.stx-up-scrim.stx-up-in { background: rgba(0, 0, 0, 0.32); }\n.stx-up-card {\n  display: flex;\n  flex-direction: column;\n  width: min(420px, 100%);\n  max-height: calc(100vh - 48px);\n  overflow: hidden;\n  box-sizing: border-box;\n  border-radius: 2px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  transform: scale(0.96);\n  opacity: 0;\n  transition: transform 0.2s cubic-bezier(0, 0, 0.2, 1), opacity 0.2s;\n}\n.stx-up-in .stx-up-card { transform: none; opacity: 1; }\n.stx-up-head {\n  flex: none;\n  padding: 18px 24px 16px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n}\n.stx-up-title { font: 500 20px/1.2 Arial, Helvetica, sans-serif; }\n.stx-up-sub { margin-top: 4px; font-size: 14px; opacity: 0.85; }\n.stx-up-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 8px 0; list-style: none; }\n.stx-up-list li { display: flex; align-items: flex-start; padding: 10px 24px; }\n.stx-up-list li .material-icons { flex: none; width: 24px; margin: 1px 0 0 24px; font-size: 24px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-up-list b { display: block; font-size: 16px; font-weight: normal; line-height: 1.3; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-up-list span:not(.material-icons) { display: block; margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-up-actions {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 8px;\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n}\n.stx-up-more,\n.stx-up-ok {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  height: 36px;\n  min-width: 64px;\n  box-sizing: border-box;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 2px;\n  font: 500 15px/1 Arial, Helvetica, sans-serif;\n  text-decoration: none;\n  cursor: pointer;\n  transition: background-color 0.15s, box-shadow 0.15s;\n}\n.stx-up-more { background: transparent; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-up-more:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\n.stx-up-ok {\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\n}\n.stx-up-ok:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12); }\n.stx-up-ok:focus-visible,\n.stx-up-more:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* ---- a new version: Material's snackbar ---- */\n.stx-up-bar {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 99990;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: max-content;\n  min-width: 288px;\n  max-width: min(568px, calc(100vw - 24px));\n  min-height: 48px;\n  box-sizing: border-box;\n  padding: 6px 8px 6px 4px;\n  padding-inline-start: 24px;\n  border-radius: 2px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  transform: translate(-50%, calc(100% + 32px));\n  transition: transform 0.25s cubic-bezier(0, 0, 0.2, 1);\n}\n.stx-up-bar.stx-up-in { transform: translate(-50%, 0); }\n.stx-up-bar-text { flex: 1; min-width: 0; padding: 6px 0; }\n.stx-up-bar-text b { display: block; font-size: 14px; font-weight: normal; line-height: 1.35; }\n.stx-up-bar-text span { display: block; margin-top: 2px; font-size: 12.5px; color: rgba(255, 255, 255, 0.6); }\n.stx-up-go {\n  flex: none;\n  height: 36px;\n  min-width: 64px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: #4ee6b0;\n  font: bold 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-up-go:hover { background: rgba(255, 255, 255, 0.08); }\n.stx-up-go:disabled { opacity: 0.5; cursor: default; }\n.stx-up-later {\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: rgba(255, 255, 255, 0.6);\n  cursor: pointer;\n}\n.stx-up-later:hover { background: rgba(255, 255, 255, 0.08); }\n.stx-up-later .material-icons { font-size: 20px; }\n.stx-up-bar button:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n/* phones: the whole width, above Stips's bottom bar, like Stips's own snackbars */\n@media (max-width: 599px) {\n  .stx-up-bar {\n    left: 8px;\n    right: 8px;\n    width: auto;\n    min-width: 0;\n    max-width: none;\n    bottom: calc(72px + env(safe-area-inset-bottom, 0px));\n    transform: translateY(calc(100% + 80px));\n  }\n  .stx-up-bar.stx-up-in { transform: none; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-up-card, .stx-up-bar { transition: none; }\n}\n\n/* src/onboarding.css */\n/* Stips++ — the app's welcome (onboarding.js).\n * Built from Stips's own parts: its green bar (56px, white 20px title), flat\n * white cards with its one-pixel shadow on its light grey, two-line rows with a\n * grey 24px icon, Material buttons (2px corners) and Arial; the big title in\n * Varela Round, the font Stips uses for its titles. Theme colors throughout. */\n\n.stx-ob {\n  --ob-bg: var(--st-bg, #f6f6f6);\n  --ob-card: var(--st-surface, #fff);\n  --ob-text: var(--st-text, rgba(0, 0, 0, 0.87));\n  --ob-dim: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n  --ob-faint: var(--st-text-faint, rgba(0, 0, 0, 0.38));\n  --ob-line: var(--st-border, rgba(0, 0, 0, 0.12));\n  --ob-accent: var(--st-accent, #09c286);\n  --ob-tint: var(--st-accent-tint, rgba(9, 194, 134, 0.12));\n  --ob-on: var(--st-on-primary, #fff);\n  --ob-head: var(--st-header-bg, #09c286);\n  --ob-head-text: var(--st-header-text, #fff);\n  --ob-ease: cubic-bezier(0.4, 0, 0.2, 1);\n\n  position: fixed;\n  inset: 0;\n  z-index: 2147483100;\n  display: flex;\n  flex-direction: column;\n  background: var(--ob-bg);\n  color: var(--ob-text);\n  font: 16px/1.4 Arial, Helvetica, sans-serif;\n  opacity: 0;\n  transition: opacity 0.22s var(--ob-ease), background-color 0.3s, color 0.3s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ob.stx-ob-in { opacity: 1; }\n.stx-ob * { box-sizing: border-box; }\nhtml.stx-ob-open, html.stx-ob-open body { overflow: hidden !important; }\nhtml.stx-ob-open .stx-up-bar, html.stx-ob-open .stx-live-pill { visibility: hidden !important; }\n.stx-ob .material-icons { font-family: 'Material Icons'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-smoothing: antialiased; }\n\n/* ------------------------------------------------------------ the bar --- */\n\n.stx-ob-bar {\n  flex: none;\n  position: relative;\n  z-index: 2;\n  padding-top: env(safe-area-inset-top);\n  background: var(--ob-head);\n  color: var(--ob-head-text);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);\n  transition: background-color 0.3s;\n}\n.stx-ob-bar-in {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  height: 56px;\n  padding: 0 16px 0 8px;\n}\n.stx-ob-title { margin: 0; font: 500 20px/1 Arial, Helvetica, sans-serif; color: inherit; }\n.stx-ob-skip {\n  height: 36px;\n  min-width: 64px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: none;\n  color: inherit;\n  font: 500 15px Arial, Helvetica, sans-serif;\n  opacity: 0.9;\n  cursor: pointer;\n  transition: background-color 0.15s, opacity 0.2s;\n}\n.stx-ob-skip:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-ob-skip.stx-ob-hide { opacity: 0; pointer-events: none; }\n\n/* ------------------------------------------------------------ the pages --- */\n\n.stx-ob-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }\n.stx-ob-page {\n  position: absolute;\n  inset: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 16px 0 24px;\n  outline: none;\n  transition: transform 0.24s var(--ob-ease), opacity 0.2s var(--ob-ease);\n}\n/* right to left: the next page comes in from the left */\n.stx-ob-page.stx-ob-from-next { transform: translateX(-24px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-from-back { transform: translateX(24px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-leave { pointer-events: none; opacity: 0; }\n.stx-ob-page.stx-ob-to-back { transform: translateX(24px); }\n.stx-ob-page.stx-ob-to-next { transform: translateX(-24px); }\n.stx-ob-inner { max-width: 600px; margin: 0 auto; }\n\n/* Stips's card: white, square, one pixel of shadow */\n.stx-ob-card {\n  margin: 0 0 8px;\n  overflow: hidden;\n  border-radius: 2px;\n  background: var(--ob-card);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23);\n  transition: background-color 0.3s;\n}\n.stx-ob-label { margin: 0; padding: 16px 16px 8px; font: 500 14px/1.2 Arial, Helvetica, sans-serif; color: var(--ob-accent); }\n.stx-ob-intro { margin: 0; padding: 4px 16px 16px; font-size: 15px; line-height: 1.5; color: var(--ob-dim); }\n\n/* two-line rows, as in Stips's lists */\n.stx-ob-row {\n  display: flex;\n  align-items: center;\n  min-height: 64px;\n  padding: 10px 16px;\n  border-bottom: 1px solid var(--ob-line);\n  animation: stx-ob-in 0.3s var(--ob-ease) both;\n  animation-delay: calc(var(--i, 0) * 40ms + 60ms);\n}\n.stx-ob-row:last-child { border-bottom: 0; }\n.stx-ob-ico { flex: none; width: 24px; margin-left: 32px; font-size: 24px !important; color: var(--ob-dim); }\n.stx-ob-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }\n.stx-ob-t { font-size: 16px; color: var(--ob-text); }\n.stx-ob-s { font-size: 14px; line-height: 1.35; color: var(--ob-dim); }\n.stx-ob-inl { font-size: 16px !important; vertical-align: -3px; }\n\n/* --- hello --- */\n.stx-ob-hero { display: flex; flex-direction: column; align-items: center; padding: 28px 24px 24px; text-align: center; }\n.stx-ob-icon { width: 76px; height: 76px; margin-bottom: 14px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18)); }\n.stx-ob-name { margin: 0 0 6px; font: 400 30px/1.15 'Varela Round', Arial, sans-serif; color: var(--ob-text); }\n.stx-ob-name-sm { font-size: 24px; }\n.stx-ob-tag { max-width: 380px; margin: 0; font-size: 15px; line-height: 1.5; color: var(--ob-dim); }\n.stx-ob-tag b { color: var(--ob-text); font-weight: bold; }\n.stx-ob-note { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 16px 16px 0; font-size: 13px; line-height: 1.45; color: var(--ob-faint); }\n.stx-ob-note .material-icons { flex: none; font-size: 16px; margin-top: 1px; }\n\n/* --- theme: the settings screen's own cards --- */\n.stx-ob-tg { padding: 16px !important; }\n\n/* --- settings: the settings screen's own rows --- */\n.stx-ob-set .stx-s-row:last-child, .stx-ob-set .stx-s-seg:last-child { border-bottom: 0; }\n\n/* --- account --- */\n.stx-ob-av {\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 88px;\n  height: 88px;\n  margin-bottom: 14px;\n  border-radius: 50%;\n  background: var(--ob-tint);\n  color: var(--ob-accent);\n}\n.stx-ob-av > .material-icons { font-size: 52px; }\n.stx-ob-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }\n.stx-ob-ok {\n  position: absolute;\n  bottom: -2px;\n  left: -2px;\n  display: grid;\n  place-items: center;\n  width: 30px;\n  height: 30px;\n  border: 3px solid var(--ob-card);\n  border-radius: 50%;\n  background: var(--ob-accent);\n  color: var(--ob-on);\n}\n.stx-ob-ok .material-icons { font-size: 17px; }\n.stx-ob-auth { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 300px; margin-top: 20px; }\n.stx-ob-auth .stx-ob-btn { height: 44px; font-size: 16px; }\n.stx-ob-lock { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 16px 14px; border-top: 1px solid var(--ob-line); font-size: 13px; line-height: 1.45; color: var(--ob-dim); }\n.stx-ob-lock .material-icons { flex: none; font-size: 18px; }\n.stx-ob-path { min-height: 56px; animation: none; }\n\n/* ------------------------------------------------- buttons (Material) --- */\n\n.stx-ob-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  height: 36px;\n  min-width: 88px;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 2px;\n  font: 500 15px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.2s, box-shadow 0.2s, color 0.2s, opacity 0.2s;\n}\n.stx-ob-raised {\n  background: var(--ob-accent);\n  color: var(--ob-on);\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\n}\n.stx-ob-raised:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12); }\n.stx-ob-raised:active { box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12); }\n.stx-ob-flat { background: transparent; color: var(--ob-accent); box-shadow: none; }\n.stx-ob-flat:hover { background: var(--ob-tint); }\n\n/* ------------------------------------------------------------ the foot --- */\n\n.stx-ob-foot {\n  flex: none;\n  position: relative;\n  z-index: 2;\n  padding-bottom: env(safe-area-inset-bottom);\n  background: var(--ob-card);\n  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.1);\n  transition: background-color 0.3s;\n}\n.stx-ob-foot-in { position: relative; display: flex; align-items: center; justify-content: space-between; height: 60px; max-width: 600px; margin: 0 auto; padding: 0 8px; }\n.stx-ob-back.stx-ob-hide { visibility: hidden; }\n.stx-ob-next { min-width: 104px; }\n.stx-ob-dots { position: absolute; left: 50%; display: flex; gap: 8px; transform: translateX(-50%); }\n.stx-ob-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--ob-line); transition: background-color 0.2s, transform 0.2s; }\n.stx-ob-dots i.stx-on { background: var(--ob-accent); transform: scale(1.15); }\n\n.stx-ob button:focus-visible { outline: 2px solid var(--ob-accent); outline-offset: 2px; }\n.stx-ob-bar button:focus-visible { outline-color: var(--ob-head-text); outline-offset: -2px; }\n\n/* ------------------------------------------------------------ motion --- */\n\n@keyframes stx-ob-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }\n\n@media (min-width: 900px) {\n  .stx-ob-bar-in { height: 64px; padding: 0 24px 0 16px; }\n  .stx-ob-page { padding-top: 24px; }\n}\n@media (max-height: 620px) {\n  .stx-ob-hero { padding: 18px 20px 16px; }\n  .stx-ob-icon { width: 60px; height: 60px; margin-bottom: 10px; }\n  .stx-ob-row { min-height: 56px; padding: 8px 16px; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-ob, .stx-ob-page, .stx-ob-btn, .stx-ob-dots i { transition: none; }\n  .stx-ob * { animation: none !important; }\n}\n";
   function addCss() {
     const root = document.documentElement;
     if (!root) return requestAnimationFrame(addCss);
@@ -7612,10 +7612,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   // "(a*5)" (repeat.js). 6 and more: Stips still says no, with its own message.
   if (R) {
     const origTest = RegExp.prototype.test;
+    // is this one of those checks? (asked once per expression: the page tests a lot)
+    const isCheck = new WeakMap();
     RegExp.prototype.test = function (str) {
       if (typeof str === 'string' && str.length > 2) {
-        const src = this.source;
-        if (src.length < 64 && src.indexOf('\\1{') !== -1 && src.indexOf('u05d') !== -1 && R.hasRun(str)) return origTest.call(this, R.forCheck(str));
+        let c = isCheck.get(this);
+        if (c === undefined) {
+          const src = this.source;
+          c = src.length < 64 && src.indexOf('\\1{') !== -1 && src.indexOf('u05d') !== -1;
+          isCheck.set(this, c);
+        }
+        if (c && R.hasRun(str)) return origTest.call(this, R.forCheck(str));
       }
       return origTest.apply(this, arguments);
     };
@@ -7993,7 +8000,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
    */
   const VOTES_KEY = 'stipsPlusVoteData';
   let voteStamp = 0;
-  function keepVotes(j, params) {
+  function keepVotes(j, params, live) {
     if (!params || params.method !== 'ans.for_item' || !params.askid || !Array.isArray(j.data)) return false;
     const items = [];
     for (const x of j.data) {
@@ -8017,9 +8024,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     try {
       const all = JSON.parse(sessionStorage.getItem(VOTES_KEY) || '{}') || {};
       const q = all[ask] && typeof all[ask] === 'object' ? all[ask] : { pages: {} };
-      // the first page again means the list was loaded again from the start
-      if (page === '1') q.pages = {};
-      if (items.length || !params.fromid) q.pages[page] = items;
+      const known = new Map();
+      for (const k of Object.keys(q.pages || {})) for (const e of q.pages[k] || []) known.set(String(e.id), e);
+      if (live && !params.fromid && known.size) {
+        // live.js looking again (fresh likes): new numbers for the answers kept, in their places
+        for (const e of items) {
+          const old = known.get(String(e.id));
+          if (old) Object.assign(old, { count: e.count, score: e.score, vote: e.vote });
+        }
+      } else {
+        // the first page again means the list was loaded again from the start
+        if (page === '1') q.pages = {};
+        if (items.length || !params.fromid) q.pages[page] = items;
+      }
       // always later than the last one, so the order holds even within one millisecond
       q.at = voteStamp = Math.max(Date.now(), voteStamp + 1);
       all[ask] = q;
@@ -8708,7 +8725,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     else if (info.name === 'messages.count') changed = onCount(j);
     else if (info.name === 'user.get_app_user') changed = rememberMe(j);
     else if (info.name === 'objectlist') {
-      keepVotes(j, info.params);
+      keepVotes(j, info.params, info.live);
       if (info.params && /^penfriendsitem/.test(String(info.params.method || ''))) keepPen(j);
       changed = onAnswerList(j, info.params);
     }
@@ -8918,6 +8935,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
     if (xhr.__stx) {
       try {
+        xhr.__stx.live = !!xhr.__stxLive;
         out = transform(xhr.__stx, out);
       } catch (e) {
         // keep what we have
@@ -9037,7 +9055,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   });
   run("src/live.js", function (chrome) {
 /*
- * Stips++ — new questions, answers and pen-friend posts show up by themselves.
+ * Stips++ — live updates: new questions, answers and pen-friend posts show up
+ * by themselves, and the numbers on the page (answers, pins, likes, "5 דקות")
+ * keep up with the site.
  *
  * Runs in the page's own world, from the very start: Stips's list component
  * (all questions, each category, pen friends, the answers of a question) is
@@ -9048,40 +9068,73 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
  * draws it. So it looks and works like everything else on the page, and every
  * part of Stips++ (times, GIFs, pictures, looks…) applies to it as usual.
  *
- *   questions, pen friends   new ones on top; the page doesn't jump under you
+ *   questions, pen friends   new ones on top; the page doesn't jump under you.
+ *                            On a computer pen friends are a grid of three
+ *                            columns (ngx-masonry, caught by "_msnry"), which
+ *                            only knows how to add at the end: it is laid out
+ *                            again so the new ones are first.
  *   answers                  new ones at the end (also on the plain page Stips
  *                            sends for a question opened from a link)
  *   home (ראשי)              grouped by topic, not by time: a "new questions"
  *                            button that opens "כל השאלות"
+ *   numbers                  what each look brings back also updates the items
+ *                            already shown: answers and pins of questions,
+ *                            likes of answers, the "5 דקות" times. An open
+ *                            question's own pins and answers are asked for too.
  *
- * Settings: liveQuestions, liveAnswers, livePen, and liveMode: 'auto' (new
- * items come in by themselves) or 'button' (a "N new" button first).
- * Requests: one at a time, only while the tab is shown, every 6–15 s, and
- * none while Stips is limiting requests (net.js).
+ * Changes are made inside the site's Angular zone, so the site redraws them
+ * itself, wherever they show.
+ *
+ * Settings: liveQuestions, liveAnswers, livePen, liveCounts, liveMode ('auto':
+ * new items come in by themselves, 'button': a "N new" button first) and
+ * liveEvery ('fast' | 'normal' | 'saver': how often to look).
+ * Requests: one at a time, only while the tab is shown, and none while Stips
+ * is limiting requests (net.js).
  */
 (function (root) {
   'use strict';
   if (root.StipsLive || typeof window === 'undefined' || window.top !== window) return;
 
-  const TRAP = 'infiniteScollVisibleItemIndex';
   const lists = [];
-  // how often to look again, and how soon after you arrive somewhere
-  const EVERY = { questions: 8e3, pen: 10e3, answers: 6e3, home: 15e3 };
+  const grids = []; // ngx-masonry components (the computer's grid of pen-friend posts)
+  let ngZone = null; // the site's Angular zone: changes made in it are drawn by the site
+
+  // how often to look (ms, at "normal"), and how soon after you arrive somewhere
+  const EVERY = { questions: 8e3, pen: 10e3, answers: 6e3, home: 15e3, votes: 14e3, question: 30e3 };
+  const PACE = { fast: 0.6, normal: 1, saver: 2.5 };
   const FIRST = 2500;
 
-  try {
-    Object.defineProperty(Object.prototype, TRAP, {
-      configurable: true,
-      set(v) {
-        Object.defineProperty(this, TRAP, { value: v, writable: true, configurable: true, enumerable: true });
-        if (this && Array.isArray(this.items) && this.dataToItemService) caught(this);
-      },
-    });
-  } catch (e) {
-    // can't watch the lists: the rest of the page works as before
+  /** Calls fn(obj) when obj first gets the property `name` (the site's own objects only have these). */
+  function trap(name, fn) {
+    try {
+      Object.defineProperty(Object.prototype, name, {
+        configurable: true,
+        set(v) {
+          Object.defineProperty(this, name, { value: v, writable: true, configurable: true, enumerable: true });
+          try {
+            fn(this);
+          } catch (e) {
+            // never in the site's way
+          }
+        },
+      });
+    } catch (e) {
+      // can't watch: the rest of the page works as before
+    }
   }
 
+  trap('infiniteScollVisibleItemIndex', (l) => {
+    if (Array.isArray(l.items) && l.dataToItemService) caught(l);
+  });
+  trap('_msnry', (g) => {
+    if (!g._element) return;
+    grids.push(g);
+    if (grids.length > 10) grids.splice(0, grids.length - 10);
+  });
+
   function caught(list) {
+    const Z = root.Zone;
+    if (!ngZone && Z && Z.current && Z.current.name === 'angular') ngZone = Z.current;
     lists.push(list);
     if (lists.length > 30) lists.splice(0, lists.length - 30);
     // the site's own "destroyed" hook, so we know when the list is gone
@@ -9099,6 +9152,18 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return l.__stxDead || (d && (d.isStopped || d.closed));
   };
 
+  /** Runs fn where the site redraws after it (its Angular zone). */
+  function inZone(fn) {
+    if (ngZone) {
+      try {
+        return ngZone.run(fn);
+      } catch (e) {
+        // fall through
+      }
+    }
+    return fn();
+  }
+
   function kindOf(l) {
     const m = l.apiParams && l.apiParams.method;
     if (m === 'ask.new') return 'questions';
@@ -9111,7 +9176,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   function setting(k, def) {
     try {
-      if (root.StipsSettings && root.StipsSettings.get) return root.StipsSettings.get(k);
+      if (root.StipsSettings && root.StipsSettings.get) {
+        const v = root.StipsSettings.get(k);
+        return v === undefined ? def : v;
+      }
       const s = JSON.parse(localStorage.getItem('stipsPlusSettings') || '{}') || {};
       return Object.prototype.hasOwnProperty.call(s, k) ? s[k] : def;
     } catch (e) {
@@ -9120,7 +9188,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   const SETTING_OF = { questions: 'liveQuestions', home: 'liveQuestions', pen: 'livePen', answers: 'liveAnswers' };
   const enabled = (kind) => setting(SETTING_OF[kind], true) !== false;
+  const counts = () => setting('liveCounts', true) !== false;
   const auto = () => setting('liveMode', 'auto') !== 'button';
+  const every = (job) => EVERY[job] * (PACE[setting('liveEvery', 'normal')] || 1);
 
   // ------------------------------------------------------------ requests ---
 
@@ -9129,22 +9199,23 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   // The way the site asks (XMLHttpRequest), so the answer goes through the
   // same steps in page-hook.js as the site's own (exact times, votes, GIF
   // and look clean-up…), and every part of Stips++ knows the new items.
-  function api(params) {
+  // __stxLive tells page-hook it's only a look again (votes.js keeps its pages).
+  function get(url) {
     const net = NET();
     if (net.pausedFor && net.pausedFor()) return Promise.reject(new Error('paused'));
     return new Promise((ok, fail) => {
       const x = new XMLHttpRequest();
-      x.open('GET', '/api?name=objectlist&api_params=' + encodeURIComponent(JSON.stringify(params)));
+      x.open('GET', url);
       x.withCredentials = true;
       x.timeout = 15e3;
+      x.__stxLive = true;
       x.onload = () => {
         if (x.status === 429 || x.status === 503) {
           if (net.pause) net.pause();
           return fail(new Error('rate limit'));
         }
         try {
-          const j = JSON.parse(x.responseText);
-          ok(j && Array.isArray(j.data) ? j.data.filter((d) => d && d.data && !d.data.eof && d.data.id != null) : []);
+          ok(JSON.parse(x.responseText));
         } catch (e) {
           fail(e);
         }
@@ -9154,9 +9225,20 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     });
   }
 
+  const api = (params) =>
+    get('/api?name=objectlist&api_params=' + encodeURIComponent(JSON.stringify(params))).then((j) =>
+      j && Array.isArray(j.data) ? j.data.filter((d) => d && d.data && !d.data.eof && d.data.id != null) : []
+    );
+
+  const askObject = (id) =>
+    get('/api?name=omniobj&rest_action=GET&omniobj=' + encodeURIComponent(JSON.stringify({ objType: 'ask', data: { id: String(id) } }))).then(
+      (j) => (j && j.status === 'ok' && j.data && j.data.omniOmniObj) || null
+    );
+
   // --------------------------------------------------------- the page ---
 
   const ITEM = 'app-item';
+  const isPage = (s) => s === document.scrollingElement || s === document.documentElement;
 
   function scrollerOf(node) {
     for (let n = node && node.parentElement; n && n !== document.body; n = n.parentElement) {
@@ -9165,10 +9247,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
     return document.scrollingElement || document.documentElement;
   }
-  const topOf = (s) => (s === document.scrollingElement || s === document.documentElement ? window.scrollY : s.scrollTop);
+  const topOf = (s) => (isPage(s) ? window.scrollY : s.scrollTop);
   function scrollBy(s, dy) {
-    if (s === document.scrollingElement || s === document.documentElement) window.scrollBy(0, dy);
+    if (isPage(s)) window.scrollBy(0, dy);
     else s.scrollTop += dy;
+  }
+  function toTop(s) {
+    if (isPage(s)) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else s.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   /** The first item on screen, and where it is (to keep it there). */
@@ -9187,6 +9273,35 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
   }
 
+  /** The computer's grid (ngx-masonry) adds new posts at its end: lay it out again in page order. */
+  function relayout(nodes) {
+    const host = nodes[0] && nodes[0].closest('ngx-masonry, [ngx-masonry]');
+    if (!host) return;
+    const g = grids.find((c) => c._msnry && c._element && c._element.nativeElement === host);
+    if (!g) return;
+    const m = g._msnry;
+    const run = () => {
+      try {
+        const had = Object.prototype.hasOwnProperty.call(m.options, 'layoutInstant');
+        const old = m.options.layoutInstant;
+        m.options.layoutInstant = true; // no sliding: the page is measured right after
+        m.reloadItems();
+        m.layout();
+        if (had) m.options.layoutInstant = old;
+        else delete m.options.layoutInstant;
+      } catch (e) {
+        // the grid stays as the site left it
+      }
+    };
+    run();
+    // pictures in the new posts change their height a moment later
+    setTimeout(run, 400);
+    for (const n of nodes) {
+      const cell = n.closest('ngx-masonry-item, [ngx-masonry-item]');
+      if (cell) cell.style.opacity = '1';
+    }
+  }
+
   /** Puts converted items into the list, as the site does; returns the new app-item elements. */
   function addToList(l, raws, atTop) {
     const before = new Set(document.querySelectorAll(ITEM));
@@ -9196,26 +9311,112 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       if (l.options && l.options.displayComponent) it.displayComponent = l.options.displayComponent;
       return it;
     };
-    if (atTop) {
-      const fresh = raws.map(conv).filter((it) => l.itemsKeys[it.getUniqueId()] === undefined);
-      if (!fresh.length) return [];
-      const n = fresh.length;
-      l.items.unshift(...fresh);
-      const keys = {};
-      l.items.forEach((it, i) => (keys[it.getUniqueId()] = i));
-      l.itemsKeys = keys;
-      if (l.hiddenItemsIndex && typeof l.hiddenItemsIndex === 'object') {
-        const h = {};
-        for (const k of Object.keys(l.hiddenItemsIndex)) h[isNaN(k) ? k : Number(k) + n] = l.hiddenItemsIndex[k];
-        l.hiddenItemsIndex = h;
+    let ok = true;
+    inZone(() => {
+      if (atTop) {
+        const fresh = raws.map(conv).filter((it) => l.itemsKeys[it.getUniqueId()] === undefined);
+        if (!fresh.length) return void (ok = false);
+        const n = fresh.length;
+        l.items.unshift(...fresh);
+        const keys = {};
+        l.items.forEach((it, i) => (keys[it.getUniqueId()] = i));
+        l.itemsKeys = keys;
+        if (l.hiddenItemsIndex && typeof l.hiddenItemsIndex === 'object') {
+          const h = {};
+          for (const k of Object.keys(l.hiddenItemsIndex)) h[isNaN(k) ? k : Number(k) + n] = l.hiddenItemsIndex[k];
+          l.hiddenItemsIndex = h;
+        }
+        if (typeof l.infiniteScollVisibleItemIndex === 'number') l.infiniteScollVisibleItemIndex += n;
+      } else {
+        for (const raw of raws) l.addOrUpdateListItem(conv(raw));
+        if (typeof l.updateParnetItemResponseCount === 'function') l.updateParnetItemResponseCount();
       }
-      if (typeof l.infiniteScollVisibleItemIndex === 'number') l.infiniteScollVisibleItemIndex += n;
-    } else {
-      for (const raw of raws) l.addOrUpdateListItem(conv(raw));
-      if (typeof l.updateParnetItemResponseCount === 'function') l.updateParnetItemResponseCount();
+      l.changeDetectorRef.detectChanges();
+    });
+    if (!ok) return [];
+    const added = Array.from(document.querySelectorAll(ITEM)).filter((n) => !before.has(n));
+    if (atTop && added.length) relayout(added);
+    return added;
+  }
+
+  // ---------------------------------------------------- the numbers ---
+
+  const same = (a, b) => a === b || (a == null && b == null);
+
+  /** Copies what changed in `raw` (fresh from the site) into the item the page shows. */
+  function freshen(it, raw) {
+    const d = raw.data || {};
+    const x = raw.extra || {};
+    let changed = false;
+    const put = (obj, k, v) => {
+      if (v === undefined || same(obj[k], v)) return;
+      obj[k] = v;
+      changed = true;
+    };
+    if (raw.objType === 'ask') {
+      put(it, 'responseCount', d.answer_count);
+      put(it, 'pinCount', d.pin_count);
+      put(it, 'userPinned', d.user_pinned);
+    } else if (raw.objType === 'ans' && it.votes && typeof it.votes === 'object') {
+      put(it.votes, 'count', d.votes_count);
+      put(it.votes, 'score', d.votes_score);
+      put(it.votes, 'userVote', x.userVote);
     }
-    l.changeDetectorRef.detectChanges();
-    return Array.from(document.querySelectorAll(ITEM)).filter((n) => !before.has(n));
+    if (typeof x.hebrew_time === 'string') put(it, 'timeText', x.hebrew_time);
+    if (changed && it.omniObject && it.omniObject.data) {
+      Object.assign(it.omniObject.data, d);
+      if (it.omniObject.extra) Object.assign(it.omniObject.extra, x);
+    }
+    return changed;
+  }
+
+  /** Updates every item of the live lists that is in `raws`; true if something changed. */
+  function refresh(raws, only) {
+    if (!counts() || !raws.length) return false;
+    const targets = (only ? [only] : lists).filter((l) => !dead(l) && l.items && l.itemsKeys && l.changeDetectorRef);
+    if (!targets.length) return false;
+    let any = false;
+    inZone(() => {
+      for (const l of targets) {
+        let mine = false;
+        for (const raw of raws) {
+          const i = l.itemsKeys[raw.data.id + '-' + raw.objType];
+          const it = i === undefined ? null : l.items[i];
+          if (it && freshen(it, raw)) mine = true;
+        }
+        if (mine) {
+          any = true;
+          try {
+            l.changeDetectorRef.detectChanges();
+          } catch (e) {
+            // drawn at the site's next turn
+          }
+        }
+      }
+    });
+    if (any) requestAnimationFrame(bumps);
+    return any;
+  }
+
+  // a number that changed gets a short highlight (not the first time it's seen)
+  const seenText = new WeakMap();
+  function bumps() {
+    for (const n of document.querySelectorAll('app-item-info-icons .info, app-item-votes .votesArea > .score, app-item-votes .stx-vc')) {
+      const t = n.textContent;
+      const was = seenText.get(n);
+      seenText.set(n, t);
+      if (was === undefined || was === t) continue;
+      n.classList.remove('stx-live-bump');
+      void n.offsetWidth; // start the animation again
+      n.classList.add('stx-live-bump');
+      setTimeout(() => n.classList.remove('stx-live-bump'), 1300);
+    }
+  }
+  // remember what's shown now, so the first change is the one that's highlighted
+  function noteNumbers() {
+    for (const n of document.querySelectorAll('app-item-info-icons .info, app-item-votes .votesArea > .score, app-item-votes .stx-vc')) {
+      if (!seenText.has(n)) seenText.set(n, n.textContent);
+    }
   }
 
   // -------------------------------------------------------------- the pill ---
@@ -9254,7 +9455,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   /** Something open on top of the page (the ☰ menu, search, a window): the button waits under it. */
   function covered() {
-    if (document.querySelector('.mat-drawer-backdrop.mat-drawer-shown, .cdk-overlay-pane, .stx-s-scrim, .stx-ph-scrim, .stx-lightbox, html.stx-ob-open')) return true;
+    if (document.querySelector('.mat-drawer-backdrop.mat-drawer-shown, .cdk-overlay-pane, .stx-s-scrim, .stx-ph-scrim, .stx-lightbox, .stx-up-scrim, html.stx-ob-open')) return true;
     for (const sel of ['app-search-navbar', 'app-full-modal-dialog']) {
       const n = document.querySelector(sel);
       if (n && n.offsetHeight > 0) return true;
@@ -9273,7 +9474,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       pill.classList.toggle('stx-live-covered', covered());
     };
     check();
-    coverTimer = setInterval(check, 300);
+    coverTimer = setInterval(check, 400);
   }
 
   function showPill(kind, count, down, run) {
@@ -9281,6 +9482,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       pill = document.createElement('button');
       pill.type = 'button';
       pill.className = 'stx-live-pill';
+      pill.setAttribute('data-stx', 'live');
       pill.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -9315,12 +9517,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   // ------------------------------------------------------------ the lists ---
 
-  const state = new WeakMap(); // list -> { held: raws[], unseen, maxId, firstNew }
+  const state = new WeakMap(); // list -> { held: raws[], unseen, first, page }
 
   function stOf(l) {
     let s = state.get(l);
     if (!s) {
-      s = { held: [], unseen: 0, first: null };
+      s = { held: [], unseen: 0, first: null, page: 0, size: 0 };
       state.set(l, s);
     }
     return s;
@@ -9328,12 +9530,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   const maxId = (l) => l.items.reduce((m, it) => (Number(it.id) > m ? Number(it.id) : m), 0);
 
-  /** New questions / pen-friend posts on top. */
+  /** New questions / pen-friend posts on top (and fresh numbers for the ones shown). */
   async function pollTop(l, kind) {
     const s = stOf(l);
     const params = Object.assign({}, l.apiParams, { page: 1 });
     const raws = await api(params);
     if (dead(l)) return;
+    refresh(raws);
+    if (!enabled(kind)) return;
     const known = Math.max(maxId(l), ...s.held.map((r) => Number(r.data.id)));
     const news = raws.filter((r) => Number(r.data.id) > known && l.itemsKeys[r.data.id + '-' + r.objType] === undefined);
     if (!news.length) return;
@@ -9354,10 +9558,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const added = addToList(l, raws, true);
     if (!added.length) return;
     flash(added);
-    if (goUp) {
-      scroller === document.scrollingElement || scroller === document.documentElement ? window.scrollTo({ top: 0, behavior: 'smooth' }) : scroller.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
+    if (goUp) return toTop(scroller);
     if (atTop || !a || !a.n.isConnected) return; // at the top: the new ones just show
     // keep what you're reading where it is
     const dy = a.n.getBoundingClientRect().top - a.top;
@@ -9366,7 +9567,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     s.unseen += added.length;
     showPill(kind, s.unseen, false, () => {
       s.unseen = 0;
-      scroller === document.scrollingElement || scroller === document.documentElement ? window.scrollTo({ top: 0, behavior: 'smooth' }) : scroller.scrollTo({ top: 0, behavior: 'smooth' });
+      toTop(scroller);
     });
     watchTop(l, scroller);
   }
@@ -9375,7 +9576,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   let topWatch = null;
   function watchTop(l, scroller) {
     if (topWatch) return;
-    const target = scroller === document.scrollingElement || scroller === document.documentElement ? window : scroller;
+    const target = isPage(scroller) ? window : scroller;
     topWatch = () => {
       if (topOf(scroller) < 40) {
         stOf(l).unseen = 0;
@@ -9402,6 +9603,40 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return;
     }
     insertEnd(l, raws, false);
+  }
+
+  /** Fresh likes for the answers shown: one page of them each time, in turn. */
+  async function pollVotes(l) {
+    const s = stOf(l);
+    const n = l.items.filter((it) => it && it.objType === 'ans').length;
+    if (!n) return;
+    const size = s.size || 30;
+    const pages = Math.min(4, Math.max(1, Math.ceil(n / size)));
+    s.page = (s.page % pages) + 1;
+    const raws = await api({ method: 'ans.for_item', askid: Number(l.apiParams.askid), page: s.page });
+    if (dead(l)) return;
+    if (s.page === 1 && raws.length > s.size && raws.length < n) s.size = raws.length; // how many the site sends a page
+    refresh(raws.filter((r) => r.objType === 'ans'), l);
+  }
+
+  /** The open question's own numbers (pins, answers). */
+  async function pollQuestion(l) {
+    const q = l.listParentItem;
+    if (!q || q.objType !== 'ask' || !q.id) return;
+    const raw = await askObject(q.id);
+    if (!raw || dead(l) || !counts()) return;
+    let changed = false;
+    inZone(() => {
+      changed = freshen(q, raw);
+      if (changed) {
+        try {
+          l.changeDetectorRef.detectChanges();
+        } catch (e) {
+          // drawn at the site's next turn
+        }
+      }
+    });
+    if (changed) requestAnimationFrame(bumps);
   }
 
   function insertEnd(l, raws, go) {
@@ -9442,6 +9677,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   let home = { maxId: 0, count: 0 };
   async function pollHome() {
     const raws = await api({ method: 'ask.new', safe_filter: true, page: 1 });
+    refresh(raws); // the questions shown under each topic
+    if (!enabled('home')) return;
     const top = raws.reduce((m, r) => Math.max(m, Number(r.data.id)), 0);
     if (!home.maxId) {
       home.maxId = top;
@@ -9611,6 +9848,20 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return list ? { kind: want, list } : null;
   }
 
+  /** The looks this place needs, each with its own pace: [name, run]. */
+  function jobsFor(now) {
+    if (now.plain) return enabled('answers') ? [['answers', () => pollPlain(now.plain)]] : [];
+    if (now.kind === 'home') return enabled('home') || counts() ? [['home', pollHome]] : [];
+    const l = now.list;
+    if (now.kind === 'answers') {
+      const out = [];
+      if (enabled('answers')) out.push(['answers', () => pollAnswers(l)]);
+      if (counts()) out.push(['votes', () => pollVotes(l)], ['question', () => pollQuestion(l)]);
+      return out;
+    }
+    return enabled(now.kind) || counts() ? [[now.kind, () => pollTop(l, now.kind)]] : [];
+  }
+
   const due = {};
   let busy = false;
   let lastWhere = '';
@@ -9625,19 +9876,28 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       lastWhere = where;
       hidePill();
       if (now && now.kind === 'home') home = { maxId: 0, count: 0 };
-      due[where] = Date.now() + (now && (now.kind === 'home' || now.plain) ? 0 : FIRST);
+      const soon = Date.now() + (now && (now.kind === 'home' || now.plain) ? 0 : FIRST);
+      for (const k of Object.keys(due)) delete due[k];
+      for (const job of Object.keys(EVERY)) due[job] = soon + (job === 'votes' ? 4e3 : job === 'question' ? 9e3 : 0);
+      setTimeout(noteNumbers, FIRST);
     }
-    if (!now || !enabled(now.kind)) return;
+    if (!now) return;
     // still loading its first page (a question with no answers yet is fine: its first answer counts)
     if (now.list && (now.list.isLoadingItems || (!now.list.items.length && now.kind !== 'answers'))) return;
-    if (!force && Date.now() < (due[where] || 0)) return;
-    due[where] = Date.now() + EVERY[now.kind];
+    const jobs = jobsFor(now);
+    if (!jobs.length) return;
+    // the one that has waited longest past its time (one request at a time)
+    const t = Date.now();
+    let pick = null;
+    for (const j of jobs) {
+      const d = due[j[0]] || 0;
+      if ((force || d <= t) && (!pick || d < (due[pick[0]] || 0))) pick = j;
+    }
+    if (!pick) return;
+    due[pick[0]] = t + every(pick[0]);
     busy = true;
     try {
-      if (now.plain) await pollPlain(now.plain);
-      else if (now.kind === 'home') await pollHome();
-      else if (now.kind === 'answers') await pollAnswers(now.list);
-      else await pollTop(now.list, now.kind);
+      await pick[1]();
     } catch (e) {
       // the site changed or the network failed: try again next time
     } finally {
@@ -9645,12 +9905,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
   }
 
-  setInterval(tick, 3000);
+  setInterval(tick, 2000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) setTimeout(() => tick(true), 800);
   });
 
-  root.StipsLive = { tick: () => tick(true), current, lists, words, plain };
+  root.StipsLive = { tick: () => tick(true), current, lists, grids, words, plain, refresh, zone: () => (ngZone ? ngZone.name : ""), busy: () => busy };
 })(typeof window !== 'undefined' ? window : globalThis);
 
   });
@@ -9706,8 +9966,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     liveQuestions: [true],
     liveAnswers: [true],
     livePen: [true],
-    liveMode: ['auto'],
-    updateCheck: [true], // a new version on GitHub: say so (updates.js) // 'auto': new posts slide in by themselves; 'button': "N new" button first
+    liveCounts: [true], // answers, pins, likes and "5 דקות" keep up by themselves
+    liveMode: ['auto'], // 'auto': new posts slide in by themselves; 'button': "N new" button first
+    liveEvery: ['normal'], // how often to look: 'fast' | 'normal' | 'saver'
+    updateCheck: [true], // a new version on GitHub: say so (updates.js)
     // gifs and media
     gifs: [true, { key: 'stipsPlusGifSettings', field: 'gifs' }],
     stickers: [true, { key: 'stipsPlusGifSettings', field: 'stickers' }],
@@ -10484,7 +10746,12 @@ globalThis.StipsThemeBase = "__ON__ body,\n__ON__ { background: var(--st-surface
     }).observe(document, { childList: true, subtree: true });
   }
 
+  // Only once a theme is chosen: with Stips's own look nothing here applies,
+  // and a large stylesheet costs every page some time even when nothing matches.
+  let styleAdded = false;
   function addStyle() {
+    if (styleAdded) return;
+    styleAdded = true;
     const style = document.createElement('style');
     style.id = 'stx-themes';
     style.setAttribute('data-stx-theme', 'base');
@@ -10513,6 +10780,7 @@ globalThis.StipsThemeBase = "__ON__ body,\n__ON__ { background: var(--st-surface
     const root = rootEl();
     if (!root) return;
     if (theme.colors) {
+      addStyle();
       root.setAttribute('data-stips-theme', theme.id);
       startRecolor();
     } else root.removeAttribute('data-stips-theme');
@@ -10782,18 +11050,18 @@ li.stx-set-panel { padding: 4px 16px 14px; }
   position: relative;
   display: block;
   height: 64px;
-  border-radius: 10px;
+  border-radius: 3px;
   overflow: hidden;
-  box-shadow: 0 0 0 1px rgba(127, 127, 127, .3);
+  box-shadow: 0 0 0 1px rgba(127, 127, 127, .28);
   transition: box-shadow .15s, transform .15s;
 }
-.stx-tc:hover .stx-tc-prev { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(127, 127, 127, .5), 0 3px 8px rgba(0, 0, 0, .15); }
+.stx-tc:hover .stx-tc-prev { box-shadow: 0 0 0 1px rgba(127, 127, 127, .5), 0 2px 4px rgba(0, 0, 0, .14); }
 .stx-tc[aria-checked="true"] .stx-tc-prev { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }
 .stx-tc[aria-checked="true"] { font-weight: bold; }
 .stx-tc:focus-visible { outline: none; }
 .stx-tc:focus-visible .stx-tc-prev { box-shadow: 0 0 0 2px var(--st-accent, #09c286), 0 0 0 4px rgba(127, 127, 127, .35); }
 .stx-tc-bar { position: absolute; top: 0; left: 0; right: 0; height: 14px; }
-.stx-tc-card { position: absolute; top: 22px; left: 10px; right: 10px; bottom: 8px; border-radius: 5px; }
+.stx-tc-card { position: absolute; top: 22px; left: 10px; right: 10px; bottom: 8px; border-radius: 2px; box-shadow: 0 1px 1px rgba(0, 0, 0, .15); }
 .stx-tc-line { position: absolute; right: 8px; height: 4px; border-radius: 2px; }
 .stx-tc-dot { position: absolute; left: 7px; bottom: 7px; width: 9px; height: 9px; border-radius: 50%; }
 .stx-tc-check {
@@ -10834,10 +11102,7 @@ li.stx-set-panel { padding: 4px 16px 14px; }
 
   // ------------------------------------------------------------ boot ---
 
-  whenRoot(() => {
-    addStyle();
-    applyTheme(current);
-  });
+  whenRoot(() => applyTheme(current));
 
   function onReady() {
     mountPicker();
@@ -11091,13 +11356,14 @@ li.stx-set-panel { padding: 4px 16px 14px; }
   // touching the app's text here would fight its rendering.
   if (!document.querySelector('app-root')) {
     fixTree(document.body);
-    new MutationObserver((records) => {
-      if (document.querySelector('app-root')) return;
+    const plainWatch = new MutationObserver((records) => {
+      if (document.querySelector('app-root')) return void plainWatch.disconnect(); // the app took over
       for (const r of records) {
         if (r.type === 'characterData') fixTree(r.target);
         else r.addedNodes.forEach(fixTree);
       }
-    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    });
+    plainWatch.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 })();
 
@@ -16470,26 +16736,29 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--p-accent); 
 .sheet .back { display: block; }
 .open .back { opacity: 1; }
 .panel { position: fixed; width: 376px; height: 468px; display: flex; flex-direction: column; overflow: hidden;
-  background: var(--p-surface); color: var(--p-text); border-radius: 14px;
-  box-shadow: 0 12px 40px rgba(0,0,0,.22), 0 0 0 1px var(--p-border);
+  background: var(--p-surface); color: var(--p-text); border-radius: 2px;
+  box-shadow: 0 5px 5px -3px rgba(0,0,0,.2), 0 8px 10px 1px rgba(0,0,0,.14), 0 3px 14px 2px rgba(0,0,0,.12);
   opacity: 0; transform: translateY(6px) scale(.98); transition: opacity .16s, transform .16s; }
 .open .panel { opacity: 1; transform: none; }
 .sheet .panel { left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important; width: 100%; height: min(74vh, 560px);
-  border-radius: 16px 16px 0 0; transform: translateY(30px); }
+  border-radius: 0; transform: translateY(30px); }
 .sheet.open .panel { transform: none; }
 .grab { display: none; width: 38px; height: 4px; border-radius: 2px; background: var(--p-faint); margin: 8px auto 0; opacity: .7; }
 .sheet .grab { display: block; }
-.head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 8px; }
-.tabs { display: flex; flex: 1; padding: 3px; border-radius: 10px; background: var(--p-cell); }
-.tab { flex: 1; height: 32px; border-radius: 8px; font-weight: bold; font-size: 13.5px; color: var(--p-dim); transition: background .15s, color .15s; }
-.tab[aria-selected="true"] { background: var(--p-surface); color: var(--p-text); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.head { display: flex; align-items: center; gap: 4px; padding: 0 4px 0 8px; margin-bottom: 8px; border-bottom: 1px solid var(--p-border); }
+.tabs { display: flex; flex: 1; align-self: stretch; }
+.tab { position: relative; flex: 1; height: 48px; font-weight: 500; font-size: 14px; color: var(--p-dim); transition: background .15s, color .15s; }
+.tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--p-accent); transform: scaleX(0); transition: transform .2s; }
+.tab:hover { background: var(--p-hover); }
+.tab[aria-selected="true"] { color: var(--p-accent); }
+.tab[aria-selected="true"]::after { transform: none; }
 .tab[hidden] { display: none; }
 .icon { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--p-dim); flex: none; }
 .icon:hover, .icon[aria-pressed="true"] { background: var(--p-hover); color: var(--p-text); }
 .icon svg { width: 20px; height: 20px; }
 .search { position: relative; margin: 0 10px 8px; }
 .search svg { position: absolute; top: 9px; right: 10px; width: 19px; height: 19px; color: var(--p-faint); pointer-events: none; }
-.search input { width: 100%; height: 38px; padding: 0 36px 0 34px; border-radius: 19px; border: 1px solid var(--p-border);
+.search input { width: 100%; height: 38px; padding: 0 36px 0 34px; border-radius: 2px; border: 1px solid var(--p-border);
   background: var(--p-cell); color: var(--p-text); font: 14px Arial, sans-serif; outline: none; }
 .search input:focus { border-color: var(--p-accent); background: var(--p-surface); }
 .search input::placeholder { color: var(--p-faint); }
@@ -16498,7 +16767,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--p-accent); 
 .search.has .clear { display: inline-flex; }
 .chips { display: flex; gap: 6px; padding: 0 10px 8px; overflow-x: auto; scrollbar-width: none; flex: none; }
 .chips::-webkit-scrollbar { display: none; }
-.chip { flex: none; height: 28px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--p-border); font-size: 13px; color: var(--p-text); white-space: nowrap; }
+.chip { flex: none; height: 28px; padding: 0 12px; border-radius: 14px; border: 0; background: var(--p-cell); font-size: 13px; color: var(--p-text); white-space: nowrap; }
 .chip:hover { background: var(--p-hover); }
 .chip[aria-pressed="true"] { background: var(--p-accent); border-color: var(--p-accent); color: var(--p-on-accent); }
 .cats { display: flex; gap: 2px; padding: 0 8px 6px; overflow-x: auto; scrollbar-width: none; flex: none; }
@@ -16517,14 +16786,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--p-accent); 
 .st img { width: 78%; height: 78%; object-fit: contain; pointer-events: none; transition: transform .15s; }
 .st:hover img { transform: scale(1.12); }
 .gifs { columns: 2; column-gap: 6px; }
-.gf { position: relative; display: block; width: 100%; margin: 0 0 6px; break-inside: avoid; border-radius: 10px; overflow: hidden;
+.gf { position: relative; display: block; width: 100%; margin: 0 0 6px; break-inside: avoid; border-radius: 2px; overflow: hidden;
   background: var(--p-cell); min-height: 60px; }
 .gf img { display: block; width: 100%; height: auto; min-height: 60px; object-fit: cover; }
 .gf img:not([src]) { visibility: hidden; }
 .gf .still { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .gf.paused .still { display: block; }
 .gf:hover img { filter: brightness(1.05); }
-.gf::after { content: ""; position: absolute; inset: 0; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); pointer-events: none; }
+.gf::after { content: ""; position: absolute; inset: 0; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); pointer-events: none; }
 .gf:focus-visible::after { box-shadow: inset 0 0 0 3px var(--p-accent); }
 .fav { position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; border-radius: 50%; display: none; align-items: center; justify-content: center;
   background: rgba(0,0,0,.45); color: #fff; }
@@ -16534,7 +16803,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--p-accent); 
 .st .fav svg { width: 14px; height: 14px; }
 .st .fav.on { color: #f5b400; }
 @media (hover: hover) { .st:hover .fav, .gf:hover .fav, .st:focus-within .fav, .gf:focus-within .fav { display: flex; } }
-.how { margin: 4px 2px 10px; padding: 12px 14px; border-radius: 12px; background: var(--p-cell); line-height: 1.55; font-size: 13.5px; }
+.how { margin: 4px 2px 10px; padding: 12px 14px; border-radius: 2px; background: var(--p-cell); line-height: 1.55; font-size: 13.5px; }
 .how > b { display: block; font-size: 14.5px; margin-bottom: 4px; color: var(--p-text); }
 .how p { margin: 0; color: var(--p-text); }
 .how p.also { margin-top: 6px; color: var(--p-dim); font-size: 12.5px; }
@@ -16542,17 +16811,19 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--p-accent); 
 .keys i { font-style: normal; color: var(--p-dim); font-size: 12px; }
 kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--p-border); border-bottom-width: 2px;
   background: var(--p-surface); font: bold 12px Arial, sans-serif; text-align: center; color: var(--p-text); }
-.find { margin: 4px 2px 10px; padding: 12px 14px; border-radius: 12px; background: var(--p-cell); font-size: 13.5px; line-height: 1.5; }
+.find { margin: 4px 2px 10px; padding: 12px 14px; border-radius: 2px; background: var(--p-cell); font-size: 13.5px; line-height: 1.5; }
 .find p { margin: 0 0 10px; }
 .sites { display: flex; gap: 8px; flex-wrap: wrap; }
-.site { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 17px; background: var(--p-accent);
+.site { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 2px; background: var(--p-accent);
   color: var(--p-on-accent); font-weight: bold; font-size: 13px; text-decoration: none; }
 .site svg { width: 15px; height: 15px; }
 .site:hover { filter: brightness(1.06); }
 .msg { padding: 26px 20px; text-align: center; color: var(--p-dim); font-size: 13.5px; line-height: 1.5; }
 .msg b { display: block; color: var(--p-text); font-size: 14.5px; margin-bottom: 4px; }
-.msg button { margin-top: 10px; padding: 6px 14px; border-radius: 16px; background: var(--p-cell); color: var(--p-text); font-weight: bold; font-size: 13px; }
-.more { display: block; margin: 4px auto 0; padding: 7px 16px; border-radius: 16px; background: var(--p-cell); font-weight: bold; font-size: 13px; color: var(--p-text); }
+.msg button { margin-top: 10px; height: 36px; padding: 0 16px; border-radius: 2px; color: var(--p-accent); font-weight: 500; font-size: 14px; }
+.msg button:hover { background: var(--p-hover); }
+.more { display: block; margin: 4px auto 0; height: 36px; padding: 0 16px; border-radius: 2px; font-weight: 500; font-size: 14px; color: var(--p-accent); }
+.more:hover { background: var(--p-hover); }
 .spin { width: 26px; height: 26px; margin: 26px auto; border-radius: 50%; border: 3px solid var(--p-cell); border-top-color: var(--p-accent); animation: r .8s linear infinite; }
 @keyframes r { to { transform: rotate(360deg); } }
 .foot { flex: none; padding: 7px 12px 8px; border-top: 1px solid var(--p-border); font-size: 11px; line-height: 1.45; color: var(--p-faint); }
@@ -18553,73 +18824,80 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--d-accent); 
 .open .back { opacity: 1; }
 .dlg { position: absolute; top: 50%; left: 50%; width: min(940px, calc(100vw - 32px)); height: min(680px, calc(100vh - 32px));
   transform: translate(-50%, -48%) scale(.98); opacity: 0; transition: opacity .18s, transform .18s;
-  display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: var(--d-surface); color: var(--d-text);
-  box-shadow: 0 24px 70px rgba(0,0,0,.3); }
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 2px; background: var(--d-surface); color: var(--d-text);
+  box-shadow: 0 11px 15px -7px rgba(0,0,0,.2), 0 24px 38px 3px rgba(0,0,0,.14), 0 9px 46px 8px rgba(0,0,0,.12); }
 .open .dlg { opacity: 1; transform: translate(-50%, -50%); }
-header { display: flex; align-items: center; gap: 12px; padding: 14px 18px 12px; border-bottom: 1px solid var(--d-border); }
-.badge { flex: none; width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
-  background: var(--d-tint); color: var(--d-accent); }
-.badge svg { width: 22px; height: 22px; }
+header { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 20px 8px 8px;
+  background: var(--st-header-bg, #09c286); color: var(--st-header-text, #fff); }
+.badge { display: none; }
 .ttl { flex: 1; min-width: 0; }
-h2 { margin: 0; font-size: 17px; }
-.sub { margin-top: 1px; color: var(--d-dim); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.x { flex: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--d-dim); }
-.x:hover { background: var(--d-hover); color: var(--d-text); }
-.x svg { width: 22px; height: 22px; }
-.fmts { display: flex; gap: 6px; padding: 10px 14px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--d-border); flex: none; }
+h2 { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.2; }
+.sub { margin-top: 2px; font-size: 13px; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.x { flex: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: inherit; }
+.x:hover { background: rgba(255,255,255,.12); }
+.x svg { width: 24px; height: 24px; }
+header button:focus-visible { outline-color: currentColor; outline-offset: -2px; }
+.fmts { display: flex; overflow-x: auto; scrollbar-width: none; flex: none; background: var(--d-surface); box-shadow: 0 1px 1px rgba(0,0,0,.12); position: relative; }
 .fmts::-webkit-scrollbar { display: none; }
-.fmt { flex: none; display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px 0 15px; border-radius: 18px;
-  background: var(--d-soft); color: var(--d-text); font-weight: bold; font-size: 13.5px; transition: background .15s, color .15s; }
-.fmt svg { width: 18px; height: 18px; opacity: .75; }
+.fmt { position: relative; flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; min-width: 96px; padding: 0 16px;
+  color: var(--d-dim); font-weight: 500; font-size: 14px; transition: background .15s, color .15s; }
+.fmt::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--d-accent); transform: scaleX(0); transition: transform .2s; }
+.fmt svg { width: 20px; height: 20px; opacity: .8; }
 .fmt:hover { background: var(--d-hover); }
-.fmt[aria-selected="true"] { background: var(--d-accent); color: var(--d-on-accent); }
+.fmt[aria-selected="true"] { color: var(--d-accent); }
+.fmt[aria-selected="true"]::after { transform: none; }
 .fmt[aria-selected="true"] svg { opacity: 1; }
+.fmt:focus-visible { outline-offset: -2px; }
 .main { flex: 1; min-height: 0; display: flex; overflow: hidden; }
 .opts { flex: none; width: 262px; overflow-y: auto; padding: 12px 16px 16px; border-left: 1px solid var(--d-border); }
-.opts h3 { margin: 6px 0 6px; font-size: 12px; color: var(--d-dim); font-weight: bold; }
+.opts h3 { margin: 8px 0 6px; font-size: 13px; color: var(--d-accent); font-weight: bold; }
 .opts h3:not(:first-child) { margin-top: 16px; }
 .opts .what { margin: 0 0 10px; color: var(--d-dim); font-size: 12.5px; line-height: 1.5; }
-.opt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 2px; text-align: right; border-radius: 8px; font-size: 13.5px; }
+.opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 6px 4px; text-align: right; border-radius: 2px; font-size: 14px; }
 .opt:hover { background: var(--d-hover); }
 .opt[disabled] { opacity: .45; cursor: default; }
 .opt[disabled]:hover { background: none; }
-.box { flex: none; width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--d-faint); display: flex; align-items: center; justify-content: center; transition: background .12s, border-color .12s; }
+.box { flex: none; width: 18px; height: 18px; border-radius: 2px; border: 2px solid var(--d-dim); display: flex; align-items: center; justify-content: center; transition: background .12s, border-color .12s; }
 .box svg { width: 14px; height: 14px; color: var(--d-on-accent); opacity: 0; }
 .opt[aria-checked="true"] .box { background: var(--d-accent); border-color: var(--d-accent); }
 .opt[aria-checked="true"] .box svg { opacity: 1; }
-.seg { display: flex; padding: 3px; border-radius: 10px; background: var(--d-soft); }
-.seg button { flex: 1; height: 30px; border-radius: 8px; font-size: 12.5px; color: var(--d-dim); }
-.seg button[aria-pressed="true"] { background: var(--d-surface); color: var(--d-text); font-weight: bold; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.seg { display: flex; gap: 6px; }
+.seg button { flex: 1; height: 32px; border-radius: 16px; font-size: 13px; background: var(--d-hover); color: var(--d-text); transition: background .15s, color .15s; }
+.seg button[aria-pressed="true"] { background: var(--d-accent); color: var(--d-on-accent); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
 .pv { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--d-bg); }
 .pv-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 9px 16px; color: var(--d-dim); font-size: 12.5px; }
 .pv-head b { color: var(--d-text); }
-.pv-body { flex: 1; min-height: 0; overflow: auto; margin: 0 14px 14px; border-radius: 12px; background: var(--d-surface); box-shadow: 0 0 0 1px var(--d-border); position: relative; }
+.pv-body { flex: 1; min-height: 0; overflow: auto; margin: 0 16px 16px; border-radius: 2px; background: var(--d-surface); box-shadow: 0 1px 1px rgba(0,0,0,.23); position: relative; }
 pre { margin: 0; padding: 14px 16px; font: 12.5px/1.6 Consolas, "Courier New", monospace; white-space: pre-wrap; word-break: break-word; color: var(--d-text); unicode-bidi: plaintext; text-align: start; }
 .pv-body.rtl pre { font-family: Arial, "Segoe UI", sans-serif; font-size: 13.5px; }
 iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
 .pv-img { display: flex; justify-content: center; padding: 14px; }
-.pv-img img { max-width: 100%; height: auto; box-shadow: 0 2px 12px rgba(0,0,0,.15); border-radius: 6px; }
+.pv-img img { max-width: 100%; height: auto; box-shadow: 0 1px 3px rgba(0,0,0,.2); border-radius: 2px; }
 .state { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; color: var(--d-dim); }
 .state b { color: var(--d-text); font-size: 15px; }
-.state button { margin-top: 4px; padding: 7px 16px; border-radius: 16px; background: var(--d-soft); font-weight: bold; }
+.state button { margin-top: 4px; height: 36px; padding: 0 16px; border-radius: 2px; color: var(--d-accent); font-weight: 500; }
+.state button:hover { background: var(--d-tint); }
 .spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--d-soft); border-top-color: var(--d-accent); animation: r .8s linear infinite; }
 @keyframes r { to { transform: rotate(360deg); } }
-footer { flex: none; display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-top: 1px solid var(--d-border); }
+footer { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-top: 1px solid var(--d-border); }
 .info { flex: 1; min-width: 0; color: var(--d-dim); font-size: 12.5px; }
-.act { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 16px 0 18px; border-radius: 19px; font-weight: bold; font-size: 14px; white-space: nowrap; }
-.act svg { width: 19px; height: 19px; }
-.act.sec { background: var(--d-soft); color: var(--d-text); }
-.act.sec:hover { background: var(--d-hover); }
-.act.pri { background: var(--d-accent); color: var(--d-on-accent); min-width: 120px; }
-.act.pri:hover { filter: brightness(1.05); }
-.act[disabled] { opacity: .5; cursor: default; filter: none; }
-.act.done { background: var(--d-text); color: var(--d-surface); }
+.act { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 2px; font-weight: 500; font-size: 15px; white-space: nowrap;
+  transition: background .15s, box-shadow .15s; }
+.act svg { width: 20px; height: 20px; }
+.act.sec { color: var(--d-accent); }
+.act.sec:hover { background: var(--d-tint); }
+.act.pri { background: var(--d-accent); color: var(--d-on-accent); min-width: 120px;
+  box-shadow: 0 3px 1px -2px rgba(0,0,0,.2), 0 2px 2px 0 rgba(0,0,0,.14), 0 1px 5px 0 rgba(0,0,0,.12); }
+.act.pri:hover { box-shadow: 0 2px 4px -1px rgba(0,0,0,.2), 0 4px 5px 0 rgba(0,0,0,.14), 0 1px 10px 0 rgba(0,0,0,.12); }
+.act[disabled] { opacity: .5; cursor: default; box-shadow: none; }
+.act.done { background: #323232; color: #fff; }
 details.more { display: contents; }
 details.more > summary { display: none; }
 @media (max-width: 700px) {
   .dlg { top: 0; left: 0; width: 100%; height: 100%; border-radius: 0; transform: translateY(16px); }
   .open .dlg { transform: none; }
-  header { padding: 10px 12px 8px; }
+  header { min-height: 56px; padding: 4px 16px 4px 4px; }
+  .fmt { min-width: 0; padding: 0 12px; }
   .main { flex-direction: column; }
   .opts { width: auto; max-height: 46vh; border-left: 0; border-bottom: 1px solid var(--d-border); padding: 0 14px; flex: none; }
   details.more { display: block; }
@@ -19250,6 +19528,7 @@ details.more > summary { display: none; }
       bottom.__stxFit = ''; // not drawn yet: measure again next time
       bottom.style.removeProperty('--stx-votes-w');
       bottom.style.removeProperty('--stx-side-w');
+      setAttr(bottom, 'data-stx-fit', null);
       return;
     }
     setVar(bottom, '--stx-votes-w', w + 'px');
@@ -19262,6 +19541,8 @@ details.more > summary { display: none; }
     const box = bottom.getBoundingClientRect();
     const side = reply ? Math.ceil(reply.getBoundingClientRect().right - box.left) : w + 6;
     setVar(bottom, '--stx-side-w', side + 'px');
+    // (CSS looks for this, not for the variable in style="": matching on style="" is slow for the whole page)
+    setAttr(bottom, 'data-stx-fit', '');
   }
 
   /** Stips's "שלח פרח" (on answers to your own question): when the name, the
@@ -19568,7 +19849,8 @@ details.more > summary { display: none; }
       if (!e || e.time !== time) {
         const fresh = { time, wrote: '' };
         ticking.set(timeEl, fresh);
-        tick(timeEl, fresh);
+        // moved on with the others (tickAll), not while the page is still loading
+        if (document.readyState === 'complete' && performance.now() > 8000) tick(timeEl, fresh);
       }
     }
     let n = timeEl.querySelector(':scope > .stx-time');
@@ -20852,7 +21134,11 @@ details.more > summary { display: none; }
 
   // ------------------------------------------------------------------ list ---
 
-  const L = (id, group, name, light, css) => ({ id, group, name, light, css });
+  // css may be a function: the drawn ones (scenes, tiles) are made the first time they're needed
+  const L = (id, group, name, light, css) => {
+    let v = typeof css === 'function' ? null : css;
+    return { id, group, name, light, get css() { return v === null ? (v = css()) : v; } };
+  };
   const lin = (a, ...c) => `linear-gradient(${a}, ${c.join(', ')})`;
   const glow = (base, ...spots) => spots.map(([at, c, end]) => `radial-gradient(at ${at}, ${c} 0, transparent ${end || 50}%)`).join(', ') + `, ${base}`;
 
@@ -20886,18 +21172,18 @@ details.more > summary { display: none; }
     L(25, 'glow', 'קרח', true, glow('#dbeafe', ['15% 15%', '#ffffff'], ['85% 60%', '#a5d8ff', 55], ['40% 100%', '#c5b4ff', 55])),
     L(26, 'glow', 'נאון', false, glow('#07001a', ['0% 100%', '#ff00c8'], ['100% 0%', '#00f0ff'], ['50% 50%', '#3a0ca3', 70])),
     // scenes
-    L(40, 'scene', 'רכסים בשקיעה', false, scene(SCENES.dusk(), '#2e1a5c')),
-    L(41, 'scene', 'חוף שקט', true, scene(SCENES.sea(), '#8fd3f4')),
-    L(42, 'scene', 'דיונות זהב', true, scene(SCENES.dunes(), '#ffc08c')),
-    L(43, 'scene', 'ליל כוכבים', false, scene(SCENES.night(), '#0b1026')),
-    L(44, 'scene', 'זוהר צפוני', false, scene(SCENES.aurora(), '#03101f')),
-    L(45, 'scene', 'יער בערפל', true, scene(SCENES.forest(), '#e6efe9')),
-    L(46, 'scene', 'עיר בדמדומים', false, scene(SCENES.city(), '#1a1240')),
-    L(47, 'scene', 'עננים ורודים', true, scene(SCENES.clouds(), '#a8d8ff')),
-    L(48, 'scene', 'גבעות מוריקות', true, scene(SCENES.hills(), '#bfe9ff')),
-    L(49, 'scene', 'שקיעה בים', false, scene(SCENES.sunset(), '#3a1c71')),
-    L(50, 'scene', 'פסגות מושלגות', true, scene(SCENES.snow(), '#d6ebff')),
-    L(51, 'scene', 'כוכב לכת', false, scene(SCENES.planet(), '#05030f')),
+    L(40, 'scene', 'רכסים בשקיעה', false, () => scene(SCENES.dusk(), '#2e1a5c')),
+    L(41, 'scene', 'חוף שקט', true, () => scene(SCENES.sea(), '#8fd3f4')),
+    L(42, 'scene', 'דיונות זהב', true, () => scene(SCENES.dunes(), '#ffc08c')),
+    L(43, 'scene', 'ליל כוכבים', false, () => scene(SCENES.night(), '#0b1026')),
+    L(44, 'scene', 'זוהר צפוני', false, () => scene(SCENES.aurora(), '#03101f')),
+    L(45, 'scene', 'יער בערפל', true, () => scene(SCENES.forest(), '#e6efe9')),
+    L(46, 'scene', 'עיר בדמדומים', false, () => scene(SCENES.city(), '#1a1240')),
+    L(47, 'scene', 'עננים ורודים', true, () => scene(SCENES.clouds(), '#a8d8ff')),
+    L(48, 'scene', 'גבעות מוריקות', true, () => scene(SCENES.hills(), '#bfe9ff')),
+    L(49, 'scene', 'שקיעה בים', false, () => scene(SCENES.sunset(), '#3a1c71')),
+    L(50, 'scene', 'פסגות מושלגות', true, () => scene(SCENES.snow(), '#d6ebff')),
+    L(51, 'scene', 'כוכב לכת', false, () => scene(SCENES.planet(), '#05030f')),
     // patterns
     L(60, 'pattern', 'נקודות', false,
       `radial-gradient(rgba(255,255,255,.35) 2px, transparent 2.6px) 0 0 / 18px 18px, ${lin('135deg', '#667eea', '#764ba2')}`),
@@ -20909,24 +21195,24 @@ details.more > summary { display: none; }
       'linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 6px 6px, ' +
       'linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 6px 6px, #1f4e9c'),
     L(63, 'pattern', 'גלים', false,
-      tile(`<path d='M0 10 Q10 2 20 10 T40 10' fill='none' stroke='#fff' stroke-width='2' opacity='.35'/>`, 40, 20, lin('135deg', '#43cea2', '#185a9d'))),
+      () => tile(`<path d='M0 10 Q10 2 20 10 T40 10' fill='none' stroke='#fff' stroke-width='2' opacity='.35'/>`, 40, 20, lin('135deg', '#43cea2', '#185a9d'))),
     L(64, 'pattern', 'חלת דבש', true,
-      tile(`<path d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='#fff' stroke-width='2' opacity='.4'/>`, 56, 100, lin('135deg', '#f7971e', '#ffd200'))),
-    L(65, 'pattern', 'קוביות', false, (() => { const t = cubesTile(); return tile(t.body, t.w, t.h, '#3a46a8'); })()),
-    L(66, 'pattern', 'קווי גובה', false, scene(contours(), lin('135deg', '#1d3b45', '#2f6e6a'))),
-    L(67, 'pattern', 'גלים יפניים', false, (() => { const t = seigaihaTile(); return tile(t.body, t.w, t.h, '#1f4f7a'); })()),
+      () => tile(`<path d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='#fff' stroke-width='2' opacity='.4'/>`, 56, 100, lin('135deg', '#f7971e', '#ffd200'))),
+    L(65, 'pattern', 'קוביות', false, () => { const t = cubesTile(); return tile(t.body, t.w, t.h, '#3a46a8'); }),
+    L(66, 'pattern', 'קווי גובה', false, () => scene(contours(), lin('135deg', '#1d3b45', '#2f6e6a'))),
+    L(67, 'pattern', 'גלים יפניים', false, () => { const t = seigaihaTile(); return tile(t.body, t.w, t.h, '#1f4f7a'); }),
     L(68, 'pattern', 'זיגזג', false,
       'linear-gradient(135deg, #ffb199 25%, transparent 25%) -20px 0 / 40px 40px, ' +
       'linear-gradient(225deg, #ffb199 25%, transparent 25%) -20px 0 / 40px 40px, ' +
       'linear-gradient(315deg, #ffb199 25%, transparent 25%) 0 0 / 40px 40px, ' +
       'linear-gradient(45deg, #ffb199 25%, transparent 25%) 0 0 / 40px 40px, #ff6a88'),
-    L(69, 'pattern', 'אורות בוקה', false, scene(bokeh(), '#120a2e')),
-    L(70, 'pattern', 'ארט דקו', false, (() => { const t = decoTile(); return tile(t.body, t.w, t.h, '#0e2b2f'); })()),
+    L(69, 'pattern', 'אורות בוקה', false, () => scene(bokeh(), '#120a2e')),
+    L(70, 'pattern', 'ארט דקו', false, () => { const t = decoTile(); return tile(t.body, t.w, t.h, '#0e2b2f'); }),
     L(71, 'pattern', 'משבצות', false,
       `conic-gradient(rgba(255,255,255,.13) 25%, transparent 0 50%, rgba(255,255,255,.13) 0 75%, transparent 0) 0 0 / 28px 28px, ${lin('135deg', '#11998e', '#38ef7d')}`),
     L(72, 'pattern', 'פלוסים', false,
-      tile(`<path d='M15 9v12M9 15h12' stroke='#fff' stroke-width='2.4' stroke-linecap='round' opacity='.35'/>`, 30, 30, lin('135deg', '#fc5c7d', '#6a82fb'))),
-    L(73, 'pattern', 'כוכבים מרוקאיים', true, (() => { const t = moroccoTile(); return tile(t.body, t.w, t.h, '#f4ece0'); })()),
+      () => tile(`<path d='M15 9v12M9 15h12' stroke='#fff' stroke-width='2.4' stroke-linecap='round' opacity='.35'/>`, 30, 30, lin('135deg', '#fc5c7d', '#6a82fb'))),
+    L(73, 'pattern', 'כוכבים מרוקאיים', true, () => { const t = moroccoTile(); return tile(t.body, t.w, t.h, '#f4ece0'); }),
   ];
 
   const COLORS = [
@@ -21799,7 +22085,12 @@ details.more > summary { display: none; }
     { id: 32, group: 'hobby', name: 'מוזיקה', make: music },
     { id: 33, group: 'hobby', name: 'כדורגל', make: football },
   ];
-  const list = FRAMES.map((f) => ({ id: f.id, group: f.group, name: f.name, css: f.make() }));
+  // each picture is drawn the first time it's needed (not all of them when the page opens)
+  const lazy = (o, make) => {
+    let css = null;
+    return Object.defineProperty(o, 'css', { enumerable: true, get: () => (css === null ? (css = make()) : css) });
+  };
+  const list = FRAMES.map((f) => lazy({ id: f.id, group: f.group, name: f.name }, f.make));
   const byIdMap = new Map(list.map((f) => [f.id, f]));
   const frameById = (id) => byIdMap.get(Number(id)) || null;
 
@@ -23091,7 +23382,9 @@ details.more > summary { display: none; }
         ['liveQuestions', 'dynamic_feed', 'שאלות חדשות', 'בראשי, בכל השאלות ובכל הקטגוריות'],
         ['liveAnswers', 'forum', 'תשובות חדשות', 'בתוך שאלה פתוחה'],
         ['livePen', 'people', 'מסרים חדשים בחברים לעט', ''],
+        ['liveCounts', 'update', 'מספרים מתעדכנים', 'תשובות, נעיצות, לייקים והזמן שעבר'],
         ['liveMode', 'bolt', 'איך מוצג מה שחדש', '', { choices: [['auto', 'נכנס לבד'], ['button', 'כפתור "חדשות"']] }],
+        ['liveEvery', 'speed', 'כל כמה זמן לבדוק', '', { choices: [['fast', 'מהר'], ['normal', 'רגיל'], ['saver', 'חוסך נתונים']] }],
       ],
     },
     {
@@ -23167,7 +23460,7 @@ details.more > summary { display: none; }
       '<div class="stx-s" role="dialog" aria-modal="true" aria-labelledby="stx-s-heading" dir="rtl">' +
       '<div class="stx-s-bar">' +
       '<button type="button" class="stx-s-back" aria-label="סגירה"><span class="material-icons" aria-hidden="true">arrow_forward</span></button>' +
-      '<h2 id="stx-s-heading"><span>הגדרות</span> <span class="stx-s-brand">סטיפס</span></h2>' +
+      '<h2 id="stx-s-heading">הגדרות סטיפס++</h2>' +
       '</div>' +
       '<div class="stx-s-body">' +
       SECTIONS.map(
@@ -23185,7 +23478,6 @@ details.more > summary { display: none; }
       `<p class="stx-s-ver">סטיפס++ ${esc(version())} · לא קשור לצוות סטיפס</p>` +
       '</section>' +
       '</div></div>';
-    p.querySelector('.stx-s-brand').after(chip('stx-s-chip'));
 
     p.addEventListener('click', (e) => {
       if (e.target === p) return close();
@@ -23345,11 +23637,8 @@ details.more > summary { display: none; }
 
   function setLabel(a, text) {
     const mi = a.querySelector('mat-icon');
-    if (mi) {
-      mi.textContent = '';
-      mi.classList.add('stx-s-mi');
-      mi.appendChild(chip('stx-s-michip'));
-    }
+    // one of Stips's own icons, like every other row there
+    if (mi) mi.textContent = 'tune';
     const holder = (mi && mi.parentNode) || a.querySelector('.mat-button-wrapper') || a;
     Array.from(holder.childNodes).forEach((n) => {
       if (n.nodeType === 3) n.remove();
@@ -23659,6 +23948,16 @@ details.more > summary { display: none; }
     const listEl = scrim.querySelector('.stx-ph-list');
     listEl.textContent = '';
     const shown = all.filter((it) => filter === 'all' || H.status(it) === filter);
+    if (!signedIn()) {
+      // the posts are kept per account: there's nothing to show without one
+      const e = el('div', 'stx-ph-empty', listEl);
+      e.innerHTML = svg(ICON.history, 'stx-ph-empty-icon');
+      el('div', 'stx-ph-empty-title', e, 'צריך להתחבר לסטיפס');
+      el('div', 'stx-ph-empty-text', e, 'המסרים שלכם בחברים לעט נשמרים לפי החשבון. אחרי שתתחברו, הם יופיעו כאן.');
+      tabs.hidden = true;
+      note.hidden = true;
+      return;
+    }
     if (!all.length) {
       const e = el('div', 'stx-ph-empty', listEl);
       e.innerHTML = svg(ICON.history, 'stx-ph-empty-icon');
@@ -23723,7 +24022,7 @@ details.more > summary { display: none; }
 
   /** Look through the board as it is now (one page at a time, and not while Stips is limiting us). */
   async function refresh() {
-    if (checking || (NET.pausedFor && NET.pausedFor())) return;
+    if (checking || !signedIn() || (NET.pausedFor && NET.pausedFor())) return;
     checking = true;
     draw();
     const ids = [];
@@ -23776,13 +24075,20 @@ details.more > summary { display: none; }
   }
   // cheap: only asks "is the bar where it should be?" (no walking through what changed)
   let barOn = false;
+  let looking = false;
   new MutationObserver(() => {
-    const want = onPen();
-    const has = !!document.querySelector('.stx-ph-entry');
-    if (want !== barOn || (want && !has) || (!want && has)) {
-      barOn = want;
-      schedule();
-    }
+    // at most once a frame, however much the page changes
+    if (looking) return;
+    looking = true;
+    requestAnimationFrame(() => {
+      looking = false;
+      const want = onPen();
+      const has = !!document.querySelector('.stx-ph-entry');
+      if (want !== barOn || (want && !has) || (!want && has)) {
+        barOn = want;
+        schedule();
+      }
+    });
   }).observe(document.body || document.documentElement, { childList: true, subtree: true });
   window.addEventListener('popstate', schedule);
   window.addEventListener('storage', (e) => {
@@ -23838,6 +24144,13 @@ details.more > summary { display: none; }
 
   // The "what's new" for each version, shown once after updating to it.
   const NOTES = {
+    '1.1.0': [
+      ['brush', 'נראה כמו חלק מסטיפס', 'מסך הפתיחה, ההגדרות וכל החלונות עוצבו מחדש בסגנון של סטיפס'],
+      ['bolt', 'מספרים שמתעדכנים לבד', 'תשובות, נעיצות, לייקים ודיסלייקים, בלי לרענן'],
+      ['forum', 'עדכונים חיים במחשב', 'שאלות ומסרים בחברים לעט נכנסים גם במחשב'],
+      ['speed', 'מהיר יותר', 'הדף נטען וזז מהר יותר, גם בטלפונים חלשים'],
+      ['tune', 'הגדרות חדשות', 'כל כמה זמן לבדוק, ואם המספרים יתעדכנו'],
+    ],
     '1.0.0': [
       ['history', 'המסרים שלי', 'כל מה שכתבתם בחברים לעט, גם מה שכבר ירד'],
       ['bolt', 'עדכונים חיים גם במחשב', 'וגם הזמן ליד כל תשובה מתעדכן לבד'],
@@ -23933,18 +24246,18 @@ details.more > summary { display: none; }
     if (document.documentElement.classList.contains('stx-ob-open')) return setTimeout(() => whatsNew(force), 3000);
     const notes = U.NOTES[now];
     write(SEEN_KEY, now);
-    if (!notes) return;
+    if (!notes || document.querySelector('.stx-up-scrim')) return; // one at a time
     const scrim = document.createElement('div');
     scrim.className = 'stx-up-scrim';
     scrim.innerHTML =
       '<div class="stx-up-card" role="dialog" aria-modal="true" aria-labelledby="stx-up-title">' +
-      '<div class="stx-up-head">' + mi('auto_awesome') + '<div><div class="stx-up-title" id="stx-up-title">מה חדש בסטיפס++</div>' +
-      '<div class="stx-up-sub">גרסה ' + esc(now) + '</div></div></div>' +
+      '<div class="stx-up-head"><div class="stx-up-title" id="stx-up-title">מה חדש בסטיפס++</div>' +
+      '<div class="stx-up-sub">גרסה ' + esc(now) + '</div></div>' +
       '<ul class="stx-up-list" data-stx-raw>' +
       notes.map(([icon, title, line]) => '<li>' + mi(icon) + '<div><b>' + esc(title) + '</b><span>' + esc(line) + '</span></div></li>').join('') +
       '</ul>' +
       '<div class="stx-up-actions"><a class="stx-up-more" target="_blank" rel="noopener" href="' + esc(U.RELEASES + '/tag/v' + now) + '">כל השינויים</a>' +
-      '<button type="button" class="stx-up-ok">מעולה</button></div>' +
+      '<button type="button" class="stx-up-ok">הבנתי</button></div>' +
       '</div>';
     const close = () => {
       scrim.classList.remove('stx-up-in');
@@ -23980,13 +24293,17 @@ details.more > summary { display: none; }
   let bar = null;
   function showBar(rel) {
     if (bar || !document.body) return;
+    // not over the app's welcome: once it's closed
+    if (document.documentElement.classList.contains('stx-ob-open')) {
+      window.addEventListener('stx:onboarded', () => setTimeout(() => showBar(rel), 1500), { once: true });
+      return;
+    }
     const app = kind() === 'app';
     bar = document.createElement('div');
     bar.className = 'stx-up-bar';
     bar.setAttribute('role', 'status');
     bar.innerHTML =
-      mi('system_update') +
-      '<div class="stx-up-bar-text"><b>גרסה חדשה של סטיפס++</b><span>' + esc(rel.version) + (app ? ' · ההתקנה לוקחת כמה שניות' : '') + '</span></div>' +
+      '<div class="stx-up-bar-text"><b>גרסה חדשה של סטיפס++ (' + esc(rel.version) + ')</b><span>' + (app ? 'ההתקנה לוקחת כמה שניות' : 'מה חדש ואיך מעדכנים, בעמוד הגרסה') + '</span></div>' +
       '<button type="button" class="stx-up-go">' + (app ? 'עדכון' : 'להורדה') + '</button>' +
       '<button type="button" class="stx-up-later" title="אחר כך" aria-label="אחר כך">' + mi('close') + '</button>';
     bar.querySelector('.stx-up-later').addEventListener('click', () => {
@@ -24080,19 +24397,19 @@ details.more > summary { display: none; }
 /*
  * Stips++ — the app's welcome (only in the app, the first time it opens).
  *
- * Five short pages, drawn like Stips itself (its bar, its cards, its green
- * buttons) and in the colors of the chosen theme: pick another theme and the
- * whole welcome changes with Stips behind it.
+ * Four short pages, built the way Stips builds its own screens: its green bar
+ * on top, flat white cards on its light grey, grey Material icons, its fonts
+ * and its buttons. Everything takes the chosen theme's colors, so picking a
+ * theme on the second page changes the welcome itself, with Stips behind it.
  *
- *   hello     what Stips++ is
- *   what      what it adds
+ *   hello     what Stips++ is and what it adds
  *   theme     how it looks
  *   settings  the main choices (the rest are in the settings screen)
  *   account   sign in or sign up, on Stips's own pages (Stips++ never sees a
  *             password), or "later"
  *
  * Every choice is saved as it is made (settings.js), so leaving in the middle
- * keeps what was chosen. Swipe or use the buttons; Escape or "דילוג" leaves.
+ * keeps what was chosen. Swipe or use the buttons; Escape or "דלג" leaves.
  * It can be opened again from the settings screen ("מסך הפתיחה").
  */
 (function () {
@@ -24107,36 +24424,34 @@ details.more > summary { display: none; }
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const mi = (name, cls) => `<span class="material-icons${cls ? ' ' + cls : ''}" aria-hidden="true">${name}</span>`;
 
+  // the app's own icon (the launcher icon, drawn here so it needs no file)
+  const ICON =
+    '<svg class="stx-ob-icon" viewBox="14 14 80 80" aria-hidden="true">' +
+    '<rect x="14" y="14" width="80" height="80" rx="18" fill="var(--ob-accent)"/>' +
+    '<path fill="#fff" d="M33.1 32.55H69.4a4.4 4.4 0 0 1 4.4 4.4v9.9a4.4 4.4 0 0 1-4.4 4.4H33.1a4.4 4.4 0 0 1-4.4-4.4v-9.9a4.4 4.4 0 0 1 4.4-4.4z' +
+    'M33.1 58.95H56.2a4.4 4.4 0 0 1 4.4 4.4v7.7a4.4 4.4 0 0 1-4.4 4.4H33.1a4.4 4.4 0 0 1-4.4-4.4v-7.7a4.4 4.4 0 0 1 4.4-4.4z' +
+    'M77.1 45.75h2.2v22h-2.2zM63.9 65.55h15.4v2.2H63.9z"/></svg>';
+
   // [Material icon, title, line]
   const FEATURES = [
-    ['bolt', 'עדכונים חיים', 'מה שחדש נכנס לבד'],
-    ['schedule', 'שעות מדויקות', '21:05 ליד "9 דקות", בהדלקה'],
-    ['gif_box', 'גיפים וסטיקרים', 'גם מהמקלדת'],
-    ['smart_display', 'סרטונים ומוזיקה', 'YouTube, ‏TikTok, ‏Spotify'],
-    ['palette', 'עיצוב פרופיל', 'צבע לשם ומסגרת'],
-    ['dark_mode', 'ערכות נושא', 'כהה, קרם, לבנדר…'],
+    ['bolt', 'עדכונים חיים', 'שאלות, תשובות ומספרים מתעדכנים בלי לרענן'],
+    ['gif_box', 'גיפים וסטיקרים', 'בתשובות ובצ\'אט, וגם מהמקלדת של הטלפון'],
+    ['forum', 'שרשורי תגובות ותיוג @', 'שיחות מסודרות, ותיוג שמודיע לאנשים'],
+    ['smart_display', 'תמונות, סרטונים ומוזיקה', 'YouTube, ‏TikTok, ‏Spotify ועוד, ישר בתשובה'],
+    ['palette', 'ערכות נושא ועיצוב פרופיל', 'מצב כהה, צבעים, מסגרות ורקעים לפרופיל'],
   ];
-  const MORE = 'ועוד: שרשורי תשובות, תיוג עם @, ייצוא של שאלה וניקוי קיר התודות.';
 
-  // the settings asked about here, in two groups (the rest are in the settings screen)
-  // (what you'd notice and want to decide on, not the fine print)
+  // the settings asked about here (the rest are in the settings screen):
+  // what you'd notice and want to decide on, not the fine print
   const GROUPS = [
-    ['בשאלות ובתשובות', ['times', 'threads', 'votesSplit']],
+    ['שאלות ותשובות', ['times', 'threads', 'votesSplit']],
     ['כתיבה', ['gifButton', 'mentions']],
-    ['מראה ועדכונים', ['themeButton', 'liveMode']],
+    ['עדכונים חיים', ['liveCounts', 'liveMode']],
   ];
 
   function rowFor(key) {
     for (const sec of UI.SECTIONS) for (const r of sec.rows) if (r[0] === key) return r;
     return null;
-  }
-
-  function logo(cls) {
-    const w = document.createElement('div');
-    w.className = 'stx-ob-logo' + (cls ? ' ' + cls : '');
-    w.innerHTML = '<span class="stx-ob-word">סטיפס</span>';
-    w.appendChild(UI.chip('stx-ob-chip'));
-    return w;
   }
 
   /** Signed in to Stips? From Stips's own side menu, else what page-hook learned. */
@@ -24157,94 +24472,95 @@ details.more > summary { display: none; }
     return null;
   }
 
-  // a small Stips question card, drawn in the theme's colors
-  const SAMPLE =
-    '<div class="stx-ob-art" aria-hidden="true">' +
-    '<div class="stx-ob-mock stx-ob-mock-back"><i class="stx-ob-l1"></i><i class="stx-ob-l2"></i></div>' +
-    '<div class="stx-ob-mock">' +
-    '<div class="stx-ob-mock-who"><span class="stx-ob-mock-av"></span><span class="stx-ob-mock-name">נועה <span class="stx-ob-mock-tag">++</span></span><span class="stx-ob-mock-time">21:05</span></div>' +
-    '<div class="stx-ob-mock-q">איזה שיר הכי מתאים לנסיעה ארוכה?</div>' +
-    '<div class="stx-ob-mock-gif"><span>GIF</span></div>' +
-    '</div>' +
-    '<div class="stx-ob-pill">' + mi('arrow_upward') + 'שאלה חדשה</div>' +
-    '</div>';
+  const card = (inner, cls) => `<div class="stx-ob-card${cls ? ' ' + cls : ''}">${inner}</div>`;
+  const label = (t) => `<h2 class="stx-ob-label">${esc(t)}</h2>`;
+  const intro = (t) => `<p class="stx-ob-intro">${t}</p>`;
+  const where =
+    card(
+      '<div class="stx-ob-row stx-ob-path">' + mi('tune', 'stx-ob-ico') +
+        '<span class="stx-ob-txt"><span class="stx-ob-t">כל ההגדרות של סטיפס++</span>' +
+        '<span class="stx-ob-s">' + mi('menu', 'stx-ob-inl') + ' התפריט ' + mi('arrow_back', 'stx-ob-inl') + ' הגדרות סטיפס++</span></span></div>'
+    );
 
   const PAGES = [
     {
       id: 'hello',
+      title: 'ברוכים הבאים',
       html: () =>
-        SAMPLE +
-        '<h1 class="stx-ob-h">ברוכים הבאים לסטיפס++</h1>' +
-        '<p class="stx-ob-p">אותו סטיפס, עם תוספות קטנות שעושות אותו נוח, חי ויפה יותר.</p>' +
-        '<p class="stx-ob-note">' + mi('info') + 'לא רשמי, ולא קשור לצוות סטיפס</p>',
-      next: 'בואו נתחיל',
-    },
-    {
-      id: 'what',
-      html: () =>
-        '<h1 class="stx-ob-h">מה מחכה לכם</h1>' +
-        '<p class="stx-ob-p">כמעט הכל כבר פועל. מדליקים ומכבים בהגדרות.</p>' +
-        '<ul class="stx-ob-grid">' +
-        FEATURES.map(([icon, t, line], i) => `<li style="--i:${i}">${mi(icon, 'stx-ob-ico')}<b>${esc(t)}</b><span>${esc(line)}</span></li>`).join('') +
-        '</ul>' +
-        `<p class="stx-ob-more">${esc(MORE)}</p>`,
+        card(
+          '<div class="stx-ob-hero">' + ICON +
+            '<h1 class="stx-ob-name">סטיפס++</h1>' +
+            '<p class="stx-ob-tag">כל מה שאהבתם בסטיפס, עם עדכונים חיים, גיפים, ערכות נושא ועוד.</p></div>'
+        ) +
+        label('מה מקבלים') +
+        card(
+          FEATURES.map(([icon, t, line], i) =>
+            `<div class="stx-ob-row" style="--i:${i}">${mi(icon, 'stx-ob-ico')}<span class="stx-ob-txt"><span class="stx-ob-t">${esc(t)}</span><span class="stx-ob-s">${esc(line)}</span></span></div>`
+          ).join('')
+        ) +
+        '<p class="stx-ob-note">' + mi('info_outline') + '<span>סטיפס++ הוא פרויקט עצמאי, ולא קשור לצוות סטיפס.</span></p>',
     },
     {
       id: 'theme',
+      title: 'ערכת נושא',
       html: () => {
         const T = globalThis.StipsThemes;
         return (
-          '<h1 class="stx-ob-h">בחרו איך זה ייראה</h1>' +
-          '<p class="stx-ob-p">המסך הזה וכל סטיפס משתנים איתכם.</p>' +
-          (T ? `<div class="stx-s-tg stx-ob-tg" role="radiogroup" aria-label="ערכת נושא">${T.THEMES.map((t) => T.card(t)).join('')}</div>` : '')
+          intro('בחרו איך סטיפס ייראה. המסך הזה משתנה איתכם, ואפשר להחליף בכל זמן.') +
+          (T ? card(`<div class="stx-s-tg stx-ob-tg" role="radiogroup" aria-label="ערכת נושא">${T.THEMES.map((t) => T.card(t)).join('')}</div>`) : '')
         );
       },
     },
     {
       id: 'settings',
+      title: 'הגדרות מהירות',
       html: () =>
-        '<h1 class="stx-ob-h">כמה בחירות מהירות</h1>' +
-        '<p class="stx-ob-p">אפשר לשנות הכל גם אחר כך.</p>' +
+        intro('ההגדרות המומלצות כבר מוכנות. אפשר לשנות כאן, או בכל זמן אחר בהגדרות.') +
         GROUPS.map(
           ([title, keys]) =>
-            `<section class="stx-ob-group"><h2>${esc(title)}</h2>` +
-            keys
-              .map(rowFor)
-              .filter(Boolean)
-              .map((r) => UI.rowHtml(r))
-              .join('') +
-            '</section>'
+            label(title) +
+            card(
+              keys
+                .map(rowFor)
+                .filter(Boolean)
+                .map((r) => UI.rowHtml(r))
+                .join(''),
+              'stx-ob-set'
+            )
         ).join(''),
     },
     {
       id: 'account',
+      title: 'חשבון סטיפס',
       html: () => {
         const me = account();
-        const where =
-          '<p class="stx-ob-path">' + mi('tune') + '<span>כל ההגדרות: ' + mi('menu', 'stx-ob-inl') + ' התפריט ' + mi('arrow_back', 'stx-ob-inl') + ' <b>הגדרות סטיפס++</b></span></p>';
         if (me) {
           const av = me.src && /^https:\/\//.test(me.src) ? `<img src="${esc(me.src)}" alt="">` : mi('person');
           return (
-            `<div class="stx-ob-acc stx-ob-acc-in"><span class="stx-ob-acc-av">${av}</span><span class="stx-ob-acc-ok">${mi('check')}</span></div>` +
-            '<h1 class="stx-ob-h">הכל מוכן</h1>' +
-            `<p class="stx-ob-p">${me.name ? 'מחוברים לסטיפס בתור <b>' + esc(me.name) + '</b>.' : 'אתם כבר מחוברים לסטיפס.'}</p>` +
-            where
+            card(
+              '<div class="stx-ob-hero stx-ob-me">' +
+                `<span class="stx-ob-av">${av}<span class="stx-ob-ok">${mi('check')}</span></span>` +
+                '<h1 class="stx-ob-name stx-ob-name-sm">הכל מוכן</h1>' +
+                `<p class="stx-ob-tag">${me.name ? 'מחוברים לסטיפס בתור <b>' + esc(me.name) + '</b>.' : 'אתם כבר מחוברים לסטיפס.'}</p></div>`
+            ) + where
           );
         }
         return (
-          `<div class="stx-ob-acc"><span class="stx-ob-acc-av">${mi('person')}</span></div>` +
-          '<h1 class="stx-ob-h">מתחברים לסטיפס?</h1>' +
-          '<p class="stx-ob-p">עם חשבון אפשר לשאול, לענות, לכתוב בחברים לעט ולעצב את הפרופיל.</p>' +
-          '<div class="stx-ob-auth">' +
-          '<button type="button" class="stx-ob-btn stx-ob-primary" data-go="/login">' + mi('login') + 'התחברות</button>' +
-          '<button type="button" class="stx-ob-btn stx-ob-outline" data-go="/signup">' + mi('person_add') + 'הרשמה</button>' +
-          '</div>' +
-          '<p class="stx-ob-note">' + mi('lock') + 'ההתחברות נעשית בעמוד של סטיפס עצמו. סטיפס++ לא רואה ולא שומר סיסמאות.</p>' +
-          where
+          card(
+            '<div class="stx-ob-hero">' +
+              `<span class="stx-ob-av">${mi('person')}</span>` +
+              '<h1 class="stx-ob-name stx-ob-name-sm">מתחברים לסטיפס?</h1>' +
+              '<p class="stx-ob-tag">עם חשבון אפשר לשאול, לענות, לכתוב בחברים לעט ולעצב את הפרופיל.</p>' +
+              '<div class="stx-ob-auth">' +
+              '<button type="button" class="stx-ob-btn stx-ob-raised" data-go="/login">התחברות</button>' +
+              '<button type="button" class="stx-ob-btn stx-ob-flat" data-go="/signup">הרשמה</button>' +
+              '</div></div>' +
+              '<p class="stx-ob-lock">' + mi('lock_outline') + '<span>ההתחברות נעשית בעמוד של סטיפס עצמו. סטיפס++ לא רואה ולא שומר סיסמאות.</span></p>'
+          ) + where
         );
       },
-      next: () => (account() ? 'לסטיפס' : 'אחר כך'),
-      ghost: () => !account(),
+      next: () => (account() ? 'סיום' : 'אחר כך'),
+      flat: () => !account(),
     },
   ];
 
@@ -24262,14 +24578,16 @@ details.more > summary { display: none; }
     r.setAttribute('data-stx', 'onboarding');
     r.dir = 'rtl';
     r.innerHTML =
-      '<header class="stx-ob-bar"><div class="stx-ob-bar-in"><button type="button" class="stx-ob-skip">דילוג</button></div>' +
-      '<div class="stx-ob-steps" aria-hidden="true">' + PAGES.map(() => '<i><b></b></i>').join('') + '</div></header>' +
+      '<header class="stx-ob-bar"><div class="stx-ob-bar-in">' +
+      '<h2 class="stx-ob-title"></h2>' +
+      '<button type="button" class="stx-ob-skip">דלג</button>' +
+      '</div></header>' +
       '<main class="stx-ob-stage"></main>' +
       '<footer class="stx-ob-foot"><div class="stx-ob-foot-in">' +
-      '<button type="button" class="stx-ob-back" aria-label="הקודם">' + mi('arrow_forward') + '</button>' +
-      '<button type="button" class="stx-ob-btn stx-ob-next"></button>' +
+      '<button type="button" class="stx-ob-btn stx-ob-flat stx-ob-back">חזרה</button>' +
+      '<div class="stx-ob-dots" aria-hidden="true">' + PAGES.map(() => '<i></i>').join('') + '</div>' +
+      '<button type="button" class="stx-ob-btn stx-ob-raised stx-ob-next"></button>' +
       '</div></footer>';
-    r.querySelector('.stx-ob-bar-in').prepend(logo());
     r.addEventListener('click', onClick);
     r.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -24342,8 +24660,8 @@ details.more > summary { display: none; }
       else window.dispatchEvent(new CustomEvent('stx:navigate', { detail: path }));
       return;
     }
-    const card = t.closest('.stx-tc');
-    if (card) return S.set('theme', card.dataset.id);
+    const tc = t.closest('.stx-tc');
+    if (tc) return S.set('theme', tc.dataset.id);
     const seg = t.closest('.stx-s-seg button');
     if (seg) return S.set(seg.parentNode.dataset.key, seg.dataset.v);
     const row = t.closest('label.stx-s-row');
@@ -24392,23 +24710,23 @@ details.more > summary { display: none; }
     const box = document.createElement('section');
     box.className = 'stx-ob-page stx-ob-' + p.id;
     box.tabIndex = -1;
+    box.setAttribute('aria-label', p.title);
     box.innerHTML = '<div class="stx-ob-inner">' + p.html() + '</div>';
     if (dir) box.classList.add(dir > 0 ? 'stx-ob-from-next' : 'stx-ob-from-back');
     stage.appendChild(box);
     if (old) {
       old.classList.add('stx-ob-leave', dir > 0 ? 'stx-ob-to-back' : 'stx-ob-to-next');
       old.setAttribute('aria-hidden', 'true');
-      setTimeout(() => old.remove(), 380);
+      setTimeout(() => old.remove(), 260);
     }
     requestAnimationFrame(() => requestAnimationFrame(() => box.classList.remove('stx-ob-from-next', 'stx-ob-from-back')));
-    root.querySelectorAll('.stx-ob-steps i').forEach((d, k) => {
-      d.classList.toggle('stx-done', k < i);
-      d.classList.toggle('stx-on', k === i);
-    });
+    root.querySelector('.stx-ob-title').textContent = p.title;
+    root.querySelectorAll('.stx-ob-dots i').forEach((d, k) => d.classList.toggle('stx-on', k === i));
     root.querySelector('.stx-ob-back').classList.toggle('stx-ob-hide', !i);
     const nextBtn = root.querySelector('.stx-ob-next');
     nextBtn.textContent = val(p.next) || 'הבא';
-    nextBtn.classList.toggle('stx-ob-ghost', !!val(p.ghost));
+    nextBtn.classList.toggle('stx-ob-flat', !!val(p.flat));
+    nextBtn.classList.toggle('stx-ob-raised', !val(p.flat));
     root.querySelector('.stx-ob-skip').classList.toggle('stx-ob-hide', i === PAGES.length - 1);
     root.setAttribute('data-page', p.id);
     sync();
@@ -24439,11 +24757,12 @@ details.more > summary { display: none; }
     unwatch = null;
     document.documentElement.classList.remove('stx-ob-open');
     r.classList.remove('stx-ob-in');
-    setTimeout(() => r.remove(), 300);
+    setTimeout(() => r.remove(), 250);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
+    window.dispatchEvent(new CustomEvent('stx:onboarded'));
   }
 
-  globalThis.StipsOnboarding = { open, close: finish };
+  globalThis.StipsOnboarding = { open, close: finish, isOpen: () => !!root };
 
   // the first time the app opens
   function first() {

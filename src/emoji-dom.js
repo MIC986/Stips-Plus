@@ -130,12 +130,13 @@
   // touching the app's text here would fight its rendering.
   if (!document.querySelector('app-root')) {
     fixTree(document.body);
-    new MutationObserver((records) => {
-      if (document.querySelector('app-root')) return;
+    const plainWatch = new MutationObserver((records) => {
+      if (document.querySelector('app-root')) return void plainWatch.disconnect(); // the app took over
       for (const r of records) {
         if (r.type === 'characterData') fixTree(r.target);
         else r.addedNodes.forEach(fixTree);
       }
-    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    });
+    plainWatch.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 })();

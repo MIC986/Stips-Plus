@@ -14,15 +14,15 @@
   border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));
   background: var(--st-surface, #fff);
   color: var(--st-text, rgba(0, 0, 0, 0.87));
-  font: bold 16px/1 Arial, Helvetica, sans-serif;
+  font: 16px/1 Arial, Helvetica, sans-serif;
   text-align: right;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23);
   -webkit-tap-highlight-color: transparent;
 }
 .stx-ph-entry:hover { background: var(--st-surface-2, #f8f8f8); }
 .stx-ph-entry:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }
-.stx-ph-entry-icon { width: 24px; height: 24px; flex: none; color: var(--st-accent, #09c286); }
+.stx-ph-entry-icon { width: 24px; height: 24px; flex: none; margin-left: 14px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }
 .stx-ph-entry-text { flex: 1; }
 .stx-ph-entry-count {
   min-width: 22px;
@@ -30,8 +30,8 @@
   padding: 0 7px;
   box-sizing: border-box;
   border-radius: 11px;
-  background: var(--st-accent-tint, rgba(9, 194, 134, 0.12));
-  color: var(--st-accent, #09c286);
+  background: var(--st-accent, #09c286);
+  color: var(--st-on-primary, #fff);
   font: bold 12.5px/22px Arial, Helvetica, sans-serif;
   text-align: center;
 }
@@ -112,43 +112,55 @@ html.stx-ph-open { overflow: hidden; }
   padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px));
 }
 
-/* the filters: Stips's tab look */
+/* the filters: Stips's tabs (a line under the chosen one) */
 .stx-ph-tabs {
   position: sticky;
   top: 0;
   z-index: 1;
   display: flex;
-  gap: 8px;
-  padding: 10px 12px;
-  background: var(--st-bg, #ededed);
+  margin-bottom: 8px;
+  background: var(--st-surface, #fff);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
   overflow-x: auto;
   scrollbar-width: none;
 }
 .stx-ph-tabs[hidden] { display: none; }
 .stx-ph-tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  flex: none;
-  height: 32px;
-  padding: 0 14px;
-  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));
-  border-radius: 16px;
-  background: var(--st-surface, #fff);
+  flex: 1 0 auto;
+  min-width: 72px;
+  height: 48px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
   color: var(--st-text-dim, rgba(0, 0, 0, 0.6));
-  font: 14px/1 Arial, Helvetica, sans-serif;
+  font: 500 14px/1 Arial, Helvetica, sans-serif;
   cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
 }
-.stx-ph-tab-n { font-size: 12px; opacity: 0.7; }
-.stx-ph-tab[aria-selected="true"] {
-  border-color: var(--st-accent, #09c286);
+.stx-ph-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }
+.stx-ph-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
   background: var(--st-accent, #09c286);
-  color: var(--st-on-primary, #fff);
+  transform: scaleX(0);
+  transition: transform 0.2s;
 }
-.stx-ph-tab:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }
+.stx-ph-tab-n { font-size: 12.5px; opacity: 0.7; }
+.stx-ph-tab[aria-selected="true"] { color: var(--st-accent, #09c286); }
+.stx-ph-tab[aria-selected="true"]::after { transform: none; }
+.stx-ph-tab:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }
 
 .stx-ph-note {
-  margin: 0 12px 8px;
+  margin: 10px 16px 8px;
   font-size: 13px;
   color: var(--st-text-dim, rgba(0, 0, 0, 0.54));
 }
@@ -169,7 +181,7 @@ html.stx-ph-open { overflow: hidden; }
 
 /* ---- a post: like Stips's own card (text on white, a grey strip under it) ---- */
 .stx-ph-card {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   background: var(--st-surface, #fff);
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
 }
@@ -210,8 +222,8 @@ html.stx-ph-open { overflow: hidden; }
 
 .stx-ph-side { display: flex; align-items: center; gap: 6px; flex: none; }
 .stx-ph-badge {
-  padding: 3px 9px;
-  border-radius: 10px;
+  padding: 3px 8px;
+  border-radius: 2px;
   font: bold 12px/1.3 Arial, Helvetica, sans-serif;
   white-space: nowrap;
 }

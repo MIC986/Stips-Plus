@@ -50,18 +50,18 @@ app-item-votes .votesArea > .stx-vpct {
 
 /* a long name stops (with "…") before the votes, which can be wider now */
 /* (!important: Stips's own width rule for this area is more specific) */
-.item-card .bottom[style*="--stx-side-w"] .profile-area { width: calc(100% - var(--stx-side-w) - 6px) !important; min-width: 0; flex-wrap: nowrap !important; }
-.item-card .bottom[style*="--stx-side-w"] .profile-area > *,
-.item-card .bottom[style*="--stx-side-w"] .profile-area .item-profile,
-.item-card .bottom[style*="--stx-side-w"] .profile-area .name-area { min-width: 0; max-width: 100%; }
+.item-card .bottom[data-stx-fit] .profile-area { width: calc(100% - var(--stx-side-w) - 6px) !important; min-width: 0; flex-wrap: nowrap !important; }
+.item-card .bottom[data-stx-fit] .profile-area > *,
+.item-card .bottom[data-stx-fit] .profile-area .item-profile,
+.item-card .bottom[data-stx-fit] .profile-area .name-area { min-width: 0; max-width: 100%; }
 
 /* Stips's "שלח פרח" in a full row: its own pill with only the flower (votes.js decides) */
 .item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button { width: 38px; padding: 2px 0; }
 .item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .send-text { display: none; }
 .item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .answer-flower { right: 7px; }
 /* the flower keeps its size; the name and the time give way */
-.item-card .bottom[style*="--stx-side-w"] .profile-area > app-item-flower { flex: none; min-width: auto; }
-.item-card .bottom[style*="--stx-side-w"] .profile-area > app-item-profile { flex: 0 1 auto; overflow: hidden; }
+.item-card .bottom[data-stx-fit] .profile-area > app-item-flower { flex: none; min-width: auto; }
+.item-card .bottom[data-stx-fit] .profile-area > app-item-profile { flex: 0 1 auto; overflow: hidden; }
 
 /* narrow screens: the reply button keeps only its arrow */
 .item-card .bottom[data-stx-tight] > .stx-reply-btn { padding: 0 8px; }

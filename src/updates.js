@@ -77,18 +77,18 @@
     if (document.documentElement.classList.contains('stx-ob-open')) return setTimeout(() => whatsNew(force), 3000);
     const notes = U.NOTES[now];
     write(SEEN_KEY, now);
-    if (!notes) return;
+    if (!notes || document.querySelector('.stx-up-scrim')) return; // one at a time
     const scrim = document.createElement('div');
     scrim.className = 'stx-up-scrim';
     scrim.innerHTML =
       '<div class="stx-up-card" role="dialog" aria-modal="true" aria-labelledby="stx-up-title">' +
-      '<div class="stx-up-head">' + mi('auto_awesome') + '<div><div class="stx-up-title" id="stx-up-title">מה חדש בסטיפס++</div>' +
-      '<div class="stx-up-sub">גרסה ' + esc(now) + '</div></div></div>' +
+      '<div class="stx-up-head"><div class="stx-up-title" id="stx-up-title">מה חדש בסטיפס++</div>' +
+      '<div class="stx-up-sub">גרסה ' + esc(now) + '</div></div>' +
       '<ul class="stx-up-list" data-stx-raw>' +
       notes.map(([icon, title, line]) => '<li>' + mi(icon) + '<div><b>' + esc(title) + '</b><span>' + esc(line) + '</span></div></li>').join('') +
       '</ul>' +
       '<div class="stx-up-actions"><a class="stx-up-more" target="_blank" rel="noopener" href="' + esc(U.RELEASES + '/tag/v' + now) + '">כל השינויים</a>' +
-      '<button type="button" class="stx-up-ok">מעולה</button></div>' +
+      '<button type="button" class="stx-up-ok">הבנתי</button></div>' +
       '</div>';
     const close = () => {
       scrim.classList.remove('stx-up-in');
@@ -124,13 +124,17 @@
   let bar = null;
   function showBar(rel) {
     if (bar || !document.body) return;
+    // not over the app's welcome: once it's closed
+    if (document.documentElement.classList.contains('stx-ob-open')) {
+      window.addEventListener('stx:onboarded', () => setTimeout(() => showBar(rel), 1500), { once: true });
+      return;
+    }
     const app = kind() === 'app';
     bar = document.createElement('div');
     bar.className = 'stx-up-bar';
     bar.setAttribute('role', 'status');
     bar.innerHTML =
-      mi('system_update') +
-      '<div class="stx-up-bar-text"><b>גרסה חדשה של סטיפס++</b><span>' + esc(rel.version) + (app ? ' · ההתקנה לוקחת כמה שניות' : '') + '</span></div>' +
+      '<div class="stx-up-bar-text"><b>גרסה חדשה של סטיפס++ (' + esc(rel.version) + ')</b><span>' + (app ? 'ההתקנה לוקחת כמה שניות' : 'מה חדש ואיך מעדכנים, בעמוד הגרסה') + '</span></div>' +
       '<button type="button" class="stx-up-go">' + (app ? 'עדכון' : 'להורדה') + '</button>' +
       '<button type="button" class="stx-up-later" title="אחר כך" aria-label="אחר כך">' + mi('close') + '</button>';
     bar.querySelector('.stx-up-later').addEventListener('click', () => {

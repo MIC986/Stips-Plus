@@ -24,7 +24,7 @@ html.stx-s-open, html.stx-s-open body { overflow: hidden !important; }
   flex-direction: column;
   width: min(560px, calc(100vw - 32px));
   max-height: min(820px, calc(100vh - 48px));
-  border-radius: 4px;
+  border-radius: 2px;
   overflow: hidden;
   background: var(--st-surface, #fff);
   color: var(--st-text, rgba(0, 0, 0, 0.87));
@@ -58,17 +58,8 @@ html.stx-s-open, html.stx-s-open body { overflow: hidden !important; }
   align-items: center;
   gap: 6px;
   margin: 0;
-  font: 400 20px/1 Arial, Helvetica, sans-serif;
+  font: 500 20px/1 Arial, Helvetica, sans-serif;
   color: inherit;
-}
-.stx-s-chip {
-  width: 23px;
-  height: 14px;
-  margin: -10px 1px 0 0;
-  color: #ffd23f;
-  --stx-chip-ink: #077a55;
-  transform: rotate(-8deg);
-  filter: drop-shadow(0 1px 1px rgba(0, 60, 40, 0.3));
 }
 .stx-s-back {
   display: flex;
@@ -109,9 +100,9 @@ html.stx-s-open, html.stx-s-open body { overflow: hidden !important; }
   gap: 0;
   width: 100%;
   box-sizing: border-box;
-  min-height: 46px;
+  min-height: 48px;
   margin: 0;
-  padding: 7px 16px;
+  padding: 8px 16px;
   border: 0;
   border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));
   background: none;
@@ -129,8 +120,7 @@ label.stx-s-row:hover, .stx-s-link:hover { background: var(--st-hover, rgba(0, 0
   width: 24px;
   margin-left: 24px;
   font-size: 24px;
-  opacity: 0.7;
-  color: inherit;
+  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));
 }
 .stx-s-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 2px; }
 .stx-s-title { color: var(--st-text, rgba(0, 0, 0, 0.6)); }
@@ -150,20 +140,19 @@ label.stx-s-row:hover, .stx-s-link:hover { background: var(--st-hover, rgba(0, 0
   flex: 0 1 auto;
   height: 32px;
   padding: 0 14px;
-  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.16));
+  border: 0;
   border-radius: 16px;
-  background: none;
-  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));
-  font: 13.5px Arial, Helvetica, sans-serif;
+  background: var(--st-hover, rgba(0, 0, 0, 0.07));
+  color: var(--st-text, rgba(0, 0, 0, 0.75));
+  font: 14px Arial, Helvetica, sans-serif;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
-.stx-s-seg button:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }
+.stx-s-seg button:hover { background: var(--st-border, rgba(0, 0, 0, 0.12)); }
 .stx-s-seg button[aria-checked="true"] {
-  border-color: transparent;
-  background: var(--st-accent-tint, rgba(9, 194, 134, 0.14));
-  color: var(--st-accent, #068a5f);
-  font-weight: bold;
+  background: var(--st-accent, #09c286);
+  color: var(--st-on-primary, #fff);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 .stx-s-seg button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }
 
@@ -211,10 +200,7 @@ label.stx-s-row:hover, .stx-s-link:hover { background: var(--st-hover, rgba(0, 0
 .stx-s-reload button:hover { background: rgba(255, 255, 255, 0.08); }
 @keyframes stx-s-up { from { transform: translateY(100%); } }
 
-/* our row in Stips's settings page and side menu: the "++" chip in place of the icon */
-mat-icon.stx-s-mi { display: inline-flex !important; align-items: center; justify-content: center; }
-.stx-s-michip { width: 22px; height: 14px; color: var(--st-accent, #09c286); }
-app-navigation-menu .stx-s-michip { color: #ffd23f; --stx-chip-ink: #077a55; }
+/* our row in Stips's settings page and side menu */
 .stx-s-entry { cursor: pointer; }
 
 /* the parts that are off (settings.js) */

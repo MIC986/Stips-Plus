@@ -42,7 +42,7 @@ const WIN_PASTE = (sel) => `
   try {
     if (process.env.STX_UA) await b.userAgent(process.env.STX_UA);
     await b.size(1280, 900, false);
-    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: "try { if (!localStorage.getItem('stipsPlusMentionInbox')) localStorage.setItem('stipsPlusMentionInbox', JSON.stringify({ me: { id: 77 } })); localStorage.removeItem('stipsPlusLookCache'); if (!localStorage.getItem('stipsPlusSeenVersion')) localStorage.setItem('stipsPlusSeenVersion', '1.0.0'); if (!localStorage.getItem('stipsPlusSettings')) localStorage.setItem('stipsPlusSettings', JSON.stringify({ times: true, votesShare: true })); } catch (e) {}" });
+    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: "try { if (!localStorage.getItem('stipsPlusMentionInbox')) localStorage.setItem('stipsPlusMentionInbox', JSON.stringify({ me: { id: 77 } })); localStorage.removeItem('stipsPlusLookCache'); localStorage.setItem('stipsPlusSeenVersion', '" + require('../../manifest.json').version + "'); if (!localStorage.getItem('stipsPlusSettings')) localStorage.setItem('stipsPlusSettings', JSON.stringify({ times: true, votesShare: true })); } catch (e) {}" });
     await b.go(URL0);
     check(await b.waitFor('document.body.hasAttribute("data-ready")'), 'the page loaded');
     const D = srv.data();
@@ -390,7 +390,7 @@ const WIN_PASTE = (sel) => `
       await wait(450);
       const pages = [];
       let bg = '';
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 4; i++) {
         const r = document.querySelector('.stx-ob');
         pages.push(r.getAttribute('data-page'));
         if (pages[i] === 'theme') {
@@ -399,10 +399,10 @@ const WIN_PASTE = (sel) => `
           await wait(450);
           bg = before + ' -> ' + getComputedStyle(r).backgroundColor;
         }
-        if (i < 4) { r.querySelector('.stx-ob-next').click(); await wait(450); }
+        if (i < 3) { r.querySelector('.stx-ob-next').click(); await wait(450); }
       }
       const r = document.querySelector('.stx-ob');
-      const out = { pages: pages.join(','), bg, leftOver: r.querySelectorAll('.stx-ob-page').length, last: r.querySelector('.stx-ob-next').textContent, signedIn: !!r.querySelector('.stx-ob-acc-in'), steps: r.querySelectorAll('.stx-ob-steps .stx-on').length };
+      const out = { pages: pages.join(','), bg, leftOver: r.querySelectorAll('.stx-ob-page').length, last: r.querySelector('.stx-ob-next').textContent, signedIn: !!r.querySelector('.stx-ob-me'), steps: r.querySelectorAll('.stx-ob-dots .stx-on').length, title: r.querySelector('.stx-ob-title').textContent };
       r.querySelector('.stx-ob-next').click();
       await wait(450);
       out.closed = !document.querySelector('.stx-ob');
@@ -410,10 +410,10 @@ const WIN_PASTE = (sel) => `
       StipsSettings.set('theme', theme0);
       return out;`);
     if (!ob.none) {
-      check(ob.pages === 'hello,what,theme,settings,account' && ob.leftOver === 1 && ob.steps === 1, 'the welcome goes through its five pages', ob);
+      check(ob.pages === 'hello,theme,settings,account' && ob.leftOver === 1 && ob.steps === 1 && ob.title === 'חשבון סטיפס', 'the welcome goes through its four pages', ob);
       const [b0, b1] = ob.bg.split(' -> ');
       check(b0 && b1 && b0 !== b1, 'picking a theme changes the welcome itself', ob);
-      check(ob.signedIn && ob.last === 'לסטיפס' && ob.closed && ob.flag === '1', 'signed in, the last page says so; it closes and is not shown again', ob);
+      check(ob.signedIn && ob.last === 'סיום' && ob.closed && ob.flag === '1', 'signed in, the last page says so; it closes and is not shown again', ob);
     }
 
     console.log('— GIFs as pictures in the box (before sending)');

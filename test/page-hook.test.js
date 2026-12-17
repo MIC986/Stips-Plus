@@ -332,6 +332,12 @@ assert.strictEqual(H.load().me.name, 'דני');
   H.keepVotes({ data: [a(5, 1, 1, 0)] }, { method: 'ans.for_item', askid: 77, page: 1, fromid: 4 });
   kept = JSON.parse(ses[H.VOTES_KEY])['77'];
   assert.deepStrictEqual(Object.keys(kept.pages), ['1', 'from4'], 'new answers coming in live are added, not a new start');
+  // live.js looking at page 1 again for fresh likes: numbers change, nothing is dropped
+  H.keepVotes({ data: [a(1, 9, 7, 0), a(5, 3, -1, 0), a(42, 1, 1, 0)] }, { method: 'ans.for_item', askid: 77, page: 1 }, true);
+  kept = JSON.parse(ses[H.VOTES_KEY])['77'];
+  assert.deepStrictEqual(Object.keys(kept.pages), ['1', 'from4'], 'a live look keeps every page');
+  assert.deepStrictEqual([kept.pages['1'][0].count, kept.pages['1'][0].score, kept.pages.from4[0].score], [9, 7, -1], 'and updates the numbers in place');
+  assert.ok(!JSON.stringify(kept).includes('"id":42'), 'an answer not shown yet is not added by a live look');
   for (let q = 100; q < 140; q++) H.keepVotes({ data: [a(1, 1, 1, 0)] }, { method: 'ans.for_item', askid: q, page: 1 });
   const asks = Object.keys(JSON.parse(ses[H.VOTES_KEY]));
   assert.ok(asks.length === 30 && asks.includes('139') && !asks.includes('77'), 'only the last 30 questions are kept');

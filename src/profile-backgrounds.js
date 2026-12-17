@@ -602,7 +602,11 @@
 
   // ------------------------------------------------------------------ list ---
 
-  const L = (id, group, name, light, css) => ({ id, group, name, light, css });
+  // css may be a function: the drawn ones (scenes, tiles) are made the first time they're needed
+  const L = (id, group, name, light, css) => {
+    let v = typeof css === 'function' ? null : css;
+    return { id, group, name, light, get css() { return v === null ? (v = css()) : v; } };
+  };
   const lin = (a, ...c) => `linear-gradient(${a}, ${c.join(', ')})`;
   const glow = (base, ...spots) => spots.map(([at, c, end]) => `radial-gradient(at ${at}, ${c} 0, transparent ${end || 50}%)`).join(', ') + `, ${base}`;
 
@@ -636,18 +640,18 @@
     L(25, 'glow', 'קרח', true, glow('#dbeafe', ['15% 15%', '#ffffff'], ['85% 60%', '#a5d8ff', 55], ['40% 100%', '#c5b4ff', 55])),
     L(26, 'glow', 'נאון', false, glow('#07001a', ['0% 100%', '#ff00c8'], ['100% 0%', '#00f0ff'], ['50% 50%', '#3a0ca3', 70])),
     // scenes
-    L(40, 'scene', 'רכסים בשקיעה', false, scene(SCENES.dusk(), '#2e1a5c')),
-    L(41, 'scene', 'חוף שקט', true, scene(SCENES.sea(), '#8fd3f4')),
-    L(42, 'scene', 'דיונות זהב', true, scene(SCENES.dunes(), '#ffc08c')),
-    L(43, 'scene', 'ליל כוכבים', false, scene(SCENES.night(), '#0b1026')),
-    L(44, 'scene', 'זוהר צפוני', false, scene(SCENES.aurora(), '#03101f')),
-    L(45, 'scene', 'יער בערפל', true, scene(SCENES.forest(), '#e6efe9')),
-    L(46, 'scene', 'עיר בדמדומים', false, scene(SCENES.city(), '#1a1240')),
-    L(47, 'scene', 'עננים ורודים', true, scene(SCENES.clouds(), '#a8d8ff')),
-    L(48, 'scene', 'גבעות מוריקות', true, scene(SCENES.hills(), '#bfe9ff')),
-    L(49, 'scene', 'שקיעה בים', false, scene(SCENES.sunset(), '#3a1c71')),
-    L(50, 'scene', 'פסגות מושלגות', true, scene(SCENES.snow(), '#d6ebff')),
-    L(51, 'scene', 'כוכב לכת', false, scene(SCENES.planet(), '#05030f')),
+    L(40, 'scene', 'רכסים בשקיעה', false, () => scene(SCENES.dusk(), '#2e1a5c')),
+    L(41, 'scene', 'חוף שקט', true, () => scene(SCENES.sea(), '#8fd3f4')),
+    L(42, 'scene', 'דיונות זהב', true, () => scene(SCENES.dunes(), '#ffc08c')),
+    L(43, 'scene', 'ליל כוכבים', false, () => scene(SCENES.night(), '#0b1026')),
+    L(44, 'scene', 'זוהר צפוני', false, () => scene(SCENES.aurora(), '#03101f')),
+    L(45, 'scene', 'יער בערפל', true, () => scene(SCENES.forest(), '#e6efe9')),
+    L(46, 'scene', 'עיר בדמדומים', false, () => scene(SCENES.city(), '#1a1240')),
+    L(47, 'scene', 'עננים ורודים', true, () => scene(SCENES.clouds(), '#a8d8ff')),
+    L(48, 'scene', 'גבעות מוריקות', true, () => scene(SCENES.hills(), '#bfe9ff')),
+    L(49, 'scene', 'שקיעה בים', false, () => scene(SCENES.sunset(), '#3a1c71')),
+    L(50, 'scene', 'פסגות מושלגות', true, () => scene(SCENES.snow(), '#d6ebff')),
+    L(51, 'scene', 'כוכב לכת', false, () => scene(SCENES.planet(), '#05030f')),
     // patterns
     L(60, 'pattern', 'נקודות', false,
       `radial-gradient(rgba(255,255,255,.35) 2px, transparent 2.6px) 0 0 / 18px 18px, ${lin('135deg', '#667eea', '#764ba2')}`),
@@ -659,24 +663,24 @@
       'linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 6px 6px, ' +
       'linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 6px 6px, #1f4e9c'),
     L(63, 'pattern', 'גלים', false,
-      tile(`<path d='M0 10 Q10 2 20 10 T40 10' fill='none' stroke='#fff' stroke-width='2' opacity='.35'/>`, 40, 20, lin('135deg', '#43cea2', '#185a9d'))),
+      () => tile(`<path d='M0 10 Q10 2 20 10 T40 10' fill='none' stroke='#fff' stroke-width='2' opacity='.35'/>`, 40, 20, lin('135deg', '#43cea2', '#185a9d'))),
     L(64, 'pattern', 'חלת דבש', true,
-      tile(`<path d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='#fff' stroke-width='2' opacity='.4'/>`, 56, 100, lin('135deg', '#f7971e', '#ffd200'))),
-    L(65, 'pattern', 'קוביות', false, (() => { const t = cubesTile(); return tile(t.body, t.w, t.h, '#3a46a8'); })()),
-    L(66, 'pattern', 'קווי גובה', false, scene(contours(), lin('135deg', '#1d3b45', '#2f6e6a'))),
-    L(67, 'pattern', 'גלים יפניים', false, (() => { const t = seigaihaTile(); return tile(t.body, t.w, t.h, '#1f4f7a'); })()),
+      () => tile(`<path d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='#fff' stroke-width='2' opacity='.4'/>`, 56, 100, lin('135deg', '#f7971e', '#ffd200'))),
+    L(65, 'pattern', 'קוביות', false, () => { const t = cubesTile(); return tile(t.body, t.w, t.h, '#3a46a8'); }),
+    L(66, 'pattern', 'קווי גובה', false, () => scene(contours(), lin('135deg', '#1d3b45', '#2f6e6a'))),
+    L(67, 'pattern', 'גלים יפניים', false, () => { const t = seigaihaTile(); return tile(t.body, t.w, t.h, '#1f4f7a'); }),
     L(68, 'pattern', 'זיגזג', false,
       'linear-gradient(135deg, #ffb199 25%, transparent 25%) -20px 0 / 40px 40px, ' +
       'linear-gradient(225deg, #ffb199 25%, transparent 25%) -20px 0 / 40px 40px, ' +
       'linear-gradient(315deg, #ffb199 25%, transparent 25%) 0 0 / 40px 40px, ' +
       'linear-gradient(45deg, #ffb199 25%, transparent 25%) 0 0 / 40px 40px, #ff6a88'),
-    L(69, 'pattern', 'אורות בוקה', false, scene(bokeh(), '#120a2e')),
-    L(70, 'pattern', 'ארט דקו', false, (() => { const t = decoTile(); return tile(t.body, t.w, t.h, '#0e2b2f'); })()),
+    L(69, 'pattern', 'אורות בוקה', false, () => scene(bokeh(), '#120a2e')),
+    L(70, 'pattern', 'ארט דקו', false, () => { const t = decoTile(); return tile(t.body, t.w, t.h, '#0e2b2f'); }),
     L(71, 'pattern', 'משבצות', false,
       `conic-gradient(rgba(255,255,255,.13) 25%, transparent 0 50%, rgba(255,255,255,.13) 0 75%, transparent 0) 0 0 / 28px 28px, ${lin('135deg', '#11998e', '#38ef7d')}`),
     L(72, 'pattern', 'פלוסים', false,
-      tile(`<path d='M15 9v12M9 15h12' stroke='#fff' stroke-width='2.4' stroke-linecap='round' opacity='.35'/>`, 30, 30, lin('135deg', '#fc5c7d', '#6a82fb'))),
-    L(73, 'pattern', 'כוכבים מרוקאיים', true, (() => { const t = moroccoTile(); return tile(t.body, t.w, t.h, '#f4ece0'); })()),
+      () => tile(`<path d='M15 9v12M9 15h12' stroke='#fff' stroke-width='2.4' stroke-linecap='round' opacity='.35'/>`, 30, 30, lin('135deg', '#fc5c7d', '#6a82fb'))),
+    L(73, 'pattern', 'כוכבים מרוקאיים', true, () => { const t = moroccoTile(); return tile(t.body, t.w, t.h, '#f4ece0'); }),
   ];
 
   const COLORS = [

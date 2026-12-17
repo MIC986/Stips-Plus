@@ -1,5 +1,7 @@
 /*
- * Stips++ — new questions, answers and pen-friend posts show up by themselves.
+ * Stips++ — live updates: new questions, answers and pen-friend posts show up
+ * by themselves, and the numbers on the page (answers, pins, likes, "5 דקות")
+ * keep up with the site.
  *
  * Runs in the page's own world, from the very start: Stips's list component
  * (all questions, each category, pen friends, the answers of a question) is
@@ -10,40 +12,73 @@
  * draws it. So it looks and works like everything else on the page, and every
  * part of Stips++ (times, GIFs, pictures, looks…) applies to it as usual.
  *
- *   questions, pen friends   new ones on top; the page doesn't jump under you
+ *   questions, pen friends   new ones on top; the page doesn't jump under you.
+ *                            On a computer pen friends are a grid of three
+ *                            columns (ngx-masonry, caught by "_msnry"), which
+ *                            only knows how to add at the end: it is laid out
+ *                            again so the new ones are first.
  *   answers                  new ones at the end (also on the plain page Stips
  *                            sends for a question opened from a link)
  *   home (ראשי)              grouped by topic, not by time: a "new questions"
  *                            button that opens "כל השאלות"
+ *   numbers                  what each look brings back also updates the items
+ *                            already shown: answers and pins of questions,
+ *                            likes of answers, the "5 דקות" times. An open
+ *                            question's own pins and answers are asked for too.
  *
- * Settings: liveQuestions, liveAnswers, livePen, and liveMode: 'auto' (new
- * items come in by themselves) or 'button' (a "N new" button first).
- * Requests: one at a time, only while the tab is shown, every 6–15 s, and
- * none while Stips is limiting requests (net.js).
+ * Changes are made inside the site's Angular zone, so the site redraws them
+ * itself, wherever they show.
+ *
+ * Settings: liveQuestions, liveAnswers, livePen, liveCounts, liveMode ('auto':
+ * new items come in by themselves, 'button': a "N new" button first) and
+ * liveEvery ('fast' | 'normal' | 'saver': how often to look).
+ * Requests: one at a time, only while the tab is shown, and none while Stips
+ * is limiting requests (net.js).
  */
 (function (root) {
   'use strict';
   if (root.StipsLive || typeof window === 'undefined' || window.top !== window) return;
 
-  const TRAP = 'infiniteScollVisibleItemIndex';
   const lists = [];
-  // how often to look again, and how soon after you arrive somewhere
-  const EVERY = { questions: 8e3, pen: 10e3, answers: 6e3, home: 15e3 };
+  const grids = []; // ngx-masonry components (the computer's grid of pen-friend posts)
+  let ngZone = null; // the site's Angular zone: changes made in it are drawn by the site
+
+  // how often to look (ms, at "normal"), and how soon after you arrive somewhere
+  const EVERY = { questions: 8e3, pen: 10e3, answers: 6e3, home: 15e3, votes: 14e3, question: 30e3 };
+  const PACE = { fast: 0.6, normal: 1, saver: 2.5 };
   const FIRST = 2500;
 
-  try {
-    Object.defineProperty(Object.prototype, TRAP, {
-      configurable: true,
-      set(v) {
-        Object.defineProperty(this, TRAP, { value: v, writable: true, configurable: true, enumerable: true });
-        if (this && Array.isArray(this.items) && this.dataToItemService) caught(this);
-      },
-    });
-  } catch (e) {
-    // can't watch the lists: the rest of the page works as before
+  /** Calls fn(obj) when obj first gets the property `name` (the site's own objects only have these). */
+  function trap(name, fn) {
+    try {
+      Object.defineProperty(Object.prototype, name, {
+        configurable: true,
+        set(v) {
+          Object.defineProperty(this, name, { value: v, writable: true, configurable: true, enumerable: true });
+          try {
+            fn(this);
+          } catch (e) {
+            // never in the site's way
+          }
+        },
+      });
+    } catch (e) {
+      // can't watch: the rest of the page works as before
+    }
   }
 
+  trap('infiniteScollVisibleItemIndex', (l) => {
+    if (Array.isArray(l.items) && l.dataToItemService) caught(l);
+  });
+  trap('_msnry', (g) => {
+    if (!g._element) return;
+    grids.push(g);
+    if (grids.length > 10) grids.splice(0, grids.length - 10);
+  });
+
   function caught(list) {
+    const Z = root.Zone;
+    if (!ngZone && Z && Z.current && Z.current.name === 'angular') ngZone = Z.current;
     lists.push(list);
     if (lists.length > 30) lists.splice(0, lists.length - 30);
     // the site's own "destroyed" hook, so we know when the list is gone
@@ -61,6 +96,18 @@
     return l.__stxDead || (d && (d.isStopped || d.closed));
   };
 
+  /** Runs fn where the site redraws after it (its Angular zone). */
+  function inZone(fn) {
+    if (ngZone) {
+      try {
+        return ngZone.run(fn);
+      } catch (e) {
+        // fall through
+      }
+    }
+    return fn();
+  }
+
   function kindOf(l) {
     const m = l.apiParams && l.apiParams.method;
     if (m === 'ask.new') return 'questions';
@@ -73,7 +120,10 @@
 
   function setting(k, def) {
     try {
-      if (root.StipsSettings && root.StipsSettings.get) return root.StipsSettings.get(k);
+      if (root.StipsSettings && root.StipsSettings.get) {
+        const v = root.StipsSettings.get(k);
+        return v === undefined ? def : v;
+      }
       const s = JSON.parse(localStorage.getItem('stipsPlusSettings') || '{}') || {};
       return Object.prototype.hasOwnProperty.call(s, k) ? s[k] : def;
     } catch (e) {
@@ -82,7 +132,9 @@
   }
   const SETTING_OF = { questions: 'liveQuestions', home: 'liveQuestions', pen: 'livePen', answers: 'liveAnswers' };
   const enabled = (kind) => setting(SETTING_OF[kind], true) !== false;
+  const counts = () => setting('liveCounts', true) !== false;
   const auto = () => setting('liveMode', 'auto') !== 'button';
+  const every = (job) => EVERY[job] * (PACE[setting('liveEvery', 'normal')] || 1);
 
   // ------------------------------------------------------------ requests ---
 
@@ -91,22 +143,23 @@
   // The way the site asks (XMLHttpRequest), so the answer goes through the
   // same steps in page-hook.js as the site's own (exact times, votes, GIF
   // and look clean-up…), and every part of Stips++ knows the new items.
-  function api(params) {
+  // __stxLive tells page-hook it's only a look again (votes.js keeps its pages).
+  function get(url) {
     const net = NET();
     if (net.pausedFor && net.pausedFor()) return Promise.reject(new Error('paused'));
     return new Promise((ok, fail) => {
       const x = new XMLHttpRequest();
-      x.open('GET', '/api?name=objectlist&api_params=' + encodeURIComponent(JSON.stringify(params)));
+      x.open('GET', url);
       x.withCredentials = true;
       x.timeout = 15e3;
+      x.__stxLive = true;
       x.onload = () => {
         if (x.status === 429 || x.status === 503) {
           if (net.pause) net.pause();
           return fail(new Error('rate limit'));
         }
         try {
-          const j = JSON.parse(x.responseText);
-          ok(j && Array.isArray(j.data) ? j.data.filter((d) => d && d.data && !d.data.eof && d.data.id != null) : []);
+          ok(JSON.parse(x.responseText));
         } catch (e) {
           fail(e);
         }
@@ -116,9 +169,20 @@
     });
   }
 
+  const api = (params) =>
+    get('/api?name=objectlist&api_params=' + encodeURIComponent(JSON.stringify(params))).then((j) =>
+      j && Array.isArray(j.data) ? j.data.filter((d) => d && d.data && !d.data.eof && d.data.id != null) : []
+    );
+
+  const askObject = (id) =>
+    get('/api?name=omniobj&rest_action=GET&omniobj=' + encodeURIComponent(JSON.stringify({ objType: 'ask', data: { id: String(id) } }))).then(
+      (j) => (j && j.status === 'ok' && j.data && j.data.omniOmniObj) || null
+    );
+
   // --------------------------------------------------------- the page ---
 
   const ITEM = 'app-item';
+  const isPage = (s) => s === document.scrollingElement || s === document.documentElement;
 
   function scrollerOf(node) {
     for (let n = node && node.parentElement; n && n !== document.body; n = n.parentElement) {
@@ -127,10 +191,14 @@
     }
     return document.scrollingElement || document.documentElement;
   }
-  const topOf = (s) => (s === document.scrollingElement || s === document.documentElement ? window.scrollY : s.scrollTop);
+  const topOf = (s) => (isPage(s) ? window.scrollY : s.scrollTop);
   function scrollBy(s, dy) {
-    if (s === document.scrollingElement || s === document.documentElement) window.scrollBy(0, dy);
+    if (isPage(s)) window.scrollBy(0, dy);
     else s.scrollTop += dy;
+  }
+  function toTop(s) {
+    if (isPage(s)) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else s.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   /** The first item on screen, and where it is (to keep it there). */
@@ -149,6 +217,35 @@
     }
   }
 
+  /** The computer's grid (ngx-masonry) adds new posts at its end: lay it out again in page order. */
+  function relayout(nodes) {
+    const host = nodes[0] && nodes[0].closest('ngx-masonry, [ngx-masonry]');
+    if (!host) return;
+    const g = grids.find((c) => c._msnry && c._element && c._element.nativeElement === host);
+    if (!g) return;
+    const m = g._msnry;
+    const run = () => {
+      try {
+        const had = Object.prototype.hasOwnProperty.call(m.options, 'layoutInstant');
+        const old = m.options.layoutInstant;
+        m.options.layoutInstant = true; // no sliding: the page is measured right after
+        m.reloadItems();
+        m.layout();
+        if (had) m.options.layoutInstant = old;
+        else delete m.options.layoutInstant;
+      } catch (e) {
+        // the grid stays as the site left it
+      }
+    };
+    run();
+    // pictures in the new posts change their height a moment later
+    setTimeout(run, 400);
+    for (const n of nodes) {
+      const cell = n.closest('ngx-masonry-item, [ngx-masonry-item]');
+      if (cell) cell.style.opacity = '1';
+    }
+  }
+
   /** Puts converted items into the list, as the site does; returns the new app-item elements. */
   function addToList(l, raws, atTop) {
     const before = new Set(document.querySelectorAll(ITEM));
@@ -158,26 +255,112 @@
       if (l.options && l.options.displayComponent) it.displayComponent = l.options.displayComponent;
       return it;
     };
-    if (atTop) {
-      const fresh = raws.map(conv).filter((it) => l.itemsKeys[it.getUniqueId()] === undefined);
-      if (!fresh.length) return [];
-      const n = fresh.length;
-      l.items.unshift(...fresh);
-      const keys = {};
-      l.items.forEach((it, i) => (keys[it.getUniqueId()] = i));
-      l.itemsKeys = keys;
-      if (l.hiddenItemsIndex && typeof l.hiddenItemsIndex === 'object') {
-        const h = {};
-        for (const k of Object.keys(l.hiddenItemsIndex)) h[isNaN(k) ? k : Number(k) + n] = l.hiddenItemsIndex[k];
-        l.hiddenItemsIndex = h;
+    let ok = true;
+    inZone(() => {
+      if (atTop) {
+        const fresh = raws.map(conv).filter((it) => l.itemsKeys[it.getUniqueId()] === undefined);
+        if (!fresh.length) return void (ok = false);
+        const n = fresh.length;
+        l.items.unshift(...fresh);
+        const keys = {};
+        l.items.forEach((it, i) => (keys[it.getUniqueId()] = i));
+        l.itemsKeys = keys;
+        if (l.hiddenItemsIndex && typeof l.hiddenItemsIndex === 'object') {
+          const h = {};
+          for (const k of Object.keys(l.hiddenItemsIndex)) h[isNaN(k) ? k : Number(k) + n] = l.hiddenItemsIndex[k];
+          l.hiddenItemsIndex = h;
+        }
+        if (typeof l.infiniteScollVisibleItemIndex === 'number') l.infiniteScollVisibleItemIndex += n;
+      } else {
+        for (const raw of raws) l.addOrUpdateListItem(conv(raw));
+        if (typeof l.updateParnetItemResponseCount === 'function') l.updateParnetItemResponseCount();
       }
-      if (typeof l.infiniteScollVisibleItemIndex === 'number') l.infiniteScollVisibleItemIndex += n;
-    } else {
-      for (const raw of raws) l.addOrUpdateListItem(conv(raw));
-      if (typeof l.updateParnetItemResponseCount === 'function') l.updateParnetItemResponseCount();
+      l.changeDetectorRef.detectChanges();
+    });
+    if (!ok) return [];
+    const added = Array.from(document.querySelectorAll(ITEM)).filter((n) => !before.has(n));
+    if (atTop && added.length) relayout(added);
+    return added;
+  }
+
+  // ---------------------------------------------------- the numbers ---
+
+  const same = (a, b) => a === b || (a == null && b == null);
+
+  /** Copies what changed in `raw` (fresh from the site) into the item the page shows. */
+  function freshen(it, raw) {
+    const d = raw.data || {};
+    const x = raw.extra || {};
+    let changed = false;
+    const put = (obj, k, v) => {
+      if (v === undefined || same(obj[k], v)) return;
+      obj[k] = v;
+      changed = true;
+    };
+    if (raw.objType === 'ask') {
+      put(it, 'responseCount', d.answer_count);
+      put(it, 'pinCount', d.pin_count);
+      put(it, 'userPinned', d.user_pinned);
+    } else if (raw.objType === 'ans' && it.votes && typeof it.votes === 'object') {
+      put(it.votes, 'count', d.votes_count);
+      put(it.votes, 'score', d.votes_score);
+      put(it.votes, 'userVote', x.userVote);
     }
-    l.changeDetectorRef.detectChanges();
-    return Array.from(document.querySelectorAll(ITEM)).filter((n) => !before.has(n));
+    if (typeof x.hebrew_time === 'string') put(it, 'timeText', x.hebrew_time);
+    if (changed && it.omniObject && it.omniObject.data) {
+      Object.assign(it.omniObject.data, d);
+      if (it.omniObject.extra) Object.assign(it.omniObject.extra, x);
+    }
+    return changed;
+  }
+
+  /** Updates every item of the live lists that is in `raws`; true if something changed. */
+  function refresh(raws, only) {
+    if (!counts() || !raws.length) return false;
+    const targets = (only ? [only] : lists).filter((l) => !dead(l) && l.items && l.itemsKeys && l.changeDetectorRef);
+    if (!targets.length) return false;
+    let any = false;
+    inZone(() => {
+      for (const l of targets) {
+        let mine = false;
+        for (const raw of raws) {
+          const i = l.itemsKeys[raw.data.id + '-' + raw.objType];
+          const it = i === undefined ? null : l.items[i];
+          if (it && freshen(it, raw)) mine = true;
+        }
+        if (mine) {
+          any = true;
+          try {
+            l.changeDetectorRef.detectChanges();
+          } catch (e) {
+            // drawn at the site's next turn
+          }
+        }
+      }
+    });
+    if (any) requestAnimationFrame(bumps);
+    return any;
+  }
+
+  // a number that changed gets a short highlight (not the first time it's seen)
+  const seenText = new WeakMap();
+  function bumps() {
+    for (const n of document.querySelectorAll('app-item-info-icons .info, app-item-votes .votesArea > .score, app-item-votes .stx-vc')) {
+      const t = n.textContent;
+      const was = seenText.get(n);
+      seenText.set(n, t);
+      if (was === undefined || was === t) continue;
+      n.classList.remove('stx-live-bump');
+      void n.offsetWidth; // start the animation again
+      n.classList.add('stx-live-bump');
+      setTimeout(() => n.classList.remove('stx-live-bump'), 1300);
+    }
+  }
+  // remember what's shown now, so the first change is the one that's highlighted
+  function noteNumbers() {
+    for (const n of document.querySelectorAll('app-item-info-icons .info, app-item-votes .votesArea > .score, app-item-votes .stx-vc')) {
+      if (!seenText.has(n)) seenText.set(n, n.textContent);
+    }
   }
 
   // -------------------------------------------------------------- the pill ---
@@ -216,7 +399,7 @@
 
   /** Something open on top of the page (the ☰ menu, search, a window): the button waits under it. */
   function covered() {
-    if (document.querySelector('.mat-drawer-backdrop.mat-drawer-shown, .cdk-overlay-pane, .stx-s-scrim, .stx-ph-scrim, .stx-lightbox, html.stx-ob-open')) return true;
+    if (document.querySelector('.mat-drawer-backdrop.mat-drawer-shown, .cdk-overlay-pane, .stx-s-scrim, .stx-ph-scrim, .stx-lightbox, .stx-up-scrim, html.stx-ob-open')) return true;
     for (const sel of ['app-search-navbar', 'app-full-modal-dialog']) {
       const n = document.querySelector(sel);
       if (n && n.offsetHeight > 0) return true;
@@ -235,7 +418,7 @@
       pill.classList.toggle('stx-live-covered', covered());
     };
     check();
-    coverTimer = setInterval(check, 300);
+    coverTimer = setInterval(check, 400);
   }
 
   function showPill(kind, count, down, run) {
@@ -243,6 +426,7 @@
       pill = document.createElement('button');
       pill.type = 'button';
       pill.className = 'stx-live-pill';
+      pill.setAttribute('data-stx', 'live');
       pill.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -277,12 +461,12 @@
 
   // ------------------------------------------------------------ the lists ---
 
-  const state = new WeakMap(); // list -> { held: raws[], unseen, maxId, firstNew }
+  const state = new WeakMap(); // list -> { held: raws[], unseen, first, page }
 
   function stOf(l) {
     let s = state.get(l);
     if (!s) {
-      s = { held: [], unseen: 0, first: null };
+      s = { held: [], unseen: 0, first: null, page: 0, size: 0 };
       state.set(l, s);
     }
     return s;
@@ -290,12 +474,14 @@
 
   const maxId = (l) => l.items.reduce((m, it) => (Number(it.id) > m ? Number(it.id) : m), 0);
 
-  /** New questions / pen-friend posts on top. */
+  /** New questions / pen-friend posts on top (and fresh numbers for the ones shown). */
   async function pollTop(l, kind) {
     const s = stOf(l);
     const params = Object.assign({}, l.apiParams, { page: 1 });
     const raws = await api(params);
     if (dead(l)) return;
+    refresh(raws);
+    if (!enabled(kind)) return;
     const known = Math.max(maxId(l), ...s.held.map((r) => Number(r.data.id)));
     const news = raws.filter((r) => Number(r.data.id) > known && l.itemsKeys[r.data.id + '-' + r.objType] === undefined);
     if (!news.length) return;
@@ -316,10 +502,7 @@
     const added = addToList(l, raws, true);
     if (!added.length) return;
     flash(added);
-    if (goUp) {
-      scroller === document.scrollingElement || scroller === document.documentElement ? window.scrollTo({ top: 0, behavior: 'smooth' }) : scroller.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
+    if (goUp) return toTop(scroller);
     if (atTop || !a || !a.n.isConnected) return; // at the top: the new ones just show
     // keep what you're reading where it is
     const dy = a.n.getBoundingClientRect().top - a.top;
@@ -328,7 +511,7 @@
     s.unseen += added.length;
     showPill(kind, s.unseen, false, () => {
       s.unseen = 0;
-      scroller === document.scrollingElement || scroller === document.documentElement ? window.scrollTo({ top: 0, behavior: 'smooth' }) : scroller.scrollTo({ top: 0, behavior: 'smooth' });
+      toTop(scroller);
     });
     watchTop(l, scroller);
   }
@@ -337,7 +520,7 @@
   let topWatch = null;
   function watchTop(l, scroller) {
     if (topWatch) return;
-    const target = scroller === document.scrollingElement || scroller === document.documentElement ? window : scroller;
+    const target = isPage(scroller) ? window : scroller;
     topWatch = () => {
       if (topOf(scroller) < 40) {
         stOf(l).unseen = 0;
@@ -364,6 +547,40 @@
       return;
     }
     insertEnd(l, raws, false);
+  }
+
+  /** Fresh likes for the answers shown: one page of them each time, in turn. */
+  async function pollVotes(l) {
+    const s = stOf(l);
+    const n = l.items.filter((it) => it && it.objType === 'ans').length;
+    if (!n) return;
+    const size = s.size || 30;
+    const pages = Math.min(4, Math.max(1, Math.ceil(n / size)));
+    s.page = (s.page % pages) + 1;
+    const raws = await api({ method: 'ans.for_item', askid: Number(l.apiParams.askid), page: s.page });
+    if (dead(l)) return;
+    if (s.page === 1 && raws.length > s.size && raws.length < n) s.size = raws.length; // how many the site sends a page
+    refresh(raws.filter((r) => r.objType === 'ans'), l);
+  }
+
+  /** The open question's own numbers (pins, answers). */
+  async function pollQuestion(l) {
+    const q = l.listParentItem;
+    if (!q || q.objType !== 'ask' || !q.id) return;
+    const raw = await askObject(q.id);
+    if (!raw || dead(l) || !counts()) return;
+    let changed = false;
+    inZone(() => {
+      changed = freshen(q, raw);
+      if (changed) {
+        try {
+          l.changeDetectorRef.detectChanges();
+        } catch (e) {
+          // drawn at the site's next turn
+        }
+      }
+    });
+    if (changed) requestAnimationFrame(bumps);
   }
 
   function insertEnd(l, raws, go) {
@@ -404,6 +621,8 @@
   let home = { maxId: 0, count: 0 };
   async function pollHome() {
     const raws = await api({ method: 'ask.new', safe_filter: true, page: 1 });
+    refresh(raws); // the questions shown under each topic
+    if (!enabled('home')) return;
     const top = raws.reduce((m, r) => Math.max(m, Number(r.data.id)), 0);
     if (!home.maxId) {
       home.maxId = top;
@@ -573,6 +792,20 @@
     return list ? { kind: want, list } : null;
   }
 
+  /** The looks this place needs, each with its own pace: [name, run]. */
+  function jobsFor(now) {
+    if (now.plain) return enabled('answers') ? [['answers', () => pollPlain(now.plain)]] : [];
+    if (now.kind === 'home') return enabled('home') || counts() ? [['home', pollHome]] : [];
+    const l = now.list;
+    if (now.kind === 'answers') {
+      const out = [];
+      if (enabled('answers')) out.push(['answers', () => pollAnswers(l)]);
+      if (counts()) out.push(['votes', () => pollVotes(l)], ['question', () => pollQuestion(l)]);
+      return out;
+    }
+    return enabled(now.kind) || counts() ? [[now.kind, () => pollTop(l, now.kind)]] : [];
+  }
+
   const due = {};
   let busy = false;
   let lastWhere = '';
@@ -587,19 +820,28 @@
       lastWhere = where;
       hidePill();
       if (now && now.kind === 'home') home = { maxId: 0, count: 0 };
-      due[where] = Date.now() + (now && (now.kind === 'home' || now.plain) ? 0 : FIRST);
+      const soon = Date.now() + (now && (now.kind === 'home' || now.plain) ? 0 : FIRST);
+      for (const k of Object.keys(due)) delete due[k];
+      for (const job of Object.keys(EVERY)) due[job] = soon + (job === 'votes' ? 4e3 : job === 'question' ? 9e3 : 0);
+      setTimeout(noteNumbers, FIRST);
     }
-    if (!now || !enabled(now.kind)) return;
+    if (!now) return;
     // still loading its first page (a question with no answers yet is fine: its first answer counts)
     if (now.list && (now.list.isLoadingItems || (!now.list.items.length && now.kind !== 'answers'))) return;
-    if (!force && Date.now() < (due[where] || 0)) return;
-    due[where] = Date.now() + EVERY[now.kind];
+    const jobs = jobsFor(now);
+    if (!jobs.length) return;
+    // the one that has waited longest past its time (one request at a time)
+    const t = Date.now();
+    let pick = null;
+    for (const j of jobs) {
+      const d = due[j[0]] || 0;
+      if ((force || d <= t) && (!pick || d < (due[pick[0]] || 0))) pick = j;
+    }
+    if (!pick) return;
+    due[pick[0]] = t + every(pick[0]);
     busy = true;
     try {
-      if (now.plain) await pollPlain(now.plain);
-      else if (now.kind === 'home') await pollHome();
-      else if (now.kind === 'answers') await pollAnswers(now.list);
-      else await pollTop(now.list, now.kind);
+      await pick[1]();
     } catch (e) {
       // the site changed or the network failed: try again next time
     } finally {
@@ -607,10 +849,10 @@
     }
   }
 
-  setInterval(tick, 3000);
+  setInterval(tick, 2000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) setTimeout(() => tick(true), 800);
   });
 
-  root.StipsLive = { tick: () => tick(true), current, lists, words, plain };
+  root.StipsLive = { tick: () => tick(true), current, lists, grids, words, plain, refresh, zone: () => (ngZone ? ngZone.name : ""), busy: () => busy };
 })(typeof window !== 'undefined' ? window : globalThis);

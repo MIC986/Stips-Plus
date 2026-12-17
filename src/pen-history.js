@@ -213,6 +213,16 @@
     const listEl = scrim.querySelector('.stx-ph-list');
     listEl.textContent = '';
     const shown = all.filter((it) => filter === 'all' || H.status(it) === filter);
+    if (!signedIn()) {
+      // the posts are kept per account: there's nothing to show without one
+      const e = el('div', 'stx-ph-empty', listEl);
+      e.innerHTML = svg(ICON.history, 'stx-ph-empty-icon');
+      el('div', 'stx-ph-empty-title', e, 'צריך להתחבר לסטיפס');
+      el('div', 'stx-ph-empty-text', e, 'המסרים שלכם בחברים לעט נשמרים לפי החשבון. אחרי שתתחברו, הם יופיעו כאן.');
+      tabs.hidden = true;
+      note.hidden = true;
+      return;
+    }
     if (!all.length) {
       const e = el('div', 'stx-ph-empty', listEl);
       e.innerHTML = svg(ICON.history, 'stx-ph-empty-icon');
@@ -277,7 +287,7 @@
 
   /** Look through the board as it is now (one page at a time, and not while Stips is limiting us). */
   async function refresh() {
-    if (checking || (NET.pausedFor && NET.pausedFor())) return;
+    if (checking || !signedIn() || (NET.pausedFor && NET.pausedFor())) return;
     checking = true;
     draw();
     const ids = [];
@@ -330,13 +340,20 @@
   }
   // cheap: only asks "is the bar where it should be?" (no walking through what changed)
   let barOn = false;
+  let looking = false;
   new MutationObserver(() => {
-    const want = onPen();
-    const has = !!document.querySelector('.stx-ph-entry');
-    if (want !== barOn || (want && !has) || (!want && has)) {
-      barOn = want;
-      schedule();
-    }
+    // at most once a frame, however much the page changes
+    if (looking) return;
+    looking = true;
+    requestAnimationFrame(() => {
+      looking = false;
+      const want = onPen();
+      const has = !!document.querySelector('.stx-ph-entry');
+      if (want !== barOn || (want && !has) || (!want && has)) {
+        barOn = want;
+        schedule();
+      }
+    });
   }).observe(document.body || document.documentElement, { childList: true, subtree: true });
   window.addEventListener('popstate', schedule);
   window.addEventListener('storage', (e) => {

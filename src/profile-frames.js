@@ -827,7 +827,12 @@
     { id: 32, group: 'hobby', name: 'מוזיקה', make: music },
     { id: 33, group: 'hobby', name: 'כדורגל', make: football },
   ];
-  const list = FRAMES.map((f) => ({ id: f.id, group: f.group, name: f.name, css: f.make() }));
+  // each picture is drawn the first time it's needed (not all of them when the page opens)
+  const lazy = (o, make) => {
+    let css = null;
+    return Object.defineProperty(o, 'css', { enumerable: true, get: () => (css === null ? (css = make()) : css) });
+  };
+  const list = FRAMES.map((f) => lazy({ id: f.id, group: f.group, name: f.name }, f.make));
   const byIdMap = new Map(list.map((f) => [f.id, f]));
   const frameById = (id) => byIdMap.get(Number(id)) || null;
 

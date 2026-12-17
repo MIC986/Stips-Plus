@@ -159,6 +159,7 @@
       bottom.__stxFit = ''; // not drawn yet: measure again next time
       bottom.style.removeProperty('--stx-votes-w');
       bottom.style.removeProperty('--stx-side-w');
+      setAttr(bottom, 'data-stx-fit', null);
       return;
     }
     setVar(bottom, '--stx-votes-w', w + 'px');
@@ -171,6 +172,8 @@
     const box = bottom.getBoundingClientRect();
     const side = reply ? Math.ceil(reply.getBoundingClientRect().right - box.left) : w + 6;
     setVar(bottom, '--stx-side-w', side + 'px');
+    // (CSS looks for this, not for the variable in style="": matching on style="" is slow for the whole page)
+    setAttr(bottom, 'data-stx-fit', '');
   }
 
   /** Stips's "שלח פרח" (on answers to your own question): when the name, the

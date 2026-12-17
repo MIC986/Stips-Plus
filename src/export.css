@@ -39,13 +39,13 @@
   align-items: center;
   gap: 6px;
   margin: 2px 16px 12px;
-  height: 30px;
-  padding: 0 12px 0 14px;
+  height: 36px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 15px;
-  background: var(--st-surface-2, #f4f4f4);
+  border-radius: 2px;
+  background: transparent;
   color: var(--st-text-dim, #757575);
-  font: bold 13px/1 Arial, sans-serif;
+  font: 500 14px/1 Arial, sans-serif;
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s;
 }
@@ -54,6 +54,7 @@
   height: 17px;
 }
 .stx-ex-chip:hover {
+  background: var(--st-hover, rgba(0, 0, 0, 0.05));
   color: var(--st-accent, #09c286);
 }
 

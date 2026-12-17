@@ -51,10 +51,17 @@
   // "(a*5)" (repeat.js). 6 and more: Stips still says no, with its own message.
   if (R) {
     const origTest = RegExp.prototype.test;
+    // is this one of those checks? (asked once per expression: the page tests a lot)
+    const isCheck = new WeakMap();
     RegExp.prototype.test = function (str) {
       if (typeof str === 'string' && str.length > 2) {
-        const src = this.source;
-        if (src.length < 64 && src.indexOf('\\1{') !== -1 && src.indexOf('u05d') !== -1 && R.hasRun(str)) return origTest.call(this, R.forCheck(str));
+        let c = isCheck.get(this);
+        if (c === undefined) {
+          const src = this.source;
+          c = src.length < 64 && src.indexOf('\\1{') !== -1 && src.indexOf('u05d') !== -1;
+          isCheck.set(this, c);
+        }
+        if (c && R.hasRun(str)) return origTest.call(this, R.forCheck(str));
       }
       return origTest.apply(this, arguments);
     };
@@ -432,7 +439,7 @@
    */
   const VOTES_KEY = 'stipsPlusVoteData';
   let voteStamp = 0;
-  function keepVotes(j, params) {
+  function keepVotes(j, params, live) {
     if (!params || params.method !== 'ans.for_item' || !params.askid || !Array.isArray(j.data)) return false;
     const items = [];
     for (const x of j.data) {
@@ -456,9 +463,19 @@
     try {
       const all = JSON.parse(sessionStorage.getItem(VOTES_KEY) || '{}') || {};
       const q = all[ask] && typeof all[ask] === 'object' ? all[ask] : { pages: {} };
-      // the first page again means the list was loaded again from the start
-      if (page === '1') q.pages = {};
-      if (items.length || !params.fromid) q.pages[page] = items;
+      const known = new Map();
+      for (const k of Object.keys(q.pages || {})) for (const e of q.pages[k] || []) known.set(String(e.id), e);
+      if (live && !params.fromid && known.size) {
+        // live.js looking again (fresh likes): new numbers for the answers kept, in their places
+        for (const e of items) {
+          const old = known.get(String(e.id));
+          if (old) Object.assign(old, { count: e.count, score: e.score, vote: e.vote });
+        }
+      } else {
+        // the first page again means the list was loaded again from the start
+        if (page === '1') q.pages = {};
+        if (items.length || !params.fromid) q.pages[page] = items;
+      }
       // always later than the last one, so the order holds even within one millisecond
       q.at = voteStamp = Math.max(Date.now(), voteStamp + 1);
       all[ask] = q;
@@ -1147,7 +1164,7 @@
     else if (info.name === 'messages.count') changed = onCount(j);
     else if (info.name === 'user.get_app_user') changed = rememberMe(j);
     else if (info.name === 'objectlist') {
-      keepVotes(j, info.params);
+      keepVotes(j, info.params, info.live);
       if (info.params && /^penfriendsitem/.test(String(info.params.method || ''))) keepPen(j);
       changed = onAnswerList(j, info.params);
     }
@@ -1357,6 +1374,7 @@
     }
     if (xhr.__stx) {
       try {
+        xhr.__stx.live = !!xhr.__stxLive;
         out = transform(xhr.__stx, out);
       } catch (e) {
         // keep what we have

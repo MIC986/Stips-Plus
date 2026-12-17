@@ -68,7 +68,8 @@
       if (!e || e.time !== time) {
         const fresh = { time, wrote: '' };
         ticking.set(timeEl, fresh);
-        tick(timeEl, fresh);
+        // moved on with the others (tickAll), not while the page is still loading
+        if (document.readyState === 'complete' && performance.now() > 8000) tick(timeEl, fresh);
       }
     }
     let n = timeEl.querySelector(':scope > .stx-time');

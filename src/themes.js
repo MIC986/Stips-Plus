@@ -362,7 +362,12 @@
     }).observe(document, { childList: true, subtree: true });
   }
 
+  // Only once a theme is chosen: with Stips's own look nothing here applies,
+  // and a large stylesheet costs every page some time even when nothing matches.
+  let styleAdded = false;
   function addStyle() {
+    if (styleAdded) return;
+    styleAdded = true;
     const style = document.createElement('style');
     style.id = 'stx-themes';
     style.setAttribute('data-stx-theme', 'base');
@@ -391,6 +396,7 @@
     const root = rootEl();
     if (!root) return;
     if (theme.colors) {
+      addStyle();
       root.setAttribute('data-stips-theme', theme.id);
       startRecolor();
     } else root.removeAttribute('data-stips-theme');
@@ -660,18 +666,18 @@ li.stx-set-panel { padding: 4px 16px 14px; }
   position: relative;
   display: block;
   height: 64px;
-  border-radius: 10px;
+  border-radius: 3px;
   overflow: hidden;
-  box-shadow: 0 0 0 1px rgba(127, 127, 127, .3);
+  box-shadow: 0 0 0 1px rgba(127, 127, 127, .28);
   transition: box-shadow .15s, transform .15s;
 }
-.stx-tc:hover .stx-tc-prev { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(127, 127, 127, .5), 0 3px 8px rgba(0, 0, 0, .15); }
+.stx-tc:hover .stx-tc-prev { box-shadow: 0 0 0 1px rgba(127, 127, 127, .5), 0 2px 4px rgba(0, 0, 0, .14); }
 .stx-tc[aria-checked="true"] .stx-tc-prev { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }
 .stx-tc[aria-checked="true"] { font-weight: bold; }
 .stx-tc:focus-visible { outline: none; }
 .stx-tc:focus-visible .stx-tc-prev { box-shadow: 0 0 0 2px var(--st-accent, #09c286), 0 0 0 4px rgba(127, 127, 127, .35); }
 .stx-tc-bar { position: absolute; top: 0; left: 0; right: 0; height: 14px; }
-.stx-tc-card { position: absolute; top: 22px; left: 10px; right: 10px; bottom: 8px; border-radius: 5px; }
+.stx-tc-card { position: absolute; top: 22px; left: 10px; right: 10px; bottom: 8px; border-radius: 2px; box-shadow: 0 1px 1px rgba(0, 0, 0, .15); }
 .stx-tc-line { position: absolute; right: 8px; height: 4px; border-radius: 2px; }
 .stx-tc-dot { position: absolute; left: 7px; bottom: 7px; width: 9px; height: 9px; border-radius: 50%; }
 .stx-tc-check {
@@ -712,10 +718,7 @@ li.stx-set-panel { padding: 4px 16px 14px; }
 
   // ------------------------------------------------------------ boot ---
 
-  whenRoot(() => {
-    addStyle();
-    applyTheme(current);
-  });
+  whenRoot(() => applyTheme(current));
 
   function onReady() {
     mountPicker();
