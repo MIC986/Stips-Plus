@@ -122,7 +122,8 @@ function start(port) {
         const look = { header: null, frame: 3, name: { kind: 'color', color: '#d81b60' }, hideBadge: false };
         const text = Number(p.userid) === 33 ? PF.encode(look) + 'שלום, אני עומר' : 'סתם תיאור';
         body.data = { questions: 3, answers: 9, user_profile_page: { objType: 'user_profile_page', data: { userid: Number(p.userid), text_status: text } } };
-      } else if (name === 'smartdata.get' && p.unit === 'DailyAskCount') body.data = { results: { count: state.count, maxPerDay: state.max, allowed: state.count < state.max } };
+      } else if (name === 'notifications.list') body.data = [{ id: 501, time: '2026/12/17 10:02', contentHtml: 'a', viewed: false }, { id: 502, time: '2026/12/17 10:01', contentHtml: 'b', viewed: false }];
+      else if (name === 'smartdata.get' && p.unit === 'DailyAskCount') body.data = { results: { count: state.count, maxPerDay: state.max, allowed: state.count < state.max } };
       return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(body));
     }
     if (u.pathname === '/__bundle.js' || u.pathname === '/__userscript.js') {

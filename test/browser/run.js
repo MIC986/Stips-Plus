@@ -47,6 +47,13 @@ const WIN_PASTE = (sel) => `
     check(await b.waitFor('document.body.hasAttribute("data-ready")'), 'the page loaded');
     const D = srv.data();
 
+    console.log('— notifications seen live');
+    const ns = await b.ev(`localStorage.setItem('stipsPlusNtfSeen', JSON.stringify([502]));
+      const j = await new Promise((ok) => { const x = new XMLHttpRequest(); x.open('GET', '/api?name=notifications.list&api_params=' + encodeURIComponent(JSON.stringify({ page: 1 }))); x.onload = () => ok(JSON.parse(x.responseText)); x.send(); });
+      localStorage.removeItem('stipsPlusNtfSeen');
+      return j.data.map((n) => n.id + ':' + n.viewed).join(',')`);
+    check(ns === '501:false,502:true', 'a notification already seen live is not new again; the others still are', ns);
+
     console.log('— exact times');
     check(await b.waitFor('document.querySelector(".page-item-card .time .stx-time")'), 'the question has its exact time');
     const want = T.label(D.question.data.time);

@@ -105,8 +105,58 @@
     if (Array.isArray(c.appNotifications) && typeof c.notificationTimeString === 'function') {
       notes = c;
       catchZone();
+      setTimeout(() => {
+        try {
+          watchBell(c);
+        } catch (e) {
+          // the regular look still brings them
+        }
+      }, 0);
     }
   });
+  // Seen ones aren't new: Stips only drops "new" when one is clicked, so the
+  // ones that came in while you looked would stay "new" (here and next time)
+  const NTF_SEEN_KEY = 'stipsPlusNtfSeen';
+  function rememberSeen(ids) {
+    try {
+      let seen = JSON.parse(localStorage.getItem(NTF_SEEN_KEY) || '[]');
+      if (!Array.isArray(seen)) seen = [];
+      const have = new Set(seen.map(String));
+      for (const id of ids) if (!have.has(String(id))) seen.push(id);
+      localStorage.setItem(NTF_SEEN_KEY, JSON.stringify(seen.slice(-300)));
+    } catch (e) {
+      // they show as new once more
+    }
+  }
+  function seeSoon(c, fresh) {
+    rememberSeen(fresh.map((n) => n.id));
+    setTimeout(() => {
+      if (c !== notes) return;
+      // after a moment on screen, like Stips after a click
+      inZone(() => {
+        for (const n of fresh) n.viewed = true;
+        try {
+          c.pushViewChange();
+        } catch (e) {
+          // shown at the next look
+        }
+      });
+    }, document.hidden ? 0 : 4000);
+  }
+  // Stips learns of a new one (its bell, every 9 s): show it now instead of
+  // letting the bell count it while you're looking at the list
+  let bellFor = null;
+  function watchBell(c) {
+    const s = c.appIntefaceService && c.appIntefaceService.messagesCountUpdate;
+    if (!s || typeof s.subscribe !== 'function' || bellFor === s) return;
+    bellFor = s;
+    s.subscribe((n) => {
+      if (n && n.notificationsCount > 0 && notes && notesAlive() && enabled('notifications') && !document.hidden) {
+        setTimeout(() => tick(true), 0);
+      }
+    });
+  }
+
   // alive while it's on screen (it says so itself when it's closed)
   const notesAlive = () => !!(notes && notes.listenToAppNotifications !== false && /^\/notifications/.test(location.pathname));
 
@@ -143,6 +193,7 @@
       if (fresh.length && enabled('notifications')) {
         for (const n of fresh) c.appNotificationsFromToKeyIndex[n.id] = true;
         c.appNotifications.unshift(...fresh);
+        seeSoon(c, fresh);
         // as many as before are still shown under them
         if (typeof c.infiniteScollVisibleItemIndex === 'number') c.infiniteScollVisibleItemIndex += fresh.length;
         // they're seen: the bell goes back to 0, as when the screen opens

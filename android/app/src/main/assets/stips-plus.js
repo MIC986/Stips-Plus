@@ -1,9 +1,9 @@
-/* Stips++ 1.1.3 for the Stips++ app and the userscript. Made by tools/build.js from src/: don't edit. */
+/* Stips++ 1.1.4 for the Stips++ app and the userscript. Made by tools/build.js from src/: don't edit. */
 (function () {
   'use strict';
   if (window.top !== window || window.__stipsPlusWeb) return;
   if (!/^(?:www\.)?stips\.co\.il$/.test(location.hostname)) return;
-  window.__stipsPlusWeb = "1.1.3";
+  window.__stipsPlusWeb = "1.1.4";
 
   // ------------------------------------------------- the app's part (Android) ---
   // The app gives "StipsPlusNative" to stips.co.il only. Messages are JSON.
@@ -7652,6 +7652,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 
   const INBOX_KEY = 'stipsPlusMentionInbox';
+  const NTF_SEEN_KEY = 'stipsPlusNtfSeen'; // notifications already seen on the live screen (live.js)
   const SENT_KEY = 'stipsPlusMentionSent'; // written by mentions.js when it sends one
   const KEEP_DAYS = 60;
   const MAX_ITEMS = 200;
@@ -7948,8 +7949,33 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
 
+  /** Notifications already seen (came in live while the screen was open) aren't new any more. */
+  function markSeen(list) {
+    let seen = null;
+    try {
+      seen = JSON.parse(localStorage.getItem(NTF_SEEN_KEY) || 'null');
+    } catch (e) {
+      seen = null;
+    }
+    if (!Array.isArray(seen) || !seen.length) return false;
+    const ids = new Set(seen.map(String));
+    let changed = false;
+    for (const x of list) {
+      if (x && !x.viewed && ids.has(String(x.id))) {
+        x.viewed = true;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   function onNotifications(j, params) {
     if (!Array.isArray(j.data)) return false;
+    const seenChanged = markSeen(j.data);
+    return onNotificationsInner(j, params) || seenChanged;
+  }
+
+  function onNotificationsInner(j, params) {
     const page = Number((params && params.page) || 1);
     if (page !== 1) return false;
     const b = load();
@@ -9184,8 +9210,58 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (Array.isArray(c.appNotifications) && typeof c.notificationTimeString === 'function') {
       notes = c;
       catchZone();
+      setTimeout(() => {
+        try {
+          watchBell(c);
+        } catch (e) {
+          // the regular look still brings them
+        }
+      }, 0);
     }
   });
+  // Seen ones aren't new: Stips only drops "new" when one is clicked, so the
+  // ones that came in while you looked would stay "new" (here and next time)
+  const NTF_SEEN_KEY = 'stipsPlusNtfSeen';
+  function rememberSeen(ids) {
+    try {
+      let seen = JSON.parse(localStorage.getItem(NTF_SEEN_KEY) || '[]');
+      if (!Array.isArray(seen)) seen = [];
+      const have = new Set(seen.map(String));
+      for (const id of ids) if (!have.has(String(id))) seen.push(id);
+      localStorage.setItem(NTF_SEEN_KEY, JSON.stringify(seen.slice(-300)));
+    } catch (e) {
+      // they show as new once more
+    }
+  }
+  function seeSoon(c, fresh) {
+    rememberSeen(fresh.map((n) => n.id));
+    setTimeout(() => {
+      if (c !== notes) return;
+      // after a moment on screen, like Stips after a click
+      inZone(() => {
+        for (const n of fresh) n.viewed = true;
+        try {
+          c.pushViewChange();
+        } catch (e) {
+          // shown at the next look
+        }
+      });
+    }, document.hidden ? 0 : 4000);
+  }
+  // Stips learns of a new one (its bell, every 9 s): show it now instead of
+  // letting the bell count it while you're looking at the list
+  let bellFor = null;
+  function watchBell(c) {
+    const s = c.appIntefaceService && c.appIntefaceService.messagesCountUpdate;
+    if (!s || typeof s.subscribe !== 'function' || bellFor === s) return;
+    bellFor = s;
+    s.subscribe((n) => {
+      if (n && n.notificationsCount > 0 && notes && notesAlive() && enabled('notifications') && !document.hidden) {
+        setTimeout(() => tick(true), 0);
+      }
+    });
+  }
+
   // alive while it's on screen (it says so itself when it's closed)
   const notesAlive = () => !!(notes && notes.listenToAppNotifications !== false && /^\/notifications/.test(location.pathname));
 
@@ -9222,6 +9298,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       if (fresh.length && enabled('notifications')) {
         for (const n of fresh) c.appNotificationsFromToKeyIndex[n.id] = true;
         c.appNotifications.unshift(...fresh);
+        seeSoon(c, fresh);
         // as many as before are still shown under them
         if (typeof c.infiniteScollVisibleItemIndex === 'number') c.infiniteScollVisibleItemIndex += fresh.length;
         // they're seen: the bell goes back to 0, as when the screen opens
@@ -24292,6 +24369,12 @@ details.more > summary { display: none; }
 
   // The "what's new" for each version, shown once after updating to it.
   const NOTES = {
+    '1.1.4': [
+      ['notifications', 'עדכונים שראית כבר לא חדשים', 'עדכון שנכנס בזמן שמסך העדכונים פתוח מפסיק להיות מסומן כחדש'],
+      ['bolt', 'עדכונים מגיעים מהר יותר', 'ברגע שסטיפס יודע על עדכון חדש הוא נכנס לרשימה, בלי שהפעמון יספור אותו'],
+      ['local_florist', 'פרחים חיים', 'פרח שהשואל/ת שולח/ת לתשובה מופיע לבד'],
+      ['update', 'מספרים רגועים יותר', 'מספר שמשתנה פשוט מתחלף בעדינות, בלי הבהוב'],
+    ],
     '1.1.3': [
       ['local_florist', 'פרחים חיים', 'פרח שהשואל/ת שולח/ת לתשובה מופיע לבד'],
       ['notifications', 'עדכונים חיים', 'עדכונים חדשים נכנסים למסך העדכונים בזמן שהוא פתוח'],

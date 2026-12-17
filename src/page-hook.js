@@ -68,6 +68,7 @@
   }
 
   const INBOX_KEY = 'stipsPlusMentionInbox';
+  const NTF_SEEN_KEY = 'stipsPlusNtfSeen'; // notifications already seen on the live screen (live.js)
   const SENT_KEY = 'stipsPlusMentionSent'; // written by mentions.js when it sends one
   const KEEP_DAYS = 60;
   const MAX_ITEMS = 200;
@@ -364,8 +365,33 @@
     return true;
   }
 
+  /** Notifications already seen (came in live while the screen was open) aren't new any more. */
+  function markSeen(list) {
+    let seen = null;
+    try {
+      seen = JSON.parse(localStorage.getItem(NTF_SEEN_KEY) || 'null');
+    } catch (e) {
+      seen = null;
+    }
+    if (!Array.isArray(seen) || !seen.length) return false;
+    const ids = new Set(seen.map(String));
+    let changed = false;
+    for (const x of list) {
+      if (x && !x.viewed && ids.has(String(x.id))) {
+        x.viewed = true;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   function onNotifications(j, params) {
     if (!Array.isArray(j.data)) return false;
+    const seenChanged = markSeen(j.data);
+    return onNotificationsInner(j, params) || seenChanged;
+  }
+
+  function onNotificationsInner(j, params) {
     const page = Number((params && params.page) || 1);
     if (page !== 1) return false;
     const b = load();

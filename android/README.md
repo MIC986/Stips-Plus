@@ -45,7 +45,7 @@ Without them the build makes an unsigned APK that phones won't install.
 
 ## Install on a phone
 
-1. Send `stips-plus-1.1.3.apk` to the phone (or download it there).
+1. Send `stips-plus-1.1.4.apk` to the phone (or download it there).
 2. Open it. Android asks once to allow installing apps from that app (the browser,
    Files, WhatsApp...): allow it, then **Install**.
 3. Play Protect may say it doesn't know the app (it isn't from Google Play): **More
