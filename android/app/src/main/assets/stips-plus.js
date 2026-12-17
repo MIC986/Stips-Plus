@@ -1,9 +1,9 @@
-/* Stips++ 1.1.0 for the Stips++ app and the userscript. Made by tools/build.js from src/: don't edit. */
+/* Stips++ 1.1.1 for the Stips++ app and the userscript. Made by tools/build.js from src/: don't edit. */
 (function () {
   'use strict';
   if (window.top !== window || window.__stipsPlusWeb) return;
   if (!/^(?:www\.)?stips\.co\.il$/.test(location.hostname)) return;
-  window.__stipsPlusWeb = "1.1.0";
+  window.__stipsPlusWeb = "1.1.1";
 
   // ------------------------------------------------- the app's part (Android) ---
   // The app gives "StipsPlusNative" to stips.co.il only. Messages are JSON.
@@ -24144,6 +24144,13 @@ details.more > summary { display: none; }
 
   // The "what's new" for each version, shown once after updating to it.
   const NOTES = {
+    '1.1.1': [
+      ['system_update', 'עדכונים מהירים יותר', 'גרסה חדשה מופיעה תוך שעה, וגם כשחוזרים לאפליקציה'],
+      ['brush', 'נראה כמו חלק מסטיפס', 'מסך הפתיחה, ההגדרות וכל החלונות עוצבו מחדש בסגנון של סטיפס'],
+      ['bolt', 'מספרים שמתעדכנים לבד', 'תשובות, נעיצות, לייקים ודיסלייקים, בלי לרענן'],
+      ['forum', 'עדכונים חיים במחשב', 'שאלות ומסרים בחברים לעט נכנסים גם במחשב'],
+      ['speed', 'מהיר יותר', 'הדף נטען וזז מהר יותר, גם בטלפונים חלשים'],
+    ],
     '1.1.0': [
       ['brush', 'נראה כמו חלק מסטיפס', 'מסך הפתיחה, ההגדרות וכל החלונות עוצבו מחדש בסגנון של סטיפס'],
       ['bolt', 'מספרים שמתעדכנים לבד', 'תשובות, נעיצות, לייקים ודיסלייקים, בלי לרענן'],
@@ -24173,7 +24180,7 @@ details.more > summary { display: none; }
  *  - "What's new": the first time Stips++ runs after an update, a short card
  *    with what changed (once per version; not on the very first run, which
  *    has the welcome instead).
- *  - A new version on GitHub (checked at most twice a day): a small bar.
+ *  - A new version on GitHub (checked at most once an hour, and when the app comes back): a small bar.
  *      the app:        "עדכון" downloads it and opens Android's installer
  *                      (Android installs it only if it is signed like this one);
  *      the add-on:     a link to the new version (the Chrome Web Store and
@@ -24190,7 +24197,8 @@ details.more > summary { display: none; }
   const SEEN_KEY = 'stipsPlusSeenVersion';
   const CHECK_KEY = 'stipsPlusUpdateCheck'; // { at, version, apk, page }
   const SKIP_KEY = 'stipsPlusUpdateSkip'; // a version the user said "later" to (for a day)
-  const EVERY = 12 * 3600e3;
+  // at most once an hour (GitHub lets anyone ask 60 times an hour)
+  const EVERY = 3600e3;
 
   const host = () => globalThis.StipsPlusHost || null;
   const kind = () => (host() ? host().kind : 'extension');
@@ -24388,6 +24396,10 @@ details.more > summary { display: none; }
       check(false);
     }, 4000);
   }
+  // the app is usually brought back, not opened fresh: look again then too
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') setTimeout(() => check(false), 1500);
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();

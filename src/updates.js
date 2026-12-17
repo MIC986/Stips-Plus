@@ -4,7 +4,7 @@
  *  - "What's new": the first time Stips++ runs after an update, a short card
  *    with what changed (once per version; not on the very first run, which
  *    has the welcome instead).
- *  - A new version on GitHub (checked at most twice a day): a small bar.
+ *  - A new version on GitHub (checked at most once an hour, and when the app comes back): a small bar.
  *      the app:        "עדכון" downloads it and opens Android's installer
  *                      (Android installs it only if it is signed like this one);
  *      the add-on:     a link to the new version (the Chrome Web Store and
@@ -21,7 +21,8 @@
   const SEEN_KEY = 'stipsPlusSeenVersion';
   const CHECK_KEY = 'stipsPlusUpdateCheck'; // { at, version, apk, page }
   const SKIP_KEY = 'stipsPlusUpdateSkip'; // a version the user said "later" to (for a day)
-  const EVERY = 12 * 3600e3;
+  // at most once an hour (GitHub lets anyone ask 60 times an hour)
+  const EVERY = 3600e3;
 
   const host = () => globalThis.StipsPlusHost || null;
   const kind = () => (host() ? host().kind : 'extension');
@@ -219,6 +220,10 @@
       check(false);
     }, 4000);
   }
+  // the app is usually brought back, not opened fresh: look again then too
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') setTimeout(() => check(false), 1500);
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
   else start();
 })();
