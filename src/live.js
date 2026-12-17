@@ -44,7 +44,7 @@
   let ngZone = null; // the site's Angular zone: changes made in it are drawn by the site
 
   // how often to look (ms, at "normal"), and how soon after you arrive somewhere
-  const EVERY = { questions: 8e3, pen: 10e3, answers: 6e3, home: 15e3, votes: 14e3, question: 30e3 };
+  const EVERY = { questions: 8e3, pen: 10e3, answers: 6e3, home: 15e3, votes: 14e3, question: 30e3, notifications: 10e3 };
   const PACE = { fast: 0.6, normal: 1, saver: 2.5 };
   const FIRST = 2500;
 
@@ -70,15 +70,109 @@
   trap('infiniteScollVisibleItemIndex', (l) => {
     if (Array.isArray(l.items) && l.dataToItemService) caught(l);
   });
+  // Stips's flower under an answer: it reads "flowered" once, when it's made,
+  // so a flower that comes later needs it to look again (calcComponentParams)
+  const flowerParts = [];
+  trap('maxFlowersForItem', (c) => {
+    if (typeof c.calcComponentParams !== 'function' || typeof WeakRef === 'undefined') return;
+    flowerParts.push(new WeakRef(c));
+    if (flowerParts.length > 400) flowerParts.splice(0, flowerParts.length - 300);
+  });
+  function recalcFlowers(items) {
+    if (!items.size) return;
+    for (let i = flowerParts.length - 1; i >= 0; i--) {
+      const c = flowerParts[i].deref();
+      if (!c) {
+        flowerParts.splice(i, 1);
+        continue;
+      }
+      if (c.item && items.has(c.item)) {
+        try {
+          c.calcComponentParams();
+        } catch (e) {
+          // the next look at the page draws it
+        }
+      }
+    }
+  }
+  let flowered = new Set(); // answers whose flower changed in this refresh
+
+  // Stips's notifications screen ("עדכונים"): its own list, loaded once.
+  // It is caught like the others, and new notifications are put on top the
+  // way it adds its own (same kind of object, same time text).
+  let notes = null;
+  trap('appNotificationsFromToKeyIndex', (c) => {
+    if (Array.isArray(c.appNotifications) && typeof c.notificationTimeString === 'function') {
+      notes = c;
+      catchZone();
+    }
+  });
+  // alive while it's on screen (it says so itself when it's closed)
+  const notesAlive = () => !!(notes && notes.listenToAppNotifications !== false && /^\/notifications/.test(location.pathname));
+
+  async function pollNotifications() {
+    const c = notes;
+    if (!c || c.loadingAppNotifications) return;
+    const j = await get('/api?name=notifications.list&api_params=' + encodeURIComponent(JSON.stringify({ page: 1 })));
+    const data = j && Array.isArray(j.data) ? j.data : [];
+    if (!data.length || c !== notes || !notesAlive()) return;
+    const proto = c.appNotifications.length ? Object.getPrototypeOf(c.appNotifications[0]) : { getTime() { return new Date(this.time); } };
+    const byId = {};
+    for (const n of c.appNotifications) byId[n.id] = n;
+    const fresh = [];
+    let changed = false;
+    for (const raw of data) {
+      if (!raw || raw.id == null) continue;
+      const old = byId[raw.id];
+      if (old) {
+        // what changed on one already shown (its time text, whether it was seen)
+        const t = c.notificationTimeString(Object.assign(Object.create(proto), raw));
+        if (old.appParamsTimeString !== t) {
+          old.appParamsTimeString = t;
+          changed = true;
+        }
+        continue;
+      }
+      if (raw.id in c.appNotificationsFromToKeyIndex) continue;
+      const n = Object.assign(Object.create(proto), raw);
+      n.appParamsTimeString = c.notificationTimeString(n);
+      fresh.push(n);
+    }
+    if (!fresh.length && !changed) return;
+    inZone(() => {
+      if (fresh.length && enabled('notifications')) {
+        for (const n of fresh) c.appNotificationsFromToKeyIndex[n.id] = true;
+        c.appNotifications.unshift(...fresh);
+        // as many as before are still shown under them
+        if (typeof c.infiniteScollVisibleItemIndex === 'number') c.infiniteScollVisibleItemIndex += fresh.length;
+        // they're seen: the bell goes back to 0, as when the screen opens
+        try {
+          c.appIntefaceService.clearNotificationsCount();
+        } catch (e) {
+          // the bell keeps its number until the next look
+        }
+      }
+      try {
+        c.pushViewChange();
+      } catch (e) {
+        if (c.changeDetectorRef) c.changeDetectorRef.detectChanges();
+      }
+    });
+  }
+
   trap('_msnry', (g) => {
     if (!g._element) return;
     grids.push(g);
     if (grids.length > 10) grids.splice(0, grids.length - 10);
   });
 
-  function caught(list) {
+  function catchZone() {
     const Z = root.Zone;
     if (!ngZone && Z && Z.current && Z.current.name === 'angular') ngZone = Z.current;
+  }
+
+  function caught(list) {
+    catchZone();
     lists.push(list);
     if (lists.length > 30) lists.splice(0, lists.length - 30);
     // the site's own "destroyed" hook, so we know when the list is gone
@@ -130,7 +224,7 @@
       return def;
     }
   }
-  const SETTING_OF = { questions: 'liveQuestions', home: 'liveQuestions', pen: 'livePen', answers: 'liveAnswers' };
+  const SETTING_OF = { questions: 'liveQuestions', home: 'liveQuestions', pen: 'livePen', answers: 'liveAnswers', notifications: 'liveNotifications' };
   const enabled = (kind) => setting(SETTING_OF[kind], true) !== false;
   const counts = () => setting('liveCounts', true) !== false;
   const auto = () => setting('liveMode', 'auto') !== 'button';
@@ -305,6 +399,15 @@
       put(it.votes, 'count', d.votes_count);
       put(it.votes, 'score', d.votes_score);
       put(it.votes, 'userVote', x.userVote);
+      // the asker's flower (and whether the asker answered, which hides "send a flower")
+      if (typeof it.getParam === 'function' && typeof it.setParam === 'function') {
+        for (const k of ['flowered', 'parentItemCreatorResponse']) {
+          if (!(k in x) || !!it.getParam(k) === !!x[k]) continue;
+          it.setParam(k, x[k]);
+          flowered.add(it);
+          changed = true;
+        }
+      }
     }
     if (typeof x.hebrew_time === 'string') put(it, 'timeText', x.hebrew_time);
     if (changed && it.omniObject && it.omniObject.data) {
@@ -323,6 +426,7 @@
     inZone(() => {
       for (const l of targets) {
         let mine = false;
+        flowered = new Set();
         for (const raw of raws) {
           const i = l.itemsKeys[raw.data.id + '-' + raw.objType];
           const it = i === undefined ? null : l.items[i];
@@ -330,6 +434,7 @@
         }
         if (mine) {
           any = true;
+          recalcFlowers(flowered);
           try {
             l.changeDetectorRef.detectChanges();
           } catch (e) {
@@ -342,7 +447,7 @@
     return any;
   }
 
-  // a number that changed gets a short highlight (not the first time it's seen)
+  // a number that changed fades in softly (not the first time it's seen)
   const seenText = new WeakMap();
   function bumps() {
     for (const n of document.querySelectorAll('app-item-info-icons .info, app-item-votes .votesArea > .score, app-item-votes .stx-vc')) {
@@ -353,7 +458,7 @@
       n.classList.remove('stx-live-bump');
       void n.offsetWidth; // start the animation again
       n.classList.add('stx-live-bump');
-      setTimeout(() => n.classList.remove('stx-live-bump'), 1300);
+      setTimeout(() => n.classList.remove('stx-live-bump'), 600);
     }
   }
   // remember what's shown now, so the first change is the one that's highlighted
@@ -777,6 +882,7 @@
     const answers = alive.filter((l) => kindOf(l) === 'answers' && /^\/ask\//.test(location.pathname));
     if (answers.length) return { kind: 'answers', list: answers[answers.length - 1] };
     const path = decodeURIComponent(location.pathname);
+    if (notesAlive()) return { kind: 'notifications', list: null };
     const want = path.startsWith('/pen-friends') ? 'pen' : /^\/(explore|channel\/)/.test(path) ? 'questions' : null;
     if (path === '/' || path === '/home') return { kind: 'home', list: null };
     if (!want) return null;
@@ -796,6 +902,7 @@
   function jobsFor(now) {
     if (now.plain) return enabled('answers') ? [['answers', () => pollPlain(now.plain)]] : [];
     if (now.kind === 'home') return enabled('home') || counts() ? [['home', pollHome]] : [];
+    if (now.kind === 'notifications') return enabled('notifications') ? [['notifications', pollNotifications]] : [];
     const l = now.list;
     if (now.kind === 'answers') {
       const out = [];

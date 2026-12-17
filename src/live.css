@@ -46,10 +46,8 @@ app-item.stx-live-new { animation: stx-live-in 2.6s ease-out; }
   app-item.stx-live-new { animation: none; }
 }
 
-/* a number that changed by itself (answers, pins, likes): a short tint */
-.stx-live-bump { animation: stx-live-bump 1.2s ease-out; border-radius: 2px; }
-@keyframes stx-live-bump {
-  0%, 30% { color: var(--st-accent, #0bc48a); background-color: var(--st-accent-tint, rgba(11, 196, 138, 0.14)); }
-  100% { background-color: transparent; }
-}
+/* a number that changed by itself (answers, pins, likes): the new one fades in
+   softly, in Stips's own colors (no flash, nothing that moves) */
+.stx-live-bump { animation: stx-live-bump 0.5s ease-out; }
+@keyframes stx-live-bump { from { opacity: 0.25; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .stx-live-bump { animation: none; } }

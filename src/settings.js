@@ -49,6 +49,7 @@
     liveQuestions: [true],
     liveAnswers: [true],
     livePen: [true],
+    liveNotifications: [true], // new notifications come into the "עדכונים" screen while it's open
     liveCounts: [true], // answers, pins, likes and "5 דקות" keep up by themselves
     liveMode: ['auto'], // 'auto': new posts slide in by themselves; 'button': "N new" button first
     liveEvery: ['normal'], // how often to look: 'fast' | 'normal' | 'saver'
