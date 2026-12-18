@@ -56,17 +56,45 @@
     kinds.push(kind);
   }
 
-  let g = null; // the touch going on: { x, y, el, kind, dir, state: 'wait' | 'swipe' | 'no', dx }
+  let g = null; // the touch going on: { id, x, y, el, kind, dir, state: 'wait' | 'swipe' | 'no', dx }
   let ico = null;
 
   function side() {
     return setting('swipeSide', 'right') === 'left' ? -1 : 1;
   }
 
+  /** Puts what moved back in its place; with go, does what the swipe asked for. */
+  function finish(go) {
+    if (!g) return;
+    const cur = g;
+    g = null;
+    if (cur.state !== 'swipe') return;
+    const el = cur.el;
+    el.classList.remove('stx-sw-moving');
+    el.classList.add('stx-sw-back');
+    el.style.transform = '';
+    setTimeout(() => el.classList.remove('stx-sw-back'), 260);
+    hideIcon();
+    if (go && cur.ready) {
+      try {
+        cur.kind.go(el);
+      } catch (e) {
+        // nothing happens
+      }
+    }
+  }
+  /** Our finger in a touch list, or null. */
+  const ours = (list) => {
+    if (!g || !list) return null;
+    for (let i = 0; i < list.length; i++) if (list[i].identifier === g.id) return list[i];
+    return null;
+  };
+
   document.addEventListener(
     'touchstart',
     (e) => {
-      g = null;
+      // another finger while swiping: the swipe is off, everything goes back
+      if (g) finish(false);
       if (e.touches.length !== 1) return;
       const t = e.touches[0];
       const target = e.target;
@@ -75,7 +103,7 @@
         if (!k.on()) continue;
         const el = k.find(target);
         if (el) {
-          g = { x: t.clientX, y: t.clientY, el, kind: k, dir: side(), state: 'wait', dx: 0, ready: false };
+          g = { id: t.identifier, x: t.clientX, y: t.clientY, el, kind: k, dir: side(), state: 'wait', dx: 0, ready: false };
           return;
         }
       }
@@ -86,8 +114,16 @@
   document.addEventListener(
     'touchmove',
     (e) => {
-      if (!g || g.state === 'no' || e.touches.length !== 1) return;
-      const t = e.touches[0];
+      if (!g || g.state === 'no') return;
+      if (e.touches.length !== 1) {
+        finish(false);
+        return;
+      }
+      const t = ours(e.touches);
+      if (!t) {
+        finish(false);
+        return;
+      }
       const dx = (t.clientX - g.x) * g.dir;
       const dy = t.clientY - g.y;
       if (g.state === 'wait') {
@@ -121,27 +157,21 @@
     { passive: false, capture: true }
   );
 
-  function end() {
-    if (!g) return;
-    const cur = g;
-    g = null;
-    if (cur.state !== 'swipe') return;
-    const el = cur.el;
-    el.classList.remove('stx-sw-moving');
-    el.classList.add('stx-sw-back');
-    el.style.transform = '';
-    setTimeout(() => el.classList.remove('stx-sw-back'), 260);
-    hideIcon();
-    if (cur.ready) {
-      try {
-        cur.kind.go(el);
-      } catch (e) {
-        // nothing happens
-      }
-    }
-  }
-  document.addEventListener('touchend', end, { passive: true, capture: true });
-  document.addEventListener('touchcancel', end, { passive: true, capture: true });
+  // our finger up: the reply (when it went far enough); another finger up: nothing
+  document.addEventListener(
+    'touchend',
+    (e) => {
+      if (!g) return;
+      if (e.changedTouches && e.changedTouches.length && !ours(e.changedTouches)) return;
+      finish(e.touches.length === 0);
+    },
+    { passive: true, capture: true }
+  );
+  document.addEventListener('touchcancel', () => finish(false), { passive: true, capture: true });
+  // the app goes to the back, the page changes, a dialog takes the focus: back in place
+  document.addEventListener('visibilitychange', () => document.hidden && finish(false));
+  window.addEventListener('blur', () => finish(false));
+  window.addEventListener('popstate', () => finish(false));
 
   // the reply arrow that comes out from behind what moves
   function showIcon(cur) {

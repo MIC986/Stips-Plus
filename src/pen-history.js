@@ -19,7 +19,33 @@
   globalThis.__stipsPlusPenHistory = true;
 
   const NET = globalThis.StipsNet || { fetch: (u, o) => fetch(u, o), pausedFor: () => 0 };
-  const onPen = () => /^\/pen-friends(\/|$)/.test(location.pathname);
+  // A chat opened from the board comes in a layer over it (the address changes, the
+  // board stays under it): the bar stays as long as the board is there.
+  let basePath = location.pathname;
+  let waitPath = '';
+  let waitSince = 0;
+  // the addresses Stips opens in a layer: the address changes a moment before the
+  // layer is there, so give it that moment before deciding the page changed
+  const LAYER_RX = /^\/(ask|messages|profile)\//;
+  function pagePath() {
+    const p = location.pathname;
+    if (document.querySelector('app-dynamic-component > *')) {
+      waitPath = '';
+      return basePath;
+    }
+    if (p !== basePath && LAYER_RX.test(p)) {
+      if (waitPath !== p) {
+        waitPath = p;
+        waitSince = Date.now();
+        setTimeout(() => schedule(), 450);
+      }
+      if (Date.now() - waitSince < 400) return basePath;
+    }
+    waitPath = '';
+    basePath = p;
+    return basePath;
+  }
+  const onPen = () => /^\/pen-friends(\/|$)/.test(pagePath());
 
   function me() {
     try {

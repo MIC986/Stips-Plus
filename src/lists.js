@@ -216,7 +216,24 @@
 
   // ---------------------------------------------------- "ללא תשובות" tab ---
 
+  // A question shows here once it is 2 minutes old and still has no answer (a
+  // younger one comes in by itself when it gets there: live.js, StipsLive.noAnsReady).
+  const NOANS_AGE = 120;
+  const TF = root.StipsTimeFormat;
+  function noAnsReady(d) {
+    if (!d || Number(d.answer_count) !== 0) return false;
+    const a = TF && d.time ? TF.age(d.time) : NaN;
+    return !(a < NOANS_AGE); // a time it can't read: shown
+  }
+
   const noAns = { next: 1, seen: new Set(), done: false };
+  // Stips ends a list for good on the first empty page, and most questions get an
+  // answer fast: so one page here reads "חדשות" until it has a full page, or a few
+  // at least, and only comes back empty at the real end (or very far back).
+  const NOANS_PAGE = 12; // questions to a page here
+  const NOANS_MIN = 3; // ...or at least these, when they are rare
+  const NOANS_READ = 6; // pages of "חדשות" read for that
+  const NOANS_FAR = 12; // ...and when fewer were found, up to these
   function noAnsPage(os, getList, params) {
     const want = Number(params.page) || 1;
     if (want <= 1) {
@@ -226,20 +243,21 @@
     }
     const base = Object.assign({}, params);
     delete base.stx_noans;
-    const most = want <= 1 ? 6 : 4; // pages of "חדשות" read for one page here
     return new Obs((sub) => {
       const out = [];
       let tries = 0;
       let stop = false;
+      const enough = () => out.length >= NOANS_PAGE || (out.length >= NOANS_MIN && tries >= NOANS_READ) || tries >= NOANS_FAR;
       const step = () => {
         if (stop) return;
-        if (noAns.done || tries >= most || out.length >= 8) {
+        if (noAns.done || enough()) {
           sub.next(out);
           sub.complete();
           return;
         }
         tries++;
-        getList.call(os, Object.assign({}, base, { page: noAns.next++ })).subscribe(
+        // one at a time, and gently after the first few (Stips limits how fast)
+        const go = () => getList.call(os, Object.assign({}, base, { page: noAns.next++ })).subscribe(
           (arr) => {
             if (!arr || !arr.length) noAns.done = true;
             for (const o of arr || []) {
@@ -251,7 +269,7 @@
               }
               if (noAns.seen.has(d.id)) continue;
               noAns.seen.add(d.id);
-              if (Number(d.answer_count) === 0) out.push(o);
+              if (noAnsReady(d)) out.push(o);
             }
             step();
           },
@@ -262,6 +280,8 @@
             } else sub.error(err);
           }
         );
+        if (tries <= 3) go();
+        else setTimeout(go, 250);
       };
       step();
       return () => {
@@ -388,7 +408,8 @@
     const what = kind === 'ask' ? 'השאלה' : 'התשובה';
     const text = !ok ? 'לא הצלחתי לשמור. אין מקום בדפדפן' : was ? what + ' הוסרה מהשמורים' : what + ' נשמרה · בשאלות > שלי > שמרתי';
     try {
-      (c.dialogsService || services.dialogs).showSnackBar(text);
+      // Stips's own colors: green for done (as "the answer was sent"), red to remove or fail
+      (c.dialogsService || services.dialogs).showSnackBar(text, { type: ok && !was ? 'success' : 'alert' });
     } catch (e) {
       // saved all the same
     }
@@ -434,7 +455,33 @@
 
   // ------------------------------------------------------- page drawing ---
 
-  const onSavedTab = () => /^\/explore\/me\/saved\/?$/.test(location.pathname);
+  // Stips opens a question (or a chat) in a layer over the page, and the address
+  // changes; the page stays under it. So "where am I" is the page under the layer.
+  let basePath = location.pathname;
+  let waitPath = '';
+  let waitSince = 0;
+  // the addresses Stips opens in a layer: the address changes a moment before the
+  // layer is there, so give it that moment before deciding the page changed
+  const LAYER_RX = /^\/(ask|messages|profile)\//;
+  function pagePath() {
+    const p = location.pathname;
+    if (document.querySelector('app-dynamic-component > *')) {
+      waitPath = '';
+      return basePath;
+    }
+    if (p !== basePath && LAYER_RX.test(p)) {
+      if (waitPath !== p) {
+        waitPath = p;
+        waitSince = Date.now();
+        setTimeout(() => paintSoon(0), 450);
+      }
+      if (Date.now() - waitSince < 400) return basePath;
+    }
+    waitPath = '';
+    basePath = p;
+    return basePath;
+  }
+  const onSavedTab = () => /^\/explore\/me\/saved\/?$/.test(pagePath());
   const el = (tag, cls) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -512,7 +559,9 @@
     } catch (e) {
       // it opens at the top
     }
-    window.dispatchEvent(new CustomEvent('stx:navigate', { detail: '/ask/' + Number(askid) }));
+    // after this tap is over: on a phone, Stips closes a layer on a tap outside it,
+    // and the tap that opened it would count as one
+    setTimeout(() => window.dispatchEvent(new CustomEvent('stx:navigate', { detail: '/ask/' + Number(askid) })), 0);
   }
 
   /** In "שמרתי > תשובות": which question each answer answers, and a tap opens it there. */
@@ -623,6 +672,42 @@
   }
 
   let painting = 0;
+  /**
+   * "ללא תשובות" on a wide screen: a few cards in a grid may not fill it, and Stips
+   * loads more only on a scroll. So while there is nothing to scroll, it loads more.
+   */
+  let fillAt = -1;
+  let fillList = null;
+  let fills = 0;
+  const FILLS = 3; // at most, for one visit: then a scroll loads more, as anywhere
+  function fillNoAns() {
+    const live = root.StipsLive;
+    if (!live || !live.lists) return;
+    const l = live.lists.find((x) => x && x.apiParams && x.apiParams.stx_noans && !live.dead(x));
+    if (!l || l.finalPageFlg || l.isLoadingItems || typeof l.loadMoreItems !== 'function') return;
+    if (l !== fillList) {
+      fillList = l;
+      fills = 0;
+      fillAt = -1;
+    }
+    if (fills >= FILLS) return;
+    const n = (l.items || []).length;
+    if (!n || n === fillAt) return; // once for each page that came
+    const card = document.querySelector('app-item-list app-item');
+    if (!card) return;
+    let sc = card.parentElement;
+    while (sc && sc !== document.body) {
+      const o = getComputedStyle(sc).overflowY;
+      if ((o === 'auto' || o === 'scroll') && sc.scrollHeight > sc.clientHeight + 1) break;
+      sc = sc.parentElement;
+    }
+    if (!sc || sc === document.body) sc = document.scrollingElement || document.documentElement;
+    if (sc.scrollHeight - sc.clientHeight - sc.scrollTop > 400) return; // room to scroll
+    fillAt = n;
+    fills++;
+    live.inZone(() => l.loadMoreItems());
+  }
+
   function paint() {
     painting = 0;
     try {
@@ -630,6 +715,7 @@
       paintSavedAnswers();
       paintGoTo();
       paintPins();
+      fillNoAns();
     } catch (e) {
       // next time
     }
@@ -683,5 +769,5 @@
     return q.line + '\n' + t;
   }
 
-  root.StipsLists = { pins, goToAnswer, reloadSaved, savedKind };
+  root.StipsLists = { pins, goToAnswer, reloadSaved, savedKind, noAnsReady };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="he"><head><meta charset="utf-8"><link rel="stylesheet" href="art.css">
+<style>
+.win { left: 470px; top: 40px; width: 420px; height: 540px; background: #f4f4f4; display: flex; flex-direction: column; }
+.hd { height: 56px; background: #09c286; color: #fff; display: flex; align-items: center; gap: 10px; padding: 0 16px; }
+.hd .av { width: 32px; height: 32px; line-height: 32px; box-shadow: 0 0 0 2px #fff; }
+.hd b { font-size: 17px; }
+.msgs { flex: 1; padding: 14px 14px 0; display: flex; flex-direction: column; gap: 10px; }
+.m { max-width: 78%; padding: 8px 12px; border-radius: 14px; font-size: 14.5px; line-height: 1.45; box-shadow: 0 1px 1px rgba(0,0,0,.06); }
+.m.them { align-self: flex-start; background: #fff; }
+.m.me { align-self: flex-end; background: #5c6bc0; color: #fff; }
+.qb { margin: 2px 0 6px; padding: 6px 10px; border-radius: 8px; border-right: 4px solid #09c286; background: rgba(9,194,134,.1); font-size: 13px; }
+.qb b { display: block; font-size: 12.5px; color: #07a571; margin-bottom: 2px; }
+.qb span { color: #555; }
+.m.me .qb { background: rgba(255,255,255,.16); border-right-color: #fff; }
+.m.me .qb b { color: #fff; }
+.m.me .qb span { color: rgba(255,255,255,.86); }
+.rp { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: #e7f8f1; display: grid; place-items: center; }
+.rp svg { width: 16px; height: 16px; fill: #09c286; }
+.bar { padding: 8px 12px 12px; background: #fff; border-top: 1px solid #e6e6e6; }
+.cbar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.cbar .qb { flex: 1; margin: 0; }
+.cbar .x { color: #9a9a9a; font: 20px Arial; }
+.in { display: flex; align-items: center; gap: 10px; }
+.in .box { flex: 1; font-size: 15px; color: #2b2b2b; }
+.in .box i { display: inline-block; width: 2px; height: 18px; background: #2b2b2b; vertical-align: -3px; }
+.in .send { width: 40px; height: 40px; border-radius: 50%; background: #5c6bc0; display: grid; place-items: center; }
+.plain { left: 920px; top: 330px; width: 230px; padding: 14px 16px; }
+.plain .t { font: bold 12.5px Arial; color: #9a9a9a; margin-bottom: 8px; }
+.plain .m { max-width: none; background: #fff; border: 1px solid #ececec; box-shadow: none; font-size: 14px; white-space: pre-line; }
+.plain code { font: 14px Arial; color: #8a8a8a; }
+</style></head><body>
+<div id="stage">
+  <div class="ex">
+    <div class="ico"><svg viewBox="0 0 24 24"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg></div>
+    <h1>תגובה להודעה</h1>
+    <div class="sub">במסרים, עם ציטוט כמו בוואטסאפ</div>
+    <div class="pts">
+      <div class="pt"><i class="n">1</i><b>החץ ליד ההודעה, או החלקה</b><span>וההודעה מופיעה מעל תיבת הכתיבה</span></div>
+      <div class="pt"><i class="n">2</i><b>ציטוט מעל התגובה</b><span>ולחיצה עליו קופצת להודעה המקורית</span></div>
+      <div class="pt"><i class="n">3</i><b>גם בלי סטיפס++</b><span>רואים ^, כמו בתגובה לתשובה, ואת תחילת ההודעה</span></div>
+    </div>
+  </div>
+
+  <div class="card win">
+    <div class="hd"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="av" style="background:#26a69a">נ</span><b>נוי</b></div>
+    <div class="msgs">
+      <div class="m me">היי, מה קורה?</div>
+      <div class="m them">הכל טוב! ראיתי את השאלה שלך על תכנות</div>
+      <div class="m them">תתחיל מפרויקט קטן, ככה הכי מהר לומדים</div>
+      <div class="m me"><div class="qb"><b>נוי</b><span>תתחיל מפרויקט קטן, ככה הכי מהר לומדים</span></div>תודה! אנסה את זה היום</div>
+      <div class="m them">בהצלחה! 💪 תשלח לי מה יצא</div>
+    </div>
+    <div class="bar">
+      <div class="cbar"><span class="x">✕</span><div class="qb"><b>תגובה לנוי</b><span>בהצלחה! 💪 תשלח לי מה יצא</span></div></div>
+      <div class="in"><span class="send"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#fff" d="M21 12 3 4l2 8-2 8z" transform="rotate(180 12 12)"/></svg></span><span class="box">בטח, אשלח מחר<i></i></span></div>
+    </div>
+  </div>
+  <span class="rp" style="left:772px;top:303px"><svg viewBox="0 0 24 24"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg></span>
+
+  <div class="card plain">
+    <div class="t">ומי שאין לו סטיפס++ רואה:</div>
+    <div class="m"><code>^ "תתחיל מפרויקט קטן, ככה הכי מהר לומדים"</code>
+תודה! אנסה את זה היום</div>
+  </div>
+
+  <i class="mark" style="left:800px;top:290px">1</i>
+  <i class="mark" style="left:876px;top:214px">2</i>
+  <i class="mark" style="left:1136px;top:316px">3</i>
+</div>
+</body></html>

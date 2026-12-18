@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="he"><head><meta charset="utf-8"><link rel="stylesheet" href="art.css">
+<style>
+.win { left: 520px; top: 40px; width: 600px; height: 540px; background: #f2f2f2; }
+.hd { height: 52px; background: #09c286; color: #fff; display: flex; align-items: center; padding: 0 18px; font: bold 19px Arial; }
+.tabs { display: flex; background: #09c286; padding: 0 10px; }
+.tabs span { flex: 1; text-align: center; font: bold 13.5px/40px Arial; color: rgba(255,255,255,.72); }
+.tabs span.on { color: #fff; box-shadow: inset 0 -3px 0 #077d57; }
+.subs { display: flex; background: #fff; border-bottom: 1px solid #e3e3e3; padding: 0 10px; }
+.subs span { flex: 1; text-align: center; font: 13.5px/42px Arial; color: #9a9a9a; }
+.subs span.on { color: #333; font-weight: bold; box-shadow: inset 0 -3px 0 #8a8a8a; }
+.pills { display: flex; justify-content: center; gap: 10px; padding: 12px 0 10px; }
+.pills span { height: 32px; padding: 0 16px; border-radius: 16px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.16); font: bold 13.5px/32px Arial; color: #555; }
+.pills span small { font-weight: normal; color: #9a9a9a; margin-right: 6px; }
+.pills span.on { background: #09c286; color: #fff; box-shadow: 0 4px 12px rgba(9,194,134,.35); }
+.pills span.on small { color: #e0fff3; }
+.ans { background: #fff; margin: 0 14px 10px; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+.q { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px 0 40px; border-bottom: 1px solid #eee; font-size: 13px; color: #8a8a8a; }
+.q svg { width: 18px; height: 18px; flex: none; }
+.q b { color: #2b2b2b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx { padding: 10px 16px 12px 40px; font-size: 15.5px; line-height: 1.5; }
+.bt { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; padding: 8px 14px; background: #fafafa; }
+.vt { display: flex; align-items: center; gap: 8px; color: #c4c4c4; font: 18px Arial; }
+.vt svg { width: 22px; height: 22px; }
+.menu { left: 548px; top: 300px; width: 190px; padding: 8px 0; border-radius: 6px; }
+.menu div { display: flex; align-items: center; gap: 14px; padding: 0 16px; height: 44px; font-size: 15px; }
+.menu svg { width: 22px; height: 22px; fill: #757575; }
+.menu .hl { background: #eefaf5; }
+.menu .hl svg { fill: #09c286; }
+.snack { position: absolute; left: 610px; top: 530px; width: 420px; height: 46px; border-radius: 6px; background: #09c286; color: #fff; font: 15px/46px Arial; text-align: center; box-shadow: 0 8px 20px rgba(9,194,134,.35); }
+</style></head><body>
+<div id="stage">
+  <div class="ex">
+    <div class="ico"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg></div>
+    <h1>שמירה</h1>
+    <div class="sub">שאלות ותשובות שתרצו לחזור אליהן</div>
+    <div class="pts">
+      <div class="pt"><i class="n">1</i><b>"שמירה" בחץ של כל שאלה ותשובה</b><span>ו"הסרה מהשמורים" כדי להוריד</span></div>
+      <div class="pt"><i class="n">2</i><b>שאלות > שלי > שמרתי</b><span>עם לשונית לשאלות ולשונית לתשובות</span></div>
+      <div class="pt"><i class="n">3</i><b>לחיצה על תשובה שמורה</b><span>פותחת את השאלה וגוללת ישר אליה</span></div>
+    </div>
+  </div>
+
+  <div class="card win">
+    <div class="hd">שאלות</div>
+    <div class="tabs"><span>חדשות</span><span>ללא תשובות</span><span>חמות</span><span class="on">שלי</span></div>
+    <div class="subs"><span>שאלתי</span><span>עניתי</span><span>נעצתי</span><span class="on">שמרתי</span></div>
+    <div class="pills"><span>שאלות<small>3</small></span><span class="on">תשובות<small>2</small></span></div>
+    <div class="ans">
+      <div class="q"><svg viewBox="0 0 24 24"><path fill="#09c286" d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg>תשובה לשאלה: <b>איך מתחילים ללמוד תכנות?</b></div>
+      <div class="tx">הכי טוב פשוט להתחיל. יש המון חומר חינמי ברשת, ופרויקט קטן משלך מלמד הכי מהר.</div>
+      <div class="bt"><div class="vt">7 <svg viewBox="0 0 24 24"><path fill="#09c286" d="M7.4 15.4 12 10.8l4.6 4.6L18 14l-6-6-6 6z"/></svg><svg viewBox="0 0 24 24"><path fill="#d6d6d6" d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></div><div class="who"><div><div class="nm">יעל</div><div class="tm">5 שעות</div></div><span class="av" style="background:#e91e63">י</span></div></div>
+    </div>
+    <div class="ans">
+      <div class="q"><svg viewBox="0 0 24 24"><path fill="#09c286" d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg>תשובה לשאלה: <b>המלצות על ספרים לחופש?</b></div>
+      <div class="tx">"הנסיך הקטן". קצר, ויש בו משהו חדש בכל פעם שקוראים.</div>
+    </div>
+  </div>
+
+  <div class="card menu">
+    <div><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>קבלת עדכונים</div>
+    <div><svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>שיתוף</div>
+    <div class="hl"><svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z"/></svg>שמירה</div>
+  </div>
+  <div class="snack">התשובה נשמרה · בשאלות > שלי > שמרתי</div>
+
+  <i class="mark" style="left:534px;top:414px">1</i>
+  <i class="mark" style="left:1104px;top:130px">2</i>
+  <i class="mark" style="left:1104px;top:258px">3</i>
+</div>
+</body></html>

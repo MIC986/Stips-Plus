@@ -28,9 +28,9 @@
   <img src="docs/images/demo.gif" alt="תגובה לתגובה, תיוג, תמונה מקישור ומעבר לערכה כהה" width="100%">
 </p>
 
-סטיפס++ מוסיף ל[סטיפס](https://stips.co.il) תגובות לתגובות, תיוגים, סקרים, אימוג'י, גיפים, עדכונים חיים, ערכות נושא ועוד. האתר נשאר אותו אתר, ומי שאין לו סטיפס++ עדיין מבין הכול: הוא רואה `^` רגיל, `@שם`, את שם האימוג'י בעברית וסקר כטקסט רגיל.
+סטיפס++ מוסיף ל[סטיפס](https://stips.co.il) תגובות לתגובות, תיוגים, סקרים, אימוג'י, גיפים, עדכונים חיים, שמירת שאלות ותשובות, תגובה להודעות במסרים, ערכות נושא ועוד. האתר נשאר אותו אתר, ומי שאין לו סטיפס++ עדיין מבין הכול: הוא רואה `^` רגיל, `@שם`, את שם האימוג'י בעברית וסקר כטקסט רגיל.
 
-> **חדש ב-1.2:** סקרים בשאלות, חיפוש גיפים בתוך סטיפס++, גיפים מהמקלדת גם בלי קישור, ועיצוב פרופיל 2.0 עם 93 רקעים ו-54 מסגרות. <a href="docs/releases/v1.2.2.md">כל השינויים</a>
+> **חדש ב-1.2.2 ו-1.2.3:** שמירת שאלות ותשובות (שאלות > שלי > שמרתי), לשונית "ללא תשובות", תגובה להודעה במסרים עם ציטוט כמו בוואטסאפ, ובאפליקציה: החלקה כדי להגיב והקשה כפולה לנעיצה. <a href="docs/releases/v1.2.3.md">כל השינויים</a>
 
 <br>
 
@@ -125,12 +125,13 @@
 
 | כתיבה | קריאה | שלכם |
 |---|---|---|
-| [תגובה לתגובה](#threads) | [עדכונים חיים](#live) | [ערכות נושא](#themes) |
+| [תגובה לתגובה](#threads) | [עדכונים חיים](#live) | [שמירת שאלות ותשובות](#saved) |
+| [תגובה להודעה במסרים](#chat-reply) | [ללא תשובות](#no-answers) | [ערכות נושא](#themes) |
 | [תיוג חברים](#mentions) | [תמונות, סרטונים ומוזיקה](#media) | [עיצוב הפרופיל](#profile) |
 | [כל האימוג'י](#emoji) | [עדכונים חכמים](#notifications) | [המסרים שלי](#pen-history) |
 | [גיפים וסטיקרים](#gifs) | [שעה מדויקת](#more) | [ייצוא שאלה](#export) |
 | [סקרים](#polls) | [לייקים ודיסלייקים](#more) | [ניקוי קיר התודות](#thanks) |
-| [אותיות ברצף](#repeat) | | |
+| [אותיות ברצף](#repeat) | [הנעיצות שלכם](#more) | [באפליקציה: החלקה והקשה כפולה](#app) |
 
 <a name="threads"></a>
 
@@ -164,6 +165,14 @@
 
 <p align="center"><img src="docs/images/polls.png" alt="סקר בתוך שאלה, עם תוצאות, והבחירה בתיבת התשובה" width="100%"></p>
 
+<a name="chat-reply"></a>
+
+### תגובה להודעה במסרים
+
+עונים להודעה מסוימת בחץ שלידה או בהחלקה, וההודעה המקורית מופיעה כציטוט מעל התגובה, כמו בוואטסאפ. מי שאין לו סטיפס++ רואה `^` ואת תחילת ההודעה, כמו בתגובה לתשובה.
+
+<p align="center"><img src="docs/images/chat-reply.png" alt="צ׳אט עם תגובה שמצטטת הודעה, ואיך היא נראית בלי סטיפס++" width="100%"></p>
+
 <a name="gifs"></a>
 
 ### גיפים וסטיקרים
@@ -188,6 +197,12 @@
 
 <p align="center"><img src="docs/images/live.png" alt="כפתור 3 שאלות חדשות ותשובה חדשה שנכנסה" width="100%"></p>
 
+<a name="no-answers"></a>
+
+### ללא תשובות
+
+לשונית חדשה ליד "חדשות", רק עם שאלות שעוד אף אחד לא ענה עליהן (ונשאלו לפני 2 דקות לפחות). היא מתעדכנת לבד: שאלה שקיבלה תשובה יוצאת ממנה.
+
 <a name="media"></a>
 
 ### תמונות, סרטונים ומוזיקה
@@ -203,6 +218,14 @@
 מישהו הגיב לתשובה שלכם או תייג אתכם? זה מופיע ב"עדכונים", עם ציטוט קצר.
 
 <p align="center"><img src="docs/images/notifications.svg" alt="רשימת העדכונים עם תגובה ותיוג" width="100%"></p>
+
+<a name="saved"></a>
+
+### שמירת שאלות ותשובות
+
+"שמירה" בחץ של כל שאלה ותשובה, והן מחכות בשאלות > שלי > שמרתי. לחיצה על תשובה שמורה פותחת את השאלה וגוללת ישר אליה.
+
+<p align="center"><img src="docs/images/saved.png" alt="לשונית שמרתי עם תשובות שמורות, ו&quot;שמירה&quot; בתפריט החץ" width="100%"></p>
 
 <a name="themes"></a>
 
@@ -244,6 +267,14 @@
 
 <p align="center"><img src="docs/images/thanks.svg" alt="כפתור מחיקת כל התודות וחלון האישור" width="100%"></p>
 
+<a name="app"></a>
+
+### באפליקציה
+
+מחליקים תשובה כדי להגיב לה, ומקישים פעמיים על שאלה כדי לנעוץ אותה, עם סיכה שקופצת. השאלות שנעצתם מסומנות בירוק בכל רשימה.
+
+<p align="center"><img src="docs/images/app.png" alt="החלקה על תשובה, והקשה כפולה שנועצת שאלה" width="100%"></p>
+
 <a name="updates"></a>
 
 ### תמיד בגרסה האחרונה
@@ -261,6 +292,8 @@
 | **שעה מדויקת** | "21:05" או "אתמול 21:05" ליד הזמן של סטיפס |
 | **לייקים ודיסלייקים** | כמה הצביעו בעד וכמה נגד, במקום מספר אחד |
 | **שאלות שנשארו היום** | כמה מתוך 10 השאלות היומיות נשארו |
+| **הנעיצות שלכם** | סימן הנעיצה של שאלות שנעצתם בירוק, בכל הרשימות |
+| **סימון תשובות חדשות** | מה שנוסף לשאלה מאז שהייתם בה |
 | **מסך הגדרות אחד** | ☰ ← הגדרות סטיפס++, וכל פיצ'ר אפשר לכבות |
 
 <p align="center"><a href="docs/features.md"><b>כל הפרטים על כל פיצ'ר ←</b></a></p>
@@ -287,7 +320,7 @@
 <details>
 <summary><b>מי שאין לו סטיפס++ יראה משהו מוזר?</b></summary>
 <br>
-לא. הוא רואה תשובה רגילה עם <code>^</code>, <code>@שם</code>, אימוג'י כשם בעברית, אותיות ברצף כמו <code>כ(ן*4)</code>, גיף כ-<code>גיף: שם</code> עם קישור, וסקר כטקסט שמתחיל ב-<code>מהות: סקר</code> ומסביר איך לענות.
+לא. הוא רואה תשובה רגילה עם <code>^</code>, <code>@שם</code>, אימוג'י כשם בעברית, אותיות ברצף כמו <code>כ(ן*4)</code>, גיף כ-<code>גיף: שם</code> עם קישור, סקר כטקסט שמתחיל ב-<code>מהות: סקר</code> ומסביר איך לענות, ותגובה להודעה במסרים כשורה עם <code>^</code> ותחילת ההודעה במרכאות.
 <br><br>
 </details>
 
@@ -355,6 +388,8 @@ The APK is built in `android/` ([android/README.md](android/README.md)). Upload 
 | Core | `manifest.json`, `src/net.js`, `src/idle.js`, `src/settings*.js`, `src/onboarding.js` |
 | Page hook | `src/page-hook.js`: emoji and repeated letters in Stips's API traffic, reply re-count, pen-friend history, profile looks |
 | Live | `src/live.js`, `src/times.js` + `src/time-format.js` |
+| Lists | `src/lists.js` + `src/lists.css`: "ללא תשובות", saved questions and answers (`src/saved-format.js`), your pins, the chat quote line |
+| Messages & app | `src/chat-quote-format.js` + `src/chat-reply.js` (reply to a message), `src/quick.js` (swipe to reply, double tap to pin) |
 | Writing | `src/markers.js` + `src/threads.js`, `src/mention*.js`, `src/emoji*.js`, `src/repeat*.js`, `src/rich-box.js`, `src/poll-format.js` + `src/poll.js` |
 | Media | `src/media.js`, `src/gif-format.js` + `src/gifs.js`, `src/klipy.js`, `src/sticker-list.js`, `src/background.js` |
 | Yours | `src/themes.js` + `src/theme-*.js`, `src/profile*.js`, `src/pen-history*.js`, `src/export*.js`, `src/thanks.js`, `src/vote*.js` |

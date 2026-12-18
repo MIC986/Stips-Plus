@@ -652,7 +652,7 @@
     if (!enabled(kind)) return;
     const known = Math.max(maxId(l), ...s.held.map((r) => Number(r.data.id)));
     const news = raws.filter(
-      (r) => Number(r.data.id) > known && l.itemsKeys[r.data.id + '-' + r.objType] === undefined && (!noAns || Number(r.data.answer_count) === 0)
+      (r) => Number(r.data.id) > known && l.itemsKeys[r.data.id + '-' + r.objType] === undefined && (!noAns || noAnsReady(r.data))
     );
     if (!news.length) return;
     news.sort((a, b) => Number(b.data.id) - Number(a.data.id));
@@ -662,6 +662,13 @@
       return;
     }
     insertTop(l, kind, news, false);
+  }
+
+  /** In "ללא תשובות": no answer yet, and 2 minutes old (lists.js says). */
+  function noAnsReady(d) {
+    const L = root.StipsLists;
+    if (L && typeof L.noAnsReady === 'function') return L.noAnsReady(d);
+    return !!d && Number(d.answer_count) === 0;
   }
 
   /** In "ללא תשובות": a question that got its first answer leaves the list. */

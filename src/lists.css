@@ -8,12 +8,11 @@ html[data-stx-off~="chatReply"] .stx-cr-bar { display: none !important; }
 
 /* ------------------------------------------------------------ your pins --- */
 
+/* only the pin turns green; the count next to it stays as it was */
 html:not([data-stx-off~="pinnedMark"]) i.app-icon-pin.pinned,
-html:not([data-stx-off~="pinnedMark"]) i.app-icon-pin.stx-pinned,
-html:not([data-stx-off~="pinnedMark"]) .stx-pinned-box {
+html:not([data-stx-off~="pinnedMark"]) i.app-icon-pin.stx-pinned {
   color: var(--st-accent, #09c286) !important;
 }
-html:not([data-stx-off~="pinnedMark"]) .stx-pinned-box { font-weight: bold; }
 
 /* ------------------------------------------- "שמרתי": שאלות / תשובות --- */
 
@@ -55,12 +54,17 @@ html:not([data-stx-off~="pinnedMark"]) .stx-pinned-box { font-weight: bold; }
 .stx-st:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }
 
 /* a saved answer: which question it answers */
+/* the answer's question, on top of the card: the height of Stips's arrow (40px), so
+   the arrow sits in this row; the text starts where the answer's text starts (16px
+   from the side, 38px clear of the arrow) */
 .stx-saved-q {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0 0 6px;
-  padding: 0 0 8px;
+  box-sizing: border-box;
+  min-height: 40px;
+  margin: 0;
+  padding: 8px 16px 8px 38px;
   border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));
   color: var(--st-text-dim, rgba(0, 0, 0, 0.54)) !important;
   font-size: 13px;
@@ -69,9 +73,10 @@ html:not([data-stx-off~="pinnedMark"]) .stx-pinned-box { font-weight: bold; }
   direction: rtl;
   min-width: 0;
 }
-.stx-saved-q .material-icons { font-size: 17px; color: var(--st-accent, #09c286); flex: none; }
+.stx-saved-q .material-icons { font-size: 18px; line-height: 1; color: var(--st-accent, #09c286); flex: none; }
 .stx-saved-ql { flex: none; }
 .stx-saved-qt {
+  flex: 1 1 auto;
   color: var(--st-text, rgba(0, 0, 0, 0.87));
   font-weight: bold;
   overflow: hidden;
@@ -80,6 +85,8 @@ html:not([data-stx-off~="pinnedMark"]) .stx-pinned-box { font-weight: bold; }
   min-width: 0;
 }
 .stx-saved-q:hover .stx-saved-qt { text-decoration: underline; }
+/* the answer under it: a little less air on top, the header already gives it */
+app-item.stx-saved-ans .stx-saved-q + .content { padding-top: 10px; }
 app-item.stx-saved-ans .item-card { cursor: pointer; }
 
 /* --------------------------------------------------------- swipe to reply --- */

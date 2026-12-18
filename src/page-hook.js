@@ -1137,9 +1137,13 @@
     const path = String((e && e.detail) || '');
     if (!/^\/[^/]/.test(path)) return;
     try {
-      const zone = links.router && links.router.ngZone;
       const go = () => links.navigateToUrl(path);
+      // in the site's Angular zone, so it draws what opens (a question's layer is
+      // not drawn otherwise, until something else happens on the page)
+      const zone = links.router && links.router.ngZone;
+      const live = root.StipsLive;
       if (zone && typeof zone.run === 'function') zone.run(go);
+      else if (live && typeof live.inZone === 'function') live.inZone(go);
       else go();
     } catch (err) {
       location.assign(path);
