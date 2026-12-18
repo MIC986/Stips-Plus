@@ -1,19 +1,22 @@
 /*
  * Stips++ — how a GIF or a sticker is written in a post (no DOM, tested).
  *
- * A post holds plain text that everyone can read, a Hebrew line that says
- * what it is and a link to the original:
+ * A post holds plain text that everyone can read: a short Hebrew line that
+ * says what it is, and the link to it (people without Stips++ open it):
  *
- *   סטיקר: פרצוף עם דמעות שמחה · נוסף על ידי סטיפס++
+ *   סטיקר: פרצוף עם דמעות שמחה
  *   https://fonts.gstatic.com/s/e/notoemoji/latest/1f602/512.gif
  *
- *   גיף: חתול רוקד · נוסף על ידי סטיפס++
- *   https://media.giphy.com/media/HYhn2apjEJhOCIOibB/giphy.gif
+ *   גיף: חתול רוקד
+ *   https://static.klipy.com/ii/…/….webp
+ *
+ * Up to version 1.1 the line ended with " · נוסף על ידי סטיפס++"; those posts
+ * (and the even older "סטיפס+") are read the same way.
  *
  * Stickers are Google's animated Noto emoji (CC BY 4.0). GIFs are links to
- * the big GIF sites (GIPHY, Tenor, Imgur, KLIPY): the ones the system's own
- * GIF pickers put in (Windows's Win + ., the phone keyboards), or copied from
- * any of those sites. Older posts linked GIFs on Wikimedia Commons; those are
+ * the big GIF sites: KLIPY (Stips++'s own GIF search), GIPHY, Tenor, Imgur,
+ * the ones the system's GIF pickers put in (Windows's Win + ., the phone
+ * keyboards), or copied from any of those sites. Older posts linked GIFs on Wikimedia Commons; those are
  * still read. Stips++ draws all of them as pictures. A link alone (no label
  * line) is drawn too.
  */
@@ -21,7 +24,7 @@
   'use strict';
 
   const STICKER = 'סטיקר';
-  // People without Stips++ read this at the end of the label line; Stips++ itself doesn't show it.
+  // Until 1.1 the label line ended with this (not written any more, still read).
   const CREDIT = 'נוסף על ידי סטיפס++';
   const CREDIT_RX = /\s*·?\s*נוסף (?:על ידי|עם) סטיפס\+{0,2}\s*$/; // older posts say סטיפס+
   // On an answer, Stips's own link field (with a title) points here.
@@ -203,11 +206,13 @@
 
   // ------------------------------------------------------------ writing ---
 
+  /** The label line: "גיף: חתול רוקד", or "גיף" alone. */
+  const label = (kind, name) => kind + (name ? ': ' + name : '');
+
   /** The two lines of a sticker. */
   function buildSticker(cp, name) {
     if (!CP_RX.test(cp)) return '';
-    const n = tidy(name, 60);
-    return STICKER + ': ' + (n ? n + ' · ' : '') + CREDIT + '\n' + stickerUrl(cp);
+    return label(STICKER, tidy(name, 60)) + '\n' + stickerUrl(cp);
   }
 
   /** The two lines of a GIF: { url, title } (a GIF site link), or the old { file, title, creator, license } (Commons). */
@@ -215,8 +220,7 @@
     if (g && g.url) {
       const p = parseGifUrl(g.url);
       if (!p) return '';
-      const t = tidy(g.title, 60);
-      return GIF + ': ' + (t ? t + ' · ' : '') + CREDIT + '\n' + p.src;
+      return label(GIF, tidy(g.title, 60)) + '\n' + p.src;
     }
     const file = fileName(g && g.file);
     if (!file) return '';
@@ -225,8 +229,7 @@
     if (by) parts.push('יוצר: ' + by);
     const lic = tidy(g.license, 24);
     if (lic) parts.push('רישיון: ' + lic);
-    parts.push(CREDIT);
-    return GIF + ': ' + parts.join(' · ') + '\n' + gifPage(file);
+    return label(GIF, parts.join(' · ')) + '\n' + gifPage(file);
   }
 
   /** Add a block to text the user already wrote: on its own lines, at the end. */

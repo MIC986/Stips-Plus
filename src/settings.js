@@ -44,6 +44,7 @@
     votesSplit: [false, { key: 'stipsPlusVoteSettings', field: 'mode', on: 'detail', off: 'net' }],
     votesShare: [false], // "96%" next to the score: off at first
     threads: [true],
+    polls: [true], // "הוספת סקר" when asking; questions with a poll: vote and see the results
     newMarks: [true],
     // live
     liveQuestions: [true],
@@ -73,7 +74,7 @@
   };
 
   // the parts that <html data-stx-off> lists when they are off
-  const CSS_FLAGS = ['logoMark', 'times', 'limit', 'votesShare', 'threads', 'newMarks', 'gifButton', 'media', 'mediaVideos', 'looks', 'looksInPosts', 'exportButton', 'thanksTools', 'mentions'];
+  const CSS_FLAGS = ['logoMark', 'times', 'limit', 'votesShare', 'threads', 'newMarks', 'gifButton', 'media', 'mediaVideos', 'looks', 'looksInPosts', 'exportButton', 'thanksTools', 'mentions', 'polls'];
 
   function readJson(key) {
     try {

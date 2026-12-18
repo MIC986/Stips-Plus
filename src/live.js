@@ -754,23 +754,67 @@
     const look = () => {
       const r = first.getBoundingClientRect();
       if (!r.height && ++tries < 8) return setTimeout(look, 150);
-      if (!first.isConnected || (r.height && r.top < innerHeight - 40)) return; // you can see it
-      belowYou(l, first, added.length);
+      if (!first.isConnected) return;
+      noteBelow(added); // those you can already see don't count
     };
     setTimeout(look, 600);
   }
 
-  function belowYou(l, first, n) {
-    const s = stOf(l);
-    s.unseen += n;
-    if (!s.first || !s.first.isConnected) s.first = first;
-    showPill('answers', s.unseen, true, () => {
-      const f = s.first;
-      s.unseen = 0;
-      s.first = null;
-      if (f && f.isConnected) f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  // New answers below where you are: each is "seen" once it's on screen, and
+  // the button counts only the ones you haven't seen (it goes once you've
+  // scrolled down to them all, without a click). Answers that come later add
+  // to it; the button takes you to the first one you haven't seen.
+  const unseenAns = new Set();
+  let unseenIo = null;
+  // seen: enough of it came into view, or you are already past it (a jump with End or the scrollbar)
+  const seenEnough = (r) => r.height > 0 && r.top < innerHeight - Math.min(120, r.height / 2);
+  function syncUnseen() {
+    for (const n of Array.from(unseenAns)) {
+      if (!n.isConnected) {
+        unseenAns.delete(n);
+        if (unseenIo) unseenIo.unobserve(n);
+      }
+    }
+    if (!unseenAns.size) {
+      if (pillFor && pillFor.kind === 'answers' && pillFor.unseen) hidePill();
+      return;
+    }
+    showPill('answers', unseenAns.size, true, () => {
+      const first = Array.from(unseenAns).sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[0];
+      clearUnseen();
+      if (first && first.isConnected) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
+    pillFor.unseen = true;
   }
+  function clearUnseen() {
+    unseenAns.clear();
+    if (unseenIo) unseenIo.disconnect();
+  }
+  function onSeenCheck() {
+    let changed = false;
+    for (const n of Array.from(unseenAns)) {
+      if (!n.isConnected || seenEnough(n.getBoundingClientRect())) {
+        unseenAns.delete(n);
+        if (unseenIo) unseenIo.unobserve(n);
+        changed = true;
+      }
+    }
+    if (changed) syncUnseen();
+  }
+  function noteBelow(nodes) {
+    if (!unseenIo && typeof IntersectionObserver === 'function') {
+      // several steps, so a tall answer counts once enough of it is in view
+      unseenIo = new IntersectionObserver(onSeenCheck, { threshold: [0, 0.25, 0.5, 1] });
+    }
+    for (const n of nodes) {
+      if (!n || !n.isConnected || seenEnough(n.getBoundingClientRect())) continue;
+      unseenAns.add(n);
+      if (unseenIo) unseenIo.observe(n);
+    }
+    syncUnseen();
+  }
+  // in case a browser has no IntersectionObserver, or the page scrolls inside a box
+  addEventListener('scroll', () => unseenAns.size && requestAnimationFrame(onSeenCheck), { passive: true, capture: true });
 
   // ---------------------------------------------------------------- home ---
 
@@ -820,7 +864,8 @@
     const anon = !!(d.anonflg || d.super_anonflg || p.anonflg) || !uid;
     const nick = String(p.nickname || d.name || '').trim();
     const box = el('div', 'paragraph');
-    const text = el('div', 'text', el('div', 'textWrapper', box));
+    const wrap = el('div', 'textWrapper', box);
+    const text = el('div', 'text', wrap);
     String(d.a || '')
       .trim()
       .split('\n')
@@ -828,6 +873,15 @@
         if (i) el('br', '', text);
         text.appendChild(document.createTextNode(line));
       });
+    // the answer's own link ("צירוף קישור"), the way this page shows it
+    const url = String(d.link1 || '').trim();
+    if (/^https?:\/\/\S+$/i.test(url)) {
+      const a = el('a', '', el('li', '', el('ul', '', el('div', 'answer-links', wrap))));
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'nofollow noopener noreferrer';
+      a.textContent = String(d.link1name || '').trim() || url;
+    }
     const who = el('div', 'item-profile' + (anon ? ' anonymous' : ''), el('div', 'n', box));
     // an anonymous answer: only the name it shows, never a link or a picture
     if (!anon) {
@@ -879,20 +933,7 @@
     const title = art.querySelector('.answers-title');
     if (title) title.textContent = title.textContent.replace(/\d+/, (n) => String(Number(n) + added.length));
     flash(added);
-    setTimeout(() => {
-      const r = added[0].getBoundingClientRect();
-      if (added[0].isConnected && r.top > innerHeight - 40) {
-        const s = stOf(plain);
-        s.unseen += added.length;
-        if (!s.first || !s.first.isConnected) s.first = added[0];
-        showPill('answers', s.unseen, true, () => {
-          const f = s.first;
-          s.unseen = 0;
-          s.first = null;
-          if (f && f.isConnected) f.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        });
-      }
-    }, 300);
+    setTimeout(() => noteBelow(added), 300);
   }
 
   async function pollPlain(ask) {
@@ -977,6 +1018,7 @@
       // moved somewhere else: the old button means nothing here
       lastWhere = where;
       hidePill();
+      clearUnseen();
       if (now && now.kind === 'home') home = { maxId: 0, count: 0 };
       const soon = Date.now() + (now && (now.kind === 'home' || now.plain) ? 0 : FIRST);
       for (const k of Object.keys(due)) delete due[k];
@@ -1012,5 +1054,5 @@
     if (!document.hidden) setTimeout(() => tick(true), 800);
   });
 
-  root.StipsLive = { tick: () => tick(true), current, lists, grids, words, plain, refresh, zone: () => (ngZone ? ngZone.name : ""), busy: () => busy };
+  root.StipsLive = { unseen: () => unseenAns.size, noteBelow, plainAnswer, tick: () => tick(true), current, lists, grids, words, plain, refresh, zone: () => (ngZone ? ngZone.name : ""), busy: () => busy };
 })(typeof window !== 'undefined' ? window : globalThis);

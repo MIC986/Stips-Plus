@@ -464,6 +464,17 @@
    * which can't see Stips's data): kept for this tab, by question and page.
    */
   const VOTES_KEY = 'stipsPlusVoteData';
+  /** The lines at the start of an answer that could be a poll vote (each one short), up to 10. */
+  function pollHead(a) {
+    const out = [];
+    for (const l of String(a || '').replace(/\r\n?/g, '\n').split('\n')) {
+      const t = l.trim();
+      if (!t && !out.length) continue;
+      if (!t || t.length > 120 || out.length >= 10) break;
+      out.push(t);
+    }
+    return out.join('\n');
+  }
   let voteStamp = 0;
   function keepVotes(j, params, live) {
     if (!params || params.method !== 'ans.for_item' || !params.askid || !Array.isArray(j.data)) return false;
@@ -481,6 +492,11 @@
         score: d.votes_score,
         vote: ex.userVote || 0,
         time: typeof d.time === 'string' ? d.time : '',
+        // for polls (poll.js): the first short lines (a vote), and who, only for
+        // answers in someone's name, so a person counts once; anonymous stay anonymous
+        head: pollHead(d.a),
+        uid: !d.anonflg && ex.item_profile && !ex.item_profile.anonflg && ex.item_profile.userid ? Number(ex.item_profile.userid) : 0,
+        anon: !!d.anonflg,
       });
     }
     const ask = String(params.askid);
@@ -924,10 +940,10 @@
    * leading to the Stips++ page, so people without Stips++ see where it came
    * from. Only new answers (an edit could replace a link the writer chose).
    */
-  const CREDIT_TEXT = 'נוסף על ידי סטיפס++';
   const HOME_URL = 'https://github.com/MIC986/Stips-Plus';
   const HOME_TITLE = 'סטיפס++';
-  const MEDIA_URL = /https:\/\/(?:fonts\.gstatic\.com\/s\/e\/notoemoji\/|commons\.wikimedia\.org\/wiki\/File:[^\s]+\.gif)/i;
+  // a GIF or sticker block of Stips++ (gif-format.js): its label line, then its link on the next line
+  const MEDIA_BLOCK = /(?:^|\n)[ \t]*(?:גיף|סטיקר)(?::[^\n]*)?\n[ \t]*https:\/\/(?:fonts\.gstatic\.com\/s\/e\/notoemoji\/|commons\.wikimedia\.org\/wiki\/File:|static\d?\.klipy\.com\/|(?:media\d?|i)\.giphy\.com\/|(?:media1?|c)\.tenor\.com\/|tenor\.com\/|i\.imgur\.com\/|www\.gstatic\.com\/(?:allo|android\/keyboard)\/)/;
   function withCredit(qs) {
     if (typeof qs !== 'string' || qs.indexOf('omniobj') === -1) return qs;
     const parts = qs.split('&');
@@ -948,7 +964,7 @@
     const om = JSON.parse(dec(parts[at].slice(parts[at].indexOf('=') + 1)).replace(/~MODU_PLUS_SIGN~/g, '+'));
     const d = om && om.objType === 'ans' && om.data;
     if (!d || d.id || typeof d.a !== 'string' || d.link1) return qs;
-    if (d.a.indexOf(CREDIT_TEXT) === -1 || !MEDIA_URL.test(d.a)) return qs;
+    if (!MEDIA_BLOCK.test(d.a)) return qs;
     d.link1 = HOME_URL;
     d.link1name = HOME_TITLE;
     parts[at] = 'omniobj=' + encodeURIComponent(JSON.stringify(om).replace(/\+/g, '~MODU_PLUS_SIGN~'));
@@ -1077,7 +1093,7 @@
       module.exports = {
         onMessagesList, onConversation, onNotifications, onCount, load, save, INBOX_KEY, rememberMe,
         findReplies, rememberReplies, asksToScan, replyNotification, onAnswerList, onOmni, mineToScan,
-        onProfile, withMyBlock, withCredit, keepVotes, VOTES_KEY, keepTimes, TIMES_KEY, mineDecision, MINE_KEY,
+        onProfile, withMyBlock, withCredit, keepVotes, VOTES_KEY, pollHead, keepTimes, TIMES_KEY, mineDecision, MINE_KEY,
       };
     }
     return;

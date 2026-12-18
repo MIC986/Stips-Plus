@@ -18,7 +18,7 @@ const ok = (v, msg) => {
 eq(G.stickerUrl('1f602'), 'https://fonts.gstatic.com/s/e/notoemoji/latest/1f602/512.gif');
 eq(G.stickerChar('1f602'), '😂');
 eq(G.stickerChar('1f469_200d_1f4bb'), '👩‍💻');
-eq(G.buildSticker('1f602', 'צוחק'), 'סטיקר: צוחק · נוסף על ידי סטיפס++\nhttps://fonts.gstatic.com/s/e/notoemoji/latest/1f602/512.gif');
+eq(G.buildSticker('1f602', 'צוחק'), 'סטיקר: צוחק\nhttps://fonts.gstatic.com/s/e/notoemoji/latest/1f602/512.gif');
 
 // --- GIFs ---
 eq(G.gifPage('Cat (fall)!.gif'), 'https://commons.wikimedia.org/wiki/File:Cat_%28fall%29%21.gif', 'a link that survives being pasted anywhere');
@@ -26,7 +26,7 @@ eq(G.gifAt('A b.gif', 320.4), 'https://commons.wikimedia.org/wiki/Special:FilePa
 eq(G.licenseName('by-sa', '3.0'), 'CC BY-SA 3.0');
 eq(G.licenseName('cc0', '1.0'), 'CC0');
 const gif = G.buildGif({ file: 'Dancing cat.gif', title: 'Dancing cat', creator: 'Someone', license: 'CC BY 4.0' });
-eq(gif, 'גיף: Dancing cat · יוצר: Someone · רישיון: CC BY 4.0 · נוסף על ידי סטיפס++\nhttps://commons.wikimedia.org/wiki/File:Dancing_cat.gif');
+eq(gif, 'גיף: Dancing cat · יוצר: Someone · רישיון: CC BY 4.0\nhttps://commons.wikimedia.org/wiki/File:Dancing_cat.gif');
 
 // --- in a post ---
 eq(G.append('', 'X'), 'X');
@@ -54,12 +54,15 @@ ok(L.categories.length === 9);
 ok(L.stickers.length > 800);
 ok(L.stickers.every(([cp, cat]) => G.CP_RX.test(cp) && cat >= 0 && cat < L.categories.length), 'every row is well formed');
 
-// --- the "added by Stips+" note: written for people without Stips+, never shown as part of the name
+// --- the old "נוסף על ידי סטיפס++" note (up to 1.1): no longer written, never part of the name
 {
   const t = 'שלום\n' + G.buildSticker('1f602', 'צוחק') + '\n' + G.buildGif({ file: 'A b.gif', title: 'חתול', creator: 'X', license: 'CC0' });
   eq(G.find(t).map((f) => f.label), ['צוחק', 'חתול · יוצר: X · רישיון: CC0']);
   eq(G.find('סטיקר: צוחק\nhttps://fonts.gstatic.com/s/e/notoemoji/latest/1f602/512.gif')[0].label, 'צוחק', 'older posts still read');
-  ok(G.buildGif({ file: 'A.gif' }).split('\n')[0].endsWith(' · ' + G.CREDIT));
+  ok(!G.buildGif({ file: 'A.gif' }).includes(G.CREDIT), 'not written any more');
+  const v11 = 'שלום\nסטיקר: צוחק · ' + G.CREDIT + '\nhttps://fonts.gstatic.com/s/e/notoemoji/latest/1f602/512.gif\nגיף: חתול רוקד · ' + G.CREDIT + '\nhttps://media.giphy.com/media/HYhn2apjEJhOCIOibB/giphy.gif';
+  eq(G.find(v11).map((f) => f.kind + ':' + f.label), ['sticker:צוחק', 'gif:חתול רוקד'], 'posts from 1.1 read the same');
+  eq(G.find(v11)[0].start, 5, 'the old label line is part of the block (hidden with it)');
 }
 
 
@@ -81,8 +84,9 @@ ok(L.stickers.every(([cp, cat]) => G.CP_RX.test(cp) && cat >= 0 && cat < L.categ
     eq(G.parseGifUrl(bad), null, 'not a GIF site: ' + bad);
 
   const block = G.buildGif({ url: 'https://giphy.com/gifs/funny-cat-HYhn2apjEJhOCIOibB', title: 'חתול רוקד' });
-  eq(block, 'גיף: חתול רוקד · ' + G.CREDIT + '\n' + giphy);
-  eq(G.buildGif({ url: giphy }), 'גיף: ' + G.CREDIT + '\n' + giphy, 'no name');
+  eq(block, 'גיף: חתול רוקד\n' + giphy);
+  eq(G.buildGif({ url: giphy }), 'גיף\n' + giphy, 'no name: the word alone');
+  eq(G.find('טקסט\nגיף\n' + giphy)[0].start, 5, 'a label with no name is found with its link');
   eq(G.buildGif({ url: 'https://evil.example/a.gif' }), '');
   const found = G.find('שלום\n' + block + '\nועוד אחד: https://media.tenor.com/x8v1oNUOmg4AAAAC/rickroll-roll.gif');
   eq(found.map((f) => [f.kind, f.key, f.label]), [['gif', 'giphy:HYhn2apjEJhOCIOibB', 'חתול רוקד'], ['gif', 'tenor:x8v1oNUOmg4AAAAC', '']]);
@@ -127,5 +131,15 @@ ok(L.stickers.every(([cp, cat]) => G.CP_RX.test(cp) && cat >= 0 && cat < L.categ
   eq(g && g.src, 'https://www.gstatic.com/allo/stickers/pack-5/v3/xxhdpi/2.png');
   eq(G.parseGifUrl('https://www.gstatic.com/allo/stickers/../../evil.png') && 'x', null);
   eq(G.parseGifUrl('https://www.gstatic.com/images/branding/logo.png'), null);
+}
+// KLIPY (Stips++'s GIF search): its WebP and GIF addresses
+{
+  const k = 'https://static.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/2b/90/4GnjblZ1ipQZ2.webp';
+  const g = G.parseGifUrl(k);
+  eq(g && [g.host, g.src], ['klipy', k]);
+  eq(G.buildGif({ url: k, title: 'Cat' }), 'גיף: Cat\n' + k);
+  eq(G.find('גיף: Cat\n' + k)[0].src, k, 'read back');
+  eq(G.parseGifUrl('https://static.klipy.com/../x.exe'), null);
+  eq(G.parseGifUrl('https://static.klipy.com.evil.example/a.gif'), null);
 }
 console.log('gif-format: ' + n + ' checks passed');

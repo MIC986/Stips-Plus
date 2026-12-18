@@ -1,10 +1,12 @@
 /* Stips++ — GIFs and stickers as pictures in the box (rich-box.js). The editor
    takes the look of Stips's own box (its font, padding, border are copied). */
 
+/* out of sight, but as wide as before: Stips's autosize measures it on each
+   input, and at 1px wide it would make it thousands of pixels tall */
 textarea.stx-rb-hidden {
   position: absolute !important;
-  width: 1px !important;
   height: 1px !important;
+  clip-path: inset(50%) !important;
   min-height: 0 !important;
   opacity: 0 !important;
   pointer-events: none !important;

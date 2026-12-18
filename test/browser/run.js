@@ -4,6 +4,7 @@
 const path = require('path');
 const fs = require('fs');
 const { launch, sleep } = require('./cdp.js');
+const StipsProfileBackgroundsGroups = () => require('../../src/profile-backgrounds.js').GROUPS.map((g) => g.name).join('|');
 const { start, GIPHY, MODE } = require('./server.js');
 const T = require('../../src/time-format.js');
 
@@ -38,11 +39,11 @@ const WIN_PASTE = (sel) => `
   const timer = setTimeout(() => {
     console.log('TIMEOUT');
     process.exit(2);
-  }, 120000);
+  }, 220000);
   try {
     if (process.env.STX_UA) await b.userAgent(process.env.STX_UA);
     await b.size(1280, 900, false);
-    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: "try { if (!localStorage.getItem('stipsPlusMentionInbox')) localStorage.setItem('stipsPlusMentionInbox', JSON.stringify({ me: { id: 77 } })); localStorage.removeItem('stipsPlusLookCache'); localStorage.setItem('stipsPlusSeenVersion', '" + require('../../manifest.json').version + "'); if (!localStorage.getItem('stipsPlusSettings')) localStorage.setItem('stipsPlusSettings', JSON.stringify({ times: true, votesShare: true })); } catch (e) {}" });
+    await b.send('Page.addScriptToEvaluateOnNewDocument', { source: "try { if (!localStorage.getItem('stipsPlusMentionInbox')) localStorage.setItem('stipsPlusMentionInbox', JSON.stringify({ me: { id: 77 } })); localStorage.removeItem('stipsPlusLookCache'); localStorage.setItem('stipsPlusKlipyTest', '1'); localStorage.setItem('stipsPlusSeenVersion', '" + require('../../manifest.json').version + "'); if (!localStorage.getItem('stipsPlusSettings')) localStorage.setItem('stipsPlusSettings', JSON.stringify({ times: true, votesShare: true })); } catch (e) {}" });
     await b.go(URL0);
     check(await b.waitFor('document.body.hasAttribute("data-ready")'), 'the page loaded');
     const D = srv.data();
@@ -104,6 +105,54 @@ const WIN_PASTE = (sel) => `
     check(posts[0].src === GIPHY && /GIPHY/.test(posts[0].cap), 'GIPHY, opening on GIPHY', posts[0]);
     check(posts[1].file === 'Cat_fall_150x300_6fps.gif' && /Wikimedia/.test(posts[1].cap), 'the old one still opens on Wikimedia Commons', posts[1]);
 
+    console.log("— Stips's own links on answers (צירוף קישור)");
+    await sleep(600);
+    const nl = await b.ev(`const at = (i) => document.querySelectorAll('#answers app-item')[i];
+      const vis = (n) => !!n && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden';
+      const a1 = at(0).querySelector('app-item-links a'); const a3 = at(2).querySelector('app-item-links a');
+      return { shown: vis(a1), href: a1 && a1.href, title: a1 && a1.textContent.replace('link', '').trim(), order: a1 && Array.from(at(0).querySelector('.content').children).map((n) => n.tagName.toLowerCase()).join(','), credit: vis(a3) }`);
+    check(nl.shown && nl.href === 'https://www.python.org/' && nl.title === 'האתר של פייתון', "an answer's own link shows, with its title and address", nl);
+    check(/section.*app-item-links/.test(nl.order || ''), 'right under the answer, where Stips puts it', nl);
+    check(!nl.credit, 'the Stips++ link on a GIF answer stays hidden', nl);
+
+    console.log('— a live answer on the plain question page keeps its link');
+    const pl = await b.ev(`const box = StipsLive.plainAnswer({ data: { id: 1, a: 'שורה', link1: 'https://example.com/a', link1name: 'דוגמה' }, extra: { item_profile: { userid: 5, nickname: 'x' } } });
+      const bad = StipsLive.plainAnswer({ data: { id: 2, a: 'שורה', link1: 'javascript:alert(1)' }, extra: {} });
+      const a = box.querySelector('.textWrapper > .answer-links a');
+      return { href: a && a.href, text: a && a.textContent, target: a && a.target, bad: !!bad.querySelector('.answer-links') }`);
+    check(pl.href === 'https://example.com/a' && pl.text === 'דוגמה' && pl.target === '_blank' && !pl.bad, 'drawn the way that page draws links (only real web addresses)', pl);
+
+    console.log('— "תשובה חדשה": goes away once the new answers are seen');
+    const lv = await b.ev(`
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const pillText = () => { const p = document.querySelector('.stx-live-pill'); return p && p.classList.contains('stx-show') ? p.textContent : ''; };
+      scrollTo(0, 0);
+      const zone = document.createElement('div'); zone.id = 'live-zone'; zone.style.cssText = 'padding-top: 2400px';
+      const mk = (t) => { const n = document.createElement('div'); n.className = 'live-ans'; n.style.cssText = 'height: 300px; margin-bottom: 600px'; n.textContent = t; zone.appendChild(n); return n; };
+      document.body.appendChild(zone);
+      const out = {};
+      const a = mk('א'); StipsLive.noteBelow([a]); await wait(300); out.one = [StipsLive.unseen(), pillText()];
+      const b2 = mk('ב'), c = mk('ג'); StipsLive.noteBelow([b2, c]); await wait(300); out.three = [StipsLive.unseen(), pillText()];
+      a.scrollIntoView({ block: 'center' }); await wait(400); out.afterA = [StipsLive.unseen(), pillText()];
+      scrollTo(0, document.documentElement.scrollHeight); await wait(400); out.end = [StipsLive.unseen(), pillText()];
+      // already in view when it arrives: nothing to show
+      const d = mk('ד'); d.scrollIntoView({ block: 'center' }); await wait(100); StipsLive.noteBelow([d]); await wait(300); out.inView = [StipsLive.unseen(), pillText()];
+      // a click takes you to the first one and the button goes
+      scrollTo(0, 0); await wait(200);
+      const e2 = mk('ה'); StipsLive.noteBelow([e2]); await wait(300);
+      document.querySelector('.stx-live-pill').click();
+      for (let i = 0; i < 30; i++) { await wait(100); const q = e2.getBoundingClientRect(); if (q.top < innerHeight && q.bottom > 0) break; }
+      const r = e2.getBoundingClientRect(); out.click = [StipsLive.unseen(), pillText(), r.top < innerHeight && r.bottom > 0, Math.round(r.top), scrollY];
+      zone.remove(); scrollTo(0, 0); await wait(300); out.gone = [StipsLive.unseen(), pillText()];
+      return out;`);
+    check(lv.one[0] === 1 && /תשובה חדשה/.test(lv.one[1]), 'a new answer below you: the button', lv.one);
+    check(lv.three[0] === 3 && /3/.test(lv.three[1]), 'more arriving later are added to it', lv.three);
+    check(lv.afterA[0] === 2 && /2/.test(lv.afterA[1]), 'scrolling to one counts it as seen', lv.afterA);
+    check(lv.end[0] === 0 && lv.end[1] === '', 'scrolling down to all of them: the button goes, no click needed', lv.end);
+    check(lv.inView[0] === 0 && lv.inView[1] === '', 'one already in view is not "new"', lv.inView);
+    check(lv.click[0] === 0 && lv.click[1] === '' && lv.click[2], 'a click goes to it, and the button goes', lv.click);
+    check(lv.gone[0] === 0 && lv.gone[1] === '', 'answers taken off the page are not counted', lv.gone);
+
     console.log('— pictures from picture pages (ibb.co)');
     const canRead = MODE !== 'ext'; // the add-on reads them in its background worker, which this page doesn't have
     if (canRead) {
@@ -129,7 +178,7 @@ const WIN_PASTE = (sel) => `
 
     console.log('— a GIF from Win + . (paste)');
     const p1 = await b.ev(WIN_PASTE(`document.querySelector('#answer-form textarea')`));
-    check(p1.prevented && p1.value === 'גיף: נוסף על ידי סטיפס++\n' + GIPHY, 'goes straight into the answer, as a GIF', p1);
+    check(p1.prevented && p1.value === 'גיף\n' + GIPHY, 'goes straight into the answer, as a GIF', p1);
     check(await b.waitFor('document.querySelectorAll("#answer-form .stx-gf-att").length === 1'), 'and shows in the strip under the box');
     const p2 = await b.ev(WIN_PASTE(`document.querySelector('app-message-bar textarea')`));
     check(p2.prevented && p2.value.endsWith(GIPHY), 'also in a private message', p2);
@@ -141,7 +190,7 @@ const WIN_PASTE = (sel) => `
       const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
       t.dispatchEvent(ev);
       return { prevented: ev.defaultPrevented, value: t.value };`);
-    check(p3.prevented && p3.value === 'שלום\nגיף: נוסף על ידי סטיפס++\n' + GIPHY, 'a GIPHY page link pasted becomes the GIF', p3);
+    check(p3.prevented && p3.value === 'שלום\nגיף\n' + GIPHY, 'a GIPHY page link pasted becomes the GIF', p3);
     const p4 = await b.ev(`
       const t = document.querySelector('#answer-form textarea');
       const dt = new DataTransfer();
@@ -159,7 +208,7 @@ const WIN_PASTE = (sel) => `
       t.dispatchEvent(ev);
       await new Promise((r) => setTimeout(r, 800));
       return { prevented: ev.defaultPrevented, value: t.value, toast: (document.querySelector('.stx-toast') || {}).textContent || '' };`);
-    check(p7.prevented && p7.value === 'גיף: נוסף על ידי סטיפס++\nhttps://tenor.com/view/rickroll-roll-rick-never-gonna-give-you-up-gif-22954713.gif', 'a Tenor page link becomes its GIF (no page reading needed)', p7);
+    check(p7.prevented && p7.value === 'גיף\nhttps://tenor.com/view/rickroll-roll-rick-never-gonna-give-you-up-gif-22954713.gif', 'a Tenor page link becomes its GIF (no page reading needed)', p7);
     const p8 = await b.ev(`
       const t = document.querySelector('#answer-form textarea');
       t.value = '';
@@ -167,10 +216,14 @@ const WIN_PASTE = (sel) => `
       dt.items.add(new File([new Uint8Array([71, 73, 70, 56, 57, 97])], 'image.gif', { type: 'image/gif' }));
       const ev = new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true });
       t.dispatchEvent(ev);
-      await new Promise((r) => setTimeout(r, 100));
-      const bar = document.querySelector('.stx-toast');
-      return { prevented: ev.defaultPrevented, value: t.value, toast: bar ? bar.textContent : '', act: !!(bar && bar.querySelector('.stx-toast-act')) };`);
-    check(p8.prevented && !p8.value && /בלי הקישור/.test(p8.toast) && p8.act, 'a GIF picture with no link: not opened in a new tab, and a search is offered', p8);
+      await new Promise((r) => setTimeout(r, 400));
+      const pk = document.querySelector('stx-gif-picker');
+      const s = pk && pk.shadowRoot;
+      const out = { prevented: ev.defaultPrevented, value: t.value, open: !!pk, tab: s && s.querySelector('.tab[aria-selected=true]').dataset.tab, bar: s && s.querySelector('.findbar') ? s.querySelector('.findbar').textContent : '', q: s && s.querySelector('.search input').value };
+      if (pk) s.querySelector('.close').click();
+      await new Promise((r) => setTimeout(r, 250));
+      return out;`);
+    check(p8.prevented && !p8.value && p8.open && p8.tab === 'gifs' && /בלי הקישור/.test(p8.bar) && p8.q === '', 'a GIF picture with no link: not opened in a new tab; the GIF search opens to find it', p8);
     const p9 = await b.ev(`
       const t = document.querySelector('#answer-form textarea');
       const dt = new DataTransfer();
@@ -188,7 +241,7 @@ const WIN_PASTE = (sel) => `
       const ev = new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true });
       t.dispatchEvent(ev);
       return { prevented: ev.defaultPrevented, value: t.value };`);
-    check(p5.prevented && p5.value === 'גיף: Rick Astley · נוסף על ידי סטיפס++\nhttps://media.tenor.com/x8v1oNUOmg4AAAAC/rickroll-roll.gif', 'a Tenor GIF dragged in, with its name', p5);
+    check(p5.prevented && p5.value === 'גיף: Rick Astley\nhttps://media.tenor.com/x8v1oNUOmg4AAAAC/rickroll-roll.gif', 'a Tenor GIF dragged in, with its name', p5);
     const p6 = await b.ev(`
       const t = document.querySelector('#answer-form textarea');
       t.value = '';
@@ -197,20 +250,105 @@ const WIN_PASTE = (sel) => `
     check(p6.ok && /^גיף: מהמקלדת/.test(p6.value), 'a GIF from the app keyboard goes into the box in use', p6);
     await b.ev(`document.querySelector('#answer-form textarea').value = ''; document.querySelector('#answer-form textarea').dispatchEvent(new Event('input'))`);
 
-    console.log('— the GIF tab');
+    console.log('— the GIF tab: GIF search (KLIPY)');
+    const KF = require('./klipy-fixture.json').data.data;
+    const sr = (js) => b.ev('const s = document.querySelector("stx-gif-picker").shadowRoot; ' + js);
     await b.ev(`document.querySelector('#answer-form .stx-gf-chip').click()`);
     check(await b.waitFor('document.querySelector("stx-gif-picker")'), 'the picker opens');
-    await b.ev(`const s = document.querySelector('stx-gif-picker').shadowRoot; s.querySelector('.tab[data-tab=gifs]').click()`);
-    await sleep(300);
-    const how = await b.ev(`const s = document.querySelector('stx-gif-picker').shadowRoot; const h = s.querySelector('.how'); return { how: h && h.textContent, recent: s.querySelectorAll('.gf').length, wiki: /wikimedia/i.test(s.innerHTML) && !/Wikimedia Commons/.test(s.querySelector('.foot').textContent) }`);
-    check(how.how && /Win.*\./.test(how.how) && /GIF/.test(how.how), 'how to get a GIF on this device (Windows: Win + .)', how);
-    check(how.recent >= 2, 'the GIFs used recently are there', how);
+    await sr(`s.querySelector('.tab[data-tab=gifs]').click()`);
+    check(await b.waitFor('document.querySelector("stx-gif-picker").shadowRoot.querySelectorAll(".klipy .gf").length === ' + KF.length, 6000), "what's popular now, from KLIPY");
+    const tab = await sr(`return { ph: s.querySelector('.search input').placeholder, secs: Array.from(s.querySelectorAll('.sec')).map((n) => n.textContent), recent: s.querySelectorAll('.gifs:not(.klipy) .gf').length, foot: s.querySelector('.foot').textContent, src: s.querySelector('.klipy .gf img').src }`);
+    check(tab.ph === 'חיפוש ב-KLIPY', 'the search says it is KLIPY\'s', tab);
+    check(tab.secs.join('|') === 'בשימוש לאחרונה|פופולרי עכשיו' && tab.recent >= 2, 'the GIFs used recently, then the popular ones', tab);
+    check(/Powered by KLIPY/.test(tab.foot) && /^https:\/\/static\.klipy\.com\//.test(tab.src), "KLIPY's pictures from KLIPY, and its name at the bottom", tab);
+    let asked = await (await fetch('http://127.0.0.1:' + PORT + '/__klipy')).json();
+    check(asked.length === 1 && asked[0].kind === 'trending' && /^[a-f0-9]{24}$/.test(asked[0].customer), 'one request, with a random number for this install (nothing about the user)', asked);
+    await sleep(400);
     await b.shot(path.join(SHOTS, '04-gif-tab.png'));
-    await b.ev(`const s = document.querySelector('stx-gif-picker').shadowRoot; const i = s.querySelector('.search input'); i.value = 'חתול רוקד'; i.dispatchEvent(new Event('input'))`);
-    await sleep(900);
-    const find = await b.ev(`const s = document.querySelector('stx-gif-picker').shadowRoot; return Array.from(s.querySelectorAll('.site')).map((a) => [a.textContent, a.href])`);
-    check(find.length === 2 && find[0][1] === 'https://giphy.com/search/' + encodeURIComponent('חתול-רוקד') && /tenor\.com\/search\//.test(find[1][1]), 'a search opens GIPHY or Tenor, in Hebrew', find);
+    await sr(`const body = s.querySelector('.body'); body.scrollTop = body.scrollHeight; body.dispatchEvent(new Event('scroll'))`);
+    check(await b.waitFor('document.querySelector("stx-gif-picker").shadowRoot.querySelectorAll(".klipy .gf").length === ' + 2 * KF.length, 6000), 'more as you scroll down');
+    await sleep(500);
+    await sr(`const body = s.querySelector('.body'); body.scrollTop = body.scrollHeight; body.dispatchEvent(new Event('scroll'))`);
+    await sleep(500);
+    asked = await (await fetch('http://127.0.0.1:' + PORT + '/__klipy')).json();
+    check(asked.length === 2 && asked[1].page === 2, 'and no more once KLIPY says that was all', asked);
+    const cols = await sr(`const c = s.querySelectorAll('.klipy .col'); return [c[0].children.length, c[1].children.length, c[0].getBoundingClientRect().height, c[1].getBoundingClientRect().height]`);
+    check(cols[0] > 0 && cols[1] > 0 && Math.abs(cols[2] - cols[3]) < 260, 'two even columns', cols);
+    await sr(`const i = s.querySelector('.search input'); i.value = 'חתול רוקד'; i.dispatchEvent(new Event('input'))`);
+    check(await b.waitFor('(() => { const s = document.querySelector("stx-gif-picker").shadowRoot; return !s.querySelector(".sec") && s.querySelectorAll(".klipy .gf").length === ' + KF.length + '; })()', 6000), 'a search: only its results');
+    asked = await (await fetch('http://127.0.0.1:' + PORT + '/__klipy')).json();
+    check(asked[asked.length - 1].kind === 'search' && asked[asked.length - 1].q === 'חתול רוקד', 'searched in Hebrew', asked[asked.length - 1]);
     await b.shot(path.join(SHOTS, '05-gif-search.png'));
+    await sr(`const i = s.querySelector('.search input'); i.value = 'אין כלום'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))`);
+    check(await b.waitFor('/לא מצאנו גיפים/.test(document.querySelector("stx-gif-picker").shadowRoot.querySelector(".kfoot").textContent)', 6000), 'nothing found: says so');
+    await sr(`const i = s.querySelector('.search input'); i.value = 'חתול'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))`);
+    await b.waitFor('document.querySelector("stx-gif-picker").shadowRoot.querySelectorAll(".klipy .gf.ready").length > 2', 6000);
+    const pv = await sr(`
+      const cell = s.querySelectorAll('.klipy .col')[0].children[0];
+      cell.querySelector('.zoom').click();
+      await new Promise((r) => setTimeout(r, 200));
+      const v = s.querySelector('.pv');
+      return { open: !!v, title: v && v.querySelector('.pv-title').textContent, slug: cell.__item.slug, src: cell.__item.url };`);
+    check(pv.open && pv.title === KF[0].title, 'a preview, big, with its name', pv);
+    await b.shot(path.join(SHOTS, '05b-gif-preview.png'));
+    const ins = await sr(`
+      s.querySelector('.pv-add').click();
+      await new Promise((r) => setTimeout(r, 500));
+      return { value: document.querySelector('#answer-form textarea').value, open: !!document.querySelector('stx-gif-picker') };`);
+    check(ins.value === 'גיף: ' + KF[0].title + '\n' + pv.src && /^https:\/\/static\.klipy\.com\/.+\.webp$/.test(pv.src) && !ins.open, 'added from the preview: its name and link (the light WebP), and the picker closes', ins);
+    asked = await (await fetch('http://127.0.0.1:' + PORT + '/__klipy')).json();
+    const share = asked.find((x) => x.kind === 'share' && x.method === 'POST');
+    check(share && share.slug === pv.slug && /"q":"חתול"/.test(share.body), 'KLIPY is told which GIF was used (for its ranking)', share);
+    await b.ev(`const t = document.querySelector('#answer-form textarea'); t.value = ''; t.dispatchEvent(new Event('input', { bubbles: true })); return 1`);
+
+    console.log('— a GIF with no link (Win + ., Samsung Keyboard): found in the search');
+    const fd = await b.ev(`
+      const t = document.querySelector('#answer-form textarea');
+      t.focus();
+      // the picture alone, as some keyboards send it: here, the first frame of one of KLIPY's GIFs
+      const blob = await fetch(${JSON.stringify(KF[3].file.xs.jpg.url)}).then((r) => r.blob());
+      const dt = new DataTransfer();
+      dt.items.add(new File([blob], 'image.jpg', { type: 'image/jpeg' }));
+      const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+      t.dispatchEvent(ev);
+      return ev.defaultPrevented;`);
+    check(fd, 'the paste is taken (not a broken picture in the box)');
+    check(await b.waitFor('(() => { const p = document.querySelector("stx-gif-picker"); return p && p.shadowRoot.querySelector(".gf.match"); })()', 8000), 'the GIF that looks the same is marked');
+    const fm = await sr(`const m = s.querySelector('.gf.match'); return { slug: m.__item.slug, n: s.querySelectorAll('.gf.match').length, tag: m.querySelector('.tag').textContent, bar: s.querySelector('.findbar').textContent, img: !!s.querySelector('.findbar img'), q: s.querySelector('.search input').value }`);
+    check(fm.slug === KF[3].slug && fm.n === 1 && /שלכם/.test(fm.tag), 'the right one, and only one', fm);
+    check(fm.img && /מצאנו גיף/.test(fm.bar) && fm.q === '', 'the pasted picture is shown (from this device only), with a way to see the match', fm);
+    await b.shot(path.join(SHOTS, '05c-gif-find.png'));
+    await sr(`s.querySelector('.close').click()`);
+    await sleep(250);
+    const fn = await b.ev(`
+      const t = document.querySelector('#answer-form textarea');
+      const dt = new DataTransfer();
+      dt.items.add(new File([new Uint8Array([71, 73, 70])], 'dancing_cat.gif', { type: 'image/gif' }));
+      t.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+      await new Promise((r) => setTimeout(r, 900));
+      const s = document.querySelector('stx-gif-picker').shadowRoot;
+      return s.querySelector('.search input').value;`);
+    asked = await (await fetch('http://127.0.0.1:' + PORT + '/__klipy')).json();
+    check(fn === 'dancing cat' && asked[asked.length - 1].q === 'dancing cat', 'a name that came with it is searched for', { fn, last: asked[asked.length - 1] });
+    await sr(`s.querySelector('.close').click()`);
+    await sleep(250);
+    const kb = await b.ev(`
+      const t = document.querySelector('#answer-form textarea'); t.focus();
+      const c = document.createElement('canvas'); c.width = 40; c.height = 40; const g = c.getContext('2d'); g.fillStyle = '#09c286'; g.fillRect(0, 0, 40, 20);
+      StipsGifs.gifFromOutside('', 'image/gif', c.toDataURL('image/jpeg'));
+      await new Promise((r) => setTimeout(r, 500));
+      const p = document.querySelector('stx-gif-picker'); const s = p && p.shadowRoot;
+      const out = { open: !!p, img: !!(s && s.querySelector('.findbar img')), q: s && s.querySelector('.search input').value };
+      if (p) s.querySelector('.close').click();
+      return out;`);
+    check(kb.open && kb.img && kb.q === '', 'from the app keyboard: the same (the app passes a small copy of the picture)', kb);
+    await sleep(250);
+
+    console.log('— the GIF tab: a GIF pasted in it');
+    await b.ev(`document.querySelector('#answer-form .stx-gf-chip').click()`);
+    await sleep(300);
+    await sr(`s.querySelector('.tab[data-tab=gifs]').click()`);
+    await sleep(200);
     const pick = await b.ev(`
       const s = document.querySelector('stx-gif-picker').shadowRoot;
       const i = s.querySelector('.search input');
@@ -273,6 +411,18 @@ const WIN_PASTE = (sel) => `
     check(mn.plain && mn.btn && mn.dialog && mn.closed, "the side menu's button opens the profile designer, and your name there stays plain", mn);
     check(mn.settings === true && mn.search === true, "Stips's settings and search buttons in the side menu can still be clicked", mn);
     await b.shotOf(path.join(SHOTS, '07c-side-menu.png'), 'app-navigation-menu', 0);
+    // the designer: every group of backgrounds and frames, each drawn
+    await b.ev(`document.querySelector('app-navigation-menu .profile-area .stx-pf-menu-btn').click(); await new Promise((r) => setTimeout(r, 400)); return 1`);
+    const dz = await b.ev(`
+      const dlg = document.querySelector('.stx-pf-dialog');
+      const chips = Array.from(dlg.querySelectorAll('.stx-pf-chips')[0].children).map((c) => c.textContent);
+      const sw = dlg.querySelectorAll('.stx-pf-grid .stx-pf-tile').length - 1;
+      return { chips, sw };`);
+    check(dz.chips.join('|') === 'הכל|' + StipsProfileBackgroundsGroups() && dz.sw >= 90, 'the designer shows all the backgrounds, by group', dz);
+    await b.shotOf(path.join(SHOTS, '07d-designer.png'), '.stx-pf-dialog', 0);
+    await b.ev(`const t = Array.from(document.querySelectorAll('.stx-pf-dialog .stx-pf-tab')).find((x) => /מסגרת/.test(x.textContent)); if (t) t.click(); await new Promise((r) => setTimeout(r, 300)); return 1`);
+    await b.shotOf(path.join(SHOTS, '07e-designer-frames.png'), '.stx-pf-dialog', 0);
+    await b.ev(`document.querySelector('.stx-pf-dialog .stx-pf-x').click(); await new Promise((r) => setTimeout(r, 400)); return 1`);
 
     console.log('— Stips\'s "שלח פרח" on answers to your own question');
     const fl = await b.ev(`
@@ -500,7 +650,7 @@ const WIN_PASTE = (sel) => `
       const ed = document.querySelector('#answer-form .stx-rb');
       return { ed: !!ed, chips: ed ? ed.querySelectorAll('.stx-rb-chip img').length : 0, text: ed ? ed.textContent.replace(/\u200b/g, '') : '', hidden: ta.classList.contains('stx-rb-hidden'), value: ta.value, strip: getComputedStyle(document.querySelector('#answer-form .stx-gf-strip')).display };`);
     check(r1.ed && r1.chips === 1 && r1.text === 'שלום' && r1.hidden && r1.strip === 'none', 'the GIF shows as a picture in the box, not as its text', r1);
-    check(/^שלום\nגיף: חתול · נוסף על ידי סטיפס\+\+\nhttps:\/\/media\.giphy\.com/.test(r1.value), "Stips's box still holds the full text that is sent", r1.value);
+    check(/^שלום\nגיף: חתול\nhttps:\/\/media\.giphy\.com/.test(r1.value), "Stips's box still holds the full text that is sent", r1.value);
     const r2 = await b.ev(`
       const ed = document.querySelector('#answer-form .stx-rb');
       ed.focus();
@@ -514,9 +664,137 @@ const WIN_PASTE = (sel) => `
       document.querySelector('#answer-form .stx-rb-x').click();
       await new Promise((r) => setTimeout(r, 200));
       const ta = document.querySelector('#answer-form textarea');
-      return { value: ta.value, ed: !!document.querySelector('#answer-form .stx-rb'), hidden: ta.classList.contains('stx-rb-hidden') };`);
+      return { value: ta.value, ed: !!document.querySelector('#answer-form .stx-rb'), hidden: ta.classList.contains('stx-rb-hidden'), h: ta.offsetHeight, need: (() => { const c = ta.cloneNode(); c.removeAttribute('style'); c.style.height = 'auto'; c.value = ta.value; ta.after(c); const n = c.scrollHeight; c.remove(); return n; })() };`);
     check(r3.value === 'שלום\nעוד טקסט' && !r3.ed && !r3.hidden, 'its × takes it out, and the box is Stips\'s own again', r3);
+    check(r3.h <= r3.need + 4, 'no empty space left where the GIF was (the box is as tall as its text)', r3);
     await b.ev(`const ta = document.querySelector('#answer-form textarea'); ta.value = ''; ta.dispatchEvent(new Event('input', { bubbles: true })); return 1`);
+
+    console.log('— polls: "הוספת סקר" in the question form\'s menu');
+    const PF = require('../../src/poll-format.js');
+    await b.ev(`const t = document.getElementById('ask-title'); t.value = ''; t.dispatchEvent(new Event('input', { bubbles: true })); return 1`);
+    const openMenu = `const t = document.querySelector('#ask-form .item-actions'); t.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); t.click(); return 1`;
+    await b.ev(openMenu);
+    check(await b.waitFor('document.querySelector(".mat-menu-panel .stx-poll-mi")', 3000), 'the menu has a poll item');
+    const mi = await b.ev(`const m = document.querySelector('.stx-poll-mi'); const shown = Array.from(m.querySelectorAll('span')).filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.textContent).join(''); return { text: shown, icon: m.querySelector('mat-icon').textContent, after: m.previousElementSibling && m.previousElementSibling.id, cls: m.classList.contains('mat-menu-item'), dir: m.getAttribute('dir') }`);
+    check(mi.text === 'הוספת סקר' && mi.icon === 'poll' && mi.after === 'mi-link' && mi.cls && mi.dir === 'rtl', 'like Stips\'s own items, after "צירוף קישור"', mi);
+    await b.ev(`document.querySelector('.stx-poll-mi').click(); return 1`);
+    check(await b.waitFor('document.querySelector(".stx-poll-back.stx-show .stx-poll-dialog")', 2000), 'it opens the poll editor');
+    const d0 = await b.ev(`return { menu: !!document.querySelector('.mat-menu-panel'), title: document.querySelector('.stx-poll-dtitle').textContent, rows: document.querySelectorAll('.stx-poll-orow').length, focus: document.activeElement && document.activeElement.className, del: document.querySelector('.stx-poll-del').hidden }`);
+    check(!d0.menu && d0.title === 'סקר חדש' && d0.rows === 2 && /stx-poll-qin/.test(d0.focus) && d0.del, 'the menu closes; a new poll: two empty options, the question first', d0);
+    const fill = (sel, v) => `{ const n = ${sel}; n.value = ${JSON.stringify(v)}; n.dispatchEvent(new Event('input', { bubbles: true })); }`;
+    await b.ev(fill(`document.querySelector('.stx-poll-qin')`, 'מה המשקה האהוב עליכם?') + fill(`document.querySelectorAll('.stx-poll-oin')[0]`, 'קפה') + fill(`document.querySelectorAll('.stx-poll-oin')[1]`, 'תה') + `
+      document.querySelector('.stx-poll-add').click();` + fill(`document.querySelectorAll('.stx-poll-oin')[2]`, 'שוקו') + `return 1`);
+    const opts = () => b.ev(`return Array.from(document.querySelectorAll('.stx-poll-oin')).map((i) => i.value).join('|')`);
+    check((await opts()) === 'קפה|תה|שוקו', 'options are added', await opts());
+    await b.ev(`const g = document.querySelectorAll('.stx-poll-grip')[2]; g.focus(); g.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true })); return 1`);
+    check((await opts()) === 'קפה|שוקו|תה', 'reordered with the keyboard (arrows on the handle)', await opts());
+    const dragged = await b.ev(`
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const rows = document.querySelectorAll('.stx-poll-orow'), g = rows[0].querySelector('.stx-poll-grip');
+      const y0 = g.getBoundingClientRect().top + 10, h = rows[0].offsetHeight;
+      const ev = (type, y) => g.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: 20, clientY: y, isPrimary: true }));
+      ev('pointerdown', y0); await wait(30);
+      for (let k = 1; k <= 8; k++) { ev('pointermove', y0 + (h * 2.2 * k) / 8); await wait(16); }
+      ev('pointerup', y0 + h * 2.2); await wait(60);
+      return Array.from(document.querySelectorAll('.stx-poll-oin')).map((i) => i.value).join('|') + (document.querySelector('.stx-poll-dragging') ? ' (still dragging)' : '');`);
+    check(dragged === 'שוקו|תה|קפה', 'reordered by dragging the handle (touch)', dragged);
+    await b.ev(`document.querySelectorAll('.stx-poll-segb')[1].click(); return 1`);
+    await sleep(80);
+    const pvw = await b.ev(`return { checked: document.querySelectorAll('.stx-poll-segb')[1].getAttribute('aria-checked'), boxes: document.querySelectorAll('.stx-poll-prev .stx-poll input[type=checkbox]').length, q: document.querySelector('.stx-poll-prev .stx-poll-q').textContent }`);
+    check(pvw.checked === 'true' && pvw.boxes === 3 && pvw.q === 'מה המשקה האהוב עליכם?', 'several answers: the preview has check boxes', pvw);
+    await b.shot(path.join(SHOTS, '08-poll-editor.png'), { x: 380, y: await b.ev('return scrollY'), width: 520, height: 900 });
+    await b.ev(`document.querySelectorAll('.stx-poll-ptab')[1].click(); return 1`);
+    await sleep(80);
+    const plain = await b.ev(`return document.querySelector('.stx-poll-plain').textContent`);
+    check(plain === PF.build({ question: 'מה המשקה האהוב עליכם?', options: ['שוקו', 'תה', 'קפה'], multi: true }) && plain.startsWith('מהות: סקר\n\n'), 'and how it reads without Stips++ (starts with "מהות: סקר")', plain);
+    await b.ev(`document.querySelectorAll('.stx-poll-segb')[0].click(); document.querySelectorAll('.stx-poll-ptab')[0].click(); return 1`);
+    await b.ev(fill(`document.querySelector('.stx-poll-qin')`, '') + `document.querySelector('.stx-poll-save').click(); return 1`);
+    await sleep(80);
+    check((await b.ev(`return document.querySelector('.stx-poll-err').textContent`)) === 'צריך לכתוב את שאלת הסקר', 'no question: it says so, and stays open');
+    await b.ev(fill(`document.querySelector('.stx-poll-qin')`, 'מה המשקה האהוב עליכם?') + `document.querySelector('.stx-poll-save').click(); return 1`);
+    check(await b.waitFor('!document.querySelector(".stx-poll-back") && document.querySelector("#ask-form .stx-poll-att")', 3000), 'saved: the editor closes, a card shows the poll');
+    const POLL_A = { question: 'מה המשקה האהוב עליכם?', options: ['שוקו', 'תה', 'קפה'], multi: false };
+    const saved = await b.ev(`const box = document.querySelector('#ask-form textarea[name=textContent]'); const card = document.querySelector('#ask-form .stx-poll-att'); return { title: document.getElementById('ask-title').value, text: box.value, before: card.nextElementSibling === box.closest('.line'), q: card.querySelector('.stx-poll-att-q').textContent, opts: card.querySelectorAll('li').length }`);
+    check(saved.title === 'מה המשקה האהוב עליכם?', 'an empty title gets the poll\'s question (so the details box shows up)', saved);
+    check(saved.text === PF.build(POLL_A), 'the poll goes into the details, as text', saved);
+    check(saved.before && saved.q === POLL_A.question && saved.opts === 3, 'the card is above the details box', saved);
+    await b.shotOf(path.join(SHOTS, '09-poll-card.png'), '#ask-form');
+    await b.ev(openMenu);
+    await b.waitFor('document.querySelector(".mat-menu-panel .stx-poll-mi")', 3000);
+    const mi2 = await b.ev(`const m = document.querySelector('.stx-poll-mi'); return Array.from(m.querySelectorAll('span')).filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.textContent).join('')`);
+    check(mi2 === 'עריכת הסקר', 'with a poll the item says "עריכת הסקר"', mi2);
+    await b.ev(`document.querySelector('.stx-poll-mi').click(); return 1`);
+    await b.waitFor('document.querySelector(".stx-poll-dialog")', 2000);
+    const d1 = await b.ev(`return { title: document.querySelector('.stx-poll-dtitle').textContent, q: document.querySelector('.stx-poll-qin').value, opts: Array.from(document.querySelectorAll('.stx-poll-oin')).map((i) => i.value).join('|'), del: !document.querySelector('.stx-poll-del').hidden }`);
+    check(d1.title === 'עריכת הסקר' && d1.q === POLL_A.question && d1.opts === 'שוקו|תה|קפה' && d1.del, 'editing: the poll as it is', d1);
+    await b.ev(`document.querySelectorAll('.stx-poll-segb')[1].click(); document.querySelector('.stx-poll-save').click(); return 1`);
+    await b.waitFor('!document.querySelector(".stx-poll-back")', 2000);
+    await b.ev(`const box = document.querySelector('#ask-form textarea[name=textContent]'); box.value = box.value + '\\n\\nאני שואל כי אני סקרן'; box.dispatchEvent(new Event('input', { bubbles: true })); return 1`);
+    await sleep(300);
+    const pollEd = await b.ev(`return { text: document.querySelector('#ask-form textarea[name=textContent]').value, kind: document.querySelector('#ask-form .stx-poll-att .stx-poll-kind').textContent }`);
+    check(pollEd.text === PF.build(Object.assign({}, POLL_A, { multi: true })) + '\n\nאני שואל כי אני סקרן' && /כמה/.test(pollEd.kind), 'saved as several answers; text after the poll stays its own', pollEd);
+    await b.ev(`document.querySelector('#ask-form .stx-poll-att-edit').click(); return 1`);
+    await b.waitFor('document.querySelector(".stx-poll-dialog")', 2000);
+    await b.ev(`document.querySelector('.stx-poll-del').click(); return 1`);
+    await b.waitFor('!document.querySelector(".stx-poll-back")', 2000);
+    const rm = await b.ev(`return { text: document.querySelector('#ask-form textarea[name=textContent]').value, card: !!document.querySelector('#ask-form .stx-poll-att') }`);
+    check(rm.text === 'אני שואל כי אני סקרן' && !rm.card, '"הסרת הסקר": the poll goes, the rest of the details stay', rm);
+    await b.ev(`const t = document.getElementById('ask-title'); t.value = ''; t.dispatchEvent(new Event('input', { bubbles: true })); return 1`);
+
+    console.log('— polls: voting in a question (one choice)');
+    await b.go('http://stips.co.il:' + PORT + '/ask/910/x');
+    check(await b.waitFor('document.querySelector(".page-item-card .text-content .stx-poll")', 6000), 'the question shows its poll');
+    const pq = await b.ev(`
+      const sec = document.querySelector('.page-item-card .text-content > section'), v = sec.querySelector('.stx-poll');
+      return { src: sec.querySelector('.stx-poll-src[hidden]').textContent.startsWith('מהות: סקר'), seen: sec.innerText.replace(v.innerText, ''), radios: v.querySelectorAll('input[type=radio]').length,
+        q: v.querySelector('.stx-poll-q').textContent, pct: Array.from(v.querySelectorAll('.stx-poll-pct')).map((p) => p.textContent).join('|'), count: v.querySelector('.stx-poll-count').textContent, go: !!v.querySelector('.stx-poll-go') }`);
+    check(pq.src && !/מהות|סטיפס\+\+/.test(pq.seen) && /תודה לכל מי שעונה!/.test(pq.seen), 'the poll\'s text is out of sight; the rest of the details show', pq);
+    check(pq.radios === 3 && pq.q === 'איזו שפה הכי כדאי ללמוד ראשונה?' && !pq.go, 'one choice: radio buttons, no button', pq);
+    check(pq.pct === '75%|25%|0%' && pq.count === '4 הצבעות', 'results from the answers: one vote a person, anonymous ones count, other answers don\'t', pq);
+    const sentBefore = (await (await fetch('http://127.0.0.1:' + PORT + '/__sent')).json()).length;
+    const pollPick = (i) => b.ev(`document.querySelectorAll('.page-item-card .stx-poll input')[${i}].click(); return 1`);
+    const ans = () => b.ev(`const t = document.querySelector('#answer-form textarea'); return { v: t.value, focus: document.activeElement === t, caret: t.selectionStart }`);
+    await pollPick(1);
+    await sleep(250);
+    let pa1 = await ans();
+    check(pa1.v === 'ג׳אווהסקריפט\n' && pa1.focus && pa1.caret === pa1.v.length, 'picking an option writes it into the answer box, with a new line to say more', pa1);
+    check(await b.ev(`return document.querySelector('.page-item-card .stx-poll-hint').classList.contains('stx-show')`), 'and says so under the poll');
+    await b.ev(`const t = document.querySelector('#answer-form textarea'); t.value = 'ג׳אווהסקריפט\\nכי ככה'; t.dispatchEvent(new Event('input', { bubbles: true })); return 1`);
+    await pollPick(2);
+    await sleep(250);
+    pa1 = await ans();
+    check(pa1.v === 'C++\nכי ככה' && pa1.caret === 4, 'picking another one replaces it; what was written after stays', pa1);
+    const sentNow = (await (await fetch('http://127.0.0.1:' + PORT + '/__sent')).json()).length;
+    check(sentNow === sentBefore, 'nothing is sent: the answer is yours to send', sentNow - sentBefore);
+    await b.shotOf(path.join(SHOTS, '10-poll.png'), '.page-item-card');
+    await b.ev(`localStorage.setItem('stipsPlusMentionInbox', JSON.stringify({ me: { id: 41 } })); StipsPoll.refresh(); return 1`);
+    const mine = await b.ev(`const v = document.querySelector('.page-item-card .stx-poll'); return { mine: Array.from(v.querySelectorAll('.stx-poll-opt')).map((r) => r.classList.contains('stx-poll-mine') ? 1 : 0).join(''), count: v.querySelector('.stx-poll-count').textContent }`);
+    check(mine.mine === '100' && /הצבעת/.test(mine.count), 'your own vote is marked (your first answer that is a vote)', mine);
+    await b.ev(`localStorage.setItem('stipsPlusMentionInbox', JSON.stringify({ me: { id: 77 } })); StipsPoll.refresh(); const t = document.querySelector('#answer-form textarea'); t.value = ''; t.dispatchEvent(new Event('input', { bubbles: true })); return 1`);
+    await b.ev(`StipsSettings.set('polls', false); return 1`);
+    check(await b.waitFor('!document.querySelector(".stx-poll") && /מהות: סקר/.test(document.querySelector(".page-item-card .text-content > section").textContent) && !document.querySelector(".stx-poll-src")', 3000), 'with polls off, the question is plain text again');
+    await b.ev(`StipsSettings.set('polls', true); return 1`);
+    check(await b.waitFor('document.querySelector(".page-item-card .stx-poll")', 3000), 'and back on');
+
+    console.log('— polls: several answers');
+    await b.go('http://stips.co.il:' + PORT + '/ask/911/x');
+    check(await b.waitFor('document.querySelector(".page-item-card .stx-poll")', 6000), 'the question shows its poll');
+    const pm = await b.ev(`const v = document.querySelector('.page-item-card .stx-poll'); return { boxes: v.querySelectorAll('input[type=checkbox]').length, pct: Array.from(v.querySelectorAll('.stx-poll-pct')).map((p) => p.textContent).join('|'), go: v.querySelector('.stx-poll-go').disabled }`);
+    check(pm.boxes === 4 && pm.go, 'check boxes, and a "בחירה" button (nothing picked yet)', pm);
+    check(pm.pct === '33%|33%|100%|0%', 'results: options on lines of their own, or with commas', pm);
+    await b.ev(`const i = document.querySelectorAll('.page-item-card .stx-poll input'); i[0].click(); i[2].click(); return 1`);
+    const go = await b.ev(`const g = document.querySelector('.page-item-card .stx-poll-go'); return { dis: g.disabled, text: g.textContent }`);
+    check(!go.dis && go.text === 'בחירה (2)', 'two picked: the button says so', go);
+    const boxBefore = await b.ev(`return document.querySelector('#answer-form textarea').value`);
+    check(boxBefore === '', 'ticking alone doesn\'t touch the answer box', boxBefore);
+    await b.ev(`document.querySelector('.page-item-card .stx-poll-go').click(); return 1`);
+    await sleep(250);
+    const a2 = await ans();
+    check(a2.v === 'אינסטגרם\nיוטיוב\n' && a2.focus, '"בחירה": each option on its own line, then a line to say more', a2);
+    await b.shotOf(path.join(SHOTS, '11-poll-multi.png'), '.page-item-card');
+    await b.ev(`const t = document.querySelector('#answer-form textarea'); t.value = ''; t.dispatchEvent(new Event('input', { bubbles: true })); return 1`);
+    await b.go(URL0);
+    await b.waitFor('document.body.hasAttribute("data-ready")');
 
     console.log('— phone (375px)');
     await b.size(375, 760, true);
@@ -533,6 +811,45 @@ const WIN_PASTE = (sel) => `
     check(!over.overlap && !over.wide, 'nothing overlaps the send button or leaves the screen', over);
     await b.shot(path.join(SHOTS, '06-phone-times.png'), { x: 0, y: 40, width: 375, height: 700 });
     await b.shotOf(path.join(SHOTS, '07-phone-limit.png'), '#ask-form', 0);
+
+    console.log('— phone: GIFs in the box, then taken out (no empty space)');
+    const sp = await b.ev(`
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const ta = document.querySelector('#answer-form textarea');
+      const need = () => { const c = ta.cloneNode(); c.removeAttribute('style'); c.className = ''; c.value = ta.value; ta.after(c); c.style.height = 'auto'; const n = c.scrollHeight; c.remove(); return n; };
+      const edH = () => { const ed = document.querySelector('#answer-form .stx-rb'); return ed ? ed.offsetHeight : 0; };
+      const content = () => { const ed = document.querySelector('#answer-form .stx-rb'); if (!ed) return 0; const r = document.createRange(); r.selectNodeContents(ed); const cs = getComputedStyle(ed); return r.getBoundingClientRect().height + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth); };
+      ta.focus(); ta.value = 'שלום לכולם'; ta.dispatchEvent(new Event('input', { bubbles: true }));
+      // the first GIF goes in as text (the box grows to fit its long link), then the editor takes over
+      StipsGifs.gifFromOutside('https://media.giphy.com/media/HYhn2apjEJhOCIOibB/giphy.gif', 'חתול רוקד'); await wait(400);
+      StipsGifs.gifFromOutside('https://media.giphy.com/media/3o7TKSjRrfIPjeiVyM/giphy.gif', 'כלב'); await wait(400);
+      const two = [edH(), Math.round(content())];
+      document.querySelector('#answer-form .stx-rb-x').click(); await wait(300);
+      const one = [edH(), Math.round(content())];
+      document.querySelector('#answer-form .stx-rb-x').click(); await wait(300);
+      const none = [ta.offsetHeight, need(), JSON.stringify(ta.value)];
+      ta.value = ''; ta.dispatchEvent(new Event('input', { bubbles: true }));
+      return { two, one, none };`);
+    check(sp.two[0] > 0 && sp.two[0] <= Math.max(sp.two[1] + 2 * 12, 80) + 26, 'with two GIFs the box is as tall as what is in it', sp);
+    check(sp.one[0] > 0 && sp.one[0] <= Math.max(sp.one[1] + 12, 80) + 26 && sp.one[0] < sp.two[0], 'one taken out: the box gets shorter', sp);
+    check(sp.none[0] <= sp.none[1] + 4, "the last taken out: Stips's box is as tall as its text", sp);
+
+    console.log('— phone: a poll, and its editor');
+    await b.go('http://stips.co.il:' + PORT + '/ask/910/x');
+    await b.waitFor('document.querySelector(".page-item-card .stx-poll")', 6000);
+    const pw = await b.ev(`const r = document.querySelector('.page-item-card .stx-poll').getBoundingClientRect(); return { right: r.right, left: r.left, w: innerWidth, sw: document.documentElement.scrollWidth }`);
+    check(pw.left >= 0 && pw.right <= pw.w && pw.sw <= pw.w, 'the poll fits the screen', pw);
+    await b.shotOf(path.join(SHOTS, '12-phone-poll.png'), '.page-item-card', 0);
+    await b.ev(`document.getElementById('ask-title').scrollIntoView(); const t = document.querySelector('#ask-form .item-actions'); t.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); t.click(); return 1`);
+    await b.waitFor('document.querySelector(".stx-poll-mi")', 3000);
+    await b.ev(`document.querySelector('.stx-poll-mi').click(); return 1`);
+    await b.waitFor('document.querySelector(".stx-poll-back.stx-show")', 2000);
+    await sleep(250);
+    const full = await b.ev(`const r = document.querySelector('.stx-poll-dialog').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), iw: innerWidth, ih: innerHeight }`);
+    check(full.w === full.iw && full.h === full.ih, 'on a phone the editor fills the screen', full);
+    await b.shot(path.join(SHOTS, '13-phone-poll-editor.png'), { x: 0, y: await b.ev('return scrollY'), width: 375, height: 760 });
+    await b.ev(`document.querySelector('.stx-poll-x').click(); return 1`);
+    check(await b.waitFor('!document.querySelector(".stx-poll-back")', 2000), 'and closes');
 
     const errs = b.errors.filter((e) => !/favicon|net::|Failed to load resource/.test(e || ''));
     check(!errs.length, 'no errors in the page', errs);

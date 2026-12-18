@@ -47,6 +47,7 @@
   const P_PLAY = 'M8 5.5v13l11-6.5z';
   const P_OPEN = 'M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42L17.59 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z';
   const P_BACK = 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z';
+  const P_ZOOM = 'M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zm2.5-4h-2v2H9v-2H7V9h2V7h1v2h2v1z';
 
   // ------------------------------------------------------------- settings ---
 
@@ -827,16 +828,25 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--p-accent); 
 .st:hover, .st:focus-visible { background: var(--p-hover); }
 .st img { width: 78%; height: 78%; object-fit: contain; pointer-events: none; transition: transform .15s; }
 .st:hover img { transform: scale(1.12); }
-.gifs { columns: 2; column-gap: 6px; }
-.gf { position: relative; display: block; width: 100%; margin: 0 0 6px; break-inside: avoid; border-radius: 2px; overflow: hidden;
-  background: var(--p-cell); min-height: 60px; }
-.gf img { display: block; width: 100%; height: auto; min-height: 60px; object-fit: cover; }
+.gifs { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 4px; }
+.gifs .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.gf { position: relative; display: block; width: 100%; border-radius: 4px; overflow: hidden; background: var(--p-cell); }
+.gf.free { min-height: 60px; }
+.gf img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s; }
+.gf.free img { height: auto; min-height: 60px; }
+.gf.ready img { opacity: 1; }
 .gf img:not([src]) { visibility: hidden; }
 .gf .still { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .gf.paused .still { display: block; }
 .gf:hover img { filter: brightness(1.05); }
-.gf::after { content: ""; position: absolute; inset: 0; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); pointer-events: none; }
-.gf:focus-visible::after { box-shadow: inset 0 0 0 3px var(--p-accent); }
+.gf::after { content: ""; position: absolute; inset: 0; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); pointer-events: none; }
+.gf:focus-visible::after, .gf.match::after { box-shadow: inset 0 0 0 3px var(--p-accent); }
+.gf .tag { position: absolute; right: 6px; bottom: 6px; padding: 3px 8px; border-radius: 10px; background: var(--p-accent); color: var(--p-on-accent);
+  font: bold 11.5px/1.3 Arial, sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,.25); pointer-events: none; }
+.zoom { position: absolute; bottom: 4px; left: 4px; width: 28px; height: 28px; border-radius: 50%; display: none; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.45); color: #fff; }
+.zoom svg { width: 18px; height: 18px; }
+.zoom:hover { background: rgba(0,0,0,.62); }
 .fav { position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; border-radius: 50%; display: none; align-items: center; justify-content: center;
   background: rgba(0,0,0,.45); color: #fff; }
 .fav svg { width: 17px; height: 17px; }
@@ -844,7 +854,27 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--p-accent); 
 .st .fav { top: -2px; left: -2px; width: 22px; height: 22px; background: var(--p-surface); color: var(--p-dim); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
 .st .fav svg { width: 14px; height: 14px; }
 .st .fav.on { color: #f5b400; }
-@media (hover: hover) { .st:hover .fav, .gf:hover .fav, .st:focus-within .fav, .gf:focus-within .fav { display: flex; } }
+@media (hover: hover) { .st:hover .fav, .gf:hover .fav, .st:focus-within .fav, .gf:focus-within .fav, .gf:hover .zoom, .gf:focus-visible .zoom { display: flex; } }
+.kfoot { min-height: 8px; }
+.findbar { display: flex; align-items: center; gap: 10px; margin: 2px 2px 10px; padding: 10px 8px 10px 12px; border-radius: 4px; background: var(--p-cell); }
+.findbar img { flex: none; width: 52px; height: 52px; border-radius: 4px; object-fit: cover; background: var(--p-surface); }
+.findbar img:not([src]), .findbar img[src=""] { display: none; }
+.findbar div { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.45; color: var(--p-dim); }
+.findbar b { display: block; font-size: 13.5px; color: var(--p-text); margin-bottom: 1px; }
+.findbar .go { color: var(--p-accent); font-weight: bold; font-size: 12.5px; padding: 0 2px; }
+.findbar .go:hover { text-decoration: underline; }
+.pv { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: var(--p-surface); opacity: 0; transition: opacity .15s; }
+.pv.on { opacity: 1; }
+.sheet .pv { top: 14px; }
+.pv-top { display: flex; align-items: center; gap: 6px; height: 52px; padding: 0 6px; border-bottom: 1px solid var(--p-border); flex: none; }
+.pv-title { flex: 1; min-width: 0; font-weight: bold; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; text-align: right; }
+.pv-star.on { color: #f5b400; }
+.pv-media { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 14px; }
+.pv-media img { max-width: 100%; max-height: 100%; border-radius: 4px; object-fit: contain; background: var(--p-cell); }
+.pv-actions { flex: none; padding: 10px 14px 14px; }
+.sheet .pv-actions { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+.pv-add { width: 100%; height: 42px; border-radius: 4px; background: var(--p-accent); color: var(--p-on-accent); font-weight: bold; font-size: 15px; }
+.pv-add:hover { filter: brightness(1.05); }
 .how { margin: 4px 2px 10px; padding: 12px 14px; border-radius: 2px; background: var(--p-cell); line-height: 1.55; font-size: 13.5px; }
 .how > b { display: block; font-size: 14.5px; margin-bottom: 4px; color: var(--p-text); }
 .how p { margin: 0; color: var(--p-text); }
@@ -885,7 +915,7 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
 .sw::after { content: ""; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: right .15s; }
 .row[aria-checked="true"] .sw { background: var(--p-accent); }
 .row[aria-checked="true"] .sw::after { right: 18px; }
-@media (prefers-reduced-motion: reduce) { .panel, .back, .st img, .tab, .sw, .sw::after { transition: none; } .spin { animation-duration: 2s; } }
+@media (prefers-reduced-motion: reduce) { .panel, .back, .st img, .tab, .sw, .sw::after, .gf img, .pv { transition: none; } .spin { animation-duration: 2s; } }
 `;
 
   let picker = null; // { host, shadow, c, anchor, tab, ... }
@@ -899,6 +929,7 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
     const p = picker;
     if (!p) return;
     picker = null;
+    if (p.find && p.find.revoke) p.find.revoke();
     p.root.classList.remove('open');
     document.removeEventListener('pointerdown', p.outside, true);
     document.removeEventListener('keydown', p.keys, true);
@@ -909,7 +940,8 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
     if (refocus && p.anchor && p.anchor.isConnected) p.anchor.focus();
   }
 
-  function openPicker(c, anchor, tab) {
+  function openPicker(c, anchor, tab, opts) {
+    opts = opts || {};
     closePicker();
     if (!settings.gifs && !settings.stickers) {
       toast('גיפים וסטיקרים כבויים בהגדרות');
@@ -948,9 +980,11 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
       panel: q('.panel'), body: q('.body'), input: q('.search input'), search: q('.search'),
       chips: q('.chips'), cats: q('.cats'), foot: q('.foot'), prefs: q('.prefs'),
       tab: tab || (settings.stickers ? readJson('stipsPlusGifTab', 'stickers') : 'gifs'),
-      query: '',
+      query: opts.query || '',
+      find: opts.find || null,
       gen: 0,
     };
+    p.input.value = p.query;
     if (p.tab === 'stickers' && !settings.stickers) p.tab = 'gifs';
     if (p.tab === 'gifs' && !settings.gifs) p.tab = 'stickers';
     picker = p;
@@ -1033,6 +1067,7 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
         return; // the long press already starred it
       }
       if (star) return starCell(p, cell);
+      if (e.target.closest('.zoom')) return openPreview(p, cell);
       pick(p, cell.__item);
     });
     p.body.addEventListener('pointerdown', (e) => {
@@ -1041,9 +1076,10 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
       if (!cell || e.pointerType !== 'touch') return;
       pressTimer = setTimeout(() => {
         pressed = cell;
-        starCell(p, cell);
+        if (cell.classList.contains('gf')) openPreview(p, cell);
+        else starCell(p, cell);
         if (navigator.vibrate) navigator.vibrate(12);
-      }, 520);
+      }, 480);
     });
     for (const t of ['pointerup', 'pointercancel', 'pointerleave']) p.body.addEventListener(t, () => clearTimeout(pressTimer));
     p.body.addEventListener('contextmenu', (e) => {
@@ -1071,10 +1107,7 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
     });
     p.body.addEventListener('scroll', () => {
       if (p.tab === 'stickers' && !p.query) syncCat(p);
-      if (p.tab === 'gifs' && p.body.scrollTop + p.body.clientHeight > p.body.scrollHeight - 300) {
-        const more = p.body.querySelector('.more');
-        if (more && !more.disabled) more.click();
-      }
+      if (p.tab === 'gifs' && p.loadMore && p.body.scrollTop + p.body.clientHeight > p.body.scrollHeight - 500) p.loadMore();
     });
 
     p.outside = (e) => {
@@ -1086,6 +1119,7 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
+        if (closePreview(p, p.body.querySelector('.gf:focus') || null)) return;
         if (rootEl.classList.contains('show-prefs')) prefsBtn.click();
         else closePicker(true);
       }
@@ -1098,7 +1132,9 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
 
     p.foot.innerHTML =
       'סטיקרים: <a href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener">Noto Emoji</a> של Google (CC BY 4.0). ' +
-      'גיפים: מהאתרים שהם מגיעים מהם (GIPHY, Tenor ועוד), דרך בוחר הגיפים של המכשיר או העתקה.';
+      (searchOn()
+        ? 'גיפים: <a href="https://klipy.com" target="_blank" rel="noopener"><bdi>Powered by KLIPY</bdi></a>.'
+        : 'גיפים: מהאתרים שהם מגיעים מהם (GIPHY, Tenor ועוד), דרך בוחר הגיפים של המכשיר או העתקה.');
 
     placePicker(p);
     render(p);
@@ -1127,7 +1163,11 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
 
   function pick(p, it) {
     if (!it) return;
-    if (insertItem(p.c, it)) closePicker();
+    const q = p.query;
+    if (insertItem(p.c, it)) {
+      if (it.slug && K) K.shared(it, q);
+      closePicker();
+    }
   }
 
   function starCell(p, cell) {
@@ -1154,9 +1194,15 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
   function gridKeys(p, e) {
     const cell = e.target.closest && e.target.closest('.st, .gf');
     if (!cell) return;
-    if (e.key === 'Enter' || e.key === ' ') {
+    if (e.key === 'Enter') {
       e.preventDefault();
       pick(p, cell.__item);
+      return;
+    }
+    if (e.key === ' ') {
+      e.preventDefault();
+      if (cell.classList.contains('gf')) openPreview(p, cell);
+      else pick(p, cell.__item);
       return;
     }
     if (e.key.toLowerCase() === 'f' || e.key === '*') {
@@ -1164,11 +1210,10 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
       starCell(p, cell);
       return;
     }
+    if (cell.classList.contains('gf')) return gifKeys(p, e, cell);
     const cells = Array.from(p.body.querySelectorAll('.st, .gf'));
     const i = cells.indexOf(cell);
-    const cols = cell.classList.contains('st')
-      ? Math.max(1, Math.round(cell.parentNode.clientWidth / cell.getBoundingClientRect().width))
-      : 2;
+    const cols = Math.max(1, Math.round(cell.parentNode.clientWidth / cell.getBoundingClientRect().width));
     const move = { ArrowLeft: 1, ArrowRight: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
     if (move == null) return;
     e.preventDefault();
@@ -1177,12 +1222,47 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
     else if (move < 0) p.input.focus();
   }
 
+  /** Arrow keys among GIFs in columns: by where they are on screen. */
+  function gifKeys(p, e, cell) {
+    const dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    const r = cell.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    let best = null;
+    let bestD = Infinity;
+    for (const o of p.body.querySelectorAll('.gf')) {
+      if (o === cell) continue;
+      const q = o.getBoundingClientRect();
+      const ox = q.left + q.width / 2;
+      const oy = q.top + q.height / 2;
+      const ok = dir === 'up' ? oy < cy - 4 : dir === 'down' ? oy > cy + 4 : dir === 'left' ? ox < cx - 4 : ox > cx + 4;
+      if (!ok) continue;
+      // along the direction counts once, across it counts more
+      const along = dir === 'up' || dir === 'down' ? Math.abs(oy - cy) : Math.abs(ox - cx);
+      const across = dir === 'up' || dir === 'down' ? Math.abs(ox - cx) : Math.abs(oy - cy);
+      const d = along + across * 3;
+      if (d < bestD) {
+        bestD = d;
+        best = o;
+      }
+    }
+    if (best) {
+      best.focus();
+      best.scrollIntoView({ block: 'nearest' });
+    } else if (dir === 'up') p.input.focus();
+  }
+
   // ------------------------------------------------------- picker content ---
 
   function render(p, keepScroll) {
     p.gen++;
     p.shadow.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === p.tab)));
-    p.input.placeholder = p.tab === 'stickers' ? 'חיפוש סטיקר' : 'חיפוש גיף, או הדבקת גיף או קישור';
+    closePreview(p);
+    // KLIPY asks that its search be called by its name
+    p.input.placeholder = p.tab === 'stickers' ? 'חיפוש סטיקר' : searchOn() ? 'חיפוש ב-KLIPY' : 'חיפוש גיף, או הדבקת גיף או קישור';
+    p.input.setAttribute('aria-label', p.input.placeholder);
     p.search.classList.toggle('has', !!p.input.value);
     p.body.textContent = '';
     if (!keepScroll || p.tab === 'gifs') p.body.scrollTop = 0;
@@ -1308,14 +1388,18 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
     img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
     img.draggable = false;
-    if (it.w && it.h) img.style.aspectRatio = it.w + ' / ' + it.h;
+    const ratio = it.w && it.h ? it.w / it.h : 0;
+    if (ratio) b.style.aspectRatio = String(Math.min(2.4, Math.max(0.42, ratio)));
+    else b.classList.add('free');
     img.src = it.thumb || F.gifSrc(g, 240);
+    img.addEventListener('load', () => b.classList.add('ready'), { once: true });
     img.addEventListener('error', () => b.remove());
     b.appendChild(img);
     // GIFs that don't move by themselves: the first frame, moving on hover
     if (!autoplay()) {
       const still = el('canvas', 'still');
       b.classList.add('paused');
+      img.crossOrigin = /klipy\.com/.test(img.src) ? 'anonymous' : null;
       img.addEventListener(
         'load',
         () => {
@@ -1336,8 +1420,40 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
       b.addEventListener('blur', () => b.classList.add('paused'));
     }
     b.__item = it;
+    b.__ratio = ratio || 1;
     b.appendChild(favButton(it));
+    const zoom = el('span', 'zoom', svg(P_ZOOM));
+    zoom.setAttribute('role', 'button');
+    zoom.setAttribute('aria-label', 'תצוגה מקדימה');
+    zoom.title = 'תצוגה מקדימה';
+    b.appendChild(zoom);
     return b;
+  }
+
+  /**
+   * GIFs in two columns, each new one under the shorter column (CSS columns
+   * would move the ones already shown each time more are added).
+   */
+  function gifGrid(parent) {
+    const g = el('div', 'gifs');
+    const cols = [el('div', 'col'), el('div', 'col')];
+    g.append(...cols);
+    const h = [0, 0];
+    g.add = (cell) => {
+      const i = h[0] <= h[1] ? 0 : 1;
+      cols[i].appendChild(cell);
+      h[i] += 1 / (cell.__ratio || 1) + 0.04;
+    };
+    g.count = () => cols[0].childElementCount + cols[1].childElementCount;
+    parent.appendChild(g);
+    return g;
+  }
+
+  function secTitle(p, text) {
+    const h = el('div', 'sec', '<span></span>');
+    h.querySelector('span').textContent = text;
+    p.body.appendChild(h);
+    return h;
   }
 
   /** Where this page runs: the way to get a GIF differs. */
@@ -1352,6 +1468,7 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
   }
 
   const KEYS = (...k) => '<span class="keys">' + k.map((x) => '<kbd>' + x + '</kbd>').join('<i>+</i>') + '</span>';
+  // Without the search (no KLIPY key): how to bring a GIF in from elsewhere.
   const HOW = {
     windows: ['גיף מ-Windows, הכי מהיר', 'בתוך התיבה לוחצים ' + KEYS('Win', '.') + ', עוברים ללשונית <b>GIF</b>, מחפשים (גם בעברית) ובוחרים. הגיף נכנס ישר לתיבה.'],
     app: ['גיף מהמקלדת, הכי מהיר', 'בתוך התיבה לוחצים על כפתור ה-<b>GIF</b> במקלדת (ב-Gboard: ☺ ואז GIF), מחפשים ובוחרים. הגיף נכנס ישר לתיבה. אפשר גם לשתף גיף מאפליקציית GIPHY אל <b>סטיפס++</b>.'],
@@ -1360,25 +1477,98 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
     mac: ['גיף מכל אתר', 'לחיצה ימנית על גיף ← <b>העתקת כתובת התמונה</b>, ואז ' + KEYS('⌘', 'V') + ' בתיבה. ב-GIPHY וב-Tenor עובד גם <b>העתקת קישור</b>.'],
     other: ['גיף מכל אתר', 'מעתיקים את הקישור של גיף (ב-GIPHY וב-Tenor: שיתוף ← העתקת קישור) ומדביקים בתיבה.'],
   };
-
-  // Searching opens the GIF sites themselves (they search in Hebrew too).
   const SITES = [
     ['GIPHY', (q) => 'https://giphy.com/search/' + encodeURIComponent(q.replace(/\s+/g, '-'))],
     ['Tenor', (q) => 'https://tenor.com/search/' + encodeURIComponent(q.replace(/\s+/g, '-')) + '-gifs'],
   ];
 
+  // GIF search: KLIPY (klipy.js). Its results stay in its own list, in its order.
+  const K = globalThis.StipsKlipy;
+  const searchOn = () => !!(K && K.on);
+
   function renderGifs(p) {
     p.cats.hidden = true;
     p.chips.hidden = true;
+    p.loadMore = null;
     const q = p.query;
     const direct = q && F.parseGifUrl(q);
     if (direct) {
-      p.body.appendChild(el('div', 'sec', '<span>הגיף מהקישור</span>'));
-      const g = el('div', 'gifs');
-      g.appendChild(gifCell({ k: 'g', url: direct.src, title: '' }));
-      p.body.appendChild(g);
+      secTitle(p, 'הגיף מהקישור');
+      gifGrid(p.body).add(gifCell({ k: 'g', url: direct.src, title: '' }));
       return;
     }
+    if (p.find) renderFind(p);
+    if (!searchOn()) return renderGifsOffline(p);
+    if (!q) {
+      const favs = listOf(FAV_KEY).filter((x) => x.k === 'g');
+      const recent = listOf(RECENT_KEY).filter((x) => x.k === 'g');
+      if (!p.find && favs.length) {
+        secTitle(p, 'מועדפים');
+        const g = gifGrid(p.body);
+        favs.forEach((x) => g.add(gifCell(x)));
+      }
+      if (!p.find && recent.length) {
+        secTitle(p, 'בשימוש לאחרונה');
+        const g = gifGrid(p.body);
+        recent.slice(0, 8).forEach((x) => g.add(gifCell(x)));
+      }
+    }
+    klipyList(p, q);
+  }
+
+  /** KLIPY's results for q (trending when empty), more as you scroll down. */
+  function klipyList(p, q) {
+    const gen = p.gen;
+    if (!q) secTitle(p, 'פופולרי עכשיו');
+    const grid = gifGrid(p.body);
+    grid.classList.add('klipy');
+    const foot = el('div', 'kfoot');
+    p.body.appendChild(foot);
+    let page = 0;
+    let busy = false;
+    let done = false;
+    const load = () => {
+      if (busy || done || gen !== p.gen) return;
+      busy = true;
+      foot.innerHTML = '<div class="spin" role="progressbar" aria-label="טוען"></div>';
+      (q ? K.search(q, page + 1) : K.trending(page + 1)).then(
+        (r) => {
+          if (gen !== p.gen) return;
+          busy = false;
+          page = r.page || page + 1;
+          for (const it of r.items) {
+            grid.add(gifCell({ k: 'g', url: it.src, title: it.title, w: it.w, h: it.h, thumb: it.thumb, still: it.still, slug: it.slug }));
+          }
+          done = !r.more || !r.items.length;
+          foot.textContent = '';
+          if (!grid.count()) {
+            foot.innerHTML = '<div class="msg"><b></b><span></span></div>';
+            foot.querySelector('b').textContent = q ? 'לא מצאנו גיפים ל"' + q + '"' : 'אין גיפים להצגה כרגע';
+            foot.querySelector('span').textContent = q ? 'אפשר לנסות מילה אחרת, או באנגלית.' : '';
+            return;
+          }
+          if (p.find) markFind(p);
+          // not enough to scroll yet: the next page now
+          if (!done && p.body.scrollHeight - p.body.scrollTop < p.body.clientHeight + 400) load();
+        },
+        (e) => {
+          if (gen !== p.gen) return;
+          busy = false;
+          const why = e && e.code;
+          foot.innerHTML = '<div class="msg"><b></b><span></span><button type="button">לנסות שוב</button></div>';
+          foot.querySelector('b').textContent = why === 'limit' ? 'הרבה חיפושים בבת אחת' : why === 'offline' ? 'אין חיבור לאינטרנט' : 'החיפוש לא הצליח';
+          foot.querySelector('span').textContent = why === 'limit' ? 'אפשר לנסות שוב בעוד דקה.' : 'בדקו את החיבור ונסו שוב.';
+          foot.querySelector('button').addEventListener('click', load);
+        }
+      );
+    };
+    p.loadMore = load;
+    load();
+  }
+
+  /** Without GIF search (no key): favorites, recent, and the GIF sites to copy from. */
+  function renderGifsOffline(p) {
+    const q = p.query;
     if (q) {
       const box = el('div', 'find', '<p>מחפשים <b></b> באתר גיפים, מעתיקים משם גיף, וחוזרים להדביק בתיבה.</p><div class="sites"></div>');
       box.querySelector('b').textContent = '"' + q + '"';
@@ -1402,17 +1592,183 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
     const favs = listOf(FAV_KEY).filter((x) => x.k === 'g' && match(x));
     const recent = listOf(RECENT_KEY).filter((x) => x.k === 'g' && match(x));
     if (favs.length) {
-      p.body.appendChild(el('div', 'sec', '<span>מועדפים</span>'));
-      const g = el('div', 'gifs');
-      favs.forEach((x) => g.appendChild(gifCell(x)));
-      p.body.appendChild(g);
+      secTitle(p, 'מועדפים');
+      const g = gifGrid(p.body);
+      favs.forEach((x) => g.add(gifCell(x)));
     }
     if (recent.length) {
-      p.body.appendChild(el('div', 'sec', '<span>בשימוש לאחרונה</span>'));
-      const g = el('div', 'gifs');
-      recent.slice(0, 12).forEach((x) => g.appendChild(gifCell(x)));
-      p.body.appendChild(g);
+      secTitle(p, 'בשימוש לאחרונה');
+      const g = gifGrid(p.body);
+      recent.slice(0, 12).forEach((x) => g.add(gifCell(x)));
     }
+  }
+
+  // ------------------------------------- a GIF that came without its link ---
+  //
+  // Windows's Win + . sometimes, Samsung Keyboard and some other keyboards send
+  // only the picture. A post can't hold a picture (Stips keeps no files), so
+  // the search opens with whatever name came with it, and the GIF that looks
+  // the same (klipy.js: a fingerprint made on this device) is marked. Nothing
+  // is uploaded anywhere.
+
+  /** The words of a file or keyboard name worth searching for ("dancing_cat.gif" -> "dancing cat"). */
+  function nameToWords(name) {
+    const t = String(name || '')
+      .replace(/\.[a-z0-9]{2,5}$/i, '')
+      .replace(/[_\-.+]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!t || t.length > 60) return '';
+    // the names devices give any picture
+    if (/^(image|img|gif|giphy|tenor|sticker|picture|photo|clipboard|unknown|untitled|download|media|tmp|temp|screenshot|תמונה)( ?\d+)?$/i.test(t)) return '';
+    if (/^[\d\s]+$/.test(t) || /^[a-f0-9]{12,}$/i.test(t.replace(/\s/g, '')) || /^(image|video|text)\//i.test(t)) return '';
+    return t;
+  }
+
+  /** Opens the GIF search to find a GIF that came as a picture only. */
+  function findPicture(c, picture, name, inPicker) {
+    const words = nameToWords(name);
+    const find = { url: picture.url, hash: '', name: words, best: '', revoke: picture.revoke };
+    const start = () => {
+      if (inPicker && picker) {
+        if (picker.find && picker.find.revoke) picker.find.revoke();
+        picker.find = find;
+        picker.input.value = words;
+        picker.query = words;
+        picker.tab = 'gifs';
+        render(picker);
+      } else if (c && c.btn && c.btn.isConnected) openPicker(c, c.btn, 'gifs', { find, query: words });
+      else return toast('הגיף הגיע בלי הקישור שלו. אפשר למצוא אותו בחיפוש הגיפים של סטיפס++.');
+    };
+    picture.hash.then((h) => {
+      find.hash = h;
+      if (picker && picker.find === find) markFind(picker);
+    });
+    start();
+  }
+
+  function renderFind(p) {
+    const f = p.find;
+    const bar = el('div', 'findbar', '<img alt=""><div><b>הגיף הגיע בלי הקישור שלו</b><span></span></div><button type="button" class="icon" title="סגירה" aria-label="סגירה">' + svg(P_CLOSE) + '</button>');
+    if (f.url) bar.querySelector('img').src = f.url;
+    else bar.querySelector('img').remove();
+    bar.querySelector('span').textContent = f.name
+      ? 'חיפשנו לפי השם שהגיע איתו. הגיף שנראה כמוהו יסומן.'
+      : 'כתבו כאן למעלה במה מדובר, והגיף שנראה כמוהו יסומן.';
+    bar.querySelector('button').addEventListener('click', () => {
+      if (f.revoke) f.revoke();
+      p.find = null;
+      render(p, true);
+    });
+    p.body.appendChild(bar);
+  }
+
+  /** Marks the result that looks like the picture (without moving anything). */
+  function markFind(p) {
+    const f = p.find;
+    if (!f || !f.hash || !K) return;
+    const gen = p.gen;
+    const cells = Array.from(p.body.querySelectorAll('.klipy .gf'));
+    const todo = cells.filter((c) => c.__hash == null && c.__item && (c.__item.still || c.__item.thumb));
+    let running = 0;
+    const next = () => {
+      if (gen !== p.gen) return;
+      while (running < 4 && todo.length) {
+        const c = todo.shift();
+        c.__hash = '';
+        running++;
+        K.hashUrl(c.__item.still || c.__item.thumb).then((h) => {
+          c.__hash = h;
+          running--;
+          show();
+          next();
+        });
+      }
+    };
+    const show = () => {
+      if (gen !== p.gen) return;
+      const all = Array.from(p.body.querySelectorAll('.klipy .gf')).filter((c) => c.__hash);
+      const best = K.closest(f.hash, all.map((c, i) => ({ key: String(i), hash: c.__hash })));
+      const cell = best ? all[Number(best)] : null;
+      p.body.querySelectorAll('.gf.match').forEach((c) => c !== cell && unmark(c));
+      if (cell && !cell.classList.contains('match')) {
+        cell.classList.add('match');
+        const tag = el('span', 'tag', 'זה הגיף שלכם?');
+        cell.appendChild(tag);
+        cell.setAttribute('aria-label', 'הגיף שנראה כמו שלכם: ' + (cell.__item.title || 'גיף'));
+        const bar = p.body.querySelector('.findbar span');
+        if (bar && !f.best) {
+          f.best = '1';
+          bar.textContent = 'מצאנו גיף שנראה כמוהו, מסומן למטה. ';
+          const go = el('button', 'go', 'להציג');
+          go.type = 'button';
+          go.addEventListener('click', () => {
+            const m = p.body.querySelector('.gf.match');
+            if (m) {
+              m.scrollIntoView({ block: 'center', behavior: 'smooth' });
+              m.focus({ preventScroll: true });
+            }
+          });
+          bar.appendChild(go);
+        }
+      }
+    };
+    const unmark = (c) => {
+      c.classList.remove('match');
+      const t = c.querySelector('.tag');
+      if (t) t.remove();
+    };
+    next();
+    show();
+  }
+
+  // ------------------------------------------------------------- preview ---
+
+  function openPreview(p, cell) {
+    const it = cell.__item;
+    if (!it) return;
+    closePreview(p);
+    const g = gifOf(it) || {};
+    const pv = el('div', 'pv');
+    pv.setAttribute('role', 'dialog');
+    pv.setAttribute('aria-label', 'תצוגה מקדימה');
+    pv.innerHTML =
+      '<div class="pv-top"><button type="button" class="icon pv-back" title="חזרה" aria-label="חזרה">' + svg(P_BACK) + '</button><span class="pv-title"></span>' +
+      '<button type="button" class="icon pv-star"></button></div>' +
+      '<div class="pv-media"><img alt="" referrerpolicy="no-referrer"></div>' +
+      '<div class="pv-actions"><button type="button" class="pv-add">הוספה</button></div>';
+    pv.querySelector('.pv-title').textContent = it.title || F.gifTitle(g);
+    const img = pv.querySelector('img');
+    img.src = it.url ? F.gifSrc(g, 480) : it.thumb || '';
+    img.alt = it.title || '';
+    const star = pv.querySelector('.pv-star');
+    const drawStar = () => {
+      const on = isFav(it);
+      star.innerHTML = svg(on ? P_STAR : P_STAR_O);
+      star.classList.toggle('on', on);
+      star.title = on ? 'הסרה מהמועדפים' : 'הוספה למועדפים';
+      star.setAttribute('aria-label', star.title);
+      star.setAttribute('aria-pressed', String(on));
+    };
+    drawStar();
+    star.addEventListener('click', () => {
+      starCell(p, cell);
+      drawStar();
+    });
+    pv.querySelector('.pv-back').addEventListener('click', () => closePreview(p, cell));
+    pv.querySelector('.pv-add').addEventListener('click', () => pick(p, it));
+    p.panel.appendChild(pv);
+    p.preview = pv;
+    requestAnimationFrame(() => pv.classList.add('on'));
+    pv.querySelector('.pv-add').focus({ preventScroll: true });
+  }
+
+  function closePreview(p, back) {
+    if (!p.preview) return false;
+    p.preview.remove();
+    p.preview = null;
+    if (back && back.isConnected) back.focus({ preventScroll: true });
+    return true;
   }
 
   // ------------------------------------------------- GIFs pasted or dropped ---
@@ -1477,12 +1833,51 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
   const filesIn = (dt) => {
     const files = Array.from((dt && dt.files) || []);
     if (!files.length && dt && dt.items) {
-      for (const it of dt.items) if (it.kind === 'file' && /^image\//.test(it.type)) files.push({ type: it.type });
+      for (const it of dt.items) {
+        if (it.kind !== 'file' || !/^image\//.test(it.type)) continue;
+        let file = null;
+        try {
+          file = it.getAsFile();
+        } catch (e) {
+          /* not readable here */
+        }
+        files.push(file || { type: it.type });
+      }
     }
     return files.filter((f) => /^image\//.test(f.type || ''));
   };
 
-  const NO_LINK = 'הגיף הגיע בלי הקישור שלו, אז אי אפשר לשים אותו בסטיפס. אפשר לחפש אותו כאן, או להעתיק את הקישור שלו (שיתוף ← העתקת קישור) ולהדביק.';
+  /** A name that came with the pasted picture (its HTML's alt or title, else the file's name). */
+  function pictureName(dt, file) {
+    try {
+      const html = dt.getData('text/html');
+      if (html) {
+        const img = new DOMParser().parseFromString(html, 'text/html').querySelector('img[alt], img[title]');
+        const t = img && (img.getAttribute('alt') || img.getAttribute('title'));
+        if (t && nameToWords(t)) return t;
+      }
+    } catch (e) {
+      /* no HTML */
+    }
+    return (file && file.name) || '';
+  }
+
+  /** A picture kept on this device only: { url (to show it), hash (a promise), revoke }. */
+  function localPicture(file) {
+    if (!(file instanceof Blob)) return { url: '', hash: Promise.resolve(''), revoke: null };
+    const url = URL.createObjectURL(file);
+    const hash =
+      K && typeof createImageBitmap === 'function'
+        ? createImageBitmap(file)
+            .then((bmp) => {
+              const h = K.hashOf(bmp);
+              if (bmp.close) bmp.close();
+              return h;
+            })
+            .catch(() => K.hashUrl(url))
+        : Promise.resolve('');
+    return { url, hash, revoke: () => URL.revokeObjectURL(url) };
+  }
 
   // A GIF's page (Tenor's "copy link"): the page names its GIF, but reading
   // another site takes the app or the userscript (the add-on has no permission for it).
@@ -1547,12 +1942,13 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
       if (addGif(c, g) && inPicker) closePicker();
       return true;
     }
-    // A picture alone, with no address: it can't be shared in a post. Never let
-    // the browser open a dropped picture in a new tab, and offer the search.
-    if (filesIn(dt).length) {
+    // A picture alone, with no address: a post can't hold it. Never let the
+    // browser open a dropped picture in a new tab: find it in the GIF search.
+    const files = filesIn(dt);
+    if (files.length) {
       e.preventDefault();
       e.stopPropagation();
-      toast(NO_LINK, inPicker ? null : { action: { label: 'חיפוש גיף', run: () => c.btn && c.btn.isConnected && openPicker(c, c.btn, 'gifs') } });
+      findPicture(c, localPicture(files[0]), pictureName(dt, files[0]), inPicker);
       return true;
     }
     return false;
@@ -1580,12 +1976,16 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6
    * a GIF shared to the app): into the box in use. url may be the GIF, a GIF
    * page, or nothing (some keyboards send only the picture).
    */
-  function gifFromOutside(url, title) {
+  function gifFromOutside(url, title, picture) {
     url = String(url || '').trim();
     if (/^(image|video|text)\/|\.(gif|webp|png|jpe?g|mp4)$|^gif$/i.test(String(title || '').trim())) title = '';
     if (!url) {
+      // the keyboard sent only the picture (the app passes a small copy of it, made on the phone)
       const c0 = composerFor(document.activeElement) || lastComposer;
-      toast('המקלדת שלחה את התמונה בלי קישור, אז אי אפשר לשים אותה בסטיפס. אפשר לחפש גיף כאן, או לשתף גיף מ-GIPHY.', c0 && c0.btn && c0.btn.isConnected ? { action: { label: 'חיפוש גיף', run: () => openPicker(c0, c0.btn, 'gifs') } } : null);
+      const pic = typeof picture === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(picture) && picture.length < 400000
+        ? { url: picture, hash: K ? K.hashUrl(picture) : Promise.resolve(''), revoke: null }
+        : { url: '', hash: Promise.resolve(''), revoke: null };
+      findPicture(c0, pic, title, false);
       return false;
     }
     const g = F.parseGifUrl(url);

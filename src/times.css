@@ -61,3 +61,6 @@
   -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px);
   mask: radial-gradient(circle, transparent 3.5px, #000 4px);
 }
+
+/* no name row in the form: the counter gets a line of its own under the box */
+.item-card > .content > .stx-limit[data-own] { margin: 4px 12px 10px; }

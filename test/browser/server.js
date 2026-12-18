@@ -19,9 +19,9 @@ function ago(min) {
 
 const GIPHY = 'https://media.giphy.com/media/HYhn2apjEJhOCIOibB/giphy.gif';
 const prof = (id, name) => ({ nickname: name, anonflg: false, active: true, userid: id, photostamp: '', online: false });
-const ans = (id, a, who, min, votes) => ({
+const ans = (id, a, who, min, votes, link) => ({
   objType: 'ans',
-  data: { id, a, name: who ? who.nickname : 'אנונימי', time: ago(min), askid: 900, anonflg: !who, archive: false, super_anonflg: false, votes_count: votes[0], votes_score: votes[1], revision_flg: false, link: '', link1: '', link1name: '' },
+  data: { id, a, name: who ? who.nickname : 'אנונימי', time: ago(min), askid: 900, anonflg: !who, archive: false, super_anonflg: false, votes_count: votes[0], votes_score: votes[1], revision_flg: false, link: '', link1: link ? link[0] : '', link1name: link ? link[1] : '' },
   extra: { userVote: 0, flowered: false, hebrew_time: min < 60 ? min + ' דקות' : Math.round(min / 60) + ' שעות', item_profile: who || { nickname: 'אנונימי', anonflg: true } },
 });
 const state = { count: 3, max: 10 };
@@ -33,9 +33,9 @@ function data() {
       extra: { hebrew_time: 'יום', item_profile: { nickname: 'אנונימי', anonflg: true } },
     },
     answers: [
-      ans(1, 'הכי טוב זה פשוט להתחיל עם פייתון. יש המון חומר חינמי.', prof(31, 'טל'), 300, [9, 7]),
+      ans(1, 'הכי טוב זה פשוט להתחיל עם פייתון. יש המון חומר חינמי.', prof(31, 'טל'), 300, [9, 7], ['https://www.python.org/', 'האתר של פייתון']),
       ans(2, '^ מסכים לגמרי', prof(32, 'נוי'), 200, [3, 3]),
-      ans(3, 'ככה אני נראה כשאני מתכנת:\nגיף: חתול רוקד · נוסף על ידי סטיפס++\n' + GIPHY, prof(33, 'עומר'), 90, [4, 2]),
+      ans(3, 'ככה אני נראה כשאני מתכנת:\nגיף: חתול רוקד · נוסף על ידי סטיפס++\n' + GIPHY, prof(33, 'עומר'), 90, [4, 2], ['https://github.com/MIC986/Stips-Plus', 'סטיפס++']),
       ans(4, 'גיף ישן:\nגיף: Cat fall · נוסף על ידי סטיפס++\nhttps://commons.wikimedia.org/wiki/File:Cat_fall_150x300_6fps.gif', prof(34, 'דניאל'), 30, [2, 2]),
       ans(5, 'תעשו פרויקט קטן משלכם, ככה לומדים הכי מהר. בהצלח(ה*4)', null, 4, [1, 1]),
       ans(6, 'ככה נראה המסך שלי: https://ibb.co/Zx8Kd2m', prof(35, 'יעל'), 2, [0, 0]),
@@ -48,6 +48,42 @@ function data() {
     ],
   };
 }
+
+// questions with a poll (poll.js): 910 one choice, 911 several
+const PF_POLL = require('../../src/poll-format.js');
+const pollQ = (id, poll, extra) => ({
+  objType: 'ask',
+  data: { id, q: 'סקר: ' + poll.question, text_content: PF_POLL.build(poll) + (extra || ''), name: 'שואל', time: ago(60), anonflg: true, answer_count: 0, pin_count: 0 },
+  extra: { hebrew_time: 'שעה', item_profile: { nickname: 'אנונימי', anonflg: true } },
+});
+const pollAns = (id, a, who, askid) => {
+  const x = ans(id, a, who, 50 - id, [0, 0]);
+  x.data.askid = askid;
+  return x;
+};
+const POLL1 = { question: 'איזו שפה הכי כדאי ללמוד ראשונה?', options: ['פייתון', 'ג׳אווהסקריפט', 'C++'], multi: false };
+const POLL2 = { question: 'באילו רשתות אתם משתמשים?', options: ['אינסטגרם', 'טיקטוק', 'יוטיוב', 'סנאפצ׳אט'], multi: true };
+const POLLS = {
+  910: {
+    question: pollQ(910, POLL1, '\n\nתודה לכל מי שעונה!'),
+    answers: [
+      pollAns(11, 'פייתון\nהכי קל להתחיל איתה', prof(41, 'אור'), 910),
+      pollAns(12, 'פייתון', prof(42, 'גל'), 910),
+      pollAns(13, 'ג׳אווהסקריפט\nכי אפשר לבנות אתרים', prof(43, 'שי'), 910),
+      pollAns(14, 'C++', prof(41, 'אור'), 910), // the same person again: counted once
+      pollAns(15, 'פייתון!', null, 910), // anonymous: counted
+      pollAns(16, 'לא יודע, תלוי מה רוצים לעשות', prof(44, 'עדי'), 910), // not a vote
+    ],
+  },
+  911: {
+    question: pollQ(911, POLL2),
+    answers: [
+      pollAns(21, 'אינסטגרם\nיוטיוב\nבעיקר בערב', prof(51, 'נועה'), 911),
+      pollAns(22, 'טיקטוק, יוטיוב', prof(52, 'איתי'), 911),
+      pollAns(23, 'יוטיוב', null, 911),
+    ],
+  },
+};
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // Other sites, as the app / userscript would read them (tests only see these)
@@ -87,6 +123,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 function start(port) {
   const hits = [];
   const sent = []; // answers "posted" (omniobj PUT), as the server got them
+  const klipyAsked = [];
   const server = http.createServer((req, res) => {
     if (req.method === 'POST' && !req.__body) {
       let raw = '';
@@ -104,6 +141,27 @@ function start(port) {
       for (const [k, v] of u.searchParams) state[k] = Number(v);
       return res.end('ok');
     }
+    // KLIPY's GIF search, from a saved real answer (klipy.js asks here while testing)
+    const kl = u.pathname.match(/^\/klipy\/[^/]+\/gifs\/(search|trending)$/);
+    if (kl) {
+      const fx = JSON.parse(fs.readFileSync(path.join(__dirname, 'klipy-fixture.json'), 'utf8'));
+      const page = Number(u.searchParams.get('page') || 1);
+      const q = u.searchParams.get('q') || '';
+      klipyAsked.push({ kind: kl[1], q, page, customer: u.searchParams.get('customer_id') || '' });
+      let items = fx.data.data;
+      if (q === 'אין כלום') items = [];
+      // page 2: the same GIFs in reverse (as new ones), and that's all
+      if (page === 2) items = items.slice().reverse().map((x) => Object.assign({}, x, { id: x.id + 1, slug: x.slug + '-2' }));
+      if (page > 2) items = [];
+      fx.data = Object.assign({}, fx.data, { data: items, current_page: page, has_next: page < 2 && items.length > 0 });
+      return res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' }).end(JSON.stringify(fx));
+    }
+    const ks = u.pathname.match(/^\/klipy\/[^/]+\/gifs\/share\/([A-Za-z0-9_-]+)$/);
+    if (ks) {
+      klipyAsked.push({ kind: 'share', slug: ks[1], method: req.method, body: req.__body || '' });
+      return res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }).end('{"result":true}');
+    }
+    if (u.pathname === '/__klipy') return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(klipyAsked));
     if (u.pathname === '/api') {
       const name = u.searchParams.get('name');
       hits.push(name);
@@ -113,8 +171,13 @@ function start(port) {
       if (name === 'omniobj' && (u.searchParams.get('rest_action') || '').toUpperCase() === 'PUT') {
         sent.push(JSON.parse((u.searchParams.get('omniobj') || '{}').replace(/~MODU_PLUS_SIGN~/g, '+')));
         body.data = {};
-      } else if (name === 'omniobj') body.data = { omniOmniObj: D.question };
-      else if (name === 'objectlist' && p.method === 'ans.for_item') body.data = p.page === 1 ? D.answers : [];
+      } else if (name === 'omniobj') {
+        const id = String((JSON.parse(u.searchParams.get('omniobj') || '{}').data || {}).id || '900');
+        body.data = { omniOmniObj: POLLS[id] ? POLLS[id].question : D.question };
+      } else if (name === 'objectlist' && p.method === 'ans.for_item') {
+        const list = POLLS[String(p.askid)] ? POLLS[String(p.askid)].answers : D.answers;
+        body.data = p.page === 1 ? list : [];
+      }
       else if (name === 'objectlist' && p.method === 'ask.hot') body.data = D.more;
       else if (name === 'profile.page_data') {
         // user 33 has Stips++ with a look; the others don't

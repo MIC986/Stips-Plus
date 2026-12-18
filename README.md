@@ -28,9 +28,9 @@
   <img src="docs/images/demo.gif" alt="תגובה לתגובה, תיוג, תמונה מקישור ומעבר לערכה כהה" width="100%">
 </p>
 
-סטיפס++ מוסיף ל[סטיפס](https://stips.co.il) תגובות לתגובות, תיוגים, אימוג'י, גיפים, עדכונים חיים, ערכות נושא ועוד. האתר נשאר אותו אתר, ומי שאין לו סטיפס++ עדיין מבין הכול: הוא רואה `^` רגיל, `@שם`, ואת שם האימוג'י בעברית.
+סטיפס++ מוסיף ל[סטיפס](https://stips.co.il) תגובות לתגובות, תיוגים, סקרים, אימוג'י, גיפים, עדכונים חיים, ערכות נושא ועוד. האתר נשאר אותו אתר, ומי שאין לו סטיפס++ עדיין מבין הכול: הוא רואה `^` רגיל, `@שם`, את שם האימוג'י בעברית וסקר כטקסט רגיל.
 
-> **חדש ב-1.1:** עיצוב חדש שנראה כמו חלק מסטיפס, מספרים שמתעדכנים לבד (תשובות, נעיצות ולייקים), שאלות ומסרים חיים גם במחשב, והכול מהיר יותר. <a href="docs/releases/v1.1.5.md">כל השינויים</a>
+> **חדש ב-1.2:** סקרים בשאלות, חיפוש גיפים בתוך סטיפס++, גיפים מהמקלדת גם בלי קישור, ועיצוב פרופיל 2.0 עם 93 רקעים ו-54 מסגרות. <a href="docs/releases/v1.2.0.md">כל השינויים</a>
 
 <br>
 
@@ -129,7 +129,8 @@
 | [תיוג חברים](#mentions) | [תמונות, סרטונים ומוזיקה](#media) | [עיצוב הפרופיל](#profile) |
 | [כל האימוג'י](#emoji) | [עדכונים חכמים](#notifications) | [המסרים שלי](#pen-history) |
 | [גיפים וסטיקרים](#gifs) | [שעה מדויקת](#more) | [ייצוא שאלה](#export) |
-| [אותיות ברצף](#repeat) | [לייקים ודיסלייקים](#more) | [ניקוי קיר התודות](#thanks) |
+| [סקרים](#polls) | [לייקים ודיסלייקים](#more) | [ניקוי קיר התודות](#thanks) |
+| [אותיות ברצף](#repeat) | | |
 
 <a name="threads"></a>
 
@@ -155,11 +156,19 @@
 
 <p align="center"><img src="docs/images/emoji.svg" alt="אותה תשובה עם סטיפס++ ובלעדיו" width="100%"></p>
 
+<a name="polls"></a>
+
+### סקרים
+
+**הוספת סקר** בתפריט של טופס השאלה: שאלה, אפשרויות, בחירה אחת או כמה, ותצוגה מקדימה. מי שיש לו סטיפס++ בוחר בלחיצה, והבחירה נכנסת לתשובה שלו. התוצאות נספרות מכל התשובות, גם של מי שאין לו סטיפס++. בלי סטיפס++ רואים טקסט רגיל שמתחיל ב"מהות: סקר".
+
+<p align="center"><img src="docs/images/polls.png" alt="סקר בתוך שאלה, עם תוצאות, והבחירה בתיבת התשובה" width="100%"></p>
+
 <a name="gifs"></a>
 
 ### גיפים וסטיקרים
 
-גיפים מ-GIPHY ומ-Tenor וכמעט 900 סטיקרים מונפשים, בתשובות, בשאלות ובהודעות פרטיות.
+מחפשים גיפים בתוך סטיפס++, מגדילים לתצוגה מקדימה ומוסיפים בלחיצה. גם גיפים מ-GIPHY ומ-Tenor, גיפים מהמקלדת של הטלפון ומ-Win + . (גם בלי קישור), וכמעט 900 סטיקרים מונפשים, בתשובות, בשאלות ובהודעות פרטיות.
 
 <p align="center"><img src="docs/images/gifs.png" alt="חלון הסטיקרים, ותשובות עם סטיקר וגיף" width="100%"></p>
 
@@ -207,7 +216,7 @@
 
 ### עיצוב הפרופיל
 
-רקע, מסגרת וצבע לשם, שכל משתמשי סטיפס++ רואים.
+93 רקעים, 54 מסגרות וצבע לשם, שכל משתמשי סטיפס++ רואים.
 
 <p align="center"><img src="docs/images/profile.svg" alt="פרופיל עם רקע זוהר צפוני ומסגרת זהב" width="100%"></p>
 
@@ -263,7 +272,8 @@
 ## פרטיות
 
 - **אין שרת.** לסטיפס++ אין שרת, אין מסד נתונים ואין מעקב. הכול נשמר אצלכם במכשיר.
-- **רק סטיפס.** הבקשות היחידות הן לסטיפס עצמו, כמו שהאתר שולח, ולבדיקת גרסה ב-GitHub, עד פעם בשעה.
+- **רק סטיפס.** הבקשות הן לסטיפס עצמו, כמו שהאתר שולח, ולבדיקת גרסה ב-GitHub, עד פעם בשעה.
+- **חיפוש גיפים** נעשה ישירות ב-[KLIPY](https://klipy.com), רק כשפותחים את לשונית הגיפים: נשלחות המילים שחיפשתם ומספר אקראי של ההתקנה, בלי שום פרט עליכם. גיף שהגיע בלי קישור מזוהה במכשיר, והתמונה לא נשלחת לשום מקום.
 - **הודעות בשמכם** נשלחות רק כשאתם מתייגים מישהו והמתג דלוק, ואף פעם מתשובה אנונימית.
 - **אנונימי נשאר אנונימי.** סטיפס++ לא חושף ולא מקשר פוסטים אנונימיים לאף אחד.
 - **שומר על סטיפס.** אם האתר מבקש להאט, סטיפס++ עוצר את הבקשות שלו.
@@ -277,7 +287,7 @@
 <details>
 <summary><b>מי שאין לו סטיפס++ יראה משהו מוזר?</b></summary>
 <br>
-לא. הוא רואה תשובה רגילה עם <code>^</code>, <code>@שם</code>, אימוג'י כשם בעברית, ואותיות ברצף כמו <code>כ(ן*4)</code>.
+לא. הוא רואה תשובה רגילה עם <code>^</code>, <code>@שם</code>, אימוג'י כשם בעברית, אותיות ברצף כמו <code>כ(ן*4)</code>, גיף כ-<code>גיף: שם</code> עם קישור, וסקר כטקסט שמתחיל ב-<code>מהות: סקר</code> ומסביר איך לענות.
 <br><br>
 </details>
 
@@ -345,8 +355,8 @@ The APK is built in `android/` ([android/README.md](android/README.md)). Upload 
 | Core | `manifest.json`, `src/net.js`, `src/idle.js`, `src/settings*.js`, `src/onboarding.js` |
 | Page hook | `src/page-hook.js`: emoji and repeated letters in Stips's API traffic, reply re-count, pen-friend history, profile looks |
 | Live | `src/live.js`, `src/times.js` + `src/time-format.js` |
-| Writing | `src/markers.js` + `src/threads.js`, `src/mention*.js`, `src/emoji*.js`, `src/repeat*.js`, `src/rich-box.js` |
-| Media | `src/media.js`, `src/gif-format.js` + `src/gifs.js`, `src/sticker-list.js`, `src/background.js` |
+| Writing | `src/markers.js` + `src/threads.js`, `src/mention*.js`, `src/emoji*.js`, `src/repeat*.js`, `src/rich-box.js`, `src/poll-format.js` + `src/poll.js` |
+| Media | `src/media.js`, `src/gif-format.js` + `src/gifs.js`, `src/klipy.js`, `src/sticker-list.js`, `src/background.js` |
 | Yours | `src/themes.js` + `src/theme-*.js`, `src/profile*.js`, `src/pen-history*.js`, `src/export*.js`, `src/thanks.js`, `src/vote*.js` |
 | Updates | `src/update-format.js` + `src/updates.js`, `android/…/Updater.java` |
 | Tools | `tools/build.js`, `tools/web-bundle.js`, `tools/theme-base.js`, `tools/sticker-list.js`, `tools/profile-art.js`, `tools/art/`, `tools/gifs/` |
@@ -365,6 +375,7 @@ Files ending in `-format.js` have no DOM code and are unit-tested in Node.
 ערכות הנושא מבוססות על <a href="https://gitlab.com/Uribij/stips-theme-selector">Stips Themes</a> של uribij ·
 שמות האימוג'י מ-<a href="https://cldr.unicode.org/">Unicode CLDR</a> ·
 סטיקרים: <a href="https://googlefonts.github.io/noto-emoji-animation/">Noto Emoji Animation</a> (CC BY 4.0) ·
+חיפוש גיפים: Powered by <a href="https://klipy.com">KLIPY</a> ·
 גיפים מ-<a href="https://giphy.com">GIPHY</a> ומ-<a href="https://tenor.com">Tenor</a> ·
 ספארי דרך <a href="https://github.com/quoid/userscripts">Userscripts</a>
 <br><br>

@@ -217,21 +217,32 @@
     return loading;
   }
 
-  /** The question form's row with the name and the send button. */
-  function askRows() {
-    const rows = [];
-    document.querySelectorAll('app-add-item-form form .bottom').forEach((row) => {
-      const form = row.closest('form');
-      const isAsk = form.classList.contains('ask') || !!form.closest('app-add-ask-form, app-add-ask') || !!form.querySelector('textarea[name="textContent"], [formcontrolname="q"]');
-      if (isAsk && row.querySelector('.add-item-profile')) rows.push(row);
+  // Stips's form for a new question (app-add-item-form): a card with the
+  // fields (div.content > form), and beside them (not inside the <form>) the
+  // row with your picture and name (div.bottom > .add-item-profile) and the
+  // send button. The name row isn't there when the form hides it.
+  function isAskForm(host) {
+    return !!(
+      host.closest('app-add-ask-form, app-add-ask') ||
+      host.querySelector('form.ask, [formcontrolname="q"], [formcontrolname="qLink"], textarea[name="textContent"]')
+    );
+  }
+  /** Each question form on the page, with the place its counter goes. */
+  function askForms() {
+    const out = [];
+    document.querySelectorAll('app-add-item-form').forEach((host) => {
+      if (!isAskForm(host) || !host.querySelector('form')) return;
+      const card = host.querySelector('.add-response-area > .item-card:not(.submit-success-msg)') || host;
+      const profile = card.querySelector('.bottom > .add-item-profile');
+      out.push({ host, card, profile });
     });
-    return rows;
+    return out;
   }
 
-  function drawLimit(row) {
-    const profile = row.querySelector('.add-item-profile');
-    let n = profile && profile.querySelector(':scope > .stx-limit');
-    if (!limit || !profile) {
+  function drawLimit(f) {
+    // under your name; with no name row, a line of its own under the box
+    let n = f.card.querySelector('.stx-limit');
+    if (!limit) {
       if (n) n.remove();
       return;
     }
@@ -242,8 +253,15 @@
       n.setAttribute('role', 'status');
       n.innerHTML = '<span class="stx-limit-ring" aria-hidden="true"></span><span class="stx-limit-text"></span>';
     }
-    if (n.parentNode !== profile || n.nextSibling) profile.appendChild(n); // under the name
-    n.toggleAttribute('data-avatar', !!profile.querySelector('.user-avatar'));
+    if (f.profile) {
+      if (n.parentNode !== f.profile || n.nextSibling) f.profile.appendChild(n);
+      n.removeAttribute('data-own');
+    } else {
+      const content = f.card.querySelector(':scope > .content') || f.card;
+      if (n.parentNode !== content || n.nextSibling) content.appendChild(n);
+      n.setAttribute('data-own', '');
+    }
+    n.toggleAttribute('data-avatar', !!(f.profile && f.profile.querySelector('.user-avatar')));
     const text = left === 0 ? 'אין עוד שאלות היום' : left === 1 ? 'נשארה שאלה אחת היום' : 'נשארו ' + left + ' שאלות היום';
     const tip =
       left === 0
@@ -257,25 +275,30 @@
     n.style.setProperty('--used', String(Math.min(1, limit.count / limit.maxPerDay)));
   }
 
+  const drawAll = () => askForms().forEach(drawLimit);
   function scanLimit() {
-    const rows = askRows();
-    if (!rows.length) return;
-    rows.forEach(drawLimit);
-    // asked again each time a question form appears, and after a minute
-    const fresh = rows.some((r) => !r.__stxLimit);
-    rows.forEach((r) => (r.__stxLimit = true));
-    if (fresh || !limit || Date.now() - limit.at > 60e3) loadLimit(fresh).then(() => askRows().forEach(drawLimit));
+    if (globalThis.StipsSettings && !globalThis.StipsSettings.on('limit')) {
+      document.querySelectorAll('.stx-limit').forEach((n) => n.remove());
+      return;
+    }
+    const forms = askForms();
+    if (!forms.length) return;
+    forms.forEach(drawLimit);
+    // asked again each time a question form appears (it may have been a while), and after a minute
+    const fresh = forms.some((f) => !f.host.__stxLimit);
+    forms.forEach((f) => (f.host.__stxLimit = true));
+    if (fresh || !limit || Date.now() - limit.at > 60e3) loadLimit(fresh).then(drawAll);
   }
 
-  // a question was just sent: the count goes up
+  // a question was just sent (Stips's send button sits outside the <form>): the count goes up
   document.addEventListener(
     'click',
     (e) => {
       const btn = e.target.closest && e.target.closest('app-add-item-form button[type="submit"]');
-      if (!btn) return;
-      const row = btn.closest('form') && btn.closest('form').querySelector('.bottom');
-      if (!row || !askRows().includes(row)) return;
-      setTimeout(() => loadLimit(true).then(() => askRows().forEach(drawLimit)), 2500);
+      const host = btn && btn.closest('app-add-item-form');
+      if (!host || !isAskForm(host)) return;
+      setTimeout(() => loadLimit(true).then(drawAll), 2500);
+      setTimeout(() => loadLimit(true).then(drawAll), 8000);
     },
     true
   );

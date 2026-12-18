@@ -5,6 +5,8 @@
  * downloaded. Each background has a fixed number: that number is what is
  * saved in the profile, so numbers are never reused or changed. New ones get
  * new numbers; a number this version doesn't know shows Stips' default.
+ * A background drawn better in a new version keeps its number, so whoever
+ * chose it gets the new drawing without doing anything.
  *
  *   light: the top of the background is light, so icons on it go dark.
  */
@@ -14,9 +16,12 @@
   if (root.StipsProfileBackgrounds) return;
 
   const GROUPS = [
+    { id: 'minimal', name: 'מינימליסטי' },
     { id: 'gradient', name: 'מעברי צבע' },
     { id: 'glow', name: 'זוהר' },
+    { id: 'abstract', name: 'מופשט' },
     { id: 'scene', name: 'נופים' },
+    { id: 'texture', name: 'טקסטורות' },
     { id: 'pattern', name: 'דוגמאות' },
   ];
 
@@ -382,11 +387,8 @@
       cloud(300, 214, 300, '#ffffff', '#f6e2ee', 1, 'c6') +
       grain(0.04),
 
-    // Rolling green hills, a few trees and a row of cypresses.
+    // Rolling green hills and a row of cypresses.
     hills: () => {
-      const tree = (x, y, s) =>
-        `<rect x='${x - 1.2 * s}' y='${y - 4 * s}' width='${2.4 * s}' height='${6 * s}' fill='#4a3a2a'/>` +
-        `<circle cx='${x}' cy='${y - 9 * s}' r='${7 * s}' fill='#3f7f3a'/><circle cx='${x - 2.5 * s}' cy='${y - 11 * s}' r='${3.5 * s}' fill='#5aa04d'/>`;
       let cypress = '';
       for (let i = 0; i < 7; i++) {
         const x = 392 + i * 13;
@@ -405,11 +407,9 @@
         haze(122, 30, 0.8) +
         `<path d='M-10 150C110 118 220 118 320 140S500 124 610 134V220H-10Z' fill='url(#h1)'/>` +
         cypress +
-        tree(200, 138, 1) + tree(222, 140, 0.8) +
         `<path d='M-10 182C120 152 250 158 370 178S540 166 610 170V220H-10Z' fill='url(#h2)'/>` +
         `<path d='M250 220C290 196 330 184 390 178' stroke='#e9dcb4' stroke-width='5' fill='none' opacity='.8'/>` +
         `<path d='M-10 206C140 186 280 190 420 204S560 198 610 200V220H-10Z' fill='url(#h3)'/>` +
-        tree(520, 196, 1.3) +
         grain(0.05)
       );
     },
@@ -498,9 +498,9 @@
       const L = cx - w / 2;
       const R = cx + w / 2;
       return (
-        `<path d='M${cx} ${cy - s}L${R} ${cy - s / 2}L${cx} ${cy}L${L} ${cy - s / 2}Z' fill='#a3b4ff'/>` +
-        `<path d='M${L} ${cy - s / 2}L${cx} ${cy}L${cx} ${cy + s}L${L} ${cy + s / 2}Z' fill='#5c6ee0'/>` +
-        `<path d='M${cx} ${cy}L${R} ${cy - s / 2}L${R} ${cy + s / 2}L${cx} ${cy + s}Z' fill='#3a46a8'/>`
+        `<path d='M${cx} ${cy - s}L${R} ${cy - s / 2}L${cx} ${cy}L${L} ${cy - s / 2}Z' fill='#5f6dd8'/>` +
+        `<path d='M${L} ${cy - s / 2}L${cx} ${cy}L${cx} ${cy + s}L${L} ${cy + s / 2}Z' fill='#4652b6'/>` +
+        `<path d='M${cx} ${cy}L${R} ${cy - s / 2}L${R} ${cy + s / 2}L${cx} ${cy + s}Z' fill='#37419a'/>`
       );
     };
     let s2 = '';
@@ -537,8 +537,8 @@
     const W = 40;
     let s = '';
     const scale = (x, y) => {
-      for (const [r, c] of [[20, '#1f4f7a'], [15, '#f5efe3'], [10, '#2f6d9e'], [5, '#f5efe3']]) {
-        s += `<circle cx='${x}' cy='${y}' r='${r}' fill='${c}' stroke='#f5efe3' stroke-width='1.2'/>`;
+      for (const [r, c] of [[20, '#1e3f63'], [15, '#244a72'], [10, '#1e3f63'], [5, '#244a72']]) {
+        s += `<circle cx='${x}' cy='${y}' r='${r}' fill='${c}' stroke='#5d86b0' stroke-width='.8' stroke-opacity='.7'/>`;
       }
     };
     for (let k = -1; k <= 3; k++) for (const x of k % 2 ? [-20, 20, 60] : [0, 40]) scale(x, k * 10);
@@ -592,13 +592,259 @@
       }
       return d + 'Z';
     };
-    let s = `<rect width='${W}' height='${W}' fill='#f4ece0'/>`;
-    s += `<path d='${star(20, 20, 13)}' fill='#c8643b' stroke='#7c3a22' stroke-width='.8'/>`;
-    s += `<path d='${star(20, 20, 6.5)}' fill='#f4ece0'/><circle cx='20' cy='20' r='2.4' fill='#2a7f7a'/>`;
-    for (const [x, y] of [[0, 0], [40, 0], [0, 40], [40, 40]]) s += `<path d='${star(x, y, 9)}' fill='#2a7f7a' stroke='#1d5752' stroke-width='.8'/><circle cx='${x}' cy='${y}' r='2.6' fill='#f4ece0'/>`;
-    s += `<path d='M20 0V7M20 33V40M0 20H7M33 20H40' stroke='#c9a77a' stroke-width='1.2'/>`;
+    let s = `<rect width='${W}' height='${W}' fill='#f3ece1'/>`;
+    s += `<path d='${star(20, 20, 13)}' fill='#e8dcc8' stroke='#c4a983' stroke-width='.8'/>`;
+    s += `<path d='${star(20, 20, 6.5)}' fill='#f3ece1' stroke='#c4a983' stroke-width='.5'/><circle cx='20' cy='20' r='1.8' fill='#c4a983'/>`;
+    for (const [x, y] of [[0, 0], [40, 0], [0, 40], [40, 40]]) s += `<path d='${star(x, y, 9)}' fill='#ece3d3' stroke='#c4a983' stroke-width='.8'/><circle cx='${x}' cy='${y}' r='1.8' fill='#c4a983'/>`;
+    s += `<path d='M20 0V7M20 33V40M0 20H7M33 20H40' stroke='#d6c3a4' stroke-width='1'/>`;
     return { body: s, w: W, h: W };
   }
+
+  // ------------------------------------------------------- new in 1.2 ---
+
+  /** Layered smooth waves, each a little lower, with a soft shadow above it. */
+  function waveLayers(sky, layers, seed) {
+    const r = rng(seed);
+    let s = '';
+    let d = vgrad('sk', sky) + `<filter id='ws' x='-5%' y='-30%' width='110%' height='160%'><feDropShadow dx='0' dy='-2' stdDeviation='4' flood-color='#000' flood-opacity='.22'/></filter>`;
+    layers.forEach(([y0, amp, c1, c2], i) => {
+      const f1 = 0.006 + r() * 0.004;
+      const f2 = 0.013 + r() * 0.006;
+      const p1 = r() * 6.3;
+      const p2 = r() * 6.3;
+      const pts = [];
+      for (let x = -30; x <= 630; x += 20) pts.push([x, y0 + amp * (Math.sin(x * f1 + p1) * 0.75 + Math.sin(x * f2 + p2) * 0.25)]);
+      d += `<linearGradient id='w${i}' x1='0' y1='0' x2='1' y2='.4'><stop offset='0' stop-color='${c1}'/><stop offset='1' stop-color='${c2}'/></linearGradient>`;
+      s += `<path d='${smooth(pts)}L630 240L-30 240Z' fill='url(#w${i})' filter='url(#ws)'/>`;
+    });
+    return `<defs>${d}${GRAIN_DEF}</defs><rect width='600' height='220' fill='url(#sk)'/>${s}${grain(0.05)}`;
+  }
+
+  /** Many thin lines flowing across, like silk threads. */
+  function flowLines() {
+    let s = '';
+    for (let i = 0; i < 34; i++) {
+      const pts = [];
+      for (let x = -30; x <= 630; x += 30) {
+        const t = x / 600;
+        pts.push([x, 40 + i * 4.2 + 46 * Math.sin(t * 5.2 + i * 0.07) * (0.6 + 0.4 * Math.sin(t * 2.1 + 1)) + 18 * Math.cos(t * 9 - i * 0.05)]);
+      }
+      s += `<path d='${smooth(pts)}' opacity='${r1(0.18 + 0.5 * Math.sin((i / 33) * Math.PI))}'/>`;
+    }
+    return (
+      `<defs>${vgrad('s', [[0, '#0b1230'], [1, '#141a46']])}<linearGradient id='ln' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#3fd0ff'/><stop offset='.5' stop-color='#8b7bff'/><stop offset='1' stop-color='#ff7ac8'/></linearGradient>${GRAIN_DEF}</defs>` +
+      `<rect width='600' height='220' fill='url(#s)'/><g fill='none' stroke='url(#ln)' stroke-width='.9'>${s}</g>${grain(0.05)}`
+    );
+  }
+
+  /** Low-poly: a jittered grid of triangles, shaded along a gradient. */
+  function lowPoly(c0, c1, seed) {
+    const r = rng(seed);
+    const COLS = 13;
+    const ROWS = 5;
+    const P = [];
+    for (let j = 0; j <= ROWS; j++) {
+      P.push([]);
+      for (let i = 0; i <= COLS; i++) {
+        const edgeX = i === 0 || i === COLS;
+        const edgeY = j === 0 || j === ROWS;
+        P[j].push([r1((i / COLS) * 620 - 10 + (edgeX ? 0 : (r() - 0.5) * 34)), r1((j / ROWS) * 240 - 10 + (edgeY ? 0 : (r() - 0.5) * 30))]);
+      }
+    }
+    const mix = (a, b, t) => {
+      const pa = a.match(/\w\w/g).map((h) => parseInt(h, 16));
+      const pb = b.match(/\w\w/g).map((h) => parseInt(h, 16));
+      return '#' + pa.map((v, k) => Math.round(v + (pb[k] - v) * t).toString(16).padStart(2, '0')).join('');
+    };
+    let s = '';
+    const tri = (a, b, c) => {
+      const cx = (a[0] + b[0] + c[0]) / 3;
+      const cy = (a[1] + b[1] + c[1]) / 3;
+      const t = Math.min(1, Math.max(0, cx / 600 * 0.75 + cy / 220 * 0.25 + (r() - 0.5) * 0.12));
+      s += `<path d='M${a.join(' ')}L${b.join(' ')}L${c.join(' ')}Z' fill='${mix(c0, c1, t)}'/>`;
+    };
+    for (let j = 0; j < ROWS; j++) {
+      for (let i = 0; i < COLS; i++) {
+        const [a, b, c, d] = [P[j][i], P[j][i + 1], P[j + 1][i], P[j + 1][i + 1]];
+        if ((i + j) % 2) {
+          tri(a, b, d);
+          tri(a, d, c);
+        } else {
+          tri(a, b, c);
+          tri(b, d, c);
+        }
+      }
+    }
+    return `<g stroke-width='.6' stroke-linejoin='round'>${s.replace(/fill='([^']+)'/g, "fill='$1' stroke='$1'")}</g>`;
+  }
+
+  /** Bauhaus: a few flat shapes in quiet colors. */
+  const bauhaus = () =>
+    `<rect width='600' height='220' fill='#f1eadf'/>` +
+    `<circle cx='470' cy='150' r='92' fill='#e2a33b'/>` +
+    `<path d='M380 220A90 90 0 0 1 560 220Z' fill='#c8553d'/>` +
+    `<rect x='60' y='40' width='120' height='120' fill='#2f4858'/>` +
+    `<path d='M180 160A120 120 0 0 0 60 40V160Z' fill='#e9dcc6'/>` +
+    `<circle cx='290' cy='70' r='26' fill='none' stroke='#2f4858' stroke-width='6'/>` +
+    `<path d='M230 220L300 120L370 220Z' fill='#86a397'/>` +
+    `<rect x='520' y='18' width='60' height='14' fill='#2f4858'/>`;
+
+  /** A flat abstract sunset: a big sun cut by stripes, over a calm gradient. */
+  const flatSunset = () => {
+    let cuts = '';
+    for (let i = 0; i < 6; i++) cuts += `<rect x='0' y='${120 + i * 16}' width='600' height='${3 + i * 1.6}' fill='#000'/>`;
+    return (
+      `<defs>${vgrad('s', [[0, '#2b1055'], [0.6, '#7a2a7a'], [1, '#d7556a']])}${vgrad('su', [[0, '#ffd36e'], [1, '#ff6f6f']])}<mask id='k'><rect width='600' height='220' fill='#fff'/>${cuts}</mask>${GRAIN_DEF}</defs>` +
+      `<rect width='600' height='220' fill='url(#s)'/><circle cx='430' cy='130' r='86' fill='url(#su)' mask='url(#k)'/>` +
+      `<rect y='196' width='600' height='24' fill='#1c0b33' opacity='.55'/>${grain(0.05)}`
+    );
+  };
+
+  /** Glass orbs: large soft spheres with a fine rim. */
+  function orbs() {
+    const O = [[120, 60, 80, '#7c3aed', '#22d3ee'], [400, 170, 110, '#ec4899', '#8b5cf6'], [560, 30, 60, '#06b6d4', '#3b82f6'], [270, 200, 50, '#f59e0b', '#ef4444']];
+    let d = '';
+    let s = '';
+    O.forEach(([x, y, r, a, b], i) => {
+      d += `<radialGradient id='o${i}' cx='.35' cy='.3' r='.8'><stop offset='0' stop-color='${b}' stop-opacity='.9'/><stop offset='1' stop-color='${a}' stop-opacity='.55'/></radialGradient>`;
+      s += `<circle cx='${x}' cy='${y}' r='${r}' fill='url(#o${i})' stroke='#fff' stroke-opacity='.18' stroke-width='1'/>` +
+        `<ellipse cx='${r1(x - r * 0.35)}' cy='${r1(y - r * 0.45)}' rx='${r1(r * 0.35)}' ry='${r1(r * 0.16)}' fill='#fff' opacity='.12' transform='rotate(-30 ${r1(x - r * 0.35)} ${r1(y - r * 0.45)})'/>`;
+    });
+    return `<defs>${vgrad('s', [[0, '#0f0c29'], [1, '#1f1a4d']])}${d}${soft('b', 18)}${GRAIN_DEF}</defs><rect width='600' height='220' fill='url(#s)'/><g filter='url(#b)' opacity='.6'>${s}</g>${s}${grain(0.05)}`;
+  }
+
+  /**
+   * Marble: soft clouds, and veins drawn as long thin lines that SVG noise
+   * then bends and frays (made in the browser, nothing downloaded).
+   */
+  const marble = (base, vein, cloudy, seed) => {
+    const r = rng(seed);
+    let main = '';
+    let thin = '';
+    for (let i = 0; i < 6; i++) {
+      const pts = [];
+      let y = r() * 260 - 20;
+      const slope = (r() - 0.35) * 0.5;
+      for (let x = -40; x <= 640; x += 40) {
+        pts.push([x, y]);
+        y += slope * 40 + (r() - 0.5) * 34;
+      }
+      main += `<path d='${smooth(pts)}' stroke-width='${r1(0.7 + r() * 1.6)}'/>`;
+      // a branch or two leaving it
+      for (let k = 0; k < 2; k++) {
+        const p = pts[2 + Math.floor(r() * (pts.length - 5))];
+        const q = [];
+        let [bx, by] = p;
+        const dir = r() > 0.5 ? 1 : -1;
+        for (let j = 0; j < 5; j++) {
+          q.push([bx, by]);
+          bx += 30 + r() * 20;
+          by += dir * (8 + r() * 18);
+        }
+        thin += `<path d='${smooth(q)}' stroke-width='${r1(0.4 + r() * 0.6)}'/>`;
+      }
+    }
+    return (
+      `<defs><filter id='d' x='-10%' y='-10%' width='120%' height='120%'><feTurbulence type='fractalNoise' baseFrequency='.011 .018' numOctaves='4' seed='${seed}' result='t'/>` +
+      `<feDisplacementMap in='SourceGraphic' in2='t' scale='34' xChannelSelector='R' yChannelSelector='G'/></filter>` +
+      `<filter id='c' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' seed='${seed + 3}'/>` +
+      `<feColorMatrix values='0 0 0 0 ${cloudy[0]}  0 0 0 0 ${cloudy[1]}  0 0 0 0 ${cloudy[2]}  1.4 0 0 0 -.55'/></filter>${soft('s', 3)}${GRAIN_DEF}</defs>` +
+      `<rect width='600' height='220' fill='${base}'/><rect width='600' height='220' filter='url(#c)' opacity='.55'/>` +
+      `<g filter='url(#d)' fill='none' stroke='${vein}' stroke-linecap='round'>` +
+      `<g opacity='.25' filter='url(#s)' stroke-width='6'>${main.replace(/ stroke-width='[^']+'/g, '')}</g>` +
+      `<g opacity='.8'>${main}</g><g opacity='.55'>${thin}</g></g>${grain(0.04)}`
+    );
+  };
+
+  /** Plain noise of one kind over a color: concrete, brushed metal, wood. */
+  const noisy = (base, freq, oct, gray, alpha, over = '', moreDefs = '') =>
+    `<defs>${moreDefs}<filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='${oct}' seed='5' stitchTiles='stitch'/>` +
+    `<feColorMatrix values='0 0 0 0 ${gray}  0 0 0 0 ${gray}  0 0 0 0 ${gray}  ${alpha}'/></filter>${GRAIN_DEF}</defs>` +
+    `<rect width='600' height='220' fill='${base}'/><rect width='600' height='220' filter='url(#n)'/>${over}${grain(0.05)}`;
+
+  function wood() {
+    // long grain (noise stretched along the board) and a few darker growth lines
+    return (
+      `<defs>${vgrad('s', [[0, '#b27c50'], [1, '#8d5c37']])}` +
+      `<filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.0035 .14' numOctaves='3' seed='11'/>` +
+      `<feColorMatrix values='0 0 0 0 .27  0 0 0 0 .15  0 0 0 0 .07  2.4 0 0 0 -.95'/></filter>` +
+      `<filter id='l' x='0' y='0' width='100%' height='100%'><feTurbulence type='turbulence' baseFrequency='.002 .045' numOctaves='2' seed='4'/>` +
+      `<feColorMatrix values='0 0 0 0 .22  0 0 0 0 .12  0 0 0 0 .05  -9 0 0 0 1'/></filter>${GRAIN_DEF}</defs>` +
+      `<rect width='600' height='220' fill='url(#s)'/><rect width='600' height='220' filter='url(#n)'/><rect width='600' height='220' filter='url(#l)' opacity='.55'/>${grain(0.06)}`
+    );
+  }
+
+  function terrazzo() {
+    const r = rng(125);
+    const C = ['#c96f53', '#e3b25b', '#7d9a8c', '#3e5a6b', '#d9c3a5', '#b9b2a8'];
+    let s = '';
+    for (let i = 0; i < 150; i++) {
+      const x = r() * 620 - 10;
+      const y = r() * 240 - 10;
+      const size = 2 + Math.pow(r(), 2.4) * 11;
+      const n = 4 + Math.floor(r() * 3);
+      let d = '';
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * 6.283 + r() * 0.8;
+        const rr = size * (0.6 + r() * 0.5);
+        d += (k ? 'L' : 'M') + r1(x + rr * Math.cos(a)) + ' ' + r1(y + rr * Math.sin(a));
+      }
+      s += `<path d='${d}Z' fill='${C[Math.floor(r() * C.length)]}' opacity='${r1(0.75 + r() * 0.25)}'/>`;
+    }
+    return `<defs>${GRAIN_DEF}</defs><rect width='600' height='220' fill='#f2ede4'/>${s}${grain(0.06)}`;
+  }
+
+  const NEW_SCENES = {
+    // A still alpine lake at dawn, the peaks mirrored in it.
+    lake: () => {
+      const peaks = ridge(52, 112, 46, '#8fa4c4', { peaky: true }) + ridge(53, 128, 26, '#6f86ab', { peaky: true }) + ridge(54, 146, 10, '#4c6488');
+      return (
+        `<defs>${vgrad('s', [[0, '#c9d9f0'], [0.55, '#f3dfe3'], [1, '#fbe9d9']])}${vgrad('w', [[0, '#a8bcd8'], [1, '#6b84a8']])}${hazeDef('#f6e6ea')}${GRAIN_DEF}` +
+        `<clipPath id='up'><rect width='600' height='150'/></clipPath><clipPath id='dn'><rect y='150' width='600' height='70'/></clipPath></defs>` +
+        `<rect width='600' height='220' fill='url(#s)'/>` +
+        `<g clip-path='url(#up)'>${peaks}</g>` +
+        `<rect y='150' width='600' height='70' fill='url(#w)'/>` +
+        `<g clip-path='url(#dn)' opacity='.38'><g transform='translate(0 300) scale(1 -1)'>${peaks}</g></g>` +
+        haze(150, 26, 0.85) +
+        `<g stroke='#fff' stroke-width='.8' opacity='.35'><path d='M60 168H150M240 176H300M380 186H470M120 198H190M420 206H520'/></g>` +
+        grain(0.05)
+      );
+    },
+    // Dunes under a night sky.
+    desertNight: () =>
+      `<defs>${vgrad('s', [[0, '#0b1026'], [0.6, '#24285a'], [1, '#4a3f7a']])}${vgrad('d1', [[0, '#5a4a86'], [1, '#3a2f63']])}${vgrad('d2', [[0, '#3e3168'], [1, '#231c45']])}${glowDef('m', '#fff5d6', 0.5)}${GRAIN_DEF}</defs>` +
+      `<rect width='600' height='220' fill='url(#s)'/>` +
+      starfield(531, 90, 150) +
+      `<circle cx='120' cy='60' r='60' fill='url(#m)'/><circle cx='120' cy='60' r='13' fill='#fff8e2'/>` +
+      `<path d='M-10 170C90 140 160 136 260 156S440 150 610 132V220H-10Z' fill='url(#d1)'/>` +
+      `<path d='M-10 200C120 176 220 168 330 186S520 196 610 176V220H-10Z' fill='url(#d2)'/>` +
+      grain(0.06),
+    // Layer after layer of blue ridges in the morning mist.
+    valley: () =>
+      `<defs>${vgrad('s', [[0, '#dce8f3'], [1, '#f4f1ea']])}${hazeDef('#eef3f7')}${GRAIN_DEF}</defs>` +
+      `<rect width='600' height='220' fill='url(#s)'/>` +
+      `<circle cx='450' cy='70' r='26' fill='#fff8ea' opacity='.9'/>` +
+      ridge(61, 108, 30, '#b8c9db', { peaky: true }) +
+      haze(116, 30, 0.8) +
+      ridge(62, 132, 30, '#8fa7c1', { peaky: true }) +
+      haze(140, 26, 0.6) +
+      ridge(63, 156, 26, '#68819f', { peaky: true }) +
+      haze(164, 22, 0.45) +
+      ridge(64, 182, 20, '#465d7a') +
+      ridge(65, 206, 12, '#2c3d54') +
+      grain(0.05),
+    // A nebula: soft colored clouds in deep space.
+    nebula: () =>
+      `<defs>${vgrad('s', [[0, '#05030f'], [1, '#0d0a24']])}${soft('b', 26)}${soft('b2', 12)}${GRAIN_DEF}</defs>` +
+      `<rect width='600' height='220' fill='url(#s)'/>` +
+      `<g filter='url(#b)'><ellipse cx='200' cy='110' rx='170' ry='60' fill='#6d28d9' opacity='.55' transform='rotate(-12 200 110)'/>` +
+      `<ellipse cx='380' cy='90' rx='150' ry='50' fill='#db2777' opacity='.4' transform='rotate(8 380 90)'/>` +
+      `<ellipse cx='300' cy='130' rx='120' ry='34' fill='#0ea5e9' opacity='.35' transform='rotate(-6 300 130)'/></g>` +
+      `<g filter='url(#b2)'><ellipse cx='290' cy='112' rx='70' ry='16' fill='#fbcfe8' opacity='.35' transform='rotate(-8 290 112)'/></g>` +
+      starfield(551, 140, 220) +
+      glint(420, 60, 1.2) + glint(150, 160, 0.9) +
+      grain(0.06),
+  };
 
   // ------------------------------------------------------------------ list ---
 
@@ -608,41 +854,99 @@
     return { id, group, name, light, get css() { return v === null ? (v = css()) : v; } };
   };
   const lin = (a, ...c) => `linear-gradient(${a}, ${c.join(', ')})`;
-  const glow = (base, ...spots) => spots.map(([at, c, end]) => `radial-gradient(at ${at}, ${c} 0, transparent ${end || 50}%)`).join(', ') + `, ${base}`;
+
+  /**
+   * The finish everything flat gets: a fine grain (smooth gradients without
+   * bands) and a soft light from the top. Made once, shared.
+   */
+  let grainTile = null;
+  const GRAIN = () =>
+    grainTile ||
+    (grainTile =
+      svgUrl(
+        `<filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='3' stitchTiles='stitch'/>` +
+          `<feColorMatrix values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 .07'/></filter><rect width='180' height='180' filter='url(#g)'/>`,
+        180,
+        180,
+        false
+      ) + ' 0 0 / 180px 180px repeat');
+  const SHEEN = 'radial-gradient(120% 140% at 85% -10%, rgba(255,255,255,.16), rgba(255,255,255,0) 55%)';
+  const finish = (css, sheen = true) => () => `${sheen ? SHEEN + ', ' : ''}${GRAIN()}, ${css}`;
+  const grad = (a, ...c) => finish(lin(a, ...c));
+  /** Soft fields of color melting into each other. */
+  const mesh = (base, ...spots) => finish(spots.map(([at, c, size]) => `radial-gradient(${size || '75% 95%'} at ${at}, ${c}, transparent)`).join(', ') + ', ' + base, false);
+  const plain = (top, bottom) => grad('160deg', top, bottom);
+  const drawn = (body) => () => scene(body(), '#000');
+  const tiled = (make, under) => () => {
+    const t = make();
+    return finish(tile(t.body, t.w, t.h, under), false)();
+  };
 
   const list = [
+    // minimal (new in 1.2)
+    L(80, 'minimal', 'נייר', true, plain('#fbf9f4', '#ede8dd')),
+    L(81, 'minimal', 'חול', true, plain('#f3e9d7', '#e0ceaf')),
+    L(83, 'minimal', 'ערפל', true, plain('#f0f3f7', '#d8e0e9')),
+    L(89, 'minimal', 'ורוד אבקה', true, plain('#f7e5e2', '#e9c7c1')),
+    L(82, 'minimal', 'מרווה', true, plain('#ccd9c7', '#a2b69b')),
+    L(91, 'minimal', 'חרדל', true, plain('#e2b75a', '#c4902f')),
+    L(90, 'minimal', 'טרקוטה', false, plain('#c4704f', '#9a4a32')),
+    L(87, 'minimal', 'בורדו', false, plain('#74263a', '#481421')),
+    L(88, 'minimal', 'ירוק בקבוק', false, plain('#28614b', '#163a2c')),
+    L(86, 'minimal', 'כחול כהה', false, plain('#29395f', '#161f38')),
+    L(84, 'minimal', 'צפחה', false, plain('#5b6779', '#3a4453')),
+    L(85, 'minimal', 'גרפיט', false, plain('#3a3c42', '#1c1d20')),
     // gradients
-    L(1, 'gradient', 'אוקיינוס', false, lin('135deg', '#2e3192', '#1bffff')),
-    L(2, 'gradient', 'שקיעה', false, lin('135deg', '#ff512f', '#f09819')),
-    L(3, 'gradient', 'אפרסק', true, lin('135deg', '#ffecd2', '#fcb69f')),
-    L(4, 'gradient', 'לבנדר', true, lin('135deg', '#a18cd1', '#fbc2eb')),
-    L(5, 'gradient', 'מנטה', true, lin('135deg', '#43e97b', '#38f9d7')),
-    L(6, 'gradient', 'לילה', false, lin('135deg', '#141e30', '#243b55')),
-    L(7, 'gradient', 'סיגלית', false, lin('135deg', '#8e2de2', '#4a00e0')),
-    L(8, 'gradient', 'פלמינגו', false, lin('135deg', '#f857a6', '#ff5858')),
-    L(9, 'gradient', 'מעמקים', false, lin('160deg', '#0f2027', '#203a43', '#2c5364')),
-    L(10, 'gradient', 'הדר', true, lin('135deg', '#f6d365', '#fda085')),
-    L(11, 'gradient', 'טורקיז', false, lin('135deg', '#13547a', '#80d0c7')),
-    L(12, 'gradient', 'שזיף', false, lin('135deg', '#654ea3', '#eaafc8')),
-    L(13, 'gradient', 'יער', false, lin('135deg', '#134e5e', '#71b280')),
-    L(14, 'gradient', 'שמיים', true, lin('135deg', '#89f7fe', '#66a6ff')),
-    L(15, 'gradient', 'גחלים', false, lin('135deg', '#200122', '#6f0000')),
-    L(16, 'gradient', 'תכלת', true, lin('180deg', '#a1c4fd', '#c2e9fb')),
+    L(1, 'gradient', 'אוקיינוס', false, grad('135deg', '#1e3a8a', '#1f6fbf 52%', '#38b6db')),
+    L(2, 'gradient', 'שקיעה', false, grad('135deg', '#d64560', '#ee7a45 55%', '#f6b26b')),
+    L(3, 'gradient', 'אפרסק', true, grad('135deg', '#fff2e8', '#fcd6c2 55%', '#f6b9a3')),
+    L(4, 'gradient', 'לבנדר', true, grad('135deg', '#d9cff6', '#e8d3f1 50%', '#f6d3e5')),
+    L(5, 'gradient', 'מנטה', true, grad('135deg', '#d8f8ea', '#ade9d4 55%', '#7fd6c2')),
+    L(6, 'gradient', 'לילה', false, grad('160deg', '#0f172a', '#1b2741 55%', '#2b3d63')),
+    L(7, 'gradient', 'סיגלית', false, grad('135deg', '#3b1585', '#6a2bd3 55%', '#9a6cf0')),
+    L(8, 'gradient', 'פלמינגו', false, grad('135deg', '#d9417a', '#f0687b 50%', '#f89f8a')),
+    L(9, 'gradient', 'מעמקים', false, grad('160deg', '#0a1a22', '#12313f 50%', '#1f5468')),
+    L(10, 'gradient', 'הדר', true, grad('135deg', '#ffe49e', '#fdc37c 55%', '#f6a070')),
+    L(11, 'gradient', 'טורקיז', false, grad('135deg', '#0f4c63', '#1f7f8c 50%', '#4fb3a9')),
+    L(12, 'gradient', 'שזיף', false, grad('135deg', '#3d2c6b', '#6e4b91 50%', '#b77fa6')),
+    L(13, 'gradient', 'יער', false, grad('135deg', '#10352f', '#24594a 50%', '#4f8a63')),
+    L(14, 'gradient', 'שמיים', true, grad('160deg', '#d8eeff', '#abd3fb 50%', '#80b3f0')),
+    L(15, 'gradient', 'גחלים', false, mesh(lin('135deg', '#160409', '#3d0910 50%', '#6a1418'), ['85% 110%', 'rgba(255,110,40,.35)', '60% 80%'])),
+    L(16, 'gradient', 'תכלת', true, grad('180deg', '#d9e7ff', '#eef5ff')),
     // glows
-    L(17, 'glow', 'אורורה', false, glow('#312e81', ['12% 18%', '#5eead4'], ['88% 22%', '#a78bfa'], ['55% 95%', '#f472b6', 55])),
-    L(18, 'glow', 'שחר', true, glow('#ffeef2', ['0% 0%', '#ffd1dc', 55], ['100% 0%', '#ffe5b4'], ['70% 100%', '#c9b6ff', 55])),
-    L(19, 'glow', 'לגונה', false, glow('#003a6b', ['20% 80%', '#00d4ff'], ['80% 20%', '#00ffa3', 45], ['60% 60%', '#0061ff', 60])),
-    L(20, 'glow', 'לבה', false, glow('#3d0008', ['15% 90%', '#ff4e00', 55], ['85% 15%', '#ec9f05'], ['50% 50%', '#c1121f', 70])),
-    L(21, 'glow', 'גלקסיה', false, glow('#0d0221', ['30% 40%', '#7b2ff7', 45], ['75% 65%', '#f107a3', 45], ['90% 10%', '#2d6cdf', 40])),
-    L(22, 'glow', 'פסטל', true, glow('#e8e4ff', ['10% 30%', '#b8f2e6'], ['90% 20%', '#ffd6e8'], ['50% 100%', '#fff1b8', 60])),
-    L(23, 'glow', 'ערפל ירוק', false, glow('#0f3d2e', ['20% 20%', '#a8e063'], ['80% 80%', '#11998e', 55], ['70% 10%', '#56ab2f', 45])),
-    L(24, 'glow', 'זהב', true, glow('#f2b134', ['25% 25%', '#fff3b0', 45], ['80% 70%', '#e09f3e', 55], ['50% 100%', '#9e2a2b', 60])),
-    L(25, 'glow', 'קרח', true, glow('#dbeafe', ['15% 15%', '#ffffff'], ['85% 60%', '#a5d8ff', 55], ['40% 100%', '#c5b4ff', 55])),
-    L(26, 'glow', 'נאון', false, glow('#07001a', ['0% 100%', '#ff00c8'], ['100% 0%', '#00f0ff'], ['50% 50%', '#3a0ca3', 70])),
+    L(17, 'glow', 'אורורה', false, mesh('#1e1b4b', ['12% 15%', 'rgba(45,212,191,.75)', '60% 110%'], ['88% 18%', 'rgba(167,139,250,.75)'], ['55% 105%', 'rgba(244,114,182,.6)', '70% 80%'])),
+    L(18, 'glow', 'שחר', true, mesh('#fff3f4', ['0% 0%', '#ffd5df'], ['100% 0%', '#ffe7c4'], ['70% 105%', '#dacdff', '80% 90%'])),
+    L(19, 'glow', 'לגונה', false, mesh('#052e4f', ['20% 90%', 'rgba(6,182,212,.8)'], ['82% 12%', 'rgba(16,224,160,.55)'], ['60% 55%', 'rgba(29,78,216,.5)'])),
+    L(20, 'glow', 'לבה', false, mesh('#2a0509', ['15% 100%', 'rgba(240,90,26,.8)'], ['85% 8%', 'rgba(232,163,58,.6)'], ['50% 50%', 'rgba(179,18,31,.55)'])),
+    L(21, 'glow', 'גלקסיה', false, mesh('#0b0620', ['28% 38%', 'rgba(109,40,217,.7)'], ['78% 70%', 'rgba(219,39,119,.55)'], ['94% 6%', 'rgba(37,99,235,.55)', '50% 80%'])),
+    L(22, 'glow', 'פסטל', true, mesh('#efebff', ['8% 30%', '#c4f3e6'], ['92% 18%', '#ffdcec'], ['50% 105%', '#fff1c4', '80% 80%'])),
+    L(23, 'glow', 'ערפל ירוק', false, mesh('#0d3326', ['18% 18%', 'rgba(155,214,90,.55)'], ['82% 88%', 'rgba(20,160,142,.65)'], ['72% 8%', 'rgba(78,168,58,.4)'])),
+    L(24, 'glow', 'זהב', true, mesh('#efb043', ['22% 20%', 'rgba(255,243,190,.95)'], ['82% 78%', 'rgba(222,132,44,.75)'], ['50% 115%', 'rgba(160,58,44,.45)', '80% 70%'])),
+    L(25, 'glow', 'קרח', true, mesh('#e4eeff', ['15% 12%', '#ffffff'], ['86% 62%', '#b6dcff'], ['40% 105%', '#d4c8ff', '80% 80%'])),
+    L(26, 'glow', 'נאון', false, mesh('#08021c', ['0% 105%', 'rgba(255,31,191,.75)'], ['100% -5%', 'rgba(0,225,255,.65)'], ['50% 50%', 'rgba(58,12,163,.55)'])),
+    // abstract (new in 1.2)
+    L(100, 'abstract', 'גלי משי', false, () => scene(waveLayers([[0, '#1b1542'], [1, '#3b2a7a']], [[90, 26, '#5b3fc4', '#8a5cf0'], [122, 24, '#7a4fd8', '#c26ad8'], [152, 20, '#9a5ee0', '#f08ab8'], [184, 14, '#c477e0', '#ffb0c8']], 100), '#1b1542')),
+    L(101, 'abstract', 'זרימה', false, () => scene(waveLayers([[0, '#06303a'], [1, '#0c4a52']], [[96, 24, '#0e6b6b', '#1aa38f'], [128, 22, '#14857a', '#45c29a'], [160, 18, '#22a08a', '#8fdcb0'], [190, 12, '#5cc2a0', '#d4f2c8']], 101), '#06303a')),
+    L(102, 'abstract', 'שכבות נייר', true, () => scene(waveLayers([[0, '#fdf1ea'], [1, '#fbe3da']], [[100, 22, '#fbd3c4', '#f9c1b6'], [130, 22, '#f7b4a8', '#f1a0a8'], [160, 18, '#ee909c', '#e27a97'], [190, 12, '#d9688f', '#c45488']], 102), '#fdf1ea')),
+    L(103, 'abstract', 'קווי משי', false, drawn(flowLines)),
+    L(104, 'abstract', 'פוליגונים', false, () => scene(lowPoly('#1e3a8a', '#7c3aed', 104), '#1e3a8a')),
+    L(105, 'abstract', 'פוליגונים בשקיעה', false, () => scene(lowPoly('#f59e0b', '#be185d', 105), '#be185d')),
+    L(106, 'abstract', 'באוהאוס', true, drawn(bauhaus)),
+    L(107, 'abstract', 'שקיעה מופשטת', false, drawn(flatSunset)),
+    L(108, 'abstract', 'כדורי זכוכית', false, drawn(orbs)),
+    L(109, 'abstract', 'קרני אור', false,
+      finish(`repeating-conic-gradient(from 0deg at 88% -30%, rgba(255,255,255,.07) 0 5deg, rgba(255,255,255,0) 5deg 11deg), ${lin('160deg', '#1a2a6c', '#3b2f80 55%', '#5a3a8a')}`)),
+    L(110, 'abstract', 'אדוות', false,
+      finish(`repeating-radial-gradient(circle at 82% 50%, rgba(255,255,255,.07) 0 1.5px, rgba(255,255,255,0) 2px 20px), ${lin('135deg', '#0f3d3e', '#1f6f64')}`)),
+    L(111, 'abstract', 'חצי גוון', false,
+      finish(`${lin('90deg', '#14324a 15%', 'rgba(20,50,74,0) 85%')}, radial-gradient(rgba(140,220,255,.45) 1.6px, transparent 2.1px) 0 0 / 11px 11px, ${lin('90deg', '#14324a', '#1e5b7a')}`)),
     // scenes
     L(40, 'scene', 'רכסים בשקיעה', false, () => scene(SCENES.dusk(), '#2e1a5c')),
+    L(54, 'scene', 'עמק בערפל', true, () => scene(NEW_SCENES.valley(), '#dce8f3')),
+    L(52, 'scene', 'אגם הרים', true, () => scene(NEW_SCENES.lake(), '#c9d9f0')),
     L(41, 'scene', 'חוף שקט', true, () => scene(SCENES.sea(), '#8fd3f4')),
     L(42, 'scene', 'דיונות זהב', true, () => scene(SCENES.dunes(), '#ffc08c')),
+    L(53, 'scene', 'מדבר בלילה', false, () => scene(NEW_SCENES.desertNight(), '#0b1026')),
     L(43, 'scene', 'ליל כוכבים', false, () => scene(SCENES.night(), '#0b1026')),
     L(44, 'scene', 'זוהר צפוני', false, () => scene(SCENES.aurora(), '#03101f')),
     L(45, 'scene', 'יער בערפל', true, () => scene(SCENES.forest(), '#e6efe9')),
@@ -652,35 +956,71 @@
     L(49, 'scene', 'שקיעה בים', false, () => scene(SCENES.sunset(), '#3a1c71')),
     L(50, 'scene', 'פסגות מושלגות', true, () => scene(SCENES.snow(), '#d6ebff')),
     L(51, 'scene', 'כוכב לכת', false, () => scene(SCENES.planet(), '#05030f')),
+    L(55, 'scene', 'ערפילית', false, () => scene(NEW_SCENES.nebula(), '#05030f')),
+    // textures (new in 1.2)
+    L(120, 'texture', 'שיש לבן', true, () => scene(marble('#f4f2ee', '#8f949c', [0.86, 0.85, 0.83], 17), '#f4f2ee')),
+    L(121, 'texture', 'שיש שחור', false, () => scene(marble('#1c1d21', '#cdb27a', [0.2, 0.21, 0.24], 12), '#1c1d21')),
+    L(122, 'texture', 'בטון', true, () => scene(noisy('#b9bcc0', '.5', 3, 0.33, '.85 0 0 0 -.2'), '#b9bcc0')),
+    L(123, 'texture', 'פשתן', true,
+      finish(`repeating-linear-gradient(0deg, rgba(110,90,60,.06) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(110,90,60,.05) 0 1px, transparent 1px 4px), ${lin('160deg', '#f1ebe0', '#e4dbcc')}`)),
+    L(124, 'texture', 'סיבי פחמן', false, () =>
+      'linear-gradient(27deg, #151515 5px, transparent 5px) 0 5px / 20px 20px, linear-gradient(207deg, #151515 5px, transparent 5px) 10px 0 / 20px 20px, ' +
+      'linear-gradient(27deg, #232323 5px, transparent 5px) 0 10px / 20px 20px, linear-gradient(207deg, #232323 5px, transparent 5px) 10px 5px / 20px 20px, ' +
+      'linear-gradient(90deg, #1b1b1b 10px, transparent 10px) 0 0 / 20px 20px, linear-gradient(#1d1d1d 25%, #1a1a1a 25% 50%, transparent 50% 75%, #262626 75%) 0 0 / 20px 20px, #131313'),
+    L(125, 'texture', 'טרצו', true, drawn(terrazzo)),
+    L(126, 'texture', 'עץ', false, drawn(wood)),
+    L(127, 'texture', 'מתכת מוברשת', true, () =>
+      scene(
+        noisy('#c9ced4', '.002 .9', 2, 0.22, '1.2 0 0 0 -.3', `<rect width='600' height='220' fill='url(#lt)'/>`,
+          `<linearGradient id='lt' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='.4'/><stop offset='.5' stop-color='#fff' stop-opacity='0'/><stop offset='1' stop-color='#000' stop-opacity='.12'/></linearGradient>`),
+        '#c9ced4'
+      )),
     // patterns
-    L(60, 'pattern', 'נקודות', false,
-      `radial-gradient(rgba(255,255,255,.35) 2px, transparent 2.6px) 0 0 / 18px 18px, ${lin('135deg', '#667eea', '#764ba2')}`),
-    L(61, 'pattern', 'פסים', false,
-      `repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 12px, transparent 12px 24px), ${lin('135deg', '#f093fb', '#f5576c')}`),
+    L(60, 'pattern', 'נקודות', false, finish(`radial-gradient(rgba(255,255,255,.24) 1.4px, transparent 1.9px) 0 0 / 16px 16px, ${lin('135deg', '#4f5bd5', '#7148b8')}`)),
+    L(61, 'pattern', 'פסים', false, finish(`repeating-linear-gradient(135deg, rgba(255,255,255,.11) 0 1.5px, transparent 1.5px 11px), ${lin('135deg', '#d9466f', '#f07c7c')}`)),
     L(62, 'pattern', 'שרטוט', false,
-      'linear-gradient(rgba(255,255,255,.16) 1px, transparent 1px) 0 0 / 24px 24px, ' +
-      'linear-gradient(90deg, rgba(255,255,255,.16) 1px, transparent 1px) 0 0 / 24px 24px, ' +
-      'linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 6px 6px, ' +
-      'linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 6px 6px, #1f4e9c'),
+      finish(
+        'linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px) 0 0 / 24px 24px, ' +
+          'linear-gradient(90deg, rgba(255,255,255,.14) 1px, transparent 1px) 0 0 / 24px 24px, ' +
+          'linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 6px 6px, ' +
+          'linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 6px 6px, ' +
+          lin('160deg', '#22559f', '#183f7d')
+      )),
     L(63, 'pattern', 'גלים', false,
-      () => tile(`<path d='M0 10 Q10 2 20 10 T40 10' fill='none' stroke='#fff' stroke-width='2' opacity='.35'/>`, 40, 20, lin('135deg', '#43cea2', '#185a9d'))),
+      () => finish(tile(`<path d='M0 10 Q10 3 20 10 T40 10' fill='none' stroke='#fff' stroke-width='1.3' opacity='.22'/>`, 40, 20, lin('135deg', '#2f9e8f', '#1b5f8f')), false)()),
     L(64, 'pattern', 'חלת דבש', true,
-      () => tile(`<path d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='#fff' stroke-width='2' opacity='.4'/>`, 56, 100, lin('135deg', '#f7971e', '#ffd200'))),
-    L(65, 'pattern', 'קוביות', false, () => { const t = cubesTile(); return tile(t.body, t.w, t.h, '#3a46a8'); }),
+      () => finish(tile(`<path d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='#fff' stroke-width='1.4' opacity='.3'/>`, 56, 100, lin('135deg', '#f3ad3f', '#f8d460')), false)()),
+    L(65, 'pattern', 'קוביות', false, tiled(cubesTile, '#37419a')),
     L(66, 'pattern', 'קווי גובה', false, () => scene(contours(), lin('135deg', '#1d3b45', '#2f6e6a'))),
-    L(67, 'pattern', 'גלים יפניים', false, () => { const t = seigaihaTile(); return tile(t.body, t.w, t.h, '#1f4f7a'); }),
+    L(67, 'pattern', 'גלים יפניים', false, tiled(seigaihaTile, '#1e3f63')),
     L(68, 'pattern', 'זיגזג', false,
-      'linear-gradient(135deg, #ffb199 25%, transparent 25%) -20px 0 / 40px 40px, ' +
-      'linear-gradient(225deg, #ffb199 25%, transparent 25%) -20px 0 / 40px 40px, ' +
-      'linear-gradient(315deg, #ffb199 25%, transparent 25%) 0 0 / 40px 40px, ' +
-      'linear-gradient(45deg, #ffb199 25%, transparent 25%) 0 0 / 40px 40px, #ff6a88'),
+      finish(
+        'linear-gradient(135deg, rgba(255,255,255,.12) 25%, transparent 25%) -20px 0 / 40px 40px, ' +
+          'linear-gradient(225deg, rgba(255,255,255,.12) 25%, transparent 25%) -20px 0 / 40px 40px, ' +
+          'linear-gradient(315deg, rgba(255,255,255,.12) 25%, transparent 25%) 0 0 / 40px 40px, ' +
+          'linear-gradient(45deg, rgba(255,255,255,.12) 25%, transparent 25%) 0 0 / 40px 40px, ' +
+          lin('135deg', '#e8606a', '#f29a78')
+      )),
     L(69, 'pattern', 'אורות בוקה', false, () => scene(bokeh(), '#120a2e')),
-    L(70, 'pattern', 'ארט דקו', false, () => { const t = decoTile(); return tile(t.body, t.w, t.h, '#0e2b2f'); }),
+    L(70, 'pattern', 'ארט דקו', false, tiled(decoTile, '#0e2b2f')),
     L(71, 'pattern', 'משבצות', false,
-      `conic-gradient(rgba(255,255,255,.13) 25%, transparent 0 50%, rgba(255,255,255,.13) 0 75%, transparent 0) 0 0 / 28px 28px, ${lin('135deg', '#11998e', '#38ef7d')}`),
+      finish(`conic-gradient(rgba(255,255,255,.08) 25%, transparent 0 50%, rgba(255,255,255,.08) 0 75%, transparent 0) 0 0 / 32px 32px, ${lin('135deg', '#0f8f84', '#2bb57a')}`)),
     L(72, 'pattern', 'פלוסים', false,
-      () => tile(`<path d='M15 9v12M9 15h12' stroke='#fff' stroke-width='2.4' stroke-linecap='round' opacity='.35'/>`, 30, 30, lin('135deg', '#fc5c7d', '#6a82fb'))),
-    L(73, 'pattern', 'כוכבים מרוקאיים', true, () => { const t = moroccoTile(); return tile(t.body, t.w, t.h, '#f4ece0'); }),
+      () => finish(tile(`<path d='M15 10.5v9M10.5 15h9' stroke='#fff' stroke-width='1.8' stroke-linecap='round' opacity='.22'/>`, 30, 30, lin('135deg', '#e8607f', '#7a86ea')), false)()),
+    L(73, 'pattern', 'כוכבים מרוקאיים', true, tiled(moroccoTile, '#f3ece1')),
+    L(74, 'pattern', 'הרינגבון', false,
+      () => finish(tile(`<path d='M0 0L12 12M0 12L12 24M0 -12L12 0M12 12L24 0M12 24L24 12M12 36L24 24' stroke='#fff' stroke-width='5' opacity='.07' stroke-linecap='square'/>`, 24, 24, lin('160deg', '#475569', '#2f3a4a')), false)()),
+    L(75, 'pattern', 'מעוינים', false,
+      finish(`repeating-linear-gradient(45deg, rgba(255,255,255,.09) 0 1px, transparent 1px 22px), repeating-linear-gradient(-45deg, rgba(255,255,255,.09) 0 1px, transparent 1px 22px), ${lin('135deg', '#7a2e46', '#4a1d33')}`)),
+    L(76, 'pattern', 'משולשים', false,
+      () => finish(tile(`<path d='M0 35L20 0L40 35Z' fill='#fff' opacity='.06'/><path d='M20 0L40 35L60 0Z' fill='#000' opacity='.05'/><path d='M-20 0L0 35L20 0Z' fill='#000' opacity='.05'/>`, 40, 35, lin('135deg', '#127a86', '#0d5866')), false)()),
+    L(77, 'pattern', 'טבעות', false,
+      finish(
+        'radial-gradient(circle, transparent 13px, rgba(255,255,255,.12) 13.5px 14.5px, transparent 15px) 0 0 / 30px 30px, ' +
+          'radial-gradient(circle, transparent 13px, rgba(255,255,255,.12) 13.5px 14.5px, transparent 15px) 15px 15px / 30px 30px, ' +
+          lin('135deg', '#2c5f73', '#1d3f52')
+      )),
+    L(78, 'pattern', 'נקודות זהב', false, finish(`radial-gradient(#d4b061 1.2px, transparent 1.7px) 0 0 / 22px 22px, ${lin('160deg', '#1d1d20', '#0f0f11')}`)),
   ];
 
   const COLORS = [

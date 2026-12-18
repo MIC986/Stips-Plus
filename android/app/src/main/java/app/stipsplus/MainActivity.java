@@ -284,7 +284,7 @@ public class MainActivity extends Activity {
         addOnAtStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
         if (addOnAtStart) WebViewCompat.addDocumentStartJavaScript(web, addOn, ORIGINS);
 
-        web.setGifListener((link, title) -> sendGif(link != null ? link.toString() : "", title));
+        web.setGifListener((link, title, picture) -> sendGif(link != null ? link.toString() : "", title, picture));
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -420,7 +420,7 @@ public class MainActivity extends Activity {
                     ready = true;
                     hideSplash();
                     if (pendingGif != null) {
-                        sendGif(pendingGif, "");
+                        sendGif(pendingGif, "", "");
                         pendingGif = null;
                     }
                     break;
@@ -514,12 +514,12 @@ public class MainActivity extends Activity {
     }
 
     /** A GIF (from the keyboard or shared to the app) into the page's text box in use. */
-    private void sendGif(String link, String title) {
+    private void sendGif(String link, String title, String picture) {
         if (!ready || !isStips(Uri.parse(String.valueOf(web.getUrl())))) {
-            pendingGif = link;
+            if (!link.isEmpty()) pendingGif = link;
             return;
         }
-        String js = "window.StipsGifs && window.StipsGifs.gifFromOutside(" + JSONObject.quote(link) + "," + JSONObject.quote(title) + ")";
+        String js = "window.StipsGifs && window.StipsGifs.gifFromOutside(" + JSONObject.quote(link) + "," + JSONObject.quote(title) + "," + JSONObject.quote(picture == null ? "" : picture) + ")";
         web.evaluateJavascript(js, null);
     }
 
@@ -618,7 +618,7 @@ public class MainActivity extends Activity {
         if (!m.find()) return;
         String link = m.group();
         i.setAction(null); // once
-        if (ready) sendGif(link, "");
+        if (ready) sendGif(link, "", "");
         else pendingGif = link;
     }
 

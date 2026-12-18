@@ -640,6 +640,27 @@
     });
     tabs.appendChild(ink);
     const panes = el('div', 'stx-pf-panes');
+    // each tile is drawn when it comes near the view (not all of them when the window opens)
+    const seen = new WeakMap();
+    const io =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver(
+            (list) => {
+              for (const e of list) {
+                if (!e.isIntersecting) continue;
+                io.unobserve(e.target);
+                const paint = seen.get(e.target);
+                if (paint) paint();
+              }
+            },
+            { root: panes, rootMargin: '240px 0px' }
+          )
+        : null;
+    const whenSeen = (node, paint) => {
+      if (!io) return paint();
+      seen.set(node, paint);
+      io.observe(node);
+    };
 
     // --- background: one color, or one of the backgrounds
     const paneBg = el('div', 'stx-pf-pane');
@@ -656,7 +677,7 @@
       t.title = name;
       t.setAttribute('aria-label', name);
       const sw = el('span', 'stx-pf-tile-bg');
-      sw.style.background = css;
+      whenSeen(t, () => (sw.style.background = typeof css === 'function' ? css() : css));
       const ck = el('span', 'stx-pf-tile-ck');
       ck.appendChild(icon('check'));
       t.append(sw, ck, el('span', 'stx-pf-tile-name', name));
@@ -665,7 +686,7 @@
       return t;
     };
     const plainTile = tileOf('רגיל', BG.DEFAULT_COLOR, () => choose({ header: null }));
-    const tiles = BG.list.map((b) => ({ b, t: tileOf(b.name, b.css, () => choose({ header: { kind: 'bg', id: b.id } })) }));
+    const tiles = BG.list.map((b) => ({ b, t: tileOf(b.name, () => b.css, () => choose({ header: { kind: 'bg', id: b.id } })) }));
     bgSec.append(bgChips.node, grid);
     paneBg.append(headerColors.node, bgSec);
 
@@ -684,7 +705,7 @@
       t.title = name;
       t.setAttribute('aria-label', name);
       const pic = framedPicture(who);
-      pic.setFrame(f);
+      whenSeen(t, () => pic.setFrame(f));
       if (!f) {
         const no = el('span', 'stx-pf-ft-none');
         no.appendChild(icon('none'));
@@ -850,6 +871,7 @@
 
     function close() {
       if (busy) return;
+      if (io) io.disconnect();
       preview = null;
       schedule();
       back.classList.remove('stx-show');

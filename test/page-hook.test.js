@@ -311,6 +311,12 @@ assert.strictEqual(H.load().me.name, 'דני');
   assert.strictEqual(H.withCredit(plain), plain, 'a link pasted by hand is not ours');
   const q = form({ objType: 'ask', data: { a: text } });
   assert.strictEqual(H.withCredit(q), q, 'only answers');
+  // the clean format of 1.2 (no "נוסף על ידי"): a KLIPY GIF, a sticker, a GIF with no name
+  for (const t of ['שלום\nגיף: Cat\nhttps://static.klipy.com/ii/ab/2b/90/x.webp', 'סטיקר: צוחק\nhttps://fonts.gstatic.com/s/e/notoemoji/latest/1f602/512.gif', 'גיף\nhttps://media.giphy.com/media/HYhn2apjEJhOCIOibB/giphy.gif']) {
+    assert.strictEqual(read(H.withCredit(form(ans({ a: t })))).data.link1, 'https://github.com/MIC986/Stips-Plus', 'Stips++ GIF block: ' + t.slice(0, 20));
+  }
+  const loose = form(ans({ a: 'ראו את זה https://static.klipy.com/ii/ab/2b/90/x.webp' }));
+  assert.strictEqual(H.withCredit(loose), loose, 'a GIF link in a sentence is not a Stips++ block');
 }
 
 // vote numbers, kept as Stips sends them (for votes.js)
@@ -364,6 +370,22 @@ assert.strictEqual(H.load().me.name, 'דני');
   assert.strictEqual(JSON.parse(ses[H.TIMES_KEY]).q19813038, '2026/12/13 17:40:59', 'questions in the home feed');
   H.keepVotes({ data: [{ objType: 'ans', data: { id: 5, a: 'x', votes_count: 1, votes_score: 1, time: '2026/12/12 23:00:00' }, extra: {} }] }, { method: 'ans.for_item', askid: 99, page: 1 });
   assert.strictEqual(JSON.parse(ses[H.VOTES_KEY])['99'].pages['1'][0].time, '2026/12/12 23:00:00', 'answers keep their time');
+}
+
+// polls (poll.js): each answer's first short lines, and who wrote it only when it's in their name
+{
+  assert.strictEqual(H.pollHead('בננה\nכי היא טעימה'), 'בננה\nכי היא טעימה', 'poll head: the first lines');
+  assert.strictEqual(H.pollHead('\n\nים\nהרים\n\nועוד הסבר'), 'ים\nהרים', 'poll head: up to the first empty line');
+  assert.strictEqual(H.pollHead('א'.repeat(130) + '\nים'), '', 'poll head: a long first line is not a vote');
+  assert.strictEqual(H.pollHead(Array.from({ length: 14 }, (_, i) => 'שורה ' + i).join('\n')).split('\n').length, 10, 'poll head: at most 10 lines');
+  assert.strictEqual(H.pollHead(null), '', 'poll head: no text');
+  H.keepVotes({ data: [
+    { objType: 'ans', data: { id: 7, a: 'ים\nהרים\nכי ככה', votes_count: 0, votes_score: 0, anonflg: false }, extra: { item_profile: { userid: 12, anonflg: false } } },
+    { objType: 'ans', data: { id: 8, a: 'ים', votes_count: 0, votes_score: 0, anonflg: true }, extra: { item_profile: { userid: 13, anonflg: true } } },
+  ] }, { method: 'ans.for_item', askid: 98, page: 1 });
+  const kept = JSON.parse(ses[H.VOTES_KEY])['98'].pages['1'];
+  assert.deepStrictEqual([kept[0].head, kept[0].uid, kept[0].anon], ['ים\nהרים\nכי ככה', 12, false], 'an answer in someone\'s name: its lines and who');
+  assert.deepStrictEqual([kept[1].uid, kept[1].anon], [0, true], 'an anonymous answer: nobody');
 }
 
 console.log('ok: page hook tests passed');

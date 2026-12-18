@@ -336,7 +336,23 @@
     function style() {
       const cs = getComputedStyle(ta);
       for (const p of COPY) st.ed.style.setProperty(p, cs.getPropertyValue(p));
-      st.ed.style.minHeight = Math.max(ta.offsetHeight, 40) + 'px';
+      // The editor grows with what's in it. Not Stips's box's height right now:
+      // its "autosize" made it as tall as the GIF's long link lines, and that
+      // space would stay, even after the GIF is taken out.
+      st.ed.style.minHeight = Math.max(parseFloat(cs.minHeight) || 0, 40) + 'px';
+    }
+
+    /**
+     * Stips's box is as tall as its text (Stips's "autosize", on each input).
+     * Measured while hidden it can be far off, so once it shows again it is
+     * measured again, the way Stips does it.
+     */
+    function fit() {
+      if (!ta.style.height || ta.classList.contains('stx-rb-hidden')) return;
+      const keep = window.scrollY;
+      ta.style.height = 'auto';
+      ta.style.height = ta.scrollHeight + 'px';
+      if (window.scrollY !== keep) window.scrollTo(window.scrollX, keep);
     }
 
     function on(focus) {
@@ -348,6 +364,9 @@
       render(st.ed, ta.value, opts);
       st.last = ta.value;
       st.on = true;
+      // hidden at the width it has now (see rich-box.css)
+      st.width = ta.style.width;
+      ta.style.width = ta.offsetWidth + 'px';
       ta.classList.add('stx-rb-hidden');
       ta.setAttribute('aria-hidden', 'true');
       ta.tabIndex = -1;
@@ -362,8 +381,11 @@
       st.on = false;
       if (st.ed) st.ed.remove();
       ta.classList.remove('stx-rb-hidden');
+      if (st.width != null) ta.style.width = st.width;
+      st.width = null;
       ta.removeAttribute('aria-hidden');
       ta.removeAttribute('tabindex');
+      fit();
       clearInterval(st.timer);
       st.timer = 0;
       if (focus) {

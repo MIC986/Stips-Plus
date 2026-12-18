@@ -31,6 +31,7 @@ a.content { display: block; color: inherit; text-decoration: none; padding: 12px
 .add-item-profile .user-avatar .img { width: 38px; height: 38px; border-radius: 50%; background: #c9e9dd; margin: 0; }
 .form-area textarea, .form-area input { width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid #ddd; padding: 10px 16px; font: inherit; resize: none; }
 .form-area textarea { min-height: 80px; }
+section:not(.active-menu-item-content) > .active-label, section.active-menu-item-content > .not-active-label { display: none; }
 app-message-bar .message-bar { display: flex; gap: 8px; align-items: flex-end; background: #fff; padding: 8px; margin-top: 16px; }
 app-message-bar textarea { flex: 1; min-height: 40px; font: inherit; }
 </style>
@@ -56,10 +57,10 @@ app-message-bar textarea { flex: 1; min-height: 40px; font: inherit; }
 
     <app-add-item-form id="answer-form">
       <section class="add-response-area"><div class="item-card"><div class="content">
-        <form class="ans"><div class="form-area"><div class="line"><div class="textarea-area"><textarea name="a" placeholder="תשובה"></textarea></div></div></div>
-          <div class="bottom"><div class="add-item-profile"><div class="user-avatar"><app-profile-avatar><div class="img"></div></app-profile-avatar></div><div class="user-nickname">מפית</div></div>
-            <div class="action-submit-button-area"><button type="submit">➤</button></div></div></form>
-      </div></div></section>
+        <form class="ans"><div class="form-area"><div class="line"><div class="textarea-area"><textarea name="a" placeholder="תשובה" autosize></textarea></div></div></div></form></div>
+        <div class="bottom"><div class="add-item-profile"><div class="user-avatar"><app-profile-avatar><div class="img"></div></app-profile-avatar></div><div class="user-nickname">מפית</div></div></div>
+        <div class="action-submit-button-area"><button type="submit">➤</button></div>
+      </div></section>
     </app-add-item-form>
 
     <div class="list-title">שאלות מעניינות מעכשיו</div>
@@ -68,11 +69,11 @@ app-message-bar textarea { flex: 1; min-height: 40px; font: inherit; }
 
   <app-add-ask-form>
     <app-add-item-form id="ask-form">
-      <section class="add-response-area"><div class="item-card"><div class="content">
-        <form class="ask"><div class="form-area" id="ask-area"><div class="line"><input formcontrolname="q" placeholder="השאלה שלך" id="ask-title"></div></div>
-          <div class="bottom"><div class="add-item-profile"><div class="user-avatar"><app-profile-avatar><div class="img"></div></app-profile-avatar></div><div class="user-nickname">מפית</div></div>
-            <div class="action-submit-button-area"><button type="submit">➤</button></div></div></form>
-      </div></div></section>
+      <section class="add-response-area"><div class="item-card"><div class="actions-area"><button type="button" class="item-actions mat-menu-trigger" aria-haspopup="true"><mat-icon class="mat-icon">more_vert</mat-icon></button></div><div class="content">
+        <form class="ask"><div class="form-area" id="ask-area"><div class="line"><input formcontrolname="q" placeholder="השאלה שלך" id="ask-title"></div></div></form></div>
+        <div class="bottom"><div class="add-item-profile"><div class="user-avatar"><app-profile-avatar><div class="img"></div></app-profile-avatar></div><div class="user-nickname">מפית</div></div></div>
+        <div class="action-submit-button-area"><button type="submit">➤</button></div>
+      </div></section>
     </app-add-item-form>
   </app-add-ask-form>
 
@@ -97,6 +98,14 @@ const card = (x, link) => {
     '<div class="name-area"><div class="name"></div><div class="time"></div></div></div></app-item-profile></div></div></div>';
   if (link) el.querySelector('a.content').textContent = x.data.q;
   else el.querySelector('section').textContent = x.data.a;
+  // Stips's own link ("צירוף קישור"): a list under the text, only when there is one
+  if (!link && x.data.link1) {
+    const links = document.createElement('app-item-links');
+    links.innerHTML = '<div class="item-links"><ul><li><a rel="noopener noreferrer" target="_blank"><mat-icon class="mat-icon" role="img">link</mat-icon><span class="title"></span></a></li></ul></div>';
+    links.querySelector('a').href = x.data.link1;
+    links.querySelector('.title').textContent = x.data.link1name || x.data.link1;
+    el.querySelector('.content').appendChild(links);
+  }
   const ip = x.extra && x.extra.item_profile;
   if (ip && !ip.anonflg && ip.userid) {
     const a = document.createElement('a');
@@ -109,15 +118,34 @@ const card = (x, link) => {
   return el;
 };
 (async () => {
-  const q = await get('name=omniobj&rest_action=GET&omniobj=' + encodeURIComponent(JSON.stringify({ objType: 'ask', data: { id: '900' } })));
+  const id = (location.pathname.match(/\/ask\/(\d+)/) || [0, '900'])[1];
+  const q = await get('name=omniobj&rest_action=GET&omniobj=' + encodeURIComponent(JSON.stringify({ objType: 'ask', data: { id } })));
   document.getElementById('q-title').textContent = q.data.omniOmniObj.data.q;
   document.getElementById('q-text').textContent = q.data.omniOmniObj.data.text_content;
-  const a = await get('name=objectlist&api_params=' + encodeURIComponent(JSON.stringify({ askid: 900, method: 'ans.for_item', page: 1 })));
+  const a = await get('name=objectlist&api_params=' + encodeURIComponent(JSON.stringify({ askid: Number(id), method: 'ans.for_item', page: 1 })));
   a.data.forEach((x) => document.getElementById('answers').appendChild(card(x)));
   const m = await get('name=objectlist&api_params=' + encodeURIComponent(JSON.stringify({ method: 'ask.hot', page: 1 })));
   m.data.forEach((x) => document.getElementById('more').appendChild(card(x, true)));
   document.body.setAttribute('data-ready', '');
 })();
+// Stips's "autosize" on its boxes: the height follows the text on every input (as in Stips's code)
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (!t.matches || !t.matches('textarea[autosize]')) return;
+  if (t.style.height != t.scrollHeight + 'px') { t.style.overflow = 'hidden'; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+}, true);
+// Stips's options menu on the question form (Angular Material's mat-menu): an overlay with a backdrop
+document.querySelector('#ask-form .item-actions').addEventListener('click', () => {
+  let c = document.querySelector('.cdk-overlay-container');
+  if (!c) { c = document.createElement('div'); c.className = 'cdk-overlay-container'; document.body.appendChild(c); }
+  c.innerHTML = '<div class="cdk-overlay-backdrop cdk-overlay-transparent-backdrop" style="position:fixed;inset:0;z-index:1000"></div>' +
+    '<div class="cdk-overlay-pane" style="position:fixed;top:120px;right:40px;z-index:1001"><div class="mat-menu-panel" role="menu" style="background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);min-width:180px"><div class="mat-menu-content">' +
+    '<a class="mat-menu-item" dir="rtl" role="menuitem" id="mi-anon" style="display:block;padding:12px 16px;cursor:pointer"><section><mat-icon class="mat-icon" role="img">person</mat-icon><span>שאלה אנונימית</span></section></a>' +
+    '<a class="mat-menu-item" dir="rtl" role="menuitem" id="mi-link" style="display:block;padding:12px 16px;cursor:pointer"><section><mat-icon class="mat-icon" role="img">link</mat-icon><span class="not-active-label">צירוף קישור</span><span class="active-label">עריכת קישור</span></section></a>' +
+    '</div></div></div>';
+  c.querySelector('.cdk-overlay-backdrop').addEventListener('click', () => (c.innerHTML = ''));
+  c.querySelectorAll('#mi-anon, #mi-link').forEach((a) => a.addEventListener('click', () => (c.innerHTML = '')));
+});
 // Angular's forms don't reload the page
 document.addEventListener('submit', (e) => e.preventDefault());
 // like Stips: the details box shows up once the title is long enough, and goes away when it's short again

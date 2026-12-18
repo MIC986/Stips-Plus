@@ -970,6 +970,7 @@
     toast,
     setFieldValue,
     composerOpen,
+    openComposer,
     replyingTo: () => (reply ? { key: reply.key, name: reply.name } : null),
     LIST_SEL,
   };
