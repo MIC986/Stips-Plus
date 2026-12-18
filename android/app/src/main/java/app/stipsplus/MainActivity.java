@@ -106,7 +106,7 @@ public class MainActivity extends Activity {
         super.onCreate(saved);
         barColor = getColor(R.color.stips_green);
         pageColor = getColor(R.color.page);
-        addOn = readAsset("stips-plus.js");
+        addOn = deviceInfo() + readAsset("stips-plus.js");
         updater = new Updater(this, io, this::updateStatus);
         buildViews();
         setupWeb();
@@ -444,6 +444,9 @@ public class MainActivity extends Activity {
                 case "update":
                     updater.start(j.optString("url"));
                     break;
+                case "security-settings":
+                    openSecuritySettings();
+                    break;
                 default:
                     break;
             }
@@ -617,6 +620,30 @@ public class MainActivity extends Activity {
         i.setAction(null); // once
         if (ready) sendGif(link, "");
         else pendingGif = link;
+    }
+
+    /** What the page needs to know about the phone (updates.js: Samsung's Auto Blocker). */
+    private static String deviceInfo() {
+        try {
+            JSONObject d = new JSONObject();
+            d.put("samsung", "samsung".equalsIgnoreCase(Build.MANUFACTURER));
+            d.put("sdk", Build.VERSION.SDK_INT);
+            return "window.__stxDevice=" + d + ";";
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** Android's security settings (on Samsung phones, where Auto Blocker is). */
+    private void openSecuritySettings() {
+        for (String action : new String[] {android.provider.Settings.ACTION_SECURITY_SETTINGS, android.provider.Settings.ACTION_SETTINGS}) {
+            try {
+                startActivity(new Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return;
+            } catch (Exception ignored) {
+                // the next one
+            }
+        }
     }
 
     /** How the update goes, for the bar in the page (updates.js). */

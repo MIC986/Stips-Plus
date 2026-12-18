@@ -390,6 +390,68 @@ const WIN_PASTE = (sel) => `
     if (MODE === 'userscript') check(up2.closed && !up2.bar, 'the userscript updates through its manager: no bar', up2);
     else check(up2.closed && up2.bar && /9\.9\.9/.test(up2.text) && up2.later && up2.quiet, 'a bar for a new version; "later" keeps it away for a day', up2);
 
+    console.log('— updating from the app: one window until Android asks');
+    const upf = await b.ev(`
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const realHost = window.StipsPlusHost;
+      const told = [];
+      window.StipsPlusHost = { kind: 'app', device: { samsung: true, sdk: 34 }, tell: (m) => told.push(m.t) };
+      localStorage.removeItem('stipsPlusInstallOk');
+      const title = () => document.querySelector('.stx-up-flow .stx-up-title').textContent;
+      const acts = () => Array.from(document.querySelectorAll('.stx-up-flow .stx-up-actions button')).map((x) => x.dataset.act).join(',');
+      const send = (st) => window.dispatchEvent(new CustomEvent('stx:update-status', { detail: st }));
+      StipsUpdates.install({ version: '9.9.9', apk: 'https://github.com/MIC986/Stips-Plus/releases/download/v9.9.9/stips-plus-9.9.9.apk' });
+      await wait(300);
+      const r = { first: title(), firstActs: acts() };
+      document.querySelector('.stx-up-flow').click(); // a tap on the dark part
+      await wait(250);
+      r.stays = !!document.querySelector('.stx-up-flow');
+      document.querySelector('.stx-up-flow [data-act=go]').click();
+      r.dl = title();
+      r.dlActs = acts();
+      send('asking'); r.asking = title();
+      send('cancelled'); r.cancelled = title(); r.cancelActs = acts();
+      document.querySelector('.stx-up-flow [data-act=settings]').click();
+      document.querySelector('.stx-up-flow [data-act=go]').click();
+      r.told = told.join(',');
+      send('same');
+      document.querySelector('.stx-up-flow [data-act=close]').click();
+      await wait(300);
+      r.closed = !document.querySelector('.stx-up-flow');
+      // not a Samsung: straight to downloading
+      window.StipsPlusHost = { kind: 'app', device: { samsung: false, sdk: 34 }, tell: (m) => told.push(m.t) };
+      StipsUpdates.install({ version: '9.9.9', apk: 'https://github.com/MIC986/Stips-Plus/releases/download/v9.9.9/stips-plus-9.9.9.apk' });
+      await wait(100);
+      r.other = title();
+      send('failed'); document.querySelector('.stx-up-flow [data-act=close]').click();
+      await wait(300);
+      window.StipsPlusHost = realHost;
+      localStorage.removeItem('stipsPlusUpdating');
+      return r;`);
+    check(upf.first === 'לפני העדכון' && upf.firstActs === 'settings,go' && upf.stays, 'on a Galaxy phone: Auto Blocker first; a tap on the dark part does nothing', upf);
+    check(upf.dl === 'מוריד את העדכון…' && upf.dlActs === '' && upf.asking === 'Android שואל אם להתקין', 'downloading, with nothing to tap, then Android asks', upf);
+    check(upf.cancelled === 'ההתקנה בוטלה' && upf.cancelActs === 'settings,go' && upf.told === 'update,security-settings,update', 'cancelled: the settings and "try again"', upf);
+    check(upf.closed && upf.other === 'מוריד את העדכון…', 'another phone goes straight to downloading', upf);
+
+    console.log('— settings: updates');
+    const su = await b.ev(`
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      StipsSettingsUi.open();
+      await wait(400);
+      const sec = document.querySelector('.stx-s-sec[data-sec=updates]');
+      const r = { rows: sec ? Array.from(sec.querySelectorAll('.stx-s-row')).map((x) => x.dataset.key || 'version').join(',') : null, btn: !!(sec && sec.querySelector('[data-act=check-updates]')) };
+      StipsSettings.set('whatsNewPopup', false);
+      localStorage.setItem('stipsPlusSeenVersion', '0.0.1');
+      StipsUpdates.whatsNew(false);
+      await wait(300);
+      r.noPopup = !document.querySelector('.stx-up-list');
+      StipsSettings.set('whatsNewPopup', true);
+      StipsSettingsUi.close();
+      await wait(300);
+      return r;`);
+    check(su.rows === 'version,updateCheck,whatsNewPopup' && su.btn, 'the updates section: version with "check now", and the two switches', su);
+    check(su.noPopup, 'with "what\'s new" off, no window after an update', su);
+
     console.log('— the welcome (the app shows it the first time)');
     const ob = await b.ev(`
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));

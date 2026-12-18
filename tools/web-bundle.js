@@ -81,6 +81,7 @@ function bundle() {
       });
     window.StipsPlusHost = {
       kind: 'app',
+      device: window.__stxDevice || {},
       fetchText: (url) => ask({ t: 'fetch', url }),
       saveFile: (blob, name) =>
         new Promise((ok) => {

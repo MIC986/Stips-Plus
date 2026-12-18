@@ -54,6 +54,7 @@
     liveMode: ['auto'], // 'auto': new posts slide in by themselves; 'button': "N new" button first
     liveEvery: ['normal'], // how often to look: 'fast' | 'normal' | 'saver'
     updateCheck: [true], // a new version on GitHub: say so (updates.js)
+    whatsNewPopup: [true], // after an update: the "what's new" window, once
     // gifs and media
     gifs: [true, { key: 'stipsPlusGifSettings', field: 'gifs' }],
     stickers: [true, { key: 'stipsPlusGifSettings', field: 'stickers' }],

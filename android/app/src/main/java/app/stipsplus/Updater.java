@@ -39,7 +39,9 @@ final class Updater {
 
     private final Activity act;
     private final ExecutorService io;
-    private final Consumer<String> status; // "downloading" / "installing" / "failed" / "same"
+    // "downloading" / "installing" / "asking" (Android's question is on screen) /
+    // "cancelled" / "blocked" (the phone refused it) / "failed" / "same"
+    private final Consumer<String> status;
     private boolean busy;
     private volatile int session = -1; // the install we started: only its answer counts
 
@@ -47,6 +49,15 @@ final class Updater {
         this.act = act;
         this.io = io;
         this.status = status;
+        // a file kept from a run before this one is of no use now
+        File[] old = act.getCacheDir().listFiles((d, n) -> n.startsWith("update"));
+        if (old != null) for (File f : old) //noinspection ResultOfMethodCallIgnored
+            f.delete();
+    }
+
+    /** The checked file of this version, kept until it's installed: "try again" doesn't download it again. */
+    private File fileFor(String url) {
+        return new File(act.getCacheDir(), "update-" + Integer.toHexString(url.hashCode()) + ".apk");
     }
 
     void start(String url) {
@@ -57,11 +68,14 @@ final class Updater {
         busy = true;
         status.accept("downloading");
         io.execute(() -> {
-            File apk = new File(act.getCacheDir(), "update.apk");
+            File apk = fileFor(url);
+            boolean keep = false;
             try {
-                download(url, apk);
+                if (!apk.isFile() || apk.length() == 0) download(url, apk);
+                else act.runOnUiThread(() -> status.accept("installing"));
                 check(apk);
                 install(apk);
+                keep = true;
                 act.runOnUiThread(() -> status.accept("installing"));
             } catch (SameException e) {
                 act.runOnUiThread(() -> status.accept("same"));
@@ -70,7 +84,7 @@ final class Updater {
             } finally {
                 busy = false;
                 //noinspection ResultOfMethodCallIgnored
-                apk.delete();
+                if (!keep) apk.delete();
             }
         });
     }
@@ -167,6 +181,7 @@ final class Updater {
                         | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION));
                 try {
                     act.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    status.accept("asking");
                     return true;
                 } catch (Exception ignored) {
                     // fall through
@@ -175,7 +190,9 @@ final class Updater {
             status.accept("failed");
         } else {
             session = -1;
-            if (st != PackageInstaller.STATUS_SUCCESS) status.accept(st == PackageInstaller.STATUS_FAILURE_ABORTED ? "cancelled" : "failed");
+            if (st == PackageInstaller.STATUS_FAILURE_ABORTED) status.accept("cancelled");
+            else if (st == PackageInstaller.STATUS_FAILURE_BLOCKED) status.accept("blocked");
+            else if (st != PackageInstaller.STATUS_SUCCESS) status.accept("failed");
         }
         return true;
     }

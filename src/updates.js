@@ -21,6 +21,8 @@
   const SEEN_KEY = 'stipsPlusSeenVersion';
   const CHECK_KEY = 'stipsPlusUpdateCheck'; // { at, version, apk, page }
   const SKIP_KEY = 'stipsPlusUpdateSkip'; // a version the user said "later" to (for a day)
+  const UPDATING_KEY = 'stipsPlusUpdating'; // the version an update was started to
+  const INSTALL_OK_KEY = 'stipsPlusInstallOk'; // an update from the app went through once on this phone
   // at most once an hour (GitHub lets anyone ask 60 times an hour)
   const EVERY = 3600e3;
 
@@ -75,6 +77,7 @@
     if (!U.parse(now)) return;
     const seen = localStorage.getItem(SEEN_KEY);
     if (!force && (!seen || seen === now || !U.newer(now, seen))) return write(SEEN_KEY, now);
+    if (!force && S && !S.on('whatsNewPopup')) return write(SEEN_KEY, now);
     if (document.documentElement.classList.contains('stx-ob-open')) return setTimeout(() => whatsNew(force), 3000);
     const notes = U.NOTES[now];
     write(SEEN_KEY, now);
@@ -143,35 +146,143 @@
       hideBar();
     });
     bar.querySelector('.stx-up-go').addEventListener('click', () => {
-      if (app && rel.apk && host().tell) {
-        host().tell({ t: 'update', url: rel.apk, version: rel.version });
-        const s = bar.querySelector('.stx-up-bar-text span');
-        s.textContent = 'מוריד… אחר כך Android ישאל אם להתקין';
-        bar.querySelector('.stx-up-go').disabled = true;
-      } else {
-        window.open(rel.page || U.RELEASES, '_blank', 'noopener');
-        hideBar();
-      }
+      hideBar();
+      install(rel);
     });
     document.body.appendChild(bar);
     requestAnimationFrame(() => bar && bar.classList.add('stx-up-in'));
   }
 
+  // ------------------------------------------------- installing (the app) ---
+  //
+  // One window from "עדכון" until Android's own question: it says what comes
+  // next and covers the page, so a tap meant for Stips can't land on Android's
+  // question the moment it shows up (a tap outside it cancels it).
+
+  const device = () => (host() && host().device) || {};
+  // Samsung's Auto Blocker (One UI 6, Android 14+) refuses apps that aren't
+  // from a store, and there is no way for an app to read whether it's on
+  const maybeAutoBlocker = () => !!device().samsung && Number(device().sdk) >= 34;
+
+  let flow = null; // { scrim, rel, state }
+
+  const AB_STEPS = 'הגדרות ← אבטחה ופרטיות ← <b><bdi>Auto Blocker</bdi></b> ← כיבוי';
+  const PP_HINT = 'אם <bdi>Android</bdi> כותב <b>"אפליקציה מזיקה נחסמה"</b>: <b>פרטים נוספים</b> ← <b>להתקין בכל זאת</b>. זה קורה לכל אפליקציה שלא מגיעה מ-<bdi>Google Play</bdi>.';
+
+  function view(state) {
+    const v = flow && flow.rel ? flow.rel.version : '';
+    const btn = (act, text, main) => '<button type="button" class="' + (main ? 'stx-up-ok' : 'stx-up-more') + '" data-act="' + act + '">' + text + '</button>';
+    const wait = '<div class="stx-up-wait"><span class="stx-up-spin" aria-hidden="true"></span>';
+    switch (state) {
+      case 'autoblocker':
+        return {
+          title: 'לפני העדכון',
+          body:
+            '<p>בטלפוני <bdi>Galaxy</bdi> יש הגדרה בשם <b><bdi>Auto Blocker</bdi></b>. כשהיא דלוקה, היא חוסמת כל התקנה שלא מגיעה מ-<bdi>Google Play</bdi> או מ-<bdi>Galaxy Store</bdi>, גם עדכון של סטיפס++, ואז ההורדה פשוט "מבוטלת".</p>' +
+            '<p>אם היא דלוקה אצלך, צריך לכבות אותה לפני העדכון (אפשר להדליק שוב אחרי):</p>' +
+            '<p class="stx-up-path">' + AB_STEPS + '</p>',
+          actions: btn('settings', 'לפתיחת ההגדרות') + btn('go', 'כבוי, לעדכן', true),
+        };
+      case 'downloading':
+      case 'installing':
+        return {
+          title: state === 'downloading' ? 'מוריד את העדכון…' : 'מכין את ההתקנה…',
+          body: wait + '<p><b>עוד רגע <bdi>Android</bdi> ישאל אם להתקין.</b> כדאי לא לגעת במסך עד שהשאלה מופיעה.</p></div><p class="stx-up-note">' + PP_HINT + '</p>',
+          actions: '',
+        };
+      case 'asking':
+        return {
+          title: 'Android שואל אם להתקין',
+          body: '<p>לוחצים <b>עדכון</b> (או <b>התקנה</b>) בחלון של <bdi>Android</bdi>. סטיפס++ ייפתח מחדש בגרסה ' + esc(v) + '.</p><p class="stx-up-note">' + PP_HINT + '</p>',
+          actions: btn('close', 'סגירה'),
+        };
+      case 'cancelled':
+      case 'blocked':
+      case 'failed': {
+        const ab = maybeAutoBlocker();
+        const why =
+          state === 'failed'
+            ? '<p>משהו השתבש בהורדה או בהתקנה. בדרך כלל זה עובר בניסיון נוסף.</p>'
+            : state === 'blocked'
+              ? '<p>הטלפון חסם את ההתקנה.</p>'
+              : '<p>ההתקנה בוטלה. אם לא ביטלת אותה בעצמך, אולי נגיעה במסך סגרה את השאלה של <bdi>Android</bdi>.</p>';
+        return {
+          title: state === 'cancelled' ? 'ההתקנה בוטלה' : 'העדכון לא הותקן',
+          body: why + (ab && state !== 'failed' ? '<p>בטלפוני <bdi>Galaxy</bdi>, הסיבה הנפוצה היא <b><bdi>Auto Blocker</bdi></b>. אם הוא דלוק, צריך לכבות אותו:</p><p class="stx-up-path">' + AB_STEPS + '</p>' : ''),
+          actions: (ab && state !== 'failed' ? btn('settings', 'לפתיחת ההגדרות') : btn('close', 'סגירה')) + btn('go', 'לנסות שוב', true),
+        };
+      }
+      case 'same':
+        return { title: 'כבר מעודכן', body: '<p>יש לך כבר את הגרסה הכי חדשה של סטיפס++.</p>', actions: btn('close', 'הבנתי', true) };
+      default:
+        return null;
+    }
+  }
+
+  function show(state) {
+    if (!flow) return;
+    const v = view(state);
+    if (!v) return;
+    flow.state = state;
+    const card = flow.scrim.querySelector('.stx-up-card');
+    card.querySelector('.stx-up-title').textContent = v.title;
+    card.querySelector('.stx-up-body').innerHTML = v.body;
+    const acts = card.querySelector('.stx-up-actions');
+    acts.innerHTML = v.actions;
+    acts.hidden = !v.actions;
+    const main = acts.querySelector('.stx-up-ok');
+    if (main) main.focus();
+  }
+
+  function closeFlow() {
+    if (!flow) return;
+    const s = flow.scrim;
+    flow = null;
+    s.classList.remove('stx-up-in');
+    setTimeout(() => s.remove(), 200);
+  }
+
+  function startInstall() {
+    if (!flow) return;
+    write(UPDATING_KEY, flow.rel.version);
+    show('downloading');
+    host().tell({ t: 'update', url: flow.rel.apk, version: flow.rel.version });
+  }
+
+  /** "עדכון": in the app, the steps above; elsewhere, the version's page. */
+  function install(rel) {
+    if (!rel) return;
+    const h = host();
+    if (!(kind() === 'app' && rel.apk && h && h.tell)) {
+      window.open(rel.page || U.RELEASES, '_blank', 'noopener');
+      return;
+    }
+    if (flow) return;
+    const scrim = document.createElement('div');
+    scrim.className = 'stx-up-scrim stx-up-flow';
+    scrim.innerHTML =
+      '<div class="stx-up-card" role="dialog" aria-modal="true" aria-labelledby="stx-up-ftitle">' +
+      '<div class="stx-up-head"><div class="stx-up-title" id="stx-up-ftitle"></div><div class="stx-up-sub">סטיפס++ ' + esc(rel.version) + '</div></div>' +
+      '<div class="stx-up-body" aria-live="polite"></div>' +
+      '<div class="stx-up-actions"></div></div>';
+    // taps on the dark part do nothing: that's the point
+    scrim.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]');
+      if (!b) return;
+      if (b.dataset.act === 'go') startInstall();
+      else if (b.dataset.act === 'settings') h.tell({ t: 'security-settings' });
+      else if (b.dataset.act === 'close') closeFlow();
+    });
+    document.body.appendChild(scrim);
+    flow = { scrim, rel, state: '' };
+    requestAnimationFrame(() => scrim.classList.add('stx-up-in'));
+    if (maybeAutoBlocker() && !localStorage.getItem(INSTALL_OK_KEY)) show('autoblocker');
+    else startInstall();
+  }
+
   // the app tells how the update goes
   window.addEventListener('stx:update-status', (e) => {
-    if (!bar) return;
-    const t = bar.querySelector('.stx-up-bar-text span');
-    const go = bar.querySelector('.stx-up-go');
-    const say = {
-      downloading: 'מוריד…',
-      installing: 'Android שואל אם להתקין',
-      failed: 'לא הצליח. אפשר לנסות שוב',
-      cancelled: 'ההתקנה בוטלה',
-      same: 'כבר מעודכן',
-    }[e.detail];
-    if (say) t.textContent = say;
-    go.disabled = e.detail === 'downloading' || e.detail === 'installing';
-    if (e.detail === 'same') setTimeout(hideBar, 2000);
+    if (flow) show(e.detail);
   });
 
   function hideBar() {
@@ -201,7 +312,34 @@
     return rel;
   }
 
-  globalThis.StipsUpdates = { check, whatsNew, version };
+  /** "לבדוק עכשיו" in the settings: { state: 'new'|'latest'|'store'|'script'|'error', rel } */
+  async function checkNow() {
+    const k = kind();
+    if (k === 'userscript') return { state: 'script' };
+    if (k === 'extension' && fromStore()) return { state: 'store' };
+    let rel;
+    try {
+      rel = await latest(true);
+    } catch (e) {
+      return { state: 'error' };
+    }
+    if (!rel || !rel.version) return { state: 'error' };
+    if (!U.newer(rel.version, version()) || (k === 'app' && !rel.apk)) return { state: 'latest', rel };
+    return { state: 'new', rel };
+  }
+
+  globalThis.StipsUpdates = { check, checkNow, install, whatsNew, version };
+
+  // came back after an update from the app: it works on this phone
+  try {
+    const was = localStorage.getItem(UPDATING_KEY);
+    if (was && U.parse(version()) && !U.newer(was, version())) {
+      write(INSTALL_OK_KEY, '1');
+      localStorage.removeItem(UPDATING_KEY);
+    }
+  } catch (e) {
+    // no storage
+  }
 
   // Remember the version at once. Someone who already had Stips++ (from before
   // this was kept) gets "what's new"; someone new gets the welcome instead.

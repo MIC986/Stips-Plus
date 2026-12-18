@@ -57,7 +57,14 @@
         ['theme', 'palette', 'ערכת נושא', '', 'themes'],
         ['themeButton', 'colorize', 'כפתור ערכות נושא', 'כפתור קטן בפינת המסך להחלפה מהירה'],
         ['logoMark', 'add_circle_outline', 'סימן ++ ליד הלוגו', 'בפס העליון, ליד "סטיפס"'],
-        ['updateCheck', 'system_update', 'גרסה חדשה של סטיפס++', 'הודעה קטנה כשיוצאת גרסה חדשה'],
+      ],
+    },
+    {
+      id: 'updates', title: 'עדכוני סטיפס++',
+      rows: [
+        ['version', 'system_update', 'גרסה', '', 'updates'],
+        ['updateCheck', 'notifications_active', 'לבדוק לבד אם יש גרסה חדשה', 'ולהציג הודעה קטנה כשיוצאת אחת'],
+        ['whatsNewPopup', 'new_releases', 'חלון "מה חדש" אחרי עדכון', 'פעם אחת בכל גרסה חדשה'],
       ],
     },
     {
@@ -128,6 +135,14 @@
         `<div class="stx-s-tg" role="radiogroup" aria-labelledby="${id}">${T.THEMES.map((t) => T.card(t)).join('')}</div>` +
         '<div class="stx-s-credit">ערכות הנושא מבוססות על Stips Themes של <a href="https://gitlab.com/Uribij/stips-theme-selector" target="_blank" rel="noopener">uribij</a>.</div>';
     }
+    if (kind === 'updates') {
+      return '<div class="stx-s-row stx-s-upd">' +
+        '<span class="material-icons stx-s-ico" aria-hidden="true">' + icon + '</span>' +
+        '<span class="stx-s-txt"><span class="stx-s-title">סטיפס++ ' + esc(version()) + '</span>' +
+        '<span class="stx-s-hint" data-upd-say>' + esc(updatesHint()) + '</span></span>' +
+        '<button type="button" class="stx-s-btn" data-act="check-updates">לבדוק עכשיו</button>' +
+        '</div>';
+    }
     if (kind && kind.choices) {
       return `<div class="stx-s-row stx-s-choice" data-key="${key}"${need ? ` data-need="${need}"` : ''}>${head}</div>` +
         `<div class="stx-s-seg" role="radiogroup" aria-labelledby="${id}" data-key="${key}">` +
@@ -136,6 +151,34 @@
     }
     return `<label class="stx-s-row" data-key="${key}"${need ? ` data-need="${need}"` : ''}>${head}` +
       `<button type="button" class="stx-switch" role="switch" aria-labelledby="${id}"><span></span></button></label>`;
+  }
+
+  // ------------------------------------------------------------- updates ---
+
+  let lastRel = null;
+  function updatesHint() {
+    const k = globalThis.StipsPlusHost ? globalThis.StipsPlusHost.kind : 'extension';
+    if (k === 'userscript') return 'מנהל הסקריפטים מעדכן אותו לבד';
+    return 'אפשר לבדוק ולעדכן מכאן בכל זמן';
+  }
+  async function checkUpdates(btn) {
+    const UP = globalThis.StipsUpdates;
+    const say = panel && panel.querySelector('[data-upd-say]');
+    if (!UP || !say) return;
+    btn.disabled = true;
+    say.textContent = 'בודק…';
+    const r = await UP.checkNow();
+    if (!panel) return;
+    btn.disabled = false;
+    lastRel = r.rel || null;
+    if (r.state === 'new') {
+      say.textContent = 'יש גרסה חדשה: ' + r.rel.version;
+      btn.textContent = IS_APP() ? 'לעדכן עכשיו' : 'להורדה';
+      btn.dataset.act = 'install-update';
+    } else if (r.state === 'latest') say.textContent = 'זו הגרסה הכי חדשה';
+    else if (r.state === 'store') say.textContent = 'החנות מעדכנת את התוסף לבד';
+    else if (r.state === 'script') say.textContent = 'מנהל הסקריפטים מעדכן אותו לבד';
+    else say.textContent = 'לא הצלחתי לבדוק. אולי אין חיבור לאינטרנט';
   }
 
   function build() {
@@ -188,6 +231,18 @@
         return;
       }
       const act = e.target.closest('[data-act]');
+      if (act && act.dataset.act === 'check-updates') {
+        checkUpdates(act);
+        return;
+      }
+      if (act && act.dataset.act === 'install-update') {
+        const UP = globalThis.StipsUpdates;
+        if (UP && lastRel) {
+          close();
+          UP.install(lastRel);
+        }
+        return;
+      }
       if (act && act.dataset.act === 'reset') {
         if (window.confirm('להחזיר את כל ההגדרות של סטיפס++ לברירת המחדל? (ערכת הנושא, הגיפים וכל השאר)')) S.reset();
       } else if (act && act.dataset.act === 'intro') {

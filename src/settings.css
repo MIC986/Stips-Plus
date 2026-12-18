@@ -214,3 +214,22 @@ html[data-stx-off~="votesShare"] .stx-vpct { display: none !important; }
 html[data-stx-off~="newMarks"] .stx-new-pill, html[data-stx-off~="newMarks"] .stx-new-count,
 html[data-stx-off~="newMarks"] .stx-new-dot, html[data-stx-off~="newMarks"] .stx-new-summary { display: none !important; }
 html[data-stx-off~="newMarks"] app-item.stx-new .item-card { box-shadow: var(--st-shadow, 0 1px 2px rgba(0, 0, 0, 0.1)) !important; }
+
+/* "גרסה · לבדוק עכשיו": a Material text button at the end of the row */
+.stx-s-upd { cursor: default; }
+.stx-s-btn {
+  flex: none;
+  height: 36px;
+  min-width: 64px;
+  margin-inline-start: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--st-accent, #09c286);
+  font: 500 14px/1 Arial, Helvetica, sans-serif;
+  cursor: pointer;
+}
+.stx-s-btn:hover { background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); }
+.stx-s-btn:disabled { color: var(--st-text-dim, rgba(0, 0, 0, 0.38)); cursor: default; background: transparent; }
+.stx-s-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }
