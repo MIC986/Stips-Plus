@@ -387,33 +387,6 @@
       cloud(300, 214, 300, '#ffffff', '#f6e2ee', 1, 'c6') +
       grain(0.04),
 
-    // Rolling green hills and a row of cypresses.
-    hills: () => {
-      let cypress = '';
-      for (let i = 0; i < 7; i++) {
-        const x = 392 + i * 13;
-        const y = 132 + i * 2.4;
-        cypress += `<ellipse cx='${x}' cy='${r1(y - 13)}' rx='4' ry='14' fill='#2f5f34'/><ellipse cx='${x - 1.2}' cy='${r1(y - 15)}' rx='1.8' ry='10' fill='#467d45'/>`;
-      }
-      return (
-        `<defs>${vgrad('s', [[0, '#a9d8f5'], [0.6, '#e4f3ee'], [1, '#fbf7dc']])}${glowDef('sun', '#fff6c8', 0.95)}` +
-        `<linearGradient id='h1' x1='0' y1='0' x2='.4' y2='1'><stop offset='0' stop-color='#b8dd8e'/><stop offset='1' stop-color='#8cc06a'/></linearGradient>` +
-        `<linearGradient id='h2' x1='0' y1='0' x2='.3' y2='1'><stop offset='0' stop-color='#9fd06b'/><stop offset='1' stop-color='#5f9a45'/></linearGradient>` +
-        `<linearGradient id='h3' x1='0' y1='0' x2='.2' y2='1'><stop offset='0' stop-color='#79b552'/><stop offset='1' stop-color='#3e7434'/></linearGradient>` +
-        `${hazeDef('#f2f8ee')}${GRAIN_DEF}</defs>` +
-        `<rect width='600' height='220' fill='url(#s)'/>` +
-        `<circle cx='110' cy='54' r='90' fill='url(#sun)'/><circle cx='110' cy='54' r='16' fill='#fffbe8'/>` +
-        `<path d='M-10 124C80 104 150 100 240 112S420 96 610 112V220H-10Z' fill='#bcd8c2'/>` +
-        haze(122, 30, 0.8) +
-        `<path d='M-10 150C110 118 220 118 320 140S500 124 610 134V220H-10Z' fill='url(#h1)'/>` +
-        cypress +
-        `<path d='M-10 182C120 152 250 158 370 178S540 166 610 170V220H-10Z' fill='url(#h2)'/>` +
-        `<path d='M250 220C290 196 330 184 390 178' stroke='#e9dcb4' stroke-width='5' fill='none' opacity='.8'/>` +
-        `<path d='M-10 206C140 186 280 190 420 204S560 198 610 200V220H-10Z' fill='url(#h3)'/>` +
-        grain(0.05)
-      );
-    },
-
     // The sun sets into the sea; clouds lit from below, a path of light.
     sunset: () => {
       const r = rng(49);
@@ -463,29 +436,6 @@
       forest(503, 206, 38, 76, 26, '#1d3d42', true, [190, 410]) +
       grain(0.05),
 
-    // A ringed planet in deep space, with a soft nebula.
-    planet: () => {
-      const bands = [['#f8d39c', 0], ['#f1b276', 18], ['#e48e5c', 30], ['#f6c58e', 44], ['#c8665a', 58], ['#e9a46c', 70], ['#a94a5e', 88], ['#d98a64', 100], ['#7e3557', 118]];
-      let stripes = '';
-      for (const [c, y] of bands) stripes += `<path d='M360 ${30 + y}q90 ${6 + (y % 5)} 180 0V${70 + y}q-90 -6 -180 0Z' fill='${c}'/>`;
-      return (
-        `<defs><radialGradient id='s' cx='.25' cy='.3' r='1'><stop offset='0' stop-color='#1e1650'/><stop offset='.6' stop-color='#0a0722'/><stop offset='1' stop-color='#03020b'/></radialGradient>` +
-        `${glowDef('n1', '#b04bd6', 0.35)}${glowDef('n2', '#3a7bd5', 0.3)}${glowDef('pg', '#f6b07a', 0.35)}${GRAIN_DEF}` +
-        `<radialGradient id='shade' cx='.75' cy='.25' r='.95'><stop offset='.45' stop-color='#000' stop-opacity='0'/><stop offset='1' stop-color='#05030f' stop-opacity='.85'/></radialGradient>` +
-        `<linearGradient id='ring' x1='0' x2='1'><stop offset='0' stop-color='#f4d7b0' stop-opacity='.2'/><stop offset='.5' stop-color='#ffe5c4' stop-opacity='.9'/><stop offset='1' stop-color='#f4d7b0' stop-opacity='.3'/></linearGradient>` +
-        `<clipPath id='pc'><circle cx='450' cy='104' r='62'/></clipPath>` +
-        `<clipPath id='front'><rect x='300' y='104' width='300' height='120'/></clipPath></defs>` +
-        `<rect width='600' height='220' fill='url(#s)'/>` +
-        `<ellipse cx='160' cy='90' rx='200' ry='90' fill='url(#n1)'/><ellipse cx='300' cy='170' rx='220' ry='70' fill='url(#n2)'/>` +
-        starfield(51, 170, 220) + glint(90, 50, 1) + glint(250, 26, 0.7) + glint(580, 190, 0.8) +
-        `<circle cx='450' cy='104' r='110' fill='url(#pg)'/>` +
-        `<ellipse cx='450' cy='104' rx='118' ry='22' fill='none' stroke='url(#ring)' stroke-width='9' transform='rotate(-14 450 104)'/>` +
-        `<g clip-path='url(#pc)'><rect x='380' y='30' width='140' height='150' fill='#f6c58e'/>${stripes}<circle cx='450' cy='104' r='62' fill='url(#shade)'/></g>` +
-        `<g clip-path='url(#front)'><ellipse cx='450' cy='104' rx='118' ry='22' fill='none' stroke='url(#ring)' stroke-width='9' transform='rotate(-14 450 104)'/></g>` +
-        `<circle cx='138' cy='164' r='9' fill='#8fb6e8'/><circle cx='141' cy='161' r='9' fill='#03020b' opacity='.55'/>` +
-        grain(0.06)
-      );
-    },
   };
 
   // -------------------------------------------------------------- patterns ---
@@ -689,29 +639,91 @@
     `<path d='M230 220L300 120L370 220Z' fill='#86a397'/>` +
     `<rect x='520' y='18' width='60' height='14' fill='#2f4858'/>`;
 
-  /** A flat abstract sunset: a big sun cut by stripes, over a calm gradient. */
-  const flatSunset = () => {
-    let cuts = '';
-    for (let i = 0; i < 6; i++) cuts += `<rect x='0' y='${120 + i * 16}' width='600' height='${3 + i * 1.6}' fill='#000'/>`;
+
+  // ------------------------------------------------ flat prints (1.2.1) ---
+  // Drawn like a screen print: a few flat inks, clean edges, no glow.
+
+  /** Abstract sunset: a mid-century print of arches setting behind a horizon. */
+  const archSunset = () => {
+    const inks = ['#b4533a', '#d9824f', '#ebb070', '#f4d29c'];
+    let arches = '';
+    inks.forEach((c, i) => {
+      const r = 132 - i * 30;
+      arches += `<path d='M${400 - r} 168A${r} ${r} 0 0 1 ${400 + r} 168Z' fill='${c}'/>`;
+    });
     return (
-      `<defs>${vgrad('s', [[0, '#2b1055'], [0.6, '#7a2a7a'], [1, '#d7556a']])}${vgrad('su', [[0, '#ffd36e'], [1, '#ff6f6f']])}<mask id='k'><rect width='600' height='220' fill='#fff'/>${cuts}</mask>${GRAIN_DEF}</defs>` +
-      `<rect width='600' height='220' fill='url(#s)'/><circle cx='430' cy='130' r='86' fill='url(#su)' mask='url(#k)'/>` +
-      `<rect y='196' width='600' height='24' fill='#1c0b33' opacity='.55'/>${grain(0.05)}`
+      `<rect width='600' height='220' fill='#f3e7d4'/>` +
+      `<circle cx='126' cy='70' r='22' fill='#b4533a'/>` +
+      arches +
+      `<rect y='168' width='600' height='52' fill='#c9d4d0'/>` +
+      `<rect y='178' width='600' height='3' fill='#fff' opacity='.55'/>` +
+      `<rect x='300' y='190' width='200' height='3' fill='#ebb070' opacity='.5'/>` +
+      `<rect x='340' y='202' width='120' height='3' fill='#d9824f' opacity='.35'/>`
     );
   };
 
-  /** Glass orbs: large soft spheres with a fine rim. */
-  function orbs() {
-    const O = [[120, 60, 80, '#7c3aed', '#22d3ee'], [400, 170, 110, '#ec4899', '#8b5cf6'], [560, 30, 60, '#06b6d4', '#3b82f6'], [270, 200, 50, '#f59e0b', '#ef4444']];
-    let d = '';
-    let s = '';
-    O.forEach(([x, y, r, a, b], i) => {
-      d += `<radialGradient id='o${i}' cx='.35' cy='.3' r='.8'><stop offset='0' stop-color='${b}' stop-opacity='.9'/><stop offset='1' stop-color='${a}' stop-opacity='.55'/></radialGradient>`;
-      s += `<circle cx='${x}' cy='${y}' r='${r}' fill='url(#o${i})' stroke='#fff' stroke-opacity='.18' stroke-width='1'/>` +
-        `<ellipse cx='${r1(x - r * 0.35)}' cy='${r1(y - r * 0.45)}' rx='${r1(r * 0.35)}' ry='${r1(r * 0.16)}' fill='#fff' opacity='.12' transform='rotate(-30 ${r1(x - r * 0.35)} ${r1(y - r * 0.45)})'/>`;
-    });
-    return `<defs>${vgrad('s', [[0, '#0f0c29'], [1, '#1f1a4d']])}${d}${soft('b', 18)}${GRAIN_DEF}</defs><rect width='600' height='220' fill='url(#s)'/><g filter='url(#b)' opacity='.6'>${s}</g>${s}${grain(0.05)}`;
-  }
+  /** Green hills: rolling fields in flat greens, ploughed rows and a line of trees. */
+  const fieldHills = () => {
+    let rows = '';
+    for (let i = -20; i < 40; i++) rows += `<path d='M${i * 16} 220L${i * 16 + 120} 110' stroke='#6f9b55' stroke-width='3'/>`;
+    let trees = '';
+    for (let i = 0; i < 9; i++) {
+      const x = 380 + i * 19;
+      const y = 112 - Math.sin((x - 300) / 140) * 6;
+      trees += `<rect x='${r1(x - 1)}' y='${r1(y - 2)}' width='2' height='8' fill='#3c5a35'/><circle cx='${x}' cy='${r1(y - 8)}' r='7' fill='#3c5a35'/>`;
+    }
+    return (
+      `<defs><clipPath id='mid'><path d='M-10 150C90 124 200 116 320 132S520 150 610 136V220H-10Z'/></clipPath></defs>` +
+      `<rect width='600' height='220' fill='#e9efd9'/>` +
+      `<circle cx='96' cy='58' r='26' fill='#f5df9a'/>` +
+      `<path d='M-10 118C70 100 170 96 260 106S450 100 610 110V220H-10Z' fill='#c7d9a3'/>` +
+      trees +
+      `<path d='M-10 150C90 124 200 116 320 132S520 150 610 136V220H-10Z' fill='#8fb46c'/>` +
+      `<g clip-path='url(#mid)'>${rows}</g>` +
+      `<path d='M-10 190C120 166 260 170 380 186S540 196 610 184V220H-10Z' fill='#557f45'/>` +
+      `<path d='M-10 212C150 198 330 200 610 208V220H-10Z' fill='#3e6437'/>`
+    );
+  };
+
+  /** Riso print: three inks overprinting in round shapes. */
+  const risoCircles = () => {
+    const m = `style='mix-blend-mode:multiply'`;
+    return (
+      `<rect width='600' height='220' fill='#f4efe6'/>` +
+      `<circle cx='420' cy='96' r='84' fill='#ff7a98' ${m}/>` +
+      `<circle cx='508' cy='150' r='70' fill='#5ab3dd' ${m}/>` +
+      `<circle cx='352' cy='168' r='56' fill='#f9c662' ${m}/>` +
+      `<circle cx='118' cy='62' r='30' fill='#5ab3dd' ${m}/>` +
+      `<circle cx='146' cy='82' r='22' fill='#ff7a98' ${m}/>` +
+      `<circle cx='240' cy='150' r='12' fill='none' stroke='#2d3047' stroke-width='3'/>` +
+      `<path d='M40 180h70M40 192h46' stroke='#2d3047' stroke-width='3'/>`
+    );
+  };
+
+  /** A ringed planet as a flat poster: banded disc, a crisp ring, a few stars. */
+  const posterPlanet = () => {
+    const bands = ['#f2c48d', '#e39a62', '#f6d7a7', '#c96f4f', '#eab07a', '#9c4a45'];
+    let stripes = '';
+    bands.forEach((c, i) => (stripes += `<rect x='370' y='${40 + i * 22}' width='170' height='22' fill='${c}'/>`));
+    let stars = '';
+    const r = rng(51);
+    for (let i = 0; i < 26; i++) {
+      const x = r1(r() * 600);
+      const y = r1(r() * 220);
+      if (Math.hypot(x - 455, y - 106) < 130) continue;
+      stars += r() > 0.8 ? `<path d='M${x - 4} ${y}h8M${x} ${y - 4}v8' stroke='#f6e7c8' stroke-width='1.4'/>` : `<circle cx='${x}' cy='${y}' r='${r() > 0.5 ? 1.3 : 0.8}' fill='#f6e7c8'/>`;
+    }
+    return (
+      `<defs><clipPath id='pc'><circle cx='455' cy='106' r='66'/></clipPath><clipPath id='front'><rect x='300' y='106' width='300' height='120'/></clipPath></defs>` +
+      `<rect width='600' height='220' fill='#1d2340'/>` +
+      `<circle cx='120' cy='180' r='120' fill='#232a4b'/>` +
+      stars +
+      `<ellipse cx='455' cy='106' rx='122' ry='24' fill='none' stroke='#f3dcb4' stroke-width='6' transform='rotate(-12 455 106)'/>` +
+      `<g clip-path='url(#pc)'>${stripes}<path d='M455 40A66 66 0 0 1 455 172A90 90 0 0 0 455 40Z' fill='#000' opacity='.2'/></g>` +
+      `<g clip-path='url(#front)'><ellipse cx='455' cy='106' rx='122' ry='24' fill='none' stroke='#f3dcb4' stroke-width='6' transform='rotate(-12 455 106)'/></g>` +
+      `<circle cx='196' cy='70' r='10' fill='#8fb3d9'/>`
+    );
+  };
 
   /**
    * Marble: soft clouds, and veins drawn as long thin lines that SVG noise
@@ -932,8 +944,8 @@
     L(104, 'abstract', 'פוליגונים', false, () => scene(lowPoly('#1e3a8a', '#7c3aed', 104), '#1e3a8a')),
     L(105, 'abstract', 'פוליגונים בשקיעה', false, () => scene(lowPoly('#f59e0b', '#be185d', 105), '#be185d')),
     L(106, 'abstract', 'באוהאוס', true, drawn(bauhaus)),
-    L(107, 'abstract', 'שקיעה מופשטת', false, drawn(flatSunset)),
-    L(108, 'abstract', 'כדורי זכוכית', false, drawn(orbs)),
+    L(107, 'abstract', 'שקיעה מופשטת', true, drawn(archSunset)),
+    L(108, 'abstract', 'עיגולי ריזו', true, drawn(risoCircles)),
     L(109, 'abstract', 'קרני אור', false,
       finish(`repeating-conic-gradient(from 0deg at 88% -30%, rgba(255,255,255,.07) 0 5deg, rgba(255,255,255,0) 5deg 11deg), ${lin('160deg', '#1a2a6c', '#3b2f80 55%', '#5a3a8a')}`)),
     L(110, 'abstract', 'אדוות', false,
@@ -952,10 +964,10 @@
     L(45, 'scene', 'יער בערפל', true, () => scene(SCENES.forest(), '#e6efe9')),
     L(46, 'scene', 'עיר בדמדומים', false, () => scene(SCENES.city(), '#1a1240')),
     L(47, 'scene', 'עננים ורודים', true, () => scene(SCENES.clouds(), '#a8d8ff')),
-    L(48, 'scene', 'גבעות מוריקות', true, () => scene(SCENES.hills(), '#bfe9ff')),
+    L(48, 'scene', 'גבעות מוריקות', true, drawn(fieldHills)),
     L(49, 'scene', 'שקיעה בים', false, () => scene(SCENES.sunset(), '#3a1c71')),
     L(50, 'scene', 'פסגות מושלגות', true, () => scene(SCENES.snow(), '#d6ebff')),
-    L(51, 'scene', 'כוכב לכת', false, () => scene(SCENES.planet(), '#05030f')),
+    L(51, 'scene', 'כוכב לכת', false, drawn(posterPlanet)),
     L(55, 'scene', 'ערפילית', false, () => scene(NEW_SCENES.nebula(), '#05030f')),
     // textures (new in 1.2)
     L(120, 'texture', 'שיש לבן', true, () => scene(marble('#f4f2ee', '#8f949c', [0.86, 0.85, 0.83], 17), '#f4f2ee')),

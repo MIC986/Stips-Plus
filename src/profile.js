@@ -1103,7 +1103,7 @@
 
   function unpaintName(nick) {
     setProps(nick, null, NAME_PROPS);
-    nick.classList.remove('stx-pf-member', 'stx-pf-badged', 'stx-pf-grad', 'stx-pf-small');
+    nick.classList.remove('stx-pf-member', 'stx-pf-badged', 'stx-pf-grad', 'stx-pf-small', 'stx-pf-tagonly');
     nick.removeAttribute('data-stx-name');
     const b = nick.querySelector(':scope > .stx-pf-badge');
     if (b) b.remove();
@@ -1136,6 +1136,50 @@
       if (style) paintSmallName(who.link, style);
       else unpaintName(who.link);
       if (av) paintMini(av, style && style.frame);
+    }
+  }
+
+  // מסרים and אנשי קשר: the name's color, the frame and the tag, like in posts.
+  // Inside a chat, the name in the bar on top gets only the tag.
+  const CHAT_ROW_SEL = 'app-messages-list a.list-message[href^="/messages/"], app-contacts a.list-contact[href^="/messages/"]';
+  const CHAT_TOP_SEL = 'app-messages mat-toolbar .user-nickname a[href^="/profile/"]';
+  const uidIn = (href, rx) => {
+    const m = rx.exec(href || '');
+    return m ? Number(m[1]) : 0;
+  };
+
+  /** Only the ++ tag after a name (no color). */
+  function paintTagOnly(nick, style) {
+    const want = !!style && !style.hideBadge;
+    nick.classList.toggle('stx-pf-small', want);
+    nick.classList.toggle('stx-pf-tagonly', want);
+    const has = nick.querySelector(':scope > .stx-pf-badge');
+    if (want && !has) nick.appendChild(badge());
+    if (!want && has) has.remove();
+  }
+
+  function paintChats() {
+    const on = SETTING('looksInPosts');
+    for (const row of document.querySelectorAll(CHAT_ROW_SEL)) {
+      const uid = uidIn(row.getAttribute('href'), /^\/messages\/(\d+)/);
+      const nick = row.querySelector('.nickname');
+      const av = row.querySelector('app-profile-avatar');
+      const look = on && uid ? lookOf(uid) : { fresh: true, style: null };
+      if (on && uid && !look.fresh && near(row)) want(uid);
+      const style = look.style ? PF.normalize(look.style) : null;
+      if (!style && !row.classList.contains('stx-pf-post')) continue;
+      row.classList.toggle('stx-pf-post', !!style);
+      if (nick) {
+        if (style) paintSmallName(nick, style);
+        else unpaintName(nick);
+      }
+      if (av) paintMini(av, style && style.frame);
+    }
+    for (const a of document.querySelectorAll(CHAT_TOP_SEL)) {
+      const uid = uidIn(a.getAttribute('href'), /^\/profile\/(\d+)/);
+      const look = on && uid ? lookOf(uid) : { fresh: true, style: null };
+      if (on && uid && !look.fresh) want(uid);
+      paintTagOnly(a, look.style ? PF.normalize(look.style) : null);
     }
   }
 
@@ -1180,6 +1224,7 @@
   function paintAround() {
     paintMenu();
     paintPosts();
+    paintChats();
   }
 
   function unpaintAround() {

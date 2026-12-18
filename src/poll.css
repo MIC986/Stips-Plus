@@ -410,3 +410,73 @@ html.stx-poll-lock, html.stx-poll-lock body { overflow: hidden !important; }
 @media (prefers-reduced-motion: reduce) {
   .stx-poll-back, .stx-poll-dialog, .stx-poll-bar, .stx-poll-hint, .stx-poll-opt, .stx-poll-att { transition: none; animation: none; }
 }
+
+/* ------------------------------------------- Stips's own dialog look ------ */
+/* like Stips's "צירוף קישור" window: Material dialog, bold title, underlined
+   fields, round radio buttons, "ביטול" and a raised green "אישור" on the left */
+.stx-poll-back { background: rgba(0, 0, 0, 0.32); }
+.stx-poll-dialog { width: 440px; }
+.stx-poll-dhead { height: auto; padding: 24px 24px 6px; }
+.stx-poll-dtitle { font-size: 16px; font-weight: bold; }
+.stx-poll-x { display: none; }
+.stx-poll-dbody { padding: 4px 24px 8px; }
+.stx-poll-label { font-size: 12px; font-weight: normal; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }
+.stx-poll-sec { margin: 20px 0 4px; }
+.stx-poll-input { border-bottom-color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }
+.stx-poll-input:focus { box-shadow: 0 1px 0 var(--st-accent, #09c286); }
+.stx-poll-grip, .stx-poll-orm { border-radius: 50%; width: 32px; height: 32px; }
+.stx-poll-add { border-radius: 4px; padding: 0 8px; font-weight: bold; }
+
+.stx-poll-seg { display: flex; flex-direction: column; gap: 0; }
+.stx-poll-segb {
+  position: relative;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  padding: 8px 32px 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none !important;
+}
+.stx-poll-segb::before {
+  content: '';
+  position: absolute;
+  right: 2px;
+  top: 9px;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 2px solid var(--st-text-dim, rgba(0, 0, 0, 0.54));
+  border-radius: 50%;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.stx-poll-segb[aria-checked='true']::before { border-color: var(--st-accent, #09c286); box-shadow: inset 0 0 0 3px var(--st-surface, #fff), inset 0 0 0 8px var(--st-accent, #09c286); }
+.stx-poll-segb:hover, .stx-poll-segb[aria-checked='true'] { background: none; }
+.stx-poll-segl { font-weight: normal; font-size: 14px; }
+.stx-poll-segb[aria-checked='true'] .stx-poll-segl { color: inherit; }
+
+.stx-poll-ptabs { padding: 0; border-radius: 0; background: none; gap: 4px; }
+.stx-poll-ptab { height: 30px; border-radius: 0; padding: 0 8px; border-bottom: 2px solid transparent; font-weight: bold; }
+.stx-poll-ptab[aria-selected='true'] { background: none; box-shadow: none; color: var(--st-accent, #09c286); border-bottom-color: var(--st-accent, #09c286); }
+.stx-poll-prev { border-radius: 4px; }
+
+.stx-poll-err { padding: 0 24px; }
+.stx-poll-dfoot { border-top: 0; padding: 8px 16px 16px; gap: 4px; }
+.stx-poll-btn { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; padding: 0 16px; }
+.stx-poll-del { color: var(--st-error, #d32f2f); }
+.stx-poll-save {
+  color: var(--st-on-accent, #fff);
+  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);
+}
+.stx-poll-save:active { box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12); }
+
+/* phones: a dialog too, with a margin, like Stips's */
+@media (max-width: 600px) {
+  .stx-poll-back { padding: 16px; align-items: center; }
+  .stx-poll-dialog { width: 100%; height: auto; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); border-radius: 4px; transform: translateY(10px) scale(0.98); }
+  .stx-poll-dhead { padding: 20px 20px 4px; }
+  .stx-poll-dbody { padding: 4px 20px 8px; }
+  .stx-poll-dfoot { padding: 8px 12px 12px; }
+}

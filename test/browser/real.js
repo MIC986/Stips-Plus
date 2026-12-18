@@ -10,8 +10,8 @@ const web = require('../../tools/web-bundle.js');
 
 const PHONE_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 
-async function open({ mobile = false, port = 9340, width, height, settings, storage, bare = false } = {}) {
-  const b = await launch({ port, real: true });
+async function open({ mobile = false, port = 9340, width, height, settings, storage, bare = false, profileName } = {}) {
+  const b = await launch({ port, real: true, profileName });
   if (mobile) {
     await b.userAgent(PHONE_UA + ' StipsPlusApp/test');
     await b.size(width || 390, height || 844, true);

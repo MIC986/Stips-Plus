@@ -73,16 +73,16 @@ const WIN_PASTE = (sel) => `
     check(await b.waitFor('document.querySelector("#ask-form .stx-limit")'), 'the question form shows the limit');
     const lim = await b.ev(`const n = document.querySelector('#ask-form .stx-limit'); return { text: n.textContent, level: n.dataset.level, title: n.title, under: n.parentElement.className, inAnswer: !!document.querySelector('#answer-form .stx-limit') }`);
     check(lim.text === 'נשארו 7 שאלות היום' && lim.level === 'ok' && /3 מתוך 10/.test(lim.title), 'how many are left', lim);
-    check(lim.under === 'add-item-profile' && !lim.inAnswer, 'under the name, and only in the question form', lim);
+    check(lim.under === 'form-user-profile' && !lim.inAnswer, 'in the row with your name, and only in the question form', lim);
     await b.shotOf(path.join(SHOTS, '02-limit.png'), '#ask-form');
     await fetch('http://127.0.0.1:' + PORT + '/__state?count=9');
-    await b.ev(`document.querySelector('#ask-form button[type=submit]').click()`);
+    await b.ev(`document.querySelector('#ask-form .go-to-next-step').click()`);
     check(await b.waitFor('document.querySelector("#ask-form .stx-limit").dataset.level === "low"', 6000), 'after asking, the number is asked again');
     check((await b.ev(`return document.querySelector('#ask-form .stx-limit').textContent`)) === 'נשארה שאלה אחת היום', 'one left');
     await fetch('http://127.0.0.1:' + PORT + '/__state?count=10');
-    await b.ev(`document.querySelector('#ask-form button[type=submit]').click()`);
+    await b.ev(`document.querySelector('#ask-form .go-to-next-step').click()`);
     check(await b.waitFor('document.querySelector("#ask-form .stx-limit").dataset.level === "none"', 6000), 'none left: red');
-    await b.shotOf(path.join(SHOTS, '03-limit-none.png'), '#ask-form .bottom');
+    await b.shotOf(path.join(SHOTS, '03-limit-none.png'), '#ask-form .form-user-profile');
     await fetch('http://127.0.0.1:' + PORT + '/__state?count=3');
 
     console.log('— the GIF button on the question form (not doubled)');
@@ -680,7 +680,7 @@ const WIN_PASTE = (sel) => `
     await b.ev(`document.querySelector('.stx-poll-mi').click(); return 1`);
     check(await b.waitFor('document.querySelector(".stx-poll-back.stx-show .stx-poll-dialog")', 2000), 'it opens the poll editor');
     const d0 = await b.ev(`return { menu: !!document.querySelector('.mat-menu-panel'), title: document.querySelector('.stx-poll-dtitle').textContent, rows: document.querySelectorAll('.stx-poll-orow').length, focus: document.activeElement && document.activeElement.className, del: document.querySelector('.stx-poll-del').hidden }`);
-    check(!d0.menu && d0.title === 'סקר חדש' && d0.rows === 2 && /stx-poll-qin/.test(d0.focus) && d0.del, 'the menu closes; a new poll: two empty options, the question first', d0);
+    check(!d0.menu && d0.title === 'הוספת סקר' && d0.rows === 2 && /stx-poll-qin/.test(d0.focus) && d0.del, 'the menu closes; a new poll: two empty options, the question first', d0);
     const fill = (sel, v) => `{ const n = ${sel}; n.value = ${JSON.stringify(v)}; n.dispatchEvent(new Event('input', { bubbles: true })); }`;
     await b.ev(fill(`document.querySelector('.stx-poll-qin')`, 'מה המשקה האהוב עליכם?') + fill(`document.querySelectorAll('.stx-poll-oin')[0]`, 'קפה') + fill(`document.querySelectorAll('.stx-poll-oin')[1]`, 'תה') + `
       document.querySelector('.stx-poll-add').click();` + fill(`document.querySelectorAll('.stx-poll-oin')[2]`, 'שוקו') + `return 1`);
@@ -714,7 +714,7 @@ const WIN_PASTE = (sel) => `
     await b.ev(fill(`document.querySelector('.stx-poll-qin')`, 'מה המשקה האהוב עליכם?') + `document.querySelector('.stx-poll-save').click(); return 1`);
     check(await b.waitFor('!document.querySelector(".stx-poll-back") && document.querySelector("#ask-form .stx-poll-att")', 3000), 'saved: the editor closes, a card shows the poll');
     const POLL_A = { question: 'מה המשקה האהוב עליכם?', options: ['שוקו', 'תה', 'קפה'], multi: false };
-    const saved = await b.ev(`const box = document.querySelector('#ask-form textarea[name=textContent]'); const card = document.querySelector('#ask-form .stx-poll-att'); return { title: document.getElementById('ask-title').value, text: box.value, before: card.nextElementSibling === box.closest('.line'), q: card.querySelector('.stx-poll-att-q').textContent, opts: card.querySelectorAll('li').length }`);
+    const saved = await b.ev(`const box = document.querySelector('#ask-form textarea[name=textContent]'); const card = document.querySelector('#ask-form .stx-poll-att'); return { title: document.getElementById('ask-title').value, text: box.value, before: (() => { let n = card.nextElementSibling; while (n && n !== box && /stx-/.test(n.className)) n = n.nextElementSibling; return n === (box.closest('.line') || box); })(), q: card.querySelector('.stx-poll-att-q').textContent, opts: card.querySelectorAll('li').length }`);
     check(saved.title === 'מה המשקה האהוב עליכם?', 'an empty title gets the poll\'s question (so the details box shows up)', saved);
     check(saved.text === PF.build(POLL_A), 'the poll goes into the details, as text', saved);
     check(saved.before && saved.q === POLL_A.question && saved.opts === 3, 'the card is above the details box', saved);
@@ -722,11 +722,11 @@ const WIN_PASTE = (sel) => `
     await b.ev(openMenu);
     await b.waitFor('document.querySelector(".mat-menu-panel .stx-poll-mi")', 3000);
     const mi2 = await b.ev(`const m = document.querySelector('.stx-poll-mi'); return Array.from(m.querySelectorAll('span')).filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.textContent).join('')`);
-    check(mi2 === 'עריכת הסקר', 'with a poll the item says "עריכת הסקר"', mi2);
+    check(mi2 === 'עריכת סקר', 'with a poll the item says "עריכת סקר"', mi2);
     await b.ev(`document.querySelector('.stx-poll-mi').click(); return 1`);
     await b.waitFor('document.querySelector(".stx-poll-dialog")', 2000);
     const d1 = await b.ev(`return { title: document.querySelector('.stx-poll-dtitle').textContent, q: document.querySelector('.stx-poll-qin').value, opts: Array.from(document.querySelectorAll('.stx-poll-oin')).map((i) => i.value).join('|'), del: !document.querySelector('.stx-poll-del').hidden }`);
-    check(d1.title === 'עריכת הסקר' && d1.q === POLL_A.question && d1.opts === 'שוקו|תה|קפה' && d1.del, 'editing: the poll as it is', d1);
+    check(d1.title === 'עריכת סקר' && d1.q === POLL_A.question && d1.opts === 'שוקו|תה|קפה' && d1.del, 'editing: the poll as it is', d1);
     await b.ev(`document.querySelectorAll('.stx-poll-segb')[1].click(); document.querySelector('.stx-poll-save').click(); return 1`);
     await b.waitFor('!document.querySelector(".stx-poll-back")', 2000);
     await b.ev(`const box = document.querySelector('#ask-form textarea[name=textContent]'); box.value = box.value + '\\n\\nאני שואל כי אני סקרן'; box.dispatchEvent(new Event('input', { bubbles: true })); return 1`);
@@ -803,7 +803,7 @@ const WIN_PASTE = (sel) => `
     await b.waitFor('document.querySelector("#ask-form .stx-limit")');
     const over = await b.ev(`
       const r = (n) => n.getBoundingClientRect();
-      const lim = document.querySelector('#ask-form .stx-limit'), send = document.querySelector('#ask-form .action-submit-button-area');
+      const lim = document.querySelector('#ask-form .stx-limit'), send = document.querySelector('#ask-form .form-user-profile .user-nickname');
       const a = r(lim), s = r(send);
       const overlap = !(a.right <= s.left || a.left >= s.right || a.bottom <= s.top || a.top >= s.bottom);
       const wide = Array.from(document.querySelectorAll('.stx-time')).some((n) => r(n).right > innerWidth || r(n).left < 0);
@@ -846,7 +846,7 @@ const WIN_PASTE = (sel) => `
     await b.waitFor('document.querySelector(".stx-poll-back.stx-show")', 2000);
     await sleep(250);
     const full = await b.ev(`const r = document.querySelector('.stx-poll-dialog').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), iw: innerWidth, ih: innerHeight }`);
-    check(full.w === full.iw && full.h === full.ih, 'on a phone the editor fills the screen', full);
+    check(full.w === full.iw - 32 && full.h <= full.ih - 32, 'on a phone the editor is a dialog that fits the screen', full);
     await b.shot(path.join(SHOTS, '13-phone-poll-editor.png'), { x: 0, y: await b.ev('return scrollY'), width: 375, height: 760 });
     await b.ev(`document.querySelector('.stx-poll-x').click(); return 1`);
     check(await b.waitFor('!document.querySelector(".stx-poll-back")', 2000), 'and closes');

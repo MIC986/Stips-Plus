@@ -83,8 +83,8 @@
   }
 
   const askHosts = () =>
-    Array.from(document.querySelectorAll('app-add-item-form')).filter((h) =>
-      !!(h.closest('app-add-ask-form, app-add-ask') || h.querySelector('form.ask, [formcontrolname="q"], [formcontrolname="qLink"], textarea[name="textContent"]'))
+    Array.from(document.querySelectorAll('app-add-ask-form, app-add-item-form')).filter((h) =>
+      !!(h.tagName === 'APP-ADD-ASK-FORM' || (!h.closest('app-add-ask-form') && h.closest('app-add-ask')) || h.querySelector('form.ask, [formcontrolname="q"], [formcontrolname="qLink"], textarea[name="textContent"]'))
     );
   const titleBox = (host) => host.querySelector('[formcontrolname="q"], input[name="q"], textarea[name="q"]');
   const detailsBox = (host) => host.querySelector('textarea.text-content[name="textContent"], textarea[name="textContent"]');
@@ -471,7 +471,12 @@
 
   /** The card above the details box: the poll, with "עריכה" and "הסרה". */
   function formCard(host, box, poll) {
-    const line = box.closest('.line') || box.parentElement;
+    // above the details box (or the GIF editor that stands in its place)
+    let line = box.closest('.line');
+    if (!line) {
+      line = box;
+      while (line.previousElementSibling && line.previousElementSibling.classList.contains('stx-rb')) line = line.previousElementSibling;
+    }
     let card = host.querySelector('.stx-poll-att');
     const sig = JSON.stringify(poll);
     if (card && card.dataset.sig === sig && card.nextElementSibling === line) return;
@@ -533,7 +538,7 @@
     (e) => {
       const b = e.target.closest && e.target.closest('.item-actions, [mattriggerfor], .mat-menu-trigger');
       if (!b) return;
-      const host = b.closest('app-add-item-form');
+      const host = b.closest('app-add-ask-form, app-add-item-form');
       lastTrigger = host && askHosts().includes(host) ? { host, at: Date.now() } : null;
     },
     true
@@ -543,7 +548,7 @@
     (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       const b = e.target.closest && e.target.closest('.item-actions, .mat-menu-trigger');
-      const host = b && b.closest('app-add-item-form');
+      const host = b && b.closest('app-add-ask-form, app-add-item-form');
       if (host) lastTrigger = askHosts().includes(host) ? { host, at: Date.now() } : null;
     },
     true
@@ -586,12 +591,12 @@
     const onL = sec.querySelector('.active-label');
     if (off && onL) {
       off.textContent = 'הוספת סקר';
-      onL.textContent = 'עריכת הסקר';
+      onL.textContent = 'עריכת סקר';
     } else {
       const spans = Array.from(sec.querySelectorAll('span')).filter((s) => !s.closest('mat-icon'));
       spans.slice(1).forEach((s) => s.remove());
       const label = spans[0] || sec.appendChild(el('span'));
-      label.textContent = has ? 'עריכת הסקר' : 'הוספת סקר';
+      label.textContent = has ? 'עריכת סקר' : 'הוספת סקר';
     }
     mi.addEventListener('click', (e) => {
       e.preventDefault();
@@ -627,7 +632,7 @@
     back.appendChild(dlg);
 
     const head = el('div', 'stx-poll-dhead');
-    const h = el('h2', 'stx-poll-dtitle', existing ? 'עריכת הסקר' : 'סקר חדש');
+    const h = el('h2', 'stx-poll-dtitle', existing ? 'עריכת סקר' : 'הוספת סקר');
     h.id = 'stx-poll-dlg-title';
     const x = iconButton('stx-poll-x', I.close, 'סגירה');
     head.append(h, x);
@@ -713,7 +718,7 @@
     del.hidden = !existing;
     const cancel = el('button', 'stx-poll-btn', 'ביטול');
     cancel.type = 'button';
-    const save = el('button', 'stx-poll-btn stx-poll-save', existing ? 'שמירה' : 'הוספת הסקר');
+    const save = el('button', 'stx-poll-btn stx-poll-save', 'אישור');
     save.type = 'button';
     foot.append(del, el('span', 'stx-poll-grow'), cancel, save);
 

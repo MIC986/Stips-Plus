@@ -78,6 +78,11 @@ app-user-profile .content .nickname.stx-pf-badged { padding-inline-start: calc(1
 .stx-pf-light .stx-pf-btn { color: rgba(0, 0, 0, 0.62); }
 .stx-pf-light .stx-pf-btn svg { filter: none; }
 .stx-pf-light .stx-pf-btn:hover { background: rgba(0, 0, 0, 0.07); color: rgba(0, 0, 0, 0.8); }
+/* phones: Stips's back arrow (.elastic-layer-toolbar, 58px, fixed on the right)
+   sits over the top-right corner of the header, so the button goes beside it */
+@media only screen and (max-width: 899px) {
+  .user-profile-toolbar > .stx-pf-btn, .profile-avatar-card > .background > .stx-pf-btn { right: 50px; }
+}
 
 /* --------------------------------------------------------------- the panel --- */
 
@@ -657,3 +662,9 @@ app-profile-avatar.stx-pf-menu-av { position: relative; }
 }
 .stx-pf-menu-btn:hover, .stx-pf-menu-btn:focus-visible { transform: scale(1.08); outline: none; background: var(--st-accent, #09c286) !important; }
 .stx-pf-menu-btn svg { width: 17px; height: 17px; filter: none; }
+
+/* אנשי קשר: the name under the picture keeps its own line */
+app-contacts a.list-contact .nickname.stx-pf-small { display: block; }
+app-contacts a.list-contact .nickname.stx-pf-small.stx-pf-grad { display: inline-block; }
+/* the bar on top of a chat: only the tag, in the bar's own colors */
+.stx-pf-tagonly .stx-pf-badge { vertical-align: -2px; }

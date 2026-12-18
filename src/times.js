@@ -236,6 +236,12 @@
       const profile = card.querySelector('.bottom > .add-item-profile');
       out.push({ host, card, profile });
     });
+    // Stips's own new-question screen (app-add-ask-form): green bar on top, then
+    // the row with your picture and name (.form-user-profile), then the boxes
+    document.querySelectorAll('app-add-ask-form').forEach((host) => {
+      const row = host.querySelector('.form-user-profile');
+      if (row) out.push({ host, card: host, profile: row });
+    });
     return out;
   }
 
@@ -294,6 +300,11 @@
   document.addEventListener(
     'click',
     (e) => {
+      if (e.target.closest && e.target.closest('app-add-ask-form .action-buttons button')) {
+        setTimeout(() => loadLimit(true).then(drawAll), 2500);
+        setTimeout(() => loadLimit(true).then(drawAll), 8000);
+        return;
+      }
       const btn = e.target.closest && e.target.closest('app-add-item-form button[type="submit"]');
       const host = btn && btn.closest('app-add-item-form');
       if (!host || !isAskForm(host)) return;

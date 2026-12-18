@@ -188,8 +188,31 @@
   const alpha = (hex, a) =>
     `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, ${a})`;
   const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ');
+  /** `fg` moved toward `toward` until it stands out enough on every one of `bgs`. */
+  const readable = (fg, bgs, min, toward) => {
+    for (let step = 0; step <= 20; step++) {
+      const x = mix(fg, toward, step / 20);
+      if (bgs.every((bg) => contrast(x, bg) >= min)) return x;
+    }
+    return toward;
+  };
+  /** Stips's second color (its indigo) in this theme: white text must read on it. */
+  const secondaryOf = (c) => readable(c['accent-2'], ['#ffffff'], 4.5, '#000000');
+  /** The theme's own colors, with the two quieter text colors made readable. */
+  const fixedColors = (c, scheme) => {
+    const bgs = [c.bg, c.surface, c['surface-2']];
+    return Object.assign({}, c, {
+      'text-dim': readable(c['text-dim'], bgs, 6, c.text),
+      'text-faint': readable(c['text-faint'], bgs, 4.6, c.text),
+      'accent': readable(c.accent, [c.surface], 3, scheme === 'dark' ? '#ffffff' : '#000000'),
+    });
+  };
   const derivedTokens = ({ colors: c, scheme }) => ({
+    'secondary': secondaryOf(c),
     'surface-3': mix(c.surface, c.text, 0.1),
+    // Stips's very light grey for quiet things (pin and comment counts, an arrow not voted):
+    // quiet, but still seen on every theme
+    'text-ghost': readable(mix(c.surface, c.text, 0.25), [c.bg, c.surface, c['surface-2']], 2.4, c.text),
     'hover': alpha(c.text, 0.07),
     'border-strong': alpha(c.text, 0.38),
     'highlight': alpha(c['accent-2'], 0.16),
@@ -200,7 +223,8 @@
     'header-text-dim': alpha(c['header-text'], 0.9),
     'header-ink': alpha(c['header-text'], 0.45),
     'header-hover': alpha(c['header-text'], 0.1),
-    'header-bg-2': mix(c['header-bg'], scheme === 'dark' ? c.bg : c.accent, 0.45),
+    // a lighter part of the bar ("שליחה" in a new question): the bar's text still reads on it
+    'header-bg-2': readable(mix(c['header-bg'], scheme === 'dark' ? c.bg : c.accent, 0.45), [c['header-text']], 4.5, luminance(c['header-text']) > 0.5 ? '#000000' : '#ffffff'),
     'brand-fill': brandFill(c),
     'on-primary': onPrimary(c, scheme),
     'error': errorColor(c, scheme),
@@ -261,6 +285,15 @@
   // places where the same color means two things.
 
   const FIXES = `
+  /* The theme says "dark" to the browser (for scroll bars), and Chrome then
+     paints text boxes it isn't told about grey. Stips leaves them see-through. */
+  textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]) {
+    background-color: transparent;
+    color: inherit;
+  }
+  /* the time on an update not read yet sits on the accent's tint */
+  .msg .msg-content .msg-content-text .time.time.time,
+  .notification.not-viewed .msg .msg-content .desktop-time.desktop-time { color: var(--st-text-dim) !important; }
   `;
 
   // ------------------------------------------- the extension's own parts ---
@@ -318,7 +351,7 @@
       .map(
         (t) =>
           `:root[data-stips-theme="${t.id}"] {\n  --st-scheme: ${t.scheme};\n  color-scheme: ${t.scheme};\n` +
-          Object.entries(Object.assign({}, t.colors, derivedTokens(t)))
+          Object.entries(Object.assign({}, fixedColors(t.colors, t.scheme), derivedTokens({ colors: fixedColors(t.colors, t.scheme), scheme: t.scheme })))
             .map(([k, v]) => `  --st-${k}: ${v};`)
             .join('\n') +
           '\n}'

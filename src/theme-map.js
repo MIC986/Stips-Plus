@@ -27,12 +27,17 @@
 
   // ------------------------------------------------------------ colors ---
 
-  const NAMED = { white: [255, 255, 255, 1], black: [0, 0, 0, 1], transparent: [0, 0, 0, 0] };
-  const COLOR_RX = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black|transparent)\b/gi;
+  const NAMED = {
+    white: [255, 255, 255, 1], black: [0, 0, 0, 1], transparent: [0, 0, 0, 0],
+    whitesmoke: [245, 245, 245, 1], gainsboro: [220, 220, 220, 1], lightgray: [211, 211, 211, 1], lightgrey: [211, 211, 211, 1],
+    silver: [192, 192, 192, 1], darkgray: [169, 169, 169, 1], darkgrey: [169, 169, 169, 1], gray: [128, 128, 128, 1], grey: [128, 128, 128, 1],
+    dimgray: [105, 105, 105, 1], dimgrey: [105, 105, 105, 1],
+  };
+  const COLOR_RX = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|(?<![\w-])(?:white|black|transparent|whitesmoke|gainsboro|light-?gr[ae]y|silver|darkgr[ae]y|dimgr[ae]y|gr[ae]y)(?![\w-])/gi;
 
   function parseColor(s) {
     s = s.trim().toLowerCase();
-    if (NAMED[s]) return NAMED[s].slice();
+    if (NAMED[s.replace('-', '')]) return NAMED[s.replace('-', '')].slice();
     if (s[0] === '#') {
       let h = s.slice(1);
       if (h.length === 3 || h.length === 4) h = h.split('').map((c) => c + c).join('');
@@ -69,13 +74,17 @@
 
   const isGreen = (h, s, l) => h >= 140 && h <= 178 && s > 0.45 && l > 0.25 && l < 0.6;
   const isBlue = (h, s, l) => h >= 195 && h <= 235 && s > 0.45 && l > 0.3 && l < 0.65;
+  // Stips's second color (#596bd0, Material's indigo): your own chat bubbles,
+  // the round + button, the profile header, raised "accent" buttons
+  const isIndigo = (h, s, l) => h >= 222 && h <= 242 && s > 0.3 && l > 0.35 && l < 0.7;
 
   /**
    * The theme token for one color, or null to keep it.
    *   role: 'bg' (backgrounds), 'fg' (text, icons), 'line' (borders, outlines)
    *   head: the rule is part of the top bar or the side menu
+   *   self: the rule paints the bar itself (not something inside it)
    */
-  function tokenFor(c, role, head) {
+  function tokenFor(c, role, head, self, whiteText) {
     const [r, g, b, a] = c;
     if (a === 0) return null;
     const [h, s, l] = hsl(c);
@@ -88,24 +97,32 @@
       if (dark) {
         if (role === 'fg') return a >= 0.75 ? 'var(--st-text)' : a >= 0.5 ? 'var(--st-text-dim)' : 'var(--st-text-faint)';
         if (role === 'line') return a >= 0.3 ? 'var(--st-border-strong)' : 'var(--st-border)';
-        if (head || a >= 0.3) return null; // a dark see-through layer over the page: keep
+        // a dark see-through layer over the page, or a shade behind white text
+        // (on a picture): keep
+        if (head || whiteText || a >= 0.3) return null;
         return `rgba(var(--st-ink-rgb), ${+a.toFixed(3)})`;
       }
       if (light) {
         if (head) return role === 'bg' ? null : `rgba(var(--st-header-ink-rgb), ${+a.toFixed(3)})`;
         if (role === 'bg' && a >= 0.85) return 'var(--st-surface)';
+        // a pale see-through highlight (an unread notification): the theme's own tint
+        if (role === 'bg' && a >= 0.3) return 'var(--st-accent-tint)';
         return null;
       }
-      return null;
+      // a see-through grey (text at 70%, say): as it looks on white
+      const w = [0, 1, 2].map((i) => c[i] * a + 255 * (1 - a));
+      return tokenFor([w[0], w[1], w[2], 1], role, head, self, whiteText);
     }
 
     if (neutral) {
       if (role === 'bg') {
-        if (head) return light ? 'var(--st-header-text)' : null;
+        // a light bar (Material's plain toolbar, the search bar) is a surface;
+        // a light thing inside the colored bar (a white button) takes the bar's text color
+        if (head) return light ? (self ? 'var(--st-surface)' : 'var(--st-header-text)') : null;
         if (l >= 0.985) return 'var(--st-surface)';
-        if (l >= 0.955) return 'var(--st-surface-2)';
+        if (l >= 0.974) return 'var(--st-surface-2)'; // #f9f9f9; Stips's page grey (#f6f6f6) is the page
         if (l >= 0.86) return 'var(--st-bg)';
-        if (l >= 0.7) return 'var(--st-surface-3)';
+        if (l >= 0.55) return 'var(--st-surface-3)';
         return null; // dark boxes (tooltips, snack bars) stay dark
       }
       if (role === 'fg') {
@@ -113,7 +130,10 @@
         if (l < 0.35) return 'var(--st-text)';
         if (l < 0.6) return 'var(--st-text-dim)';
         if (l < 0.86) return 'var(--st-text-faint)';
-        return null; // white text is on something colored: keep
+        // a very light grey on the page (quiet counts, arrows): seen, but quiet.
+        // White itself (and the rule's own white text) is on something colored: keep
+        if (l < 0.92 && !whiteText) return 'var(--st-text-ghost)';
+        return null;
       }
       if (l >= 0.86) return 'var(--st-border)';
       if (l >= 0.6) return 'var(--st-border-strong)';
@@ -126,6 +146,7 @@
       if (role === 'fg') return head ? 'var(--st-header-bg)' : 'var(--st-accent)';
       return 'var(--st-accent)';
     }
+    if (isIndigo(h, s, l) && role !== 'fg') return 'var(--st-secondary)';
     if (head && role === 'bg' && s > 0.4) return 'var(--st-header-bg-2)';
     if (role === 'bg' && l > 0.9) return 'var(--st-accent-tint)'; // a very light tint (highlights)
     if (role === 'fg' && isBlue(h, s, l)) return 'var(--st-link)';
@@ -172,32 +193,52 @@
    * (A rule with no colors to recolor at all is left out only when nothing in
    * the whole stylesheet changed.)
    */
-  function mapDecls(body, head) {
+  function mapDecls(body, head, self, onPicture, isPicture) {
     const out = [];
+    const strong = []; // Stips marked it !important itself: it must keep beating the others
+    // the rule's own text is white, or it lies on a picture: what's behind it is meant to be dark
+    const whiteText = onPicture || /(?:^|;)\s*color\s*:\s*(?:#fff(?:fff)?\b|white\b|rgba?\(\s*255\s*,\s*255\s*,\s*255)/i.test(body);
     for (const decl of splitTop(body, ';')) {
       const i = decl.indexOf(':');
       if (i < 0) continue;
       const prop = decl.slice(0, i).trim().toLowerCase();
       const role = ROLE(prop);
       if (!role) continue;
-      let value = decl.slice(i + 1).trim().replace(/!\s*important\s*$/i, '').trim();
+      const raw = decl.slice(i + 1).trim();
+      let value = raw.replace(/!\s*important\s*$/i, '').trim();
       if (!value) continue;
       const mapped = value.replace(COLOR_RX, (m) => {
         const c = parseColor(m);
-        const t = c && tokenFor(c, role, head);
+        const t = c && tokenFor(c, role, head, self, whiteText);
         if (!t) return m;
         return t;
       });
-      out.push(`${prop}: ${mapped} !important`);
+      // a picture's own background: the color Stips puts on the element itself
+      // (a placeholder for a question's picture) must still win
+      out.push(isPicture && role === 'bg' ? `${prop}: ${mapped}` : `${prop}: ${mapped} !important`);
+      strong.push(value !== raw);
     }
+    // white text on Stips's green (a count badge): on the theme's accent it takes
+    // the color made to read on it
+    if (out.some((d) => /^background(?:-color)?: var\(--st-accent\)/.test(d))) {
+      for (let k = 0; k < out.length; k++) {
+        if (/^color: (?:#fff(?:fff)?|white|rgba?\(\s*255\s*,\s*255\s*,\s*255\s*(?:,\s*1\s*)?\)) !important$/i.test(out[k])) out[k] = 'color: var(--st-on-primary) !important';
+      }
+    }
+    out.strong = strong;
     return out;
   }
 
   /** CSS text -> the overrides for a theme, each selector under `prefix`. */
   function themeCss(css, prefix) {
-    const out = walk(css, prefix);
-    return out.indexOf('var(--st-') === -1 ? '' : out;
+    // Kept even when no color changed: its plain values ("transparent", "none")
+    // must still beat the theme's !important rules for the same parts.
+    return walk(css, prefix);
   }
+  // Each person's letter picture keeps Stips's color for them.
+  const KEEP_RX = /\.bg-[a-z]+\b|\.text-icon\b/;
+  const PICTURE_RX = /image|photo|picture|video|overlay|gallery|media/;
+  const lastPart = (sel) => sel.trim().split(/[\s>+~]+/).pop() || '';
 
   function walk(css, prefix) {
     css = String(css).replace(/\/\*[\s\S]*?\*\//g, '');
@@ -225,13 +266,19 @@
         }
         continue; // @keyframes, @font-face, @page: nothing to recolor
       }
-      const decls = mapDecls(body, HEAD_RX.test(sel));
+      const all = splitTop(sel, ',').map((s) => s.trim()).filter(Boolean).filter((s) => !KEEP_RX.test(s));
+      if (!all.length) continue;
+      const inBar = all.some((s) => HEAD_RX.test(s));
+      const self = inBar && all.every((s) => HEAD_RX.test(lastPart(s)));
+      const decls = mapDecls(body, inBar, self, all.some((x) => PICTURE_RX.test(x)), all.length > 0 && all.every((x) => PICTURE_RX.test(lastPart(x))));
       if (!decls.length) continue;
-      const sels = splitTop(sel, ',')
-        .map((s) => s.trim())
-        .filter(Boolean)
+      const sels = all
         .map((s) => (/^(?:html|:root)\b/.test(s) ? prefix + s.replace(/^(?:html|:root)/, '') : `${prefix} ${s}`));
-      out += `${sels.join(',\n')} { ${decls.join('; ')}; }\n`;
+      const normal = decls.filter((d, k) => !decls.strong[k]);
+      const firm = decls.filter((d, k) => decls.strong[k]);
+      if (normal.length) out += `${sels.join(',\n')} { ${normal.join('; ')}; }\n`;
+      // one id's weight more, the way Stips's own !important beat its other rules
+      if (firm.length) out += `${sels.map((x) => x.replace(prefix, prefix + ':not(#stx-firm)')).join(',\n')} { ${firm.join('; ')}; }\n`;
     }
     return out;
   }

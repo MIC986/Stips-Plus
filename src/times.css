@@ -20,7 +20,8 @@
 .stx-time svg { display: none; }
 
 /* how many questions are left today: a line under your name in the question form */
-.add-item-profile > .stx-limit {
+.add-item-profile > .stx-limit,
+.form-user-profile > .stx-limit {
   --used: 0;
   --c: var(--st-accent, #09c286);
   display: flex;
@@ -43,11 +44,13 @@
 .add-item-profile > .stx-limit[data-avatar] {
   margin-right: 51px; /* lined up with the name, after Stips's picture */
 }
-.add-item-profile > .stx-limit[data-level='low'] {
+.add-item-profile > .stx-limit[data-level='low'],
+.form-user-profile > .stx-limit[data-level='low'] {
   --c: #f29b1d;
   color: #b86e00;
 }
-.add-item-profile > .stx-limit[data-level='none'] {
+.add-item-profile > .stx-limit[data-level='none'],
+.form-user-profile > .stx-limit[data-level='none'] {
   --c: #e2537a;
   color: #c43562;
   font-weight: bold;
@@ -64,3 +67,7 @@
 
 /* no name row in the form: the counter gets a line of its own under the box */
 .item-card > .content > .stx-limit[data-own] { margin: 4px 12px 10px; }
+
+/* Stips's new-question screen: on the left of the name row, level with the name */
+.form-user-profile > .stx-limit { position: absolute; left: 12px; top: 17px; margin: 0; }
+.form-user-profile:has(> .stx-limit) .user-nickname { width: auto; max-width: calc(100% - 230px); }
