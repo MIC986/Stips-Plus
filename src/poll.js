@@ -150,6 +150,11 @@
     const q = el('div', 'stx-poll-q', poll.question);
     q.dir = 'auto';
     v.appendChild(q);
+    if (poll.purpose) {
+      const why = el('div', 'stx-poll-why', poll.purpose);
+      why.dir = 'auto';
+      v.appendChild(why);
+    }
 
     const list = el('div', 'stx-poll-opts');
     const name = 'stx-poll-' + Math.random().toString(36).slice(2, 8);
@@ -508,6 +513,11 @@
     const q = el('div', 'stx-poll-att-q', poll.question);
     q.dir = 'auto';
     card.appendChild(q);
+    if (poll.purpose) {
+      const why = el('div', 'stx-poll-att-why', 'מטרה: ' + poll.purpose);
+      why.dir = 'auto';
+      card.appendChild(why);
+    }
     const ul = el('ul', 'stx-poll-att-opts');
     for (const o of poll.options) {
       const li = el('li');
@@ -620,8 +630,8 @@
     if (editor) editor.close(false);
     const title = titleBox(host);
     const start = existing
-      ? { question: existing.question, options: existing.options.slice(), multi: existing.multi }
-      : { question: (title && title.value.trim()) || '', options: ['', ''], multi: false };
+      ? { question: existing.question, options: existing.options.slice(), multi: existing.multi, purpose: existing.purpose || '' }
+      : { question: (title && title.value.trim()) || '', options: ['', ''], multi: false, purpose: '' };
 
     const back = el('div', 'stx-poll-back');
     const dlg = el('div', 'stx-poll-dialog');
@@ -649,6 +659,19 @@
     q.dir = 'auto';
     qLabel.appendChild(q);
     body.appendChild(qLabel);
+
+    // why it's asked (optional): written right under "מהות: סקר"
+    const wLabel = el('label', 'stx-poll-field stx-poll-wfield');
+    wLabel.appendChild(el('span', 'stx-poll-label', 'מטרת הסקר (לא חובה)'));
+    const why = el('textarea', 'stx-poll-input stx-poll-win');
+    why.rows = 2;
+    why.maxLength = P.MAX_PURPOSE;
+    why.placeholder = 'למה שואלים, ומה רוצים לדעת מהסקר?';
+    why.value = start.purpose;
+    why.dir = 'auto';
+    wLabel.appendChild(why);
+    wLabel.appendChild(el('span', 'stx-poll-whint', 'לא חובה, אבל כדאי: שאלה שמסבירה למה היא נשאלת פחות צפויה להימחק.'));
+    body.appendChild(wLabel);
 
     // the options
     const oHead = el('div', 'stx-poll-sec');
@@ -763,7 +786,7 @@
       return li;
     }
     function current() {
-      return { question: q.value, options: rows().map((li) => li.querySelector('input').value), multi };
+      return { question: q.value, options: rows().map((li) => li.querySelector('input').value), multi, purpose: why.value };
     }
     function setKind(m) {
       multi = m;
@@ -795,6 +818,7 @@
           question: c.poll.question || 'שאלת הסקר',
           options: c.poll.options.length ? c.poll.options : ['אפשרות 1', 'אפשרות 2'],
           multi,
+          purpose: c.poll.purpose,
         };
         if (tab === 'plus') prev.appendChild(pollView(shown, { mode: 'preview' }));
         else prev.appendChild(el('div', 'stx-poll-plain', P.build(shown)));
@@ -871,6 +895,14 @@
           input.focus();
           input.setSelectionRange(input.value.length, input.value.length);
         }
+      }
+    });
+    // the purpose is one paragraph: Enter goes on to the options
+    why.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        const first = list.querySelector('input');
+        if (first) first.focus();
       }
     });
     q.addEventListener('keydown', (e) => {

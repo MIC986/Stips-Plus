@@ -212,7 +212,8 @@
     'surface-3': mix(c.surface, c.text, 0.1),
     // Stips's very light grey for quiet things (pin and comment counts, an arrow not voted):
     // quiet, but still seen on every theme
-    'text-ghost': readable(mix(c.surface, c.text, 0.25), [c.bg, c.surface, c['surface-2']], 2.4, c.text),
+    'text-ghost': readable(mix(c.surface, c.text, 0.3), [c.bg, c.surface, c['surface-2']], 3, c.text),
+    'unread': alpha(c.accent, scheme === 'dark' ? 0.1 : 0.08),
     'hover': alpha(c.text, 0.07),
     'border-strong': alpha(c.text, 0.38),
     'highlight': alpha(c['accent-2'], 0.16),
@@ -294,6 +295,52 @@
   /* the time on an update not read yet sits on the accent's tint */
   .msg .msg-content .msg-content-text .time.time.time,
   .notification.not-viewed .msg .msg-content .desktop-time.desktop-time { color: var(--st-text-dim) !important; }
+
+  /* (":not(#stx-firm)" weighs like an id: these win over the recolored Stips rules) */
+
+  /* An update not read yet: a light tint and a bar of the accent on its side,
+     the same on every theme (Stips's blue-grey tint turned muddy on some) */
+  :not(#stx-firm) .notifications-list .notification.not-viewed {
+    background: var(--st-unread) !important;
+    box-shadow: inset -3px 0 0 var(--st-accent) !important;
+  }
+  :not(#stx-firm) .notifications-list .notification { border-bottom-color: var(--st-border) !important; }
+  :not(#stx-firm) .notifications-list .notification .msg { color: var(--st-text-dim) !important; }
+  :not(#stx-firm) .notifications-list .notification .msg em,
+  :not(#stx-firm) .notifications-list .notification .msg cite { color: var(--st-text) !important; }
+
+  /* Tags on a question's picture: chips that read on any picture */
+  :not(#stx-firm) .page-item-card .topics .list .topic {
+    background: var(--st-surface) !important;
+    color: var(--st-text) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  }
+  /* Tags under a question in a list */
+  :not(#stx-firm) .topics .topic:not(.page-item-card .topic) {
+    background: var(--st-surface-3) !important;
+    color: var(--st-text-dim) !important;
+  }
+  /* Tags in a new question: the suggested ones and the chosen ones */
+  :not(#stx-firm) .item-tags-area .item-tags-suggestions .tag {
+    background: transparent !important;
+    color: var(--st-text) !important;
+    box-shadow: inset 0 0 0 1px var(--st-border-strong) !important;
+  }
+  :not(#stx-firm) .item-tags-area .item-tags-suggestions .tag:hover { background: var(--st-hover) !important; }
+  :not(#stx-firm) tag-input tag { background: var(--st-surface-3) !important; color: var(--st-text) !important; }
+  :not(#stx-firm) tag-input tag:hover, :not(#stx-firm) tag-input tag:focus { background: var(--st-surface-3) !important; color: var(--st-text) !important; box-shadow: inset 0 0 0 1px var(--st-accent) !important; }
+  :not(#stx-firm) tag-input tag delete-icon svg path { fill: currentColor !important; }
+  :not(#stx-firm) tag-input .ng2-tag-input { border-bottom-color: var(--st-border-strong) !important; }
+  :not(#stx-firm) tag-input .ng2-tag-input.ng2-tag-input--focused { border-bottom-color: var(--st-accent) !important; }
+  :not(#stx-firm) rl-tag-input-item { background: var(--st-surface-3) !important; color: var(--st-text) !important; }
+  :not(#stx-firm) rl-tag-input-item.ng2-tag-input-item-selected { background: var(--st-accent) !important; color: var(--st-on-primary) !important; }
+  :not(#stx-firm) rl-tag-input-item .ng2-tag-input-remove { background: var(--st-text-faint) !important; color: var(--st-surface) !important; }
+  :not(#stx-firm) rl-tag-input { box-shadow: 0 1px var(--st-border-strong) !important; }
+  :not(#stx-firm) rl-tag-input.ng2-tag-input-focus { box-shadow: 0 2px var(--st-accent) !important; }
+
+  /* Pin and comment counts, and an answer's score: numbers that read on every theme */
+  :not(#stx-firm) .info-icons:not(.theme-two-column-squares .info-icons) { color: var(--st-text-faint) !important; }
+  :not(#stx-firm) app-item-votes .score { color: var(--st-text-dim) !important; }
   `;
 
   // ------------------------------------------- the extension's own parts ---

@@ -268,6 +268,10 @@
           else delete b.hidden[key];
         }
         if (mentions && 'newCount' in m) m.newCount = unread - mentions;
+        // a reply with a quote (chat-reply.js): the list shows the reply, as WhatsApp does
+        const QF = root.StipsChatQuote;
+        const qp = QF && typeof m.msg === 'string' ? QF.parse(m.msg) : null;
+        if (qp && qp.text.trim()) m.msg = qp.text;
         out.push(m);
         continue;
       }

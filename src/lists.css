@@ -1,0 +1,301 @@
+/* Stips++ — saved items, your pins, quick gestures and chat replies (lists.js, quick.js, chat-reply.js).
+   Colors come from the theme (theme-base.js), with Stips's own as the fallback. */
+
+html[data-stx-off~="savedItems"] .stx-saved-tabs,
+html[data-stx-off~="savedItems"] .stx-saved-q,
+html[data-stx-off~="chatReply"] .stx-cr-btn,
+html[data-stx-off~="chatReply"] .stx-cr-bar { display: none !important; }
+
+/* ------------------------------------------------------------ your pins --- */
+
+html:not([data-stx-off~="pinnedMark"]) i.app-icon-pin.pinned,
+html:not([data-stx-off~="pinnedMark"]) i.app-icon-pin.stx-pinned,
+html:not([data-stx-off~="pinnedMark"]) .stx-pinned-box {
+  color: var(--st-accent, #09c286) !important;
+}
+html:not([data-stx-off~="pinnedMark"]) .stx-pinned-box { font-weight: bold; }
+
+/* ------------------------------------------- "שמרתי": שאלות / תשובות --- */
+
+.stx-saved-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 2px 12px 12px;
+  direction: rtl;
+  font-family: Roboto, Arial, sans-serif;
+}
+.stx-st {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--st-surface, #fff);
+  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), inset 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.06));
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.stx-st:hover { background: var(--st-hover, #f3f3f3); }
+.stx-st.stx-on {
+  background: var(--st-accent, #09c286);
+  color: var(--st-on-accent, #fff);
+  box-shadow: none;
+  font-weight: 500;
+}
+.stx-st-n:empty { display: none; }
+.stx-st-n { font-size: 12px; opacity: 0.75; }
+.stx-st:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }
+
+/* a saved answer: which question it answers */
+.stx-saved-q {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));
+  color: var(--st-text-dim, rgba(0, 0, 0, 0.54)) !important;
+  font-size: 13px;
+  line-height: 1.35;
+  text-decoration: none !important;
+  direction: rtl;
+  min-width: 0;
+}
+.stx-saved-q .material-icons { font-size: 17px; color: var(--st-accent, #09c286); flex: none; }
+.stx-saved-ql { flex: none; }
+.stx-saved-qt {
+  color: var(--st-text, rgba(0, 0, 0, 0.87));
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.stx-saved-q:hover .stx-saved-qt { text-decoration: underline; }
+app-item.stx-saved-ans .item-card { cursor: pointer; }
+
+/* --------------------------------------------------------- swipe to reply --- */
+
+.stx-sw-moving { transition: none !important; will-change: transform; position: relative; z-index: 2; }
+.stx-sw-back { transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) !important; }
+.stx-sw-ico {
+  position: fixed;
+  z-index: 2147483000;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--st-surface-3, #e9ecef);
+  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  opacity: var(--p, 0);
+  transform: scale(calc(0.5 + var(--p, 0) * 0.5));
+  pointer-events: none;
+  transition: background 0.12s, color 0.12s;
+}
+.stx-sw-ico svg { width: 20px; height: 20px; }
+.stx-sw-ico.stx-ready { background: var(--st-accent, #09c286); color: var(--st-on-accent, #fff); }
+
+/* ------------------------------------------------- double tap: the pin --- */
+
+.stx-qp {
+  position: fixed;
+  z-index: 2147483000;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  --pc: var(--st-accent, #09c286);
+}
+.stx-qp i.app-icon-pin {
+  position: absolute;
+  left: -40px;
+  top: -40px;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 64px;
+  line-height: 1;
+  color: var(--pc);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));
+  animation: stx-qp-pop 0.95s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+.stx-qp-ring {
+  position: absolute;
+  left: -34px;
+  top: -34px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 3px solid var(--pc);
+  opacity: 0;
+  animation: stx-qp-ring 0.6s ease-out 0.05s forwards;
+}
+.stx-qp-ring2 { animation-delay: 0.16s; border-width: 2px; }
+.stx-qp-dot {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pc);
+  opacity: 0;
+  transform: rotate(var(--a)) translateY(0);
+  animation: stx-qp-dot 0.55s ease-out 0.08s forwards;
+}
+@keyframes stx-qp-pop {
+  0% { transform: scale(0) rotate(calc(var(--tilt) - 25deg)); opacity: 0; }
+  16% { transform: scale(1.3) rotate(calc(var(--tilt) + 8deg)); opacity: 1; }
+  30% { transform: scale(0.92) rotate(calc(var(--tilt) - 3deg)); }
+  44% { transform: scale(1.06) rotate(var(--tilt)); }
+  70% { transform: translateY(-8px) scale(1) rotate(var(--tilt)); opacity: 1; }
+  100% { transform: translateY(-110px) scale(0.55) rotate(var(--tilt)); opacity: 0; }
+}
+@keyframes stx-qp-ring {
+  0% { transform: scale(0.3); opacity: 0.9; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@keyframes stx-qp-dot {
+  0% { transform: rotate(var(--a)) translateY(-10px) scale(1); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(-58px) scale(0.2); opacity: 0; }
+}
+.stx-qp-calm i.app-icon-pin { animation: stx-qp-calm 0.9s ease forwards; }
+.stx-qp-calm .stx-qp-ring, .stx-qp-calm .stx-qp-dot { display: none; }
+@keyframes stx-qp-calm {
+  0% { opacity: 0; }
+  20%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ----------------------------------------------------------- chat replies --- */
+
+/* the reply arrow next to a message (on hover, on a computer) */
+app-messages .chat-message { position: relative; }
+.stx-cr-btn {
+  position: absolute;
+  top: 50%;
+  margin-top: -15px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--st-surface, #fff);
+  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  z-index: 1;
+}
+.stx-cr-btn svg { width: 18px; height: 18px; }
+/* beside the bubble, on the side toward the middle of the chat */
+app-messages .chat-message-area:not(.user-msg) .stx-cr-btn { left: -38px; }
+app-messages .chat-message-area.user-msg .stx-cr-btn { right: -38px; }
+@media (hover: hover) {
+  app-messages .msg:hover .stx-cr-btn,
+  .stx-cr-btn:focus-visible { opacity: 1; pointer-events: auto; }
+}
+.stx-cr-btn:hover { color: var(--st-accent, #09c286); }
+
+/* a quote: in a message and in the bar above the box */
+.stx-cq {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 0 6px;
+  padding: 5px 10px 6px;
+  border-radius: 8px;
+  border-inline-start: 4px solid var(--st-accent, #09c286);
+  background: rgba(0, 0, 0, 0.06);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  cursor: pointer;
+  text-align: right;
+  direction: rtl;
+  min-width: 120px;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  line-height: 1.35;
+}
+.stx-cq.stx-cq-mine { border-inline-start-color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }
+.stx-cq-who {
+  font-size: 12.5px;
+  font-weight: bold;
+  color: var(--st-accent, #09c286);
+}
+.stx-cq.stx-cq-mine .stx-cq-who { color: inherit; opacity: 0.75; }
+.stx-cq-who:empty { display: none; }
+.stx-cq-text {
+  font-size: 13px;
+  opacity: 0.8;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.stx-cq:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }
+
+.stx-cr-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 4px;
+  direction: rtl;
+  background: var(--st-surface, #fff);
+  color: var(--st-text, rgba(0, 0, 0, 0.87));
+  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));
+  animation: stx-cr-in 0.16s ease-out;
+}
+.stx-cr-bar .stx-cq { flex: 1; margin: 0; cursor: default; min-width: 0; }
+.stx-cr-ico { display: flex; color: var(--st-accent, #09c286); flex: none; }
+.stx-cr-ico svg { width: 20px; height: 20px; }
+.stx-cr-x {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.stx-cr-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }
+.stx-cr-x svg { width: 20px; height: 20px; }
+@keyframes stx-cr-in {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* the quoted message, when its quote is tapped */
+.stx-cq-flash { animation: stx-cq-flash 1.5s ease; }
+@keyframes stx-cq-flash {
+  0%, 30% { box-shadow: 0 0 0 3px var(--st-accent, #09c286); }
+  100% { box-shadow: 0 0 0 3px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stx-cr-bar, .stx-cq-flash { animation: none; }
+  .stx-sw-back { transition: none !important; }
+}

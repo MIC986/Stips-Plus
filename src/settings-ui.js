@@ -88,6 +88,9 @@
         ['polls', 'poll', 'סקרים', 'הוספת סקר לשאלה, הצבעה ותוצאות'],
         ['threads', 'subdirectory_arrow_left', 'שרשורי תגובות', 'תגובות "^" מסודרות מתחת לתשובה שהן עונות לה'],
         ['newMarks', 'fiber_new', 'סימון תשובות חדשות', 'מה שנוסף מאז הביקור הקודם בשאלה'],
+        ['savedItems', 'bookmark_border', 'שמירת שאלות ותשובות', 'בחץ של שאלה או תשובה. הן נמצאות בשאלות > שלי > שמרתי'],
+        ['noAnswersTab', 'mark_chat_unread', 'לשונית "ללא תשובות"', 'בשאלות, ליד "חדשות": שאלות שעוד לא ענו עליהן'],
+        ['pinnedMark', 'push_pin', 'הנעיצות שלך בירוק', 'סימן הנעיצה של שאלות שנעצת, בכל הרשימות'],
         ['votesSplit', 'thumbs_up_down', 'לייקים ודיסלייקים בנפרד', 'מספר ליד כל חץ'],
         ['votesShare', 'percent', 'אחוז הלייקים', 'בתשובות עם הרבה הצבעות'],
         ['exportButton', 'ios_share', 'ייצוא שאלה', 'שמירה והעתקה של שאלה עם כל התשובות'],
@@ -103,6 +106,20 @@
         ['richBox', 'wallpaper', 'גיפים כתמונות בתיבת הכתיבה', 'במקום הטקסט שלהם, עד השליחה. אפשר לגרור אותם למקום אחר'],
         ['media', 'image', 'תמונות מקישורים', 'קישור לתמונה מוצג כתמונה'],
         ['mediaVideos', 'smart_display', 'סרטונים מקישורים', 'YouTube, TikTok, Streamable ועוד, נטענים בלחיצה', null, 'media'],
+      ],
+    },
+    {
+      id: 'messages', title: 'מסרים',
+      rows: [
+        ['chatReply', 'reply', 'תגובה להודעה', 'עם ציטוט של ההודעה, כמו בוואטסאפ. בהחלקה על ההודעה או בחץ שלידה'],
+      ],
+    },
+    {
+      id: 'app', title: 'באפליקציה', app: true,
+      rows: [
+        ['swipeReply', 'swipe', 'החלקה על תשובה כדי להגיב לה', 'כמו הכפתור "הגב"', null, 'threads'],
+        ['swipeSide', 'swap_horiz', 'כיוון ההחלקה', '', { choices: [['right', 'ימינה'], ['left', 'שמאלה']] }, 'swipeReply'],
+        ['doubleTapPin', 'push_pin', 'הקשה כפולה על שאלה נועצת אותה', 'בכל רשימה ובשאלה עצמה'],
       ],
     },
     {
@@ -193,7 +210,7 @@
       '<h2 id="stx-s-heading">הגדרות סטיפס++</h2>' +
       '</div>' +
       '<div class="stx-s-body">' +
-      SECTIONS.map(
+      SECTIONS.filter((sec) => !sec.app || IS_APP()).map(
         (sec) =>
           `<section class="stx-s-sec" data-sec="${sec.id}"><h3>${esc(sec.title)}</h3>` +
           (sec.hint ? `<p class="stx-s-sechint">${esc(sec.hint)}</p>` : '') +

@@ -40,16 +40,24 @@
 
   /** The add-on from a store updates by itself. */
   function fromStore() {
+    // After the add-on is updated or reloaded, this old copy on an open page
+    // can't reach it any more ("Extension context invalidated"): every call
+    // into it throws. The new copy takes over there, so this one stays quiet.
     try {
-      if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.getManifest) {
-        const m = chrome.runtime.getManifest();
-        if (m.update_url) return true; // the Chrome Web Store / Edge Add-ons
+      if (typeof chrome !== 'undefined' && chrome.runtime) {
+        if (!chrome.runtime.id) return true; // cut off from the add-on: no bar from here
+        const m = chrome.runtime.getManifest && chrome.runtime.getManifest();
+        if (m && m.update_url) return true; // the Chrome Web Store / Edge Add-ons
       }
     } catch (e) {
-      // ignore
+      return true;
     }
     // Firefox Add-ons: its pages are moz-extension:// and it updates itself too
-    return typeof browser !== 'undefined' && !!(browser.runtime && browser.runtime.getURL) && /^moz-extension:/.test(browser.runtime.getURL(''));
+    try {
+      return typeof browser !== 'undefined' && !!(browser && browser.runtime && browser.runtime.getURL) && /^moz-extension:/.test(browser.runtime.getURL(''));
+    } catch (e) {
+      return true;
+    }
   }
 
   const readJson = (k) => {

@@ -222,9 +222,17 @@
     if (!ngZone && Z && Z.current && Z.current.name === 'angular') ngZone = Z.current;
   }
 
+  const listHooks = []; // lists.js: told of every list as it's made (StipsLive.onList)
   function caught(list) {
     catchZone();
     lists.push(list);
+    for (const fn of listHooks) {
+      try {
+        fn(list);
+      } catch (e) {
+        // never in the site's way
+      }
+    }
     if (lists.length > 30) lists.splice(0, lists.length - 30);
     // the site's own "destroyed" hook, so we know when the list is gone
     setTimeout(() => {
@@ -634,12 +642,18 @@
   async function pollTop(l, kind) {
     const s = stOf(l);
     const params = Object.assign({}, l.apiParams, { page: 1 });
+    // "ללא תשובות" (lists.js): the same list as "חדשות", only the ones nobody answered yet
+    const noAns = !!params.stx_noans;
+    delete params.stx_noans;
     const raws = await api(params);
     if (dead(l)) return;
     refresh(raws);
+    if (noAns) dropAnswered(l);
     if (!enabled(kind)) return;
     const known = Math.max(maxId(l), ...s.held.map((r) => Number(r.data.id)));
-    const news = raws.filter((r) => Number(r.data.id) > known && l.itemsKeys[r.data.id + '-' + r.objType] === undefined);
+    const news = raws.filter(
+      (r) => Number(r.data.id) > known && l.itemsKeys[r.data.id + '-' + r.objType] === undefined && (!noAns || Number(r.data.answer_count) === 0)
+    );
     if (!news.length) return;
     news.sort((a, b) => Number(b.data.id) - Number(a.data.id));
     if (!auto()) {
@@ -648,6 +662,23 @@
       return;
     }
     insertTop(l, kind, news, false);
+  }
+
+  /** In "ללא תשובות": a question that got its first answer leaves the list. */
+  function dropAnswered(l) {
+    const gone = l.items.filter((it, i) => it && Number(it.responseCount) > 0 && !(l.hiddenItemsIndex && l.hiddenItemsIndex[i]));
+    if (!gone.length) return;
+    inZone(() => {
+      for (const it of gone) {
+        const i = l.items.indexOf(it);
+        if (i >= 0) l.hiddenItemsIndex[i] = true;
+      }
+      try {
+        l.changeDetectorRef.detectChanges();
+      } catch (e) {
+        // drawn at the site's next turn
+      }
+    });
   }
 
   function insertTop(l, kind, raws, goUp) {
@@ -1054,5 +1085,5 @@
     if (!document.hidden) setTimeout(() => tick(true), 800);
   });
 
-  root.StipsLive = { unseen: () => unseenAns.size, noteBelow, plainAnswer, tick: () => tick(true), current, lists, grids, words, plain, refresh, zone: () => (ngZone ? ngZone.name : ""), busy: () => busy };
+  root.StipsLive = { onList: (fn) => listHooks.push(fn), inZone, dead, unseen: () => unseenAns.size, noteBelow, plainAnswer, tick: () => tick(true), current, lists, grids, words, plain, refresh, zone: () => (ngZone ? ngZone.name : ""), busy: () => busy };
 })(typeof window !== 'undefined' ? window : globalThis);

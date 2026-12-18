@@ -46,6 +46,15 @@
     threads: [true],
     polls: [true], // "הוספת סקר" when asking; questions with a poll: vote and see the results
     newMarks: [true],
+    savedItems: [true], // "שמירה" in the arrow of a question / answer, and שאלות > שלי > שמרתי (lists.js)
+    noAnswersTab: [true], // the "ללא תשובות" tab next to "חדשות"
+    pinnedMark: [true], // the pin of questions you pinned, in green
+    // messages
+    chatReply: [true], // reply to one message, with a quote of it (chat-reply.js)
+    // the app only (quick.js)
+    swipeReply: [true], // swipe an answer to reply to it
+    swipeSide: ['right'], // 'right' | 'left'
+    doubleTapPin: [true], // double tap a question to pin it
     // live
     liveQuestions: [true],
     liveAnswers: [true],
@@ -74,7 +83,7 @@
   };
 
   // the parts that <html data-stx-off> lists when they are off
-  const CSS_FLAGS = ['logoMark', 'times', 'limit', 'votesShare', 'threads', 'newMarks', 'gifButton', 'media', 'mediaVideos', 'looks', 'looksInPosts', 'exportButton', 'thanksTools', 'mentions', 'polls'];
+  const CSS_FLAGS = ['logoMark', 'times', 'limit', 'votesShare', 'threads', 'newMarks', 'gifButton', 'media', 'mediaVideos', 'looks', 'looksInPosts', 'exportButton', 'thanksTools', 'mentions', 'polls', 'savedItems', 'pinnedMark', 'chatReply'];
 
   function readJson(key) {
     try {

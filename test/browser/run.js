@@ -707,6 +707,17 @@ const WIN_PASTE = (sel) => `
     await sleep(80);
     const plain = await b.ev(`return document.querySelector('.stx-poll-plain').textContent`);
     check(plain === PF.build({ question: 'מה המשקה האהוב עליכם?', options: ['שוקו', 'תה', 'קפה'], multi: true }) && plain.startsWith('מהות: סקר\n\n'), 'and how it reads without Stips++ (starts with "מהות: סקר")', plain);
+    // the purpose (optional): right under "מהות: סקר"
+    const whyField = await b.ev(`const w = document.querySelector('.stx-poll-win'); return w ? { label: w.closest('label').querySelector('.stx-poll-label').textContent, hint: w.closest('label').querySelector('.stx-poll-whint').textContent } : null`);
+    check(whyField && /לא חובה/.test(whyField.label) && /פחות צפויה להימחק/.test(whyField.hint), 'an optional "מטרת הסקר" field, saying it makes removal less likely', whyField);
+    await b.ev(fill(`document.querySelector('.stx-poll-win')`, 'רוצה לדעת מה להגיש באירוע') + 'return 1');
+    await sleep(80);
+    const plainWhy = await b.ev(`return document.querySelector('.stx-poll-plain').textContent`);
+    check(plainWhy.startsWith('מהות: סקר\nמטרת הסקר: רוצה לדעת מה להגיש באירוע\n\nמה המשקה'), 'the purpose goes right under "מהות: סקר"', plainWhy);
+    await b.ev(`document.querySelectorAll('.stx-poll-ptab')[0].click(); return 1`);
+    await sleep(80);
+    check((await b.ev(`const n = document.querySelector('.stx-poll-prev .stx-poll-why'); return n && n.textContent`)) === 'רוצה לדעת מה להגיש באירוע', 'and shows under the question with Stips++');
+    await b.ev(fill(`document.querySelector('.stx-poll-win')`, '') + 'return 1');
     await b.ev(`document.querySelectorAll('.stx-poll-segb')[0].click(); document.querySelectorAll('.stx-poll-ptab')[0].click(); return 1`);
     await b.ev(fill(`document.querySelector('.stx-poll-qin')`, '') + `document.querySelector('.stx-poll-save').click(); return 1`);
     await sleep(80);

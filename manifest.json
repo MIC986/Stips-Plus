@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Stips++",
   "short_name": "Stips++",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "פיצ'רים נוספים לסטיפס: תגובה לתגובה, תיוג @, אימוג'י, סקרים, חיפוש גיפים וסטיקרים, ערכות נושא, תמונות וסרטונים, ייצוא שאלות וניקוי קיר התודות.",
   "permissions": [
     "storage"
@@ -36,8 +36,12 @@
         "src/repeat.js",
         "src/profile-format.js",
         "src/pen-history-format.js",
+        "src/chat-quote-format.js",
         "src/page-hook.js",
-        "src/live.js"
+        "src/time-format.js",
+        "src/saved-format.js",
+        "src/live.js",
+        "src/lists.js"
       ],
       "run_at": "document_start",
       "world": "MAIN"
@@ -60,6 +64,9 @@
         "src/repeat-ui.js",
         "src/emoji-dom.js",
         "src/threads.js",
+        "src/chat-quote-format.js",
+        "src/quick.js",
+        "src/chat-reply.js",
         "src/mentions.js",
         "src/media.js",
         "src/sticker-list.js",
@@ -105,7 +112,8 @@
         "src/pen-history.css",
         "src/poll.css",
         "src/updates.css",
-        "src/onboarding.css"
+        "src/onboarding.css",
+        "src/lists.css"
       ],
       "run_at": "document_idle"
     },

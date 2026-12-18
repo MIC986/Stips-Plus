@@ -19,12 +19,28 @@ const single = { question: 'איזה פרי הכי טעים?', options: ['תפו
 const text1 = P.build(single);
 eq(
   text1,
-  'מהות: סקר\n\nאיזה פרי הכי טעים?\n\nתפוח\nבננה\nאבטיח\n\nהסקר נוסף באמצעות סטיפס++. יש לבחור אפשרות אחת ולכתוב את שמה בשורה הראשונה של התשובה. ניתן לפרט בשורות נפרדות.',
+  'מהות: סקר\n\nאיזה פרי הכי טעים?\n\nתפוח\nבננה\nאבטיח\n\nהסקר נוסף באמצעות סטיפס++. איך עונים: בשורה הראשונה של התשובה כותבים רק אפשרות אחת, בדיוק כמו שהיא כתובה למעלה, בלי שום דבר נוסף באותה שורה. הסבר או פירוט כותבים מהשורה השנייה והלאה.',
   'a one-answer poll, as people without Stips++ see it'
 );
 const multi = { question: 'מה אתם אוהבים?', options: ['ים', 'הרים', 'מדבר'], multi: true };
 eq(P.build(multi).split('\n').pop(), P.MULTI_NOTE, 'a several-answers poll ends with its own line');
 eq(P.build(multi).startsWith('מהות: סקר\n'), true, 'every poll starts with "מהות: סקר"');
+// the purpose (optional), right under "מהות: סקר"
+const withWhy = P.build(Object.assign({}, single, { purpose: '  רוצה לדעת מה לקנות לפיקניק ' }));
+eq(withWhy.split('\n').slice(0, 3), ['מהות: סקר', 'מטרת הסקר: רוצה לדעת מה לקנות לפיקניק', ''], 'the purpose goes right under the head');
+eq(P.parse(withWhy).purpose, 'רוצה לדעת מה לקנות לפיקניק', 'and reads back');
+eq(P.parse(withWhy).question, 'איזה פרי הכי טעים?', 'the question is still the question');
+eq(P.parse(withWhy).options, ['תפוח', 'בננה', 'אבטיח'], 'and the options the options');
+eq(P.parse(text1).purpose, '', 'no purpose: empty');
+eq(P.build(Object.assign({}, single, { purpose: 'מטרת הסקר: כפול' })).split('\n')[1], 'מטרת הסקר: כפול', 'not written twice');
+eq(P.parse('מהות: סקר\nמטרת הסקר: שורה אחת\nוהמשך\n\nשאלה?\n\nכן\nלא\n\n' + P.SINGLE_NOTE).purpose, 'שורה אחת והמשך', 'a purpose over two lines');
+eq(P.without(withWhy + '\n\nעוד טקסט'), 'עוד טקסט', 'taking the poll out takes the purpose too');
+// polls written by earlier versions read the same way
+eq(P.parse('מהות: סקר\n\nשאלה?\n\nכן\nלא\n\n' + P.OLD_NOTES[0]).multi, false, 'an older one-answer poll');
+eq(P.parse('מהות: סקר\n\nשאלה?\n\nכן\nלא\n\n' + P.OLD_NOTES[1]).multi, true, 'an older several-answers poll');
+eq(P.parse('מהות: סקר\n\nשאלה?\n\nכן\nלא\n\n' + P.OLD_NOTES[1]).options, ['כן', 'לא'], 'its options');
+eq(P.parse(P.build(single)).multi, false, 'the new one-answer line reads as one answer');
+eq(P.parse(P.build(multi)).multi, true, 'the new several-answers line reads as several');
 
 // cleaning what the poll window gives
 eq(P.clean({ question: '  שאלה  ', options: [' א ', 'א', '', 'ב'] }).poll.options, ['א', 'ב'], 'empty and repeated options go');
@@ -71,6 +87,13 @@ const t = P.tally(p1, [
   { id: 6, text: 'סתם תשובה', userid: 7 },
 ]);
 eq(t, { counts: [1, 3, 0], voters: 4, total: 4 }, 'results: one vote a person, from any answer');
+// one vote a person in a question: their first answer that has a vote in it
+eq(P.tally(p1, [
+  { id: 30, text: 'אבטיח', userid: 9 },
+  { id: 10, text: 'שאלה טובה', userid: 9 }, // first answer, no vote in it: skipped
+  { id: 20, text: 'בננה\nכי היא מתוקה', userid: 9 }, // first answer with a vote: this one
+]), { counts: [0, 1, 0], voters: 1, total: 1 }, 'the first answer with a vote counts, in the order they were written');
+eq(P.tally(pm, [{ id: 1, text: 'ים', userid: 3 }, { id: 2, text: 'ים\nהרים\nמדבר', userid: 3 }]), { counts: [1, 0, 0], voters: 1, total: 1 }, 'several: a later answer adds nothing');
 eq(P.tally(pm, [{ id: 1, text: 'ים\nהרים', userid: 1 }, { id: 2, text: 'הרים', userid: 2 }]), { counts: [1, 2, 0], voters: 2, total: 3 }, 'several: each choice counts');
 
 eq(P.answerFor(p1, [2]), 'אבטיח\n', 'the answer box: the option, then a new line');

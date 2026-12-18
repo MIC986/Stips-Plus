@@ -5,6 +5,7 @@
  * it, with or without Stips++, and nothing is kept anywhere but in Stips:
  *
  *   מהות: סקר
+ *   מטרת הסקר: <why it's asked, what the asker wants to learn>   (optional)
  *
  *   <the poll's question>
  *
@@ -22,9 +23,16 @@
   'use strict';
 
   const HEAD = 'מהות: סקר';
-  const SINGLE_NOTE = 'הסקר נוסף באמצעות סטיפס++. יש לבחור אפשרות אחת ולכתוב את שמה בשורה הראשונה של התשובה. ניתן לפרט בשורות נפרדות.';
-  const MULTI_NOTE = 'הסקר נוסף באמצעות סטיפס++. ניתן לבחור כמה אפשרויות ולכתוב את שמה של כל אפשרות בשורה נפרדת. ניתן להוסיף פירוט בשורות נפרדות לאחר מכן.';
+  const SINGLE_NOTE = 'הסקר נוסף באמצעות סטיפס++. איך עונים: בשורה הראשונה של התשובה כותבים רק אפשרות אחת, בדיוק כמו שהיא כתובה למעלה, בלי שום דבר נוסף באותה שורה. הסבר או פירוט כותבים מהשורה השנייה והלאה.';
+  const MULTI_NOTE = 'הסקר נוסף באמצעות סטיפס++. איך עונים: אפשר לבחור כמה אפשרויות. כל אפשרות כותבים בשורה משלה, בדיוק כמו שהיא כתובה למעלה, בלי שום דבר נוסף באותה שורה. הסבר או פירוט כותבים בשורות שאחרי האפשרויות.';
+  // what polls made with 1.2.0 and 1.2.1 say (still read the same way)
+  const OLD_NOTES = ['הסקר נוסף באמצעות סטיפס++. יש לבחור אפשרות אחת ולכתוב את שמה בשורה הראשונה של התשובה. ניתן לפרט בשורות נפרדות.', 'הסקר נוסף באמצעות סטיפס++. ניתן לבחור כמה אפשרויות ולכתוב את שמה של כל אפשרות בשורה נפרדת. ניתן להוסיף פירוט בשורות נפרדות לאחר מכן.'];
   const NOTE_START = 'הסקר נוסף באמצעות סטיפס++';
+  // optional, right under "מהות: סקר": why the poll is asked (a question with
+  // a reason is less likely to be removed)
+  const PURPOSE = 'מטרת הסקר: ';
+  const PURPOSE_RX = /^מטרת\s+הסקר\s*[:：]\s*/;
+  const MAX_PURPOSE = 300;
   const MIN_OPTIONS = 2;
   const MAX_OPTIONS = 10;
   const MAX_OPTION = 80;
@@ -58,6 +66,7 @@
    */
   function clean(p) {
     const question = tidyLine(p && p.question, MAX_QUESTION);
+    const purpose = tidyLine(p && p.purpose, MAX_PURPOSE).replace(PURPOSE_RX, '');
     const seen = new Set();
     const options = [];
     for (const o of (p && p.options) || []) {
@@ -72,13 +81,14 @@
     else if (options.length < MIN_OPTIONS) error = 'צריך לפחות שתי אפשרויות שונות';
     else if (options.length > MAX_OPTIONS) error = 'אפשר עד ' + MAX_OPTIONS + ' אפשרויות';
     else if (options.some((o) => HEAD_RX.test(o) || o.startsWith(NOTE_START))) error = 'אחת האפשרויות לא תקינה';
-    return { poll: { question, options: options.slice(0, MAX_OPTIONS), multi: !!(p && p.multi) }, error };
+    return { poll: { question, options: options.slice(0, MAX_OPTIONS), multi: !!(p && p.multi), purpose }, error };
   }
 
   /** The poll as the text that goes into the question's description. */
   function build(p) {
     const { poll } = clean(p);
-    return [HEAD, '', poll.question, '', poll.options.join('\n'), '', poll.multi ? MULTI_NOTE : SINGLE_NOTE].join('\n');
+    const head = poll.purpose ? [HEAD, PURPOSE + poll.purpose] : [HEAD];
+    return head.concat(['', poll.question, '', poll.options.join('\n'), '', poll.multi ? MULTI_NOTE : SINGLE_NOTE]).join('\n');
   }
 
   const lines = (text) => String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n');
@@ -103,8 +113,19 @@
     }
     if (note < 0) return null;
     const multi = /כמה אפשרויות|כל אפשרות/.test(ls[note]);
+    // the purpose (optional): the line(s) right under the head that start with "מטרת הסקר:"
+    let from = start + 1;
+    while (from < note && !ls[from]) from++;
+    let purpose = '';
+    if (from < note && PURPOSE_RX.test(ls[from])) {
+      purpose = ls[from].replace(PURPOSE_RX, '');
+      from++;
+      // it may go on over more lines, until an empty one
+      while (from < note && ls[from]) purpose += ' ' + ls[from++];
+      purpose = tidyLine(purpose, MAX_PURPOSE);
+    }
     // the question: the first paragraph; the options: the lines after it
-    const body = ls.slice(start + 1, note);
+    const body = ls.slice(from, note);
     let a = 0;
     while (a < body.length && !body[a]) a++;
     let b = a;
@@ -128,7 +149,7 @@
       options.push(l);
     }
     if (!question || options.length < MIN_OPTIONS || options.length > MAX_OPTIONS) return null;
-    return { question, options, multi, start, end: note + 1 };
+    return { question, options, multi, purpose, start, end: note + 1 };
   }
 
   /** The text with its poll taken out (what's left of the description). */
@@ -206,7 +227,7 @@
     return picked.map((i) => poll.options[i]).join('\n') + '\n';
   }
 
-  const api = { HEAD, SINGLE_NOTE, MULTI_NOTE, NOTE_START, MIN_OPTIONS, MAX_OPTIONS, MAX_OPTION, MAX_QUESTION, tidyLine, key, clean, build, parse, without, put, choice, tally, answerFor };
+  const api = { HEAD, PURPOSE, MAX_PURPOSE, SINGLE_NOTE, MULTI_NOTE, OLD_NOTES, NOTE_START, MIN_OPTIONS, MAX_OPTIONS, MAX_OPTION, MAX_QUESTION, tidyLine, key, clean, build, parse, without, put, choice, tally, answerFor };
   root.StipsPollFormat = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
