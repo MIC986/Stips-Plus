@@ -1241,6 +1241,120 @@
     );
   }
 
+  // --------------------------------------------- gold (1,000 flowers) ---
+
+  /** A wide band of polished gold: two lights run round it, fine beads at both edges. */
+  function goldPure() {
+    const e = METALS.gold.edge;
+    return svg(
+      defs(metal('gold'), BAND_DEFS, SHINE_DEFS) +
+        band(76.5, 8, 'gold') +
+        beads(72, 73.4, 0.6, e, 0.55) +
+        beads(72, 79.6, 0.6, e, 0.55) +
+        shine(76.5, 6) +
+        `<g transform='rotate(180 100 100)'>${shine(76.5, 6)}</g>` +
+        sparkle(...at(312, 89), 4.2, '#fff8d6', 'tw') +
+        sparkle(...at(48, 88), 3, '#fff8d6', 'tw tw2') +
+        sparkle(...at(160, 89), 2.6, '#fff8d6', 'tw tw3'),
+      SPIN('sh', 9) + TWINKLE
+    );
+  }
+
+  /** Gold rays all round, long and short, turning slowly. */
+  function goldSun() {
+    let rays = '';
+    for (let i = 0; i < 32; i++) {
+      const a = i * 11.25;
+      const long = i % 2 === 0;
+      rays += place(a, 78.6, `<path d='M-${long ? 2.2 : 1.6} 0L0 -${long ? 12 : 7}L${long ? 2.2 : 1.6} 0Z' fill='url(#ry)'/>`, a);
+    }
+    return svg(
+      defs(metal('gold'), lin('ry', [[0, '#fff0b3'], [0.5, '#f0b93a'], [1, '#c98a17']], 0, 1, 0, 0), BAND_DEFS, SHADOW) +
+        `<g class='ry' filter='url(#ds)'>${rays}</g>` +
+        band(75.5, 4.6, 'gold'),
+      SPIN('ry', 80) + `@keyframes rp{50%{opacity:.75}}.ry{animation:ry 80s linear infinite,rp 4s ease-in-out infinite}`
+    );
+  }
+
+  /** Twelve small diamonds set in gold, a light passing round. */
+  function goldDiamonds() {
+    const e = METALS.gold.edge;
+    let stones = '';
+    for (let i = 0; i < 12; i++) stones += gem(...at(i * 30, 76.5), i % 3 === 0 ? 4.4 : 3.2, e);
+    return svg(
+      defs(metal('gold'), stone('#ffffff', '#e8f3ff', '#9cb8d8'), BAND_DEFS, SHINE_DEFS, SHADOW) +
+        band(76.5, 5, 'gold') +
+        shine(76.5, 4) +
+        stones +
+        sparkle(...at(0, 76.5), 3.4, '#fff', 'tw') +
+        sparkle(...at(120, 76.5), 3, '#fff', 'tw tw2') +
+        sparkle(...at(240, 76.5), 3, '#fff', 'tw tw3'),
+      SPIN('sh', 8) + TWINKLE
+    );
+  }
+
+  /** Five gold stars over the top, twinkling one after another. */
+  function goldStarsCrown() {
+    let stars = '';
+    [-44, -22, 0, 22, 44].forEach((a, i) => {
+      const [x, y] = at(a, 85);
+      const R = i === 2 ? 7.4 : i % 2 ? 5.4 : 4.4;
+      stars += `<path class='tw${i % 3 === 1 ? ' tw2' : i % 3 === 2 ? ' tw3' : ''}' d='${star(x, y, R, a)}' fill='url(#m)' stroke='#7a5413' stroke-width='.6'/>`;
+    });
+    return svg(
+      defs(metal('gold'), BAND_DEFS, SHINE_DEFS, SHADOW) +
+        band(75.5, 4.2, 'gold') +
+        shine(75.5, 3.4) +
+        `<g filter='url(#ds)'>${stars}</g>`,
+      SPIN('sh', 10) + TWINKLE
+    );
+  }
+
+  /** Gold dust turning round the picture, two rings in opposite ways. */
+  function goldDust() {
+    const rnd = seeded(1000);
+    let a1 = '';
+    let a2 = '';
+    for (let i = 0; i < 46; i++) {
+      const [x, y] = at(i * 7.83 + rnd() * 4, 79 + rnd() * 3.5);
+      a1 += `<circle cx='${x}' cy='${y}' r='${r1(0.6 + rnd() * 1.1)}' opacity='${r1(0.55 + rnd() * 0.45)}'/>`;
+    }
+    for (let i = 0; i < 18; i++) {
+      const [x, y] = at(i * 20 + rnd() * 8, 85 + rnd() * 4);
+      a2 += `<circle cx='${x}' cy='${y}' r='${r1(0.5 + rnd() * 0.8)}'/>`;
+    }
+    return svg(
+      defs(metal('gold'), blur('gl', 1.2)) +
+        ring(73.2, 'url(#m)', 2) +
+        `<g class='d1' fill='#f6c453'>${a1}</g>` +
+        `<g class='d2' fill='#ffe9a8' filter='url(#gl)'>${a2}</g>` +
+        sparkle(...at(300, 84), 3.6, '#fff6cc', 'tw') +
+        sparkle(...at(140, 86), 2.8, '#fff6cc', 'tw tw2'),
+      SPIN('d1', 34) + SPIN('d2', 52, -1) + TWINKLE
+    );
+  }
+
+  /** A watch bezel: black, gold marks and a gold edge. */
+  function goldBezel() {
+    let ticks = '';
+    for (let i = 0; i < 60; i++) {
+      const big = i % 5 === 0;
+      if (i === 0) continue;
+      ticks += place(i * 6, 77.2, `<rect x='-${big ? 0.9 : 0.4}' y='-${big ? 3.2 : 1.8}' width='${big ? 1.8 : 0.8}' height='${big ? 6.4 : 3.6}' rx='.3'/>`, i * 6);
+    }
+    return svg(
+      defs(metal('gold'), lin('bk', METALS.black.s), BAND_DEFS, SHINE_DEFS, SHADOW) +
+        ring(77.2, '#000', 11.6, `stroke-opacity='.3' filter='url(#bs)'`) +
+        ring(77.2, 'url(#bk)', 10) +
+        ring(71.6, 'url(#m)', 1.4) +
+        ring(82.8, 'url(#m)', 1.4) +
+        `<g fill='url(#m)'>${ticks}</g>` +
+        place(0, 77.2, `<path d='M0 4L-4 -3.6H4Z' fill='url(#m)' stroke='#7a5413' stroke-width='.5'/>`) +
+        shine(77.2, 7),
+      SPIN('sh', 12)
+    );
+  }
+
   // ---------------------------------------------------------------- list ---
 
   const GROUPS = [
@@ -1251,9 +1365,6 @@
     { id: 'sky', name: 'שמיים' },
     { id: 'fun', name: 'חמוד' },
     { id: 'hobby', name: 'תחביבים' },
-    // the flower path (rewards-format.js): 101–120 and 121–140
-    { id: 'prism', name: 'פריזמה', reward: 'frames1' },
-    { id: 'legend', name: 'אגדי', reward: 'frames2' },
   ];
   // ids are saved in profiles: never reuse or renumber one (1–33 came before 1.2, drawn again in it)
   const FRAMES = [
@@ -1311,25 +1422,31 @@
     { id: 33, group: 'hobby', name: 'כדורגל', make: football },
     { id: 52, group: 'hobby', name: 'כדורסל', make: basketball },
     { id: 51, group: 'hobby', name: 'עדשת מצלמה', make: lens },
-    { id: 101, group: 'prism', name: 'ויטראז\'', make: stainedGlass },
-    { id: 102, group: 'prism', name: 'קריסטל', make: crystal },
-    { id: 103, group: 'prism', name: 'אוריגמי', make: origami },
-    { id: 104, group: 'prism', name: 'הולוגרמה', make: holoRing },
-    { id: 105, group: 'prism', name: 'פריזמה', make: prismBeam },
-    { id: 106, group: 'prism', name: 'פסיפס', make: mosaic },
-    { id: 121, group: 'legend', name: 'עוף החול', make: phoenix },
-    { id: 122, group: 'legend', name: 'קשקשי דרקון', make: dragonScales },
-    { id: 123, group: 'legend', name: 'אסטרולב', make: astrolabe },
-    { id: 124, group: 'legend', name: 'ערפילית', make: nebula },
-    { id: 125, group: 'legend', name: 'כנפי מלאך', make: angelWings },
-    { id: 126, group: 'legend', name: 'רונות', make: runes },
+    { id: 101, group: 'lux', name: 'ויטראז\'', make: stainedGlass },
+    { id: 102, group: 'lux', name: 'קריסטל', make: crystal },
+    { id: 103, group: 'fun', name: 'אוריגמי', make: origami },
+    { id: 104, group: 'energy', name: 'הולוגרמה', make: holoRing },
+    { id: 105, group: 'energy', name: 'פריזמה', make: prismBeam },
+    { id: 106, group: 'classic', name: 'פסיפס', make: mosaic },
+    { id: 121, group: 'energy', name: 'עוף החול', make: phoenix },
+    { id: 122, group: 'energy', name: 'קשקשי דרקון', make: dragonScales },
+    { id: 123, group: 'sky', name: 'אסטרולב', make: astrolabe },
+    { id: 124, group: 'sky', name: 'ערפילית', make: nebula },
+    { id: 125, group: 'fun', name: 'כנפי מלאך', make: angelWings },
+    { id: 126, group: 'hobby', name: 'רונות', make: runes },
+    { id: 141, group: 'lux', name: 'זהב טהור', make: goldPure },
+    { id: 142, group: 'sky', name: 'שמש זהב', make: goldSun },
+    { id: 143, group: 'lux', name: 'יהלומים בזהב', make: goldDiamonds },
+    { id: 144, group: 'lux', name: 'כתר כוכבים', make: goldStarsCrown },
+    { id: 145, group: 'sky', name: 'אבק זהב', make: goldDust },
+    { id: 146, group: 'classic', name: 'שעון זהב', make: goldBezel },
   ];
   // each picture is drawn the first time it's needed (not all of them when the page opens)
   const lazy = (o, make) => {
     let css = null;
     return Object.defineProperty(o, 'css', { enumerable: true, get: () => (css === null ? (css = make()) : css) });
   };
-  const list = FRAMES.map((f) => lazy({ id: f.id, group: f.group, name: f.name, ...(f.id > 100 ? { reward: f.id > 120 ? 'frames2' : 'frames1' } : {}) }, f.make));
+  const list = FRAMES.map((f) => lazy({ id: f.id, group: f.group, name: f.name, ...(f.id > 100 ? { reward: f.id > 140 ? 'gold' : f.id > 120 ? 'frames2' : 'frames1' } : {}) }, f.make));
   const byIdMap = new Map(list.map((f) => [f.id, f]));
   const frameById = (id) => byIdMap.get(Number(id)) || null;
 
@@ -1374,6 +1491,13 @@
     { id: 50, name: 'פלדה כחולה', stops: ['#304352', '#5f8db5', '#9db8d3', '#5f8db5', '#304352'], reward: 'grads' },
     { id: 51, name: 'אמטיסט', stops: ['#5f2c82', '#9a5fd0', '#c98af0', '#9a5fd0', '#5f2c82'], reward: 'grads' },
     { id: 52, name: 'קרח וכסף', stops: ['#4a6fa5', '#7fb8d9', '#a9cbe0', '#7fb8d9', '#4a6fa5'], reward: 'grads' },
+    // gold (1,000 flowers): 61–80
+    { id: 61, name: 'זהב מלכותי', stops: ['#7a4f0a', '#d4a12a', '#fff1b8', '#d4a12a', '#7a4f0a'], reward: 'gold' },
+    { id: 62, name: 'זהב לבן', stops: ['#7d8087', '#c9ccd2', '#fff6d6', '#d9b65a', '#7d8087'], reward: 'gold' },
+    { id: 63, name: 'זהב ואש', stops: ['#a0430a', '#f5a524', '#ffe58a', '#f5a524', '#a0430a'], reward: 'gold' },
+    { id: 64, name: 'זהב ורוד מבריק', stops: ['#9c5a5a', '#e8a59a', '#fff0e8', '#e8a59a', '#9c5a5a'], reward: 'gold' },
+    { id: 65, name: 'שחור וזהב', stops: ['#1a1a1a', '#a77b1f', '#ffe08a', '#a77b1f', '#1a1a1a'], reward: 'gold' },
+    { id: 66, name: 'אזמרגד וזהב', stops: ['#0b5a3c', '#d4a12a', '#fff1b8', '#d4a12a', '#0b5a3c'], reward: 'gold' },
   ];
   const gradById = (id) => NAME_GRADS.find((g) => g.id === Number(id)) || null;
   const gradCss = (g) => `linear-gradient(90deg, ${g.stops.join(', ')})`;

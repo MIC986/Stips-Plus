@@ -1163,28 +1163,60 @@
       await ensureMe();
       const me = myId();
       if (!me) throw new Error('signin');
-      const s = PF.normalize(style);
-      const block = PF.encode(s);
       const before = await readMyRaw(me);
       const p = PF.parse(before);
-      const next = block + p.clean;
-      if (next.length > PF.MAX_TEXT) throw new Error('too_long');
-      if (next !== before) {
-        await writeMyRaw(me, next);
-        await pause(600);
-        const after = await readMyRaw(me);
-        if (after !== next) {
-          try {
-            await writeMyRaw(me, before);
-          } catch (e) {
-            // nothing more we can do
-          }
-          throw new Error('verify');
+      const s = PF.normalize(style);
+      // rewards claimed on another device stay claimed
+      if (p.status === 'ok') s.claims = (s.claims | p.style.claims) >>> 0;
+      return writeMyLook(me, s, before, p);
+    });
+  }
+
+  /** Write my look over what the server has now (checked, put back if it didn't take). */
+  async function writeMyLook(me, s, before, p) {
+    const block = PF.encode(s);
+    const next = block + p.clean;
+    if (next.length > PF.MAX_TEXT) throw new Error('too_long');
+    if (next !== before) {
+      await writeMyRaw(me, next);
+      await pause(600);
+      const after = await readMyRaw(me);
+      if (after !== next) {
+        try {
+          await writeMyRaw(me, before);
+        } catch (e) {
+          // nothing more we can do
         }
+        throw new Error('verify');
       }
-      writeMine(me, { block, clean: p.clean, style: s });
-      publishLook(me, s);
-      return s;
+    }
+    writeMine(me, { block, clean: p.clean, style: s });
+    publishLook(me, s);
+    return s;
+  }
+
+  /**
+   * Change only what rides along with my look, on top of the look the server
+   * has right now (so a look chosen on another device is never undone):
+   * { claims: bits to add, devOff: true/false }.
+   */
+  function patchMyLook(patch) {
+    return queued(async () => {
+      await ensureMe();
+      const me = myId();
+      if (!me) throw new Error('signin');
+      const before = await readMyRaw(me);
+      const p = PF.parse(before);
+      if (p.status === 'unsupported') return PF.normalize(p.style); // a newer Stips++ wrote it: leave it
+      const st = readMine(me);
+      const base = p.status === 'ok' ? p.style : PF.normalize(st && st.style);
+      const s = PF.normalize({ ...base, claims: (base.claims | (Number(patch && patch.claims) || 0)) >>> 0 });
+      if (patch && typeof patch.devOff === 'boolean') s.devOff = patch.devOff;
+      if (p.status === 'ok' && PF.same(s, p.style)) {
+        adoptMine(me, p);
+        return s;
+      }
+      return writeMyLook(me, s, before, p);
     });
   }
 
@@ -1304,6 +1336,20 @@
     }
     if (!ask || !PF) return;
     setMyLook(ask.style).then(
+      (style) => tell('stx:profile-saved', { req: ask.req, ok: true, style }),
+      (err) => tell('stx:profile-saved', { req: ask.req, ok: false, error: String((err && err.message) || err) })
+    );
+  });
+  // rewards.js: claims and the developer's switch -> stx:profile-saved { req, ok, style, error }
+  window.addEventListener('stx:profile-patch', (e) => {
+    let ask = null;
+    try {
+      ask = JSON.parse(String(e.detail));
+    } catch (err) {
+      ask = null;
+    }
+    if (!ask || !PF) return;
+    patchMyLook(ask.patch).then(
       (style) => tell('stx:profile-saved', { req: ask.req, ok: true, style }),
       (err) => tell('stx:profile-saved', { req: ask.req, ok: false, error: String((err && err.message) || err) })
     );

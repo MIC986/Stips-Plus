@@ -3,8 +3,9 @@
  * by rewards.js, profile.js, votes.js and the tests).
  *
  * Everything is worked out from the user's real Stips flower count, so there
- * is no server and nothing to trust but Stips itself. Claiming is local (each
- * account in each browser, synced where the browser syncs). Other users only
+ * is no server and nothing to trust but Stips itself. What you claimed is kept
+ * in this browser and, so all your devices agree, as bits in your profile's
+ * invisible block (never trusted to unlock anything). Other users only
  * see what someone's flower count allows: every Stips++ checks that on its own,
  * from Stips's own profile data, wherever a look is drawn.
  *
@@ -21,56 +22,77 @@
   // The Stips account of the developer: every reward, now and later.
   const DEV_ID = 424050;
 
+  // `bit` is where a claim is saved in your profile (profile-format.js): fixed forever.
   const REWARDS = [
     {
-      id: 'frames1', at: 25, kind: 'frame', title: 'מסגרות פריזמה', tag: 'קולקציית מסגרות',
-      desc: 'שש מסגרות חדשות לתמונת הפרופיל: זכוכית צבעונית, קריסטל, אוריגמי ועוד.',
+      id: 'frames1', bit: 0, at: 25, kind: 'frame', title: 'מסגרות פריזמה', tag: 'מסגרות',
+      desc: 'שש מסגרות חדשות לתמונת הפרופיל: ויטראז׳, קריסטל, אוריגמי, הולוגרמה ועוד.',
       colors: ['#7c5cff', '#22c1ee'],
     },
     {
-      id: 'anim1', at: 100, kind: 'bg', title: 'רקעים חיים: אורות', tag: 'רקעים מונפשים',
-      desc: 'חמישה רקעים שזזים לאט בראש הפרופיל: זוהר צפוני, מנורת לבה, גחליליות ועוד.',
+      id: 'anim1', bit: 1, at: 100, kind: 'bg', title: 'רקעים חיים: אורות', tag: 'רקעים חיים',
+      desc: 'עשרה רקעים שזזים בעדינות בראש הפרופיל: זוהר צפוני, פנסים עולים, אורות העיר ועוד.',
       colors: ['#13c39a', '#2a7de1'],
     },
     {
-      id: 'anim2', at: 150, kind: 'bg', title: 'רקעים חיים: שמיים', tag: 'רקעים מונפשים',
-      desc: 'חמישה רקעים של שמיים חיים: כוכבים מנצנצים, כוכבים נופלים, עננים בשקיעה ועוד.',
+      id: 'anim2', bit: 2, at: 150, kind: 'bg', title: 'רקעים חיים: שמיים', tag: 'רקעים חיים',
+      desc: 'עשרה רקעים של שמיים חיים: כוכבים, עננים, להקת ציפורים, שלג ועוד.',
       colors: ['#4a5bd8', '#f08a5d'],
     },
     {
-      id: 'agree', at: 200, kind: 'feature', title: 'אחוז ההסכמה', tag: 'סטטיסטיקה',
-      desc: 'ליד הניקוד של תשובה: כמה אחוזים מהמצביעים הסכימו איתה. מספרי הלייקים והדיסלייקים עצמם נשארים חינמיים.',
+      id: 'agree', bit: 3, at: 200, kind: 'feature', title: 'אחוז ההסכמה', tag: 'סטטיסטיקה',
+      desc: 'ליד הניקוד של תשובה: כמה אחוזים מהמצביעים הסכימו איתה. מספרי הלייקים והדיסלייקים עצמם נשארים לכולם.',
       colors: ['#09c286', '#0a8f6a'],
     },
     {
-      id: 'anim3', at: 225, kind: 'bg', title: 'רקעים חיים: אנרגיה', tag: 'רקעים מונפשים',
-      desc: 'חמישה רקעים מלאי תנועה: פלזמה, גלי חשמל, בועות אור ועוד.',
+      id: 'anim3', bit: 4, at: 225, kind: 'bg', title: 'רקעים חיים: אנרגיה', tag: 'רקעים חיים',
+      desc: 'עשרה רקעים מלאי קצב: אדוות, אקולייזר, סרטי צבע ועוד.',
       colors: ['#ff4f8b', '#7b3cff'],
     },
     {
-      id: 'frames2', at: 250, kind: 'frame', title: 'מסגרות אגדיות', tag: 'קולקציית מסגרות',
+      id: 'frames2', bit: 5, at: 250, kind: 'frame', title: 'מסגרות אגדיות', tag: 'מסגרות',
       desc: 'שש מסגרות מפוארות: עוף החול, קשקשי דרקון, אסטרולב, ערפילית ועוד.',
       colors: ['#f2b233', '#e0457b'],
     },
     {
-      id: 'anim4', at: 300, kind: 'bg', title: 'רקעים חיים: יוקרה', tag: 'רקעים מונפשים',
-      desc: 'חמישה רקעים יוקרתיים: אבק זהב, הולוגרמה, עלי דובדבן נושרים ועוד.',
+      id: 'anim4', bit: 6, at: 300, kind: 'bg', title: 'רקעים חיים: יוקרה', tag: 'רקעים חיים',
+      desc: 'עשרה רקעים יוקרתיים: נצנוץ זהב, הולוגרמה, משי, שיש ועוד.',
       colors: ['#c9a14a', '#6b4bd6'],
     },
     {
-      id: 'patterns', at: 500, kind: 'pattern', title: 'דוגמאות לפרופיל', tag: 'עיצוב הפרופיל',
-      desc: 'דוגמה עדינה מאחורי השם, הנתונים, התשובות וקיר התודות. בוחרים דוגמה, צבע ועוצמה.',
+      id: 'patterns', bit: 7, at: 500, kind: 'pattern', title: 'טפטים לפרופיל', tag: 'עיצוב הפרופיל',
+      desc: 'טפט עדין מאחורי השם, הנתונים, התשובות וקיר התודות. בוחרים טפט, צבע ועוצמה.',
       colors: ['#00a3a3', '#5b6bd6'],
     },
     {
-      id: 'grads', at: 600, kind: 'name', title: 'מעברי צבע חדשים לשם', tag: 'עיצוב השם',
+      id: 'grads', bit: 8, at: 600, kind: 'name', title: 'מעברי צבע חדשים לשם', tag: 'עיצוב השם',
       desc: 'שנים-עשר מעברי צבע חדשים לשם שלך: הולוגרמה, אופל, זוהר צפוני ועוד.',
       colors: ['#ff6a88', '#7b61ff'],
     },
     {
-      id: 'spotify', at: 750, kind: 'feature', title: 'נגן Spotify בפרופיל', tag: 'מוזיקה',
+      id: 'spotify', bit: 9, at: 750, kind: 'feature', title: 'נגן Spotify בפרופיל', tag: 'מוזיקה',
       desc: 'קישורים ל-Spotify בתיאור הפרופיל שלך הופכים לנגן שאפשר להאזין בו. בלי ניגון אוטומטי.',
       colors: ['#1ed760', '#0c8a3e'],
+    },
+    {
+      id: 'patterns2', bit: 10, at: 800, kind: 'pattern', title: 'עוד טפטים', tag: 'עיצוב הפרופיל',
+      desc: 'שישה-עשר טפטים חדשים: אריחים מרוקאים, טרצו, גלי יפן, מסלולים ועוד.',
+      colors: ['#e86a92', '#f0a35e'],
+    },
+    {
+      id: 'anim5', bit: 11, at: 850, kind: 'bg', title: 'רקעים חיים: טבע', tag: 'רקעים חיים',
+      desc: 'עשרה רקעים של טבע חי: גלי ים, דיונות, עלי שלכת, דגים, פרפרים ועוד.',
+      colors: ['#2fb36b', '#1d8fc9'],
+    },
+    {
+      id: 'theme', bit: 12, at: 900, kind: 'theme', title: 'ערכת נושא לפרופיל', tag: 'עיצוב הפרופיל',
+      desc: 'בוחרים באיזו ערכת נושא אחרים יראו את הפרופיל שלך, גם אם הם בחרו ערכה אחרת. אפשר גם להשאיר כבוי.',
+      colors: ['#3e63dd', '#8e4ec6'],
+    },
+    {
+      id: 'gold', bit: 13, at: 1000, kind: 'gold', title: 'סטיפס++ זהב', tag: 'בלעדי',
+      desc: 'תג ++ זהוב ליד השם, ניצוצות על הפרופיל, טפטים חיים שזזים עם העכבר והגלילה, ועוד רקעים חיים, מסגרות ומעברי צבע שרק ב-1,000 פרחים.',
+      colors: ['#f6c453', '#b8862b'],
     },
   ];
   const byId = new Map(REWARDS.map((r) => [r.id, r]));
@@ -78,9 +100,11 @@
 
   // Which reward a numbered item belongs to (fixed ranges; free below them).
   const RANGES = {
-    frame: [[101, 120, 'frames1'], [121, 140, 'frames2']],
-    bg: [[101, 110, 'anim1'], [111, 120, 'anim2'], [121, 130, 'anim3'], [131, 140, 'anim4']],
-    grad: [[41, 60, 'grads']],
+    frame: [[101, 120, 'frames1'], [121, 140, 'frames2'], [141, 160, 'gold']],
+    bg: [[101, 110, 'anim1'], [111, 120, 'anim2'], [121, 130, 'anim3'], [131, 140, 'anim4'], [141, 150, 'anim5'], [151, 160, 'gold']],
+    grad: [[41, 60, 'grads'], [61, 80, 'gold']],
+    pattern: [[1, 40, 'patterns'], [41, 100, 'patterns2'], [101, 140, 'gold']],
+    sparkle: [[1, 60, 'gold']],
   };
   function owner(kind, id) {
     const n = Number(id);
@@ -89,12 +113,14 @@
   }
 
   const isDev = (uid) => Number(uid) === DEV_ID;
+  /** Does this account get every reward? (the developer, unless they turned it off) */
+  const allOpen = (uid, devOff) => isDev(uid) && !devOff;
 
   /** May someone with this many flowers (and this account) use the reward? */
-  function eligible(rewardId, flowers, uid) {
+  function eligible(rewardId, flowers, uid, devOff) {
     const r = rewardById(rewardId);
     if (!r) return false;
-    if (isDev(uid)) return true;
+    if (allOpen(uid, devOff)) return true;
     return typeof flowers === 'number' && flowers >= r.at;
   }
 
@@ -102,20 +128,15 @@
   function needs(style) {
     const out = new Set();
     if (!style) return [];
-    if (style.header && style.header.kind === 'bg') {
-      const r = owner('bg', style.header.id);
-      if (r) out.add(r);
-    }
-    if (style.frame) {
-      const r = owner('frame', style.frame);
-      if (r) out.add(r);
-    }
-    if (style.name && style.name.kind === 'grad') {
-      const r = owner('grad', style.name.id);
-      if (r) out.add(r);
-    }
-    if (style.pattern) out.add('patterns');
-    if (style.spotify) out.add('spotify');
+    const add = (r) => r && out.add(r);
+    if (style.header && style.header.kind === 'bg') add(owner('bg', style.header.id));
+    if (style.frame) add(owner('frame', style.frame));
+    if (style.name && style.name.kind === 'grad') add(owner('grad', style.name.id));
+    if (style.pattern) add(owner('pattern', style.pattern.id) || 'patterns');
+    if (style.sparkle) add(owner('sparkle', style.sparkle.id) || 'gold');
+    if (style.spotify) add('spotify');
+    if (style.theme) add('theme');
+    if (style.gold) add('gold');
     return REWARDS.map((r) => r.id).filter((id) => out.has(id));
   }
 
@@ -131,18 +152,32 @@
     if (s.header && s.header.kind === 'bg' && drop(owner('bg', s.header.id))) s.header = null;
     if (s.frame && drop(owner('frame', s.frame))) s.frame = null;
     if (s.name && s.name.kind === 'grad' && drop(owner('grad', s.name.id))) s.name = null;
-    if (s.pattern && drop('patterns')) s.pattern = null;
+    if (s.pattern && drop(owner('pattern', s.pattern.id) || 'patterns')) s.pattern = null;
+    if (s.sparkle && drop(owner('sparkle', s.sparkle.id) || 'gold')) s.sparkle = null;
     if (s.spotify && drop('spotify')) s.spotify = false;
+    if (s.theme && drop('theme')) s.theme = 0;
+    if (s.gold && drop('gold')) s.gold = false;
     return { style: s, removed: REWARDS.map((r) => r.id).filter((id) => removed.has(id)) };
   }
+
+  /** Claimed reward ids <-> the bits saved in a profile. */
+  function maskOf(ids) {
+    let m = 0;
+    for (const id of ids) {
+      const r = rewardById(id);
+      if (r) m |= 1 << r.bit;
+    }
+    return m >>> 0;
+  }
+  const idsOf = (mask) => REWARDS.filter((r) => (Number(mask) >>> r.bit) & 1).map((r) => r.id);
 
   /**
    * Where someone stands: { flowers, done (rewards reached), next (reward or
    * null), prevAt, toNext, stepPct (0–100 toward the next), pct (whole path) }.
    */
-  function progress(flowers, uid) {
+  function progress(flowers, uid, devOff) {
     const f = Math.max(0, Number(flowers) || 0);
-    const dev = isDev(uid);
+    const dev = allOpen(uid, devOff);
     const done = REWARDS.filter((r) => dev || f >= r.at).length;
     const next = dev ? null : REWARDS.find((r) => f < r.at) || null;
     const prevAt = next ? REWARDS.slice().reverse().find((r) => r.at <= f)?.at || 0 : f;
@@ -156,8 +191,8 @@
    * (the last reward): whole numbers are the rewards, so the line between two
    * rewards fills evenly however far apart their numbers are.
    */
-  function trackPos(flowers, uid) {
-    if (isDev(uid)) return REWARDS.length;
+  function trackPos(flowers, uid, devOff) {
+    if (allOpen(uid, devOff)) return REWARDS.length;
     const f = Math.max(0, Number(flowers) || 0);
     let prev = 0;
     for (let i = 0; i < REWARDS.length; i++) {
@@ -187,7 +222,7 @@
     return out;
   }
 
-  const api = { DEV_ID, REWARDS, RANGES, rewardById, owner, isDev, eligible, needs, sanitize, progress, trackPos, spotifyLinks };
+  const api = { DEV_ID, REWARDS, RANGES, rewardById, owner, isDev, allOpen, eligible, needs, sanitize, maskOf, idsOf, progress, trackPos, spotifyLinks };
   root.StipsRewardsFormat = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

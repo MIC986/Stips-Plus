@@ -431,7 +431,8 @@ const WIN_PASTE = (sel) => `
       const R = StipsRewards;
       const dot = document.querySelector('app-navigation-menu .stx-pf-menu-btn .stx-rw-dot');
       return { f: R.flowers(), n: R.count(), waiting: R.claimable().map((r) => r.id).join(','), agree: R.usable('agree'), dot: dot && !dot.hidden && dot.textContent };`);
-    check(fp.f === 230 && fp.n === 5 && fp.waiting === 'frames1,anim1,anim2,agree,anim3' && fp.dot === '5', 'your flowers open the rewards up to them, and a red number says how many wait', fp);
+    check(fp.f === 230 && fp.n === 5 && fp.waiting === 'frames1,anim1,anim2,agree,anim3', 'your flowers open the rewards up to them', fp);
+    check(!fp.dot, "no red number on the side menu's small design button (it was too crowded)", fp);
     check(fp.agree === false, 'the agreement percentage waits until it is claimed', fp);
     const fo = await b.ev(`
       StipsRewards.open('frames2');
@@ -439,7 +440,7 @@ const WIN_PASTE = (sel) => `
       const d = document.querySelector('.stx-rw');
       const on = d.querySelector('.stx-rw-node.stx-on');
       return { nodes: d.querySelectorAll('.stx-rw-node').length, on: on && on.dataset.id, title: d.querySelector('.stx-rw-dtitle').textContent, claim: !!d.querySelector('.stx-rw-claim'), lock: !!d.querySelector('.stx-rw-nope'), num: d.querySelector('.stx-rw-hero-num').textContent };`);
-    check(fo.nodes === 10 && fo.on === 'frames2' && fo.title === 'מסגרות אגדיות' && !fo.claim && fo.lock && /230/.test(fo.num), 'the path opens at a reward: still locked at 230 flowers', fo);
+    check(fo.nodes === 14 && fo.on === 'frames2' && fo.title === 'מסגרות אגדיות' && !fo.claim && fo.lock && /230/.test(fo.num), 'the path opens at a reward: still locked at 230 flowers', fo);
     const fc = await b.ev(`
       document.querySelector('.stx-rw-node[data-id="anim1"]').click();
       await new Promise((r) => setTimeout(r, 300));
@@ -447,9 +448,8 @@ const WIN_PASTE = (sel) => `
       await new Promise((r) => setTimeout(r, 400));
       const n = document.querySelector('.stx-rw-node[data-id="anim1"]');
       const saved = JSON.parse(localStorage.getItem('stipsPlusRewards') || '{}');
-      const dot = document.querySelector('app-navigation-menu .stx-pf-menu-btn .stx-rw-dot');
-      return { claimed: n.classList.contains('stx-rw-claimed'), got: !!document.querySelector('.stx-rw-got'), n: StipsRewards.count(), dot: dot.textContent, saved: !!(saved[77] && saved[77].claimed.anim1), usable: StipsRewards.usable('anim1') };`);
-    check(fc.claimed && fc.got && fc.n === 4 && fc.dot === '4' && fc.saved && fc.usable, 'claiming a reward: it opens, the number goes down, and it is kept for this account', fc);
+      return { claimed: n.classList.contains('stx-rw-claimed'), got: !!document.querySelector('.stx-rw-got'), n: StipsRewards.count(), wait: document.querySelector('.stx-rw-stat-hot b') && document.querySelector('.stx-rw-stat-hot b').textContent, saved: !!(saved[77] && saved[77].claimed.anim1), usable: StipsRewards.usable('anim1') };`);
+    check(fc.claimed && fc.got && fc.n === 4 && fc.wait === '4' && fc.saved && fc.usable, 'claiming a reward: it opens, the number goes down, and it is kept for this account', fc);
     await b.shotOf(path.join(SHOTS, '07f-flower-path.png'), '.stx-rw', 0);
     await b.ev(`document.querySelector('.stx-rw-x').click(); await new Promise((r) => setTimeout(r, 300)); return 1`);
     const fl2 = await b.ev(`
@@ -474,7 +474,7 @@ const WIN_PASTE = (sel) => `
       await new Promise((r) => setTimeout(r, 400));
       return out;`);
     check(fl2.legend >= 6 && fl2.prism >= 6 && fl2.free >= 50, 'the designer shows the rewards locked, with what they need', fl2);
-    check(fl2.path && fl2.on === 'frames2' && fl2.pathClosed && fl2.menuStill, 'a locked frame opens the path at its reward; Esc closes only the path', fl2);
+    check(fl2.path && (fl2.on === 'frames2' || fl2.on === 'gold') && fl2.pathClosed && fl2.menuStill, 'a locked frame opens the path at its reward; Esc closes only the path', fl2);
     const fv = await b.ev(`
       const tell = (style, flowers) => window.dispatchEvent(new CustomEvent('stx:profile-look', { detail: JSON.stringify({ userid: 33, style, flowers }) }));
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -492,8 +492,8 @@ const WIN_PASTE = (sel) => `
     check(fv.a.mini === null && !fv.a.name && fv.a.badge, "someone's rewards are hidden when their flowers don't reach them (they still have the ++ tag)", fv);
     check(fv.c.mini === '121' && !fv.c.name, 'and shown once they do, each reward by its own number of flowers', fv);
     await setMe({ id: 424050, flowers: 0 });
-    const dv = await b.ev(`return { n: StipsRewards.count(), all: ['frames1', 'agree', 'patterns', 'spotify'].every((r) => StipsRewards.eligible(r)) }`);
-    check(dv.n === 10 && dv.all, "the developer's account has every reward", dv);
+    const dv = await b.ev(`return { n: StipsRewards.count(), all: ['frames1', 'agree', 'patterns', 'spotify', 'theme', 'gold'].every((r) => StipsRewards.usable(r)), off: StipsRewards.devOff() }`);
+    check(dv.n === 0 && dv.all && !dv.off, "the developer's account has every reward, nothing to collect", dv);
     await setMe({ id: 77 });
 
     console.log('— Stips\'s "שלח פרח" on answers to your own question');

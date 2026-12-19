@@ -78,6 +78,7 @@
     mentions: [true],
     looks: [true],
     looksInPosts: [true],
+    profileThemes: [true], // a profile's own theme (a reward) while it is open
     // tools
     exportButton: [true],
     thanksTools: [true],

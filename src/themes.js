@@ -470,9 +470,15 @@
   let originalThemeColor = null;
   const listeners = new Set();
 
+  // a profile's own theme while it is open (profile.js): shown, never saved as yours
+  let previewing = null;
+
   function applyTheme(id) {
-    const theme = byId(id);
-    current = theme.id;
+    current = byId(id).id;
+    paintTheme(byId(previewing || current));
+  }
+
+  function paintTheme(theme) {
     const root = rootEl();
     if (!root) return;
     if (theme.colors) {
@@ -482,6 +488,14 @@
     } else root.removeAttribute('data-stips-theme');
     syncThemeColorMeta(theme);
     listeners.forEach((fn) => fn());
+  }
+
+  /** Show the site in a theme for now (a profile's theme); null: back to yours. */
+  function preview(id) {
+    const next = id && THEMES.some((t) => t.id === id) ? id : null;
+    if (next === previewing) return;
+    previewing = next;
+    paintTheme(byId(previewing || current));
   }
 
   function setTheme(id) {
@@ -820,6 +834,10 @@ li.stx-set-panel { padding: 4px 16px 14px; }
       return current;
     },
     set: setTheme,
+    preview,
+    get previewing() {
+      return previewing;
+    },
     card: themeCard,
     fabShown,
     setFabShown,

@@ -140,7 +140,16 @@ assert.ok(PF.encode(full).length < 120, 'full look is short: ' + PF.encode(full)
 assert.deepStrictEqual(PF.parse(PF.encode(full) + 'x').style, PF.normalize(full));
 // 1.3: a pattern and the Spotify switch, read back; older blocks read the same
 const full13 = { header: { kind: 'bg', id: 105 }, frame: 101, name: { kind: 'grad', id: 44 }, pattern: { id: 3, color: 5, level: 3 }, hideBadge: true, spotify: true };
-assert.deepStrictEqual(PF.parse(PF.encode(full13) + 'x').style, full13);
+assert.deepStrictEqual(PF.parse(PF.encode(full13) + 'x').style, PF.normalize(full13));
+// 1.3.1: sparkles, a profile theme, the golden tag, claimed rewards and the developer's switch
+const full131 = { ...full13, frame: 141, sparkle: { id: 4, color: 12 }, theme: 5, claims: 0x3fff, gold: true, devOff: true };
+assert.deepStrictEqual(PF.parse(PF.encode(full131) + 'x').style, PF.normalize(full131));
+assert.strictEqual(PF.parse(PF.encode({ claims: 0x10203 })).style.claims, 0x10203, 'claims: three bytes');
+assert.ok(PF.encode(full131).length < 140, '1.3.1 look is short: ' + PF.encode(full131).length);
+assert.ok(PF.isPlain({ claims: 7, devOff: true }), 'claims alone change nothing you see');
+assert.ok(!PF.isPlain({ gold: true }) && !PF.isPlain({ theme: 2 }) && !PF.isPlain({ sparkle: { id: 1 } }));
+// an older Stips++ reading a 1.3.1 block keeps what it knows (unknown fields are skipped)
+assert.strictEqual(PF.parse(PF.encode(full131)).status, 'ok');
 assert.ok(PF.encode(full13).length < 120, '1.3 look is short: ' + PF.encode(full13).length);
 assert.deepStrictEqual(PF.normalize({ pattern: { id: 2 } }).pattern, { id: 2, color: 0, level: 2 }, 'pattern defaults');
 assert.ok(!PF.isPlain({ pattern: { id: 1 } }) && !PF.isPlain({ spotify: true }));

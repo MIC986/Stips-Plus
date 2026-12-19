@@ -16,7 +16,13 @@
  *   2 header bg      catalog number 5 name gradient   its number
  *   3 picture frame  its number     6 flags           bit 0 = hide the Stips++ badge
  *                                                     bit 1 = Spotify players in the description
+ *                                                     bit 2 = the golden Stips++ tag (1.3.1)
+ *                                                     bit 3 = the developer's "every reward" is off (1.3.1)
  *   7 pattern        its number, color<<2 | level   (1.3: behind the profile)
+ *   8 claimed        which flower path rewards were collected: bits by each
+ *                    reward's `bit` (rewards-format.js), lowest byte first (1.3.1)
+ *   9 theme          the theme visitors see this profile in (1.3.1)
+ *  10 sparkles       its number, color                (1.3.1)
  *
  * A block with no fields still says "this user has Stips++" (the badge).
  * Fields this version doesn't know are skipped, so newer looks never break
@@ -31,7 +37,13 @@
  *     frame:  null | id,
  *     name:   null | {kind:'color', color:'#rrggbb'} | {kind:'grad', id},
  *     pattern: null | {id, color: 0-15 (0 = the theme's), level: 1-3},
- *     hideBadge: false, spotify: false }
+ *     sparkle: null | {id, color: 0-15 (0 = its own colors)},
+ *     theme: 0 (none) | a theme's number, claims: 0 (bits), hideBadge: false,
+ *     spotify: false, gold: false, devOff: false }
+ *
+ * Claimed rewards are kept here only so every device of yours knows what you
+ * collected. They never unlock anything: what a look may use is decided by
+ * its owner's real flower count, which every Stips++ checks by itself.
  *
  * Shared by the page hook and the content scripts; no DOM, no requests.
  */
@@ -44,7 +56,8 @@
   const EDGE = '﻿';
   const MAGIC = 0xa7;
   const VERSION = 1;
-  const T = { HEADER_COLOR: 1, HEADER_BG: 2, FRAME: 3, NAME_COLOR: 4, NAME_GRAD: 5, FLAGS: 6, PATTERN: 7 };
+  const T = { HEADER_COLOR: 1, HEADER_BG: 2, FRAME: 3, NAME_COLOR: 4, NAME_GRAD: 5, FLAGS: 6, PATTERN: 7, CLAIMS: 8, THEME: 9, SPARKLE: 10 };
+  const MAX_CLAIMS = 0xffffff; // 3 bytes: 24 rewards
   const MAX_TEXT = 1000; // Stips' limit for a description
 
   // A whole block at the start; or what's left of one that lost its end.
@@ -95,7 +108,7 @@
 
   /** A clean look with every part present (unknown parts dropped). */
   function normalize(s) {
-    const out = { header: null, frame: null, name: null, pattern: null, hideBadge: false, spotify: false };
+    const out = { header: null, frame: null, name: null, pattern: null, sparkle: null, theme: 0, claims: 0, hideBadge: false, spotify: false, gold: false, devOff: false };
     if (!s || typeof s !== 'object') return out;
     const h = s.header;
     if (h && h.kind === 'color' && rgbOf(h.color)) out.header = { kind: 'color', color: hexOf(rgbOf(h.color)) };
@@ -110,8 +123,15 @@
       const level = [1, 2, 3].includes(Number(pt.level)) ? Number(pt.level) : 2;
       out.pattern = { id: Number(pt.id), color, level };
     }
+    const sp = s.sparkle;
+    if (sp && okId(sp.id)) out.sparkle = { id: Number(sp.id), color: Number(sp.color) >= 0 && Number(sp.color) < 16 ? Math.floor(Number(sp.color)) : 0 };
+    if (okId(s.theme)) out.theme = Number(s.theme);
+    const c = Number(s.claims);
+    if (Number.isInteger(c) && c > 0) out.claims = c & MAX_CLAIMS;
     out.hideBadge = !!s.hideBadge;
     out.spotify = !!s.spotify;
+    out.gold = !!s.gold;
+    out.devOff = !!s.devOff;
     return out;
   }
 
@@ -127,7 +147,15 @@
     if (s.name && s.name.kind === 'color') field(T.NAME_COLOR, rgbOf(s.name.color));
     if (s.name && s.name.kind === 'grad') field(T.NAME_GRAD, [s.name.id]);
     if (s.pattern) field(T.PATTERN, [s.pattern.id, (s.pattern.color << 2) | s.pattern.level]);
-    if (s.hideBadge || s.spotify) field(T.FLAGS, [(s.hideBadge ? 1 : 0) | (s.spotify ? 2 : 0)]);
+    if (s.sparkle) field(T.SPARKLE, [s.sparkle.id, s.sparkle.color]);
+    if (s.theme) field(T.THEME, [s.theme]);
+    if (s.claims) {
+      const c = [s.claims & 255, (s.claims >> 8) & 255, (s.claims >> 16) & 255];
+      while (c.length > 1 && !c[c.length - 1]) c.pop();
+      field(T.CLAIMS, c);
+    }
+    const flags = (s.hideBadge ? 1 : 0) | (s.spotify ? 2 : 0) | (s.gold ? 4 : 0) | (s.devOff ? 8 : 0);
+    if (flags) field(T.FLAGS, [flags]);
     bytes.push(crc8(bytes));
     return EDGE + toDigits(bytes) + EDGE;
   }
@@ -168,7 +196,12 @@
       else if (tag === T.FLAGS && len >= 1) {
         s.hideBadge = !!(d[0] & 1);
         s.spotify = !!(d[0] & 2);
+        s.gold = !!(d[0] & 4);
+        s.devOff = !!(d[0] & 8);
       } else if (tag === T.PATTERN && len >= 2 && d[0]) s.pattern = { id: d[0], color: (d[1] >> 2) & 15, level: [1, 2, 3].includes(d[1] & 3) ? d[1] & 3 : 2 };
+      else if (tag === T.CLAIMS && len >= 1) s.claims = (d[0] | ((d[1] || 0) << 8) | ((d[2] || 0) << 16)) & MAX_CLAIMS;
+      else if (tag === T.THEME && len >= 1 && d[0]) s.theme = d[0];
+      else if (tag === T.SPARKLE && len >= 2 && d[0]) s.sparkle = { id: d[0], color: d[1] & 15 };
       // anything else: a newer field, skipped
     }
     return { status: 'ok', style: s, block, clean };
@@ -188,7 +221,7 @@
   /** Does the look change anything you can see (besides the badge)? */
   function isPlain(style) {
     const s = normalize(style);
-    return !s.header && !s.frame && !s.name && !s.pattern && !s.spotify;
+    return !s.header && !s.frame && !s.name && !s.pattern && !s.spotify && !s.sparkle && !s.theme && !s.gold;
   }
 
   const api = { encode, parse, strip, same, normalize, isPlain, rgbOf, hexOf, crc8, MAX_TEXT, TAGS: T };

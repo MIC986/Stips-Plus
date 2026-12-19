@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Stips++",
   "short_name": "Stips++",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "פיצ'רים נוספים לסטיפס: תגובה לתגובה, תיוג @, אימוג'י, סקרים, חיפוש גיפים וסטיקרים, ערכות נושא, תמונות וסרטונים, ייצוא שאלות וניקוי קיר התודות.",
   "permissions": [
     "storage"
@@ -88,6 +88,7 @@
         "src/profile-frames.js",
         "src/profile-anim.js",
         "src/profile-patterns.js",
+        "src/profile-sparkles.js",
         "src/profile.js",
         "src/settings-ui.js",
         "src/pen-history-format.js",
