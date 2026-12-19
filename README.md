@@ -26,9 +26,9 @@
 
 <a name="trailer"></a>
 
-<p align="center">
-  <a href="https://github.com/MIC986/Stips-Plus/raw/main/docs/media/stips-plus-trailer.mp4"><img src="docs/images/trailer.jpg" alt="הטריילר של סטיפס++ (0:54). לחצו לצפייה" width="100%"></a>
-</p>
+https://github.com/user-attachments/assets/20e08fb3-89f2-43a2-a61b-40082159b783
+
+
 
 סטיפס++ מוסיף ל[סטיפס](https://stips.co.il) תגובות לתגובות, תיוגים, סקרים, אימוג'י, גיפים, עדכונים חיים, שמירת שאלות ותשובות, תגובה להודעות במסרים, ערכות נושא ועוד. האתר נשאר אותו אתר, ומי שאין לו סטיפס++ עדיין מבין הכול: הוא רואה `^` רגיל, `@שם`, את שם האימוג'י בעברית וסקר כטקסט רגיל.
 
