@@ -388,4 +388,45 @@ assert.strictEqual(H.load().me.name, 'דני');
   assert.deepStrictEqual([kept[1].uid, kept[1].anon], [0, true], 'an anonymous answer: nobody');
 }
 
+// answers seen live: their notifications count as read (when the setting is on)
+{
+  const L = H.liveLedger;
+  let st = L(null, null, 2, [], 1000);
+  assert.strictEqual(st.hidden, 0, 'live read: the first count is only noted');
+  const seen = [{ ask: '5', ans: '9', t: '2026-12-19 10:00:00', at: 2000, ring: true }];
+  st = L(st, 2, 2, seen, 2500);
+  assert.strictEqual(st.hidden, 0, 'live read: seen, the bell has not rung yet');
+  st = L(st, 2, 3, seen, 3000);
+  assert.strictEqual(st.hidden, 1, 'live read: the bell rings for it: one is read');
+  st = L(st, 3, 3, seen, 4000);
+  assert.strictEqual(st.hidden, 1, 'live read: counted once');
+  let s2 = L({}, 0, 1, [], 1000);
+  s2 = L(s2, 1, 1, [{ ask: '1', at: 1500, ring: true }], 2000);
+  assert.strictEqual(s2.hidden, 1, 'live read: the bell first, then seen');
+  assert.strictEqual(L({}, 0, 1, [{ ask: '1', at: 1500, ring: false }], 2000).hidden, 0, 'live read: a question that does not ring for me');
+  let s4 = L({}, 0, 1, [], 0);
+  s4 = L(s4, 1, 1, [{ ask: '1', at: 400000, ring: true }], 400000);
+  assert.strictEqual(s4.hidden, 0, 'live read: too far apart to be the same');
+  assert.strictEqual(L({ hidden: 2, last: 9 }, 3, 0, [], 5000).hidden, 0, 'live read: read somewhere else');
+  const list = [
+    { id: 1, viewed: false, linkPageName: 'ask', linkItemId: 5, time: '2026-12-19 10:00:20' },
+    { id: 2, viewed: false, linkPageName: 'ask', linkItemId: 6, time: '2026-12-19 10:00:20' },
+    { id: 3, viewed: false, linkPageName: 'ask', linkItemId: 5, time: '2026-12-19 11:00:00' },
+  ];
+  assert.ok(H.markLiveRead(list, seen), 'live read: the list changed');
+  assert.deepStrictEqual(list.map((x) => x.viewed), [true, false, false], 'live read: only the one seen shows as read');
+  // the bell: only with the setting on (off by default, as in Stips)
+  const saved = mem[H.INBOX_KEY];
+  const b = H.load(); b.liveRead = { hidden: 1, owed: [], rises: [], last: 0 }; H.save(b);
+  const offC = { status: 'ok', data: { messagesCount: 0, notificationsCount: 3 } };
+  H.onCount(offC);
+  const offN = offC.data.notificationsCount;
+  mem.stipsPlusSettings = JSON.stringify({ liveSeenRead: true });
+  const onC = { status: 'ok', data: { messagesCount: 0, notificationsCount: 3 } };
+  H.onCount(onC);
+  assert.strictEqual(onC.data.notificationsCount, offN - 1, 'live read on: the one seen is not counted');
+  delete mem.stipsPlusSettings;
+  if (saved === undefined) delete mem[H.INBOX_KEY]; else mem[H.INBOX_KEY] = saved;
+}
+
 console.log('ok: page hook tests passed');

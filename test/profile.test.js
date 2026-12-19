@@ -30,6 +30,7 @@ const looksToTry = [
   { header: { kind: 'bg', id: 1 }, frame: 7 },
   { header: { kind: 'bg', id: 255 }, frame: 255, name: { kind: 'grad', id: 3 }, hideBadge: true },
   { hideBadge: true },
+  { pattern: { id: 7, color: 15, level: 1 }, spotify: true },
 ];
 for (const look of looksToTry) {
   const block = PF.encode(look);
@@ -136,7 +137,13 @@ assert.ok(F.NAME_GRADS.length >= 20, 'name styles: ' + F.NAME_GRADS.length);
 // a full look fits in the description with room to spare
 const full = { header: { kind: 'color', color: '#123456' }, frame: 13, name: { kind: 'color', color: '#abcdef' }, hideBadge: true };
 assert.ok(PF.encode(full).length < 120, 'full look is short: ' + PF.encode(full).length);
-assert.deepStrictEqual(PF.parse(PF.encode(full) + 'x').style, full);
+assert.deepStrictEqual(PF.parse(PF.encode(full) + 'x').style, PF.normalize(full));
+// 1.3: a pattern and the Spotify switch, read back; older blocks read the same
+const full13 = { header: { kind: 'bg', id: 105 }, frame: 101, name: { kind: 'grad', id: 44 }, pattern: { id: 3, color: 5, level: 3 }, hideBadge: true, spotify: true };
+assert.deepStrictEqual(PF.parse(PF.encode(full13) + 'x').style, full13);
+assert.ok(PF.encode(full13).length < 120, '1.3 look is short: ' + PF.encode(full13).length);
+assert.deepStrictEqual(PF.normalize({ pattern: { id: 2 } }).pattern, { id: 2, color: 0, level: 2 }, 'pattern defaults');
+assert.ok(!PF.isPlain({ pattern: { id: 1 } }) && !PF.isPlain({ spotify: true }));
 
 // --- page hook
 const H = require('../src/page-hook.js');

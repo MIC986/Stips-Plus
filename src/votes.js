@@ -130,7 +130,9 @@
     } else {
       area.querySelectorAll(':scope > .stx-vc').forEach((x) => x.remove());
     }
-    if (V.showPercent(n)) {
+    // the agreement percentage is a reward of the flower path (200 flowers)
+    const R = globalThis.StipsRewards;
+    if (V.showPercent(n) && (!R || R.usable('agree'))) {
       const last = area.querySelector(':scope > .score');
       const pct = piece(area, 'pct', 'stx-vpct', last);
       setText(pct, n.percent + '%');
@@ -244,6 +246,7 @@
   observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
   window.addEventListener('stx:votes', schedule);
   window.addEventListener('popstate', schedule);
+  if (globalThis.StipsRewards) globalThis.StipsRewards.onChange(schedule);
   schedule();
 
   globalThis.StipsVotes = { detailed: () => detailed, setDetailed, refresh: schedule };

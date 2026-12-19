@@ -147,7 +147,72 @@ html[data-stx-off~="polls"] .stx-poll-mi { display: none !important; }
   transition: max-height 0.25s, opacity 0.25s, margin 0.25s;
 }
 .stx-poll-hint svg { flex: none; width: 16px; height: 16px; }
-.stx-poll-hint.stx-show { max-height: 40px; margin-top: 8px; opacity: 1; }
+.stx-poll-hint.stx-show { max-height: 64px; margin-top: 8px; opacity: 1; }
+
+/* ------------------------------------------------- published results --- */
+
+/* the button on your own poll question: beside the export button, drawn like it */
+html[data-stx-off~="polls"] .stx-poll-pub { display: none !important; }
+.page-item-card .bottom > .stx-poll-pub {
+  flex: none;
+  align-self: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--st-text-faint, #999);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.page-item-card .bottom > .stx-poll-pub svg { width: 22px; height: 22px; display: block; }
+.page-item-card .bottom > .stx-poll-pub:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); color: var(--st-accent, #09c286); }
+.page-item-card .bottom > .stx-poll-pub:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }
+.page-item-card .bottom > .stx-poll-pub:disabled { opacity: 0.5; cursor: progress; }
+
+/* a results answer */
+.stx-poll-res {
+  border-color: color-mix(in srgb, var(--stx-pa) 35%, transparent);
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--stx-pa) 8%, transparent), transparent 70px),
+    var(--st-surface-2, #f5f6f7);
+}
+.stx-poll-res .stx-poll-opt { gap: 8px; }
+.stx-poll-n { flex: none; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }
+.stx-poll-res .stx-poll-top .stx-poll-text { font-weight: bold; }
+.stx-poll-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: var(--st-accent-tint, rgba(9, 194, 134, 0.13));
+  color: var(--st-text, rgba(0, 0, 0, 0.87));
+  font-size: 13px;
+  line-height: 1.4;
+}
+.stx-poll-open > svg { flex: none; width: 18px; height: 18px; color: var(--stx-pa); }
+.stx-poll-open > span { flex: 1; min-width: 0; }
+.stx-poll-tovote {
+  flex: none;
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--stx-pa);
+  color: var(--st-on-accent, #fff);
+  font: bold 13px Arial, sans-serif;
+  cursor: pointer;
+}
+.stx-poll-tovote:hover { filter: brightness(1.06); }
+.stx-poll-tovote:focus-visible { outline: 2px solid var(--stx-pa); outline-offset: 2px; }
 
 /* ------------------------------------- the card above the details box --- */
 

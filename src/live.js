@@ -777,10 +777,80 @@
     if (changed) requestAnimationFrame(bumps);
   }
 
+  // New answers you saw here are read: their notifications (on a question you
+  // follow) aren't counted on the bell or shown as new (page-hook.js).
+  const LIVE_READ_KEY = 'stipsPlusLiveRead';
+  let unseenLive = [];
+  function myUserId() {
+    try {
+      const b = JSON.parse(localStorage.getItem('stipsPlusMentionInbox') || 'null');
+      return b && b.me && b.me.id ? Number(b.me.id) : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+  // Does this question ring for you ("קבלת עדכונים")? Stips only asks when its
+  // arrow menu opens, so we ask the same way, once in a while per question.
+  const ringsOf = new Map(); // ask -> { v, at }
+  async function questionRings(q, ask, me) {
+    if (!q) return false;
+    const owner = Number((q.itemProfile && q.itemProfile.userid) || (q.data && q.data.userid) || q.userid || 0);
+    if (me && owner === me) return true;
+    if (q.parameters && typeof q.parameters.notificationRegistered === 'boolean') return q.parameters.notificationRegistered;
+    const c = ringsOf.get(ask);
+    if (c && Date.now() - c.at < 3 * 60e3) return c.v;
+    const j = await get('/api?name=smartdata.get&api_params=' + encodeURIComponent(JSON.stringify({ namespace: 'ask', unit: 'AskAdditionalData', id: Number(ask) })));
+    const r = j && j.data && (j.data.results || j.data);
+    const v = !!(r && r.notificationsRegistered);
+    ringsOf.set(ask, { v, at: Date.now() });
+    return v;
+  }
+  async function rememberLiveRead(l, raws) {
+    if (setting('liveSeenRead', false) !== true) return;
+    const me = myUserId();
+    const ask = String(l.apiParams.askid);
+    let rings = false;
+    try {
+      rings = await questionRings(l.listParentItem, ask, me);
+    } catch (e) {
+      rings = false;
+    }
+    const now = Date.now();
+    const rows = raws.map((r, i) => {
+      const p = (r.extra && r.extra.item_profile) || {};
+      const mine = !!me && !r.data.anonflg && Number(p.userid || 0) === me;
+      return { ask, ans: String(r.data.id), t: typeof r.data.time === 'string' ? r.data.time : '', at: now + i, ring: rings && !mine };
+    });
+    if (document.hidden) {
+      unseenLive = unseenLive.concat(rows); // read once you come back to the tab
+      return;
+    }
+    writeLiveRead(rows);
+  }
+  function writeLiveRead(rows) {
+    if (!rows.length) return;
+    try {
+      let all = JSON.parse(localStorage.getItem(LIVE_READ_KEY) || '[]');
+      if (!Array.isArray(all)) all = [];
+      const now = Date.now();
+      rows.forEach((x, i) => (x.at = now + i));
+      localStorage.setItem(LIVE_READ_KEY, JSON.stringify(all.concat(rows).slice(-300)));
+    } catch (e) {
+      // they count as new, as before
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !unseenLive.length) return;
+    const rows = unseenLive;
+    unseenLive = [];
+    writeLiveRead(rows);
+  });
+
   function insertEnd(l, raws, go) {
     if (!raws.length || dead(l)) return;
     const added = addToList(l, raws, false);
     if (!added.length) return;
+    rememberLiveRead(l, raws).catch(() => {}); // counted as before
     flash(added);
     const first = added[0];
     if (go) {

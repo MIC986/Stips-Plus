@@ -1,9 +1,9 @@
-/* Stips++ 1.2.3 for the Stips++ app and the userscript. Made by tools/build.js from src/: don't edit. */
+/* Stips++ 1.3.0 for the Stips++ app and the userscript. Made by tools/build.js from src/: don't edit. */
 (function () {
   'use strict';
   if (window.top !== window || window.__stipsPlusWeb) return;
   if (!/^(?:www\.)?stips\.co\.il$/.test(location.hostname)) return;
-  window.__stipsPlusWeb = "1.2.3";
+  window.__stipsPlusWeb = "1.3.0";
 
   // ------------------------------------------------- the app's part (Android) ---
   // The app gives "StipsPlusNative" to stips.co.il only. Messages are JSON.
@@ -112,7 +112,7 @@
   }
 
   // ------------------------------------------------------------------- CSS ---
-  const CSS = "/* src/threads.css */\n/* Stips++ — threaded replies. Colors and type follow the site (Arial, #09c286). */\n\napp-item-list.stx-threaded {\n  --stx-accent: #09c286;\n  --stx-accent-dark: #07a571;\n  --stx-muted: #5e5e5e;\n  --stx-icon: #b5b5b5; /* between the site's vote arrows (#e5e5e5) and score (#bbb) */\n  --stx-line: #dcdcdc;\n  --stx-indent: 22px;\n  display: flex !important;\n  flex-direction: column !important;\n}\n@media (max-width: 600px) {\n  app-item-list.stx-threaded { --stx-indent: 14px; }\n}\n\n/* Things in the list that aren't answers keep their place. */\napp-item-list.stx-threaded > .response-count-title { order: -2; }\napp-item-list.stx-threaded > .stx-new-summary { order: -1; }\napp-item-list.stx-threaded > :not(app-item):not(.stx-toggle):not(.response-count-title):not(.stx-new-summary) { order: 999999; }\n\n.stx-hidden { display: none !important; }\n\n/* ---- replies: indent + thread line ---- */\n\napp-item.stx-reply {\n  position: relative;\n  margin-right: calc(var(--stx-depth, 1) * var(--stx-indent));\n}\napp-item.stx-reply::before {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: -10px;\n  bottom: 6px;\n  border-right: 2px solid var(--stx-line);\n}\napp-item.stx-reply::after {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: 22px;\n  width: 9px;\n  border-top: 2px solid var(--stx-line);\n}\n@media (max-width: 600px) {\n  app-item.stx-reply::before, app-item.stx-reply::after { right: -9px; }\n  app-item.stx-reply::after { width: 6px; }\n}\napp-item.stx-reply .item-card { margin-bottom: 6px; }\napp-item.stx-reply .item-card .content { padding-top: 10px; padding-bottom: 10px; }\n\n/* \"replying to\" chip at the top of a reply */\n.stx-replyto {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  max-width: 100%;\n  margin: -2px 0 5px;\n  padding: 0;\n  border: 0;\n  background: none;\n  font: 12.5px/16px Arial, sans-serif;\n  color: #8a8a8a;\n  text-align: right;\n  white-space: nowrap;\n  overflow: hidden;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-replyto svg { flex: none; width: 14px; height: 14px; transform: scaleX(-1); color: #c0c0c0; }\n.stx-replyto b { flex: none; color: var(--stx-accent-dark); font-weight: bold; }\n.stx-replyto .stx-snip { overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.stx-replyto .stx-snip::before { content: \"·\"; margin: 0 4px; color: #c4c4c4; }\n.stx-replyto:hover b { text-decoration: underline; }\n\n/* ---- show / hide replies row (TikTok style) ---- */\n\n.stx-toggle {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: -2px calc(var(--stx-depth, 1) * var(--stx-indent)) 10px 0;\n  min-height: 24px;\n  font: bold 13px Arial, sans-serif;\n  color: var(--stx-muted);\n}\n.stx-toggle .stx-dash {\n  flex: none;\n  width: 22px;\n  border-top: 1px solid #c4c4c4;\n}\n.stx-link {\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 2px;\n  border: 0;\n  background: none;\n  font: inherit;\n  color: inherit;\n  cursor: pointer;\n  border-radius: 4px;\n}\n.stx-link svg { width: 18px; height: 18px; }\n.stx-link:hover { color: var(--stx-accent-dark); }\n.stx-link.stx-hide { color: #9a9a9a; font-weight: normal; }\n.stx-link.stx-hide:hover { color: var(--stx-accent-dark); }\n.stx-link + .stx-link { margin-right: 8px; }\n\n/* ---- new since your last visit ---- */\n\n/* badge on a folded thread: \"הצג 7 תגובות (3 חדשות)\" */\n.stx-new-count {\n  display: inline-flex;\n  align-items: center;\n  height: 18px;\n  margin-right: 6px;\n  padding: 0 7px;\n  border-radius: 9px;\n  background: var(--stx-accent);\n  color: #fff;\n  font: bold 11.5px/1 Arial, sans-serif;\n  white-space: nowrap;\n}\n.stx-toggle.stx-has-new { color: var(--stx-accent-dark); }\n.stx-toggle.stx-has-new .stx-dash { border-top-color: var(--stx-accent); }\n.stx-toggle.stx-has-new .stx-link:not(.stx-hide):hover { color: #058a5e; }\n\n/* \"חדש\" next to the time of answers you haven't seen before */\n.stx-new-pill {\n  display: inline-block;\n  margin-right: 6px;\n  padding: 1px 6px;\n  border-radius: 8px;\n  background: #e3f8f0;\n  color: #07a571;\n  font: bold 11px/14px Arial, sans-serif;\n  vertical-align: 1px;\n}\n/* green edge on the right of a new answer's card */\napp-item.stx-new .item-card { box-shadow: inset -3px 0 0 #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\napp-item.stx-new.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\n\n/* bar under \"N תשובות\" when new replies wait inside folded threads */\n.stx-new-summary {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 0 0 10px;\n  padding: 7px 12px;\n  border-radius: 2px;\n  background: #effaf6;\n  box-shadow: inset -3px 0 0 #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #3d3d3d;\n  direction: rtl;\n}\n.stx-new-dot {\n  flex: none;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: #09c286;\n  box-shadow: 0 0 0 3px rgba(9, 194, 134, 0.2);\n}\n.stx-ns-text { flex: 1; min-width: 0; }\n.stx-ns-open {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 6px 3px 2px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  font: bold 13px Arial, sans-serif;\n  color: #07a571;\n  cursor: pointer;\n}\n.stx-ns-open svg { width: 18px; height: 18px; }\n.stx-ns-open:hover { background: rgba(9, 194, 134, 0.1); }\n.stx-ns-open:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- reply button: sits right after the votes, on their center line ---- */\n\n.item-card .bottom > .stx-reply-btn {\n  position: absolute;\n  left: calc(12px + var(--stx-votes-w, 92px)); /* the votes start 6px in (votes.js measures them) */\n  top: 50%;\n  transform: translateY(-50%);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 30px;\n  margin: 0;\n  padding: 0 9px 0 11px;\n  border: 0;\n  border-radius: 15px;\n  background: transparent;\n  font: 13px/1 Arial, sans-serif;\n  color: var(--stx-icon, #b5b5b5);\n  white-space: nowrap;\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n  transition: color 0.15s, background-color 0.15s;\n}\n/* hairline between the votes and the button */\n.item-card .bottom > .stx-reply-btn::before {\n  content: \"\";\n  position: absolute;\n  left: -3px;\n  top: 8px;\n  bottom: 8px;\n  border-left: 1px solid #e4e4e4;\n}\n.item-card .bottom > .stx-reply-btn svg {\n  width: 19px;\n  height: 19px;\n  transform: scaleX(-1); /* points back, right-to-left */\n}\n.item-card .bottom > .stx-reply-btn:hover,\n.item-card .bottom > .stx-reply-btn:focus-visible {\n  color: var(--stx-accent-dark, #07a571);\n  background: rgba(9, 194, 134, 0.09);\n  outline: none;\n}\n.item-card .bottom > .stx-reply-btn:active { background: rgba(9, 194, 134, 0.16); }\n/* a finger is wider than a mouse: more room between the minus and \"הגב\",\n   so a tap on the minus doesn't land on \"הגב\" (the gap itself does nothing) */\n@media (pointer: coarse) {\n  .item-card .bottom > .stx-reply-btn { left: calc(26px + var(--stx-votes-w, 92px)); }\n  .item-card .bottom > .stx-reply-btn::before { left: -10px; }\n}\n/* answers without votes (e.g. your own): start at the edge */\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn { left: 6px; }\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn::before { display: none; }\n/* the answer being replied to */\napp-item.stx-target .item-card .bottom > .stx-reply-btn { color: var(--stx-accent-dark, #07a571); }\n\n/* keyboard focus for our other buttons */\n.stx-link:focus-visible, .stx-replyto:focus-visible, .stx-cb-close:focus-visible {\n  outline: 2px solid rgba(9, 194, 134, 0.5);\n  outline-offset: 1px;\n}\n\n/* ---- highlights ---- */\n\napp-item.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\napp-item.stx-flash .item-card { animation: stx-flash 1.6s ease-out; }\n@keyframes stx-flash {\n  0%, 30% { box-shadow: 0 0 0 2px #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); background: #f0fbf7; }\n  100% { box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\n}\n\n/* ---- composer banner ---- */\n\n.stx-compose-banner {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #effaf6;\n  border-right: 3px solid #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #444;\n  direction: rtl;\n}\n.stx-compose-banner > svg { flex: none; width: 16px; height: 16px; transform: scaleX(-1); color: #09c286; }\n.stx-cb-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-cb-text b { color: #07a571; }\n.stx-cb-text .stx-snip { color: #888; }\n.stx-cb-text .stx-snip::before { content: \"·\"; margin: 0 5px; color: #c4c4c4; }\n/* Shown the way the site's right-to-left text shows it (\"^34\" reads as \"34^\"). */\n.stx-marker {\n  flex: none;\n  direction: rtl;\n  unicode-bidi: isolate;\n  padding: 1px 6px;\n  border: 1px solid #cdeee2;\n  border-radius: 4px;\n  background: #fff;\n  font: bold 12px/16px Consolas, monospace;\n  color: #07a571;\n}\n.stx-marker:empty { display: none; }\n.stx-cb-close {\n  flex: none;\n  display: inline-flex;\n  padding: 3px;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: #888;\n  cursor: pointer;\n}\n.stx-cb-close svg { width: 16px; height: 16px; }\n.stx-cb-close:hover { background: rgba(0, 0, 0, 0.06); color: #333; }\n\n/* ---- toast ---- */\n\n/* like Stips's own messages (Material's snack bar): a dark bar at the bottom */\n.stx-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 2147483647;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(288px, calc(100vw - 24px));\n  max-width: min(568px, calc(100vw - 24px));\n  min-height: 48px;\n  transform: translate(-50%, 16px);\n  padding: 8px 16px;\n  border-radius: 4px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font: 14px/1.4 Arial, sans-serif;\n  direction: rtl;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.2s, transform 0.2s;\n}\n.stx-toast.stx-show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }\n.stx-toast-text { flex: 1; }\n.stx-toast-act {\n  flex: none;\n  margin: -4px 0 -4px -8px;\n  padding: 8px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-toast-act:hover { background: rgba(255, 255, 255, 0.08); }\n@media (max-width: 599px) { .stx-toast { bottom: 12px; } }\n\n/* src/mentions.css */\n/* Stips++ — @mentions. Same type and greens as the rest of Stips++ (Arial, #09c286). */\n\n/* ---- \"@name\" in an answer ---- */\na.stx-mention {\n  color: #07a571;\n  font-weight: bold;\n  text-decoration: none;\n  border-radius: 3px;\n  cursor: pointer;\n  unicode-bidi: isolate;\n}\na.stx-mention:hover { text-decoration: underline; }\na.stx-mention:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- autocomplete list (looks like the site's material menus) ---- */\n.stx-mention-menu {\n  position: fixed;\n  z-index: 2147483000;\n  max-height: 290px;\n  overflow-y: auto;\n  padding: 6px 0;\n  border-radius: 4px;\n  background: #fff;\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);\n  direction: rtl;\n  font: 14px Arial, sans-serif;\n  animation: stx-mm-in 0.12s ease-out;\n}\n@keyframes stx-mm-in {\n  from { opacity: 0; transform: translateY(4px); }\n  to { opacity: 1; transform: none; }\n}\n.stx-mm-item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 44px;\n  padding: 5px 14px;\n  box-sizing: border-box;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-mm-item.stx-active { background: rgba(9, 194, 134, 0.09); }\n.stx-mm-avatar {\n  position: relative;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 50%;\n  overflow: hidden;\n  color: #fff;\n  font: bold 15px Arial, sans-serif;\n}\n.stx-mm-avatar img {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mm-text { display: flex; flex-direction: column; min-width: 0; }\n.stx-mm-name {\n  font-weight: bold;\n  color: #333;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-mm-item.stx-active .stx-mm-name { color: #07a571; }\n.stx-mm-src { font-size: 12px; color: #8a8a8a; line-height: 15px; }\n.stx-mm-empty { padding: 10px 14px; font-size: 13px; color: #8a8a8a; }\n\n/* ---- \"they will get an update\" bar above the answer box ---- */\n.stx-mention-bar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #fafafa;\n  border-right: 3px solid #dcdcdc;\n  font: 13px/17px Arial, sans-serif;\n  color: #555;\n  direction: rtl;\n}\n.stx-mention-bar.stx-on { background: #effaf6; border-right-color: #09c286; }\n.stx-mention-bar > svg { flex: none; width: 16px; height: 16px; color: #b5b5b5; }\n.stx-mention-bar.stx-on > svg { color: #09c286; }\n.stx-mb-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }\n.stx-mb-main { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-mb-help { font-size: 12px; line-height: 15px; color: #8a8a8a; }\n\n/* material-like slide toggle */\n.stx-switch {\n  position: relative;\n  flex: none;\n  width: 36px;\n  height: 20px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  cursor: pointer;\n}\n.stx-switch::before {\n  content: \"\";\n  position: absolute;\n  top: 3px;\n  right: 0;\n  left: 0;\n  height: 14px;\n  border-radius: 7px;\n  background: rgba(0, 0, 0, 0.38);\n  transition: background-color 0.15s;\n}\n.stx-switch > span {\n  position: absolute;\n  top: 0;\n  right: 0;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fafafa;\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\n  transition: transform 0.15s, background-color 0.15s;\n}\n.stx-switch[aria-checked=\"true\"]::before { background: rgba(9, 194, 134, 0.5); }\n.stx-switch[aria-checked=\"true\"] > span { background: #09c286; transform: translateX(-16px); }\n/* anonymous answer: locked off */\n.stx-mention-bar.stx-anon { background: #f6f6f6; border-right-color: #d0d0d0; }\n.stx-mention-bar.stx-anon .stx-mb-main { color: #888; }\n.stx-switch:disabled { cursor: not-allowed; opacity: 0.45; }\n.stx-switch:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 2px; border-radius: 10px; }\n\n/* ---- mention in Stips' notifications screen ---- */\n.stx-ntf-at {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  font: bold 12px/1 Arial, sans-serif;\n  vertical-align: 1px;\n}\n\n/* ---- \"X replied to your answer\" notification ---- */\n.stx-ntf-re {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  vertical-align: -4px;\n}\n.stx-ntf-re svg { width: 13px; height: 13px; }\n.stx-ntf-quote {\n  display: block;\n  margin-top: 3px;\n  color: #777;\n  font-size: 13px;\n  font-style: normal;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.stx-ntf-quote::before { content: '\"'; }\n.stx-ntf-quote::after { content: '\"'; }\n\n/* src/media.css */\n/* Stips++ — pictures and videos inside posts. Site look: Arial, #09c286, soft cards.\n   Colors read the theme variables (--st-*) when a theme is on. */\n\na.stx-mlink {\n  color: var(--st-link, #07a571);\n  text-decoration: none;\n  word-break: break-all;\n  unicode-bidi: isolate;\n}\na.stx-mlink:hover { text-decoration: underline; }\n\n.stx-media-box {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 10px 0 4px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-mi {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  max-width: min(100%, 520px);\n  border-radius: 10px;\n  overflow: hidden;\n  background: var(--st-surface-2, #f6f6f6);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-media-box.stx-multi {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  max-width: 520px;\n  gap: 8px;\n}\n.stx-multi .stx-mi { max-width: none; }\n.stx-multi .stx-mi-img .stx-mi-frame { height: 190px; aspect-ratio: auto !important; }\n.stx-multi .stx-mi-img .stx-mi-frame img { width: 100%; height: 100%; max-height: none; object-fit: cover; }\n.stx-compact.stx-multi .stx-mi-img .stx-mi-frame { height: 120px; }\n.stx-multi .stx-mi-video { grid-column: 1 / -1; width: auto; }\n.stx-mi.stx-failed { display: none; }\n\n/* the picture / poster area */\n.stx-mi-frame {\n  position: relative;\n  display: block;\n  width: 100%;\n  min-width: 160px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: var(--st-surface-3, #ececec);\n  cursor: zoom-in;\n  overflow: hidden;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-mi-img .stx-mi-frame img {\n  display: block;\n  max-width: 100%;\n  max-height: 420px;\n  width: auto;\n  height: auto;\n  margin: 0 auto;\n  object-fit: contain;\n  transition: opacity 0.25s;\n}\n.stx-compact .stx-mi-img .stx-mi-frame img { max-height: 260px; }\n.stx-mi-img.stx-loading .stx-mi-frame { min-height: 150px; }\n.stx-mi-img.stx-loading .stx-mi-frame img { opacity: 0; }\n.stx-mi-img.stx-loading .stx-mi-frame::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);\n  background-size: 200% 100%;\n  animation: stx-shimmer 1.2s linear infinite;\n}\n@keyframes stx-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }\n\n.stx-mi-zoom {\n  position: absolute;\n  top: 8px;\n  left: 8px;\n  display: flex;\n  width: 30px;\n  height: 30px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.45);\n  color: #fff;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-mi-zoom svg { width: 18px; height: 18px; }\n.stx-mi-frame:hover .stx-mi-zoom, .stx-mi-frame:focus-visible .stx-mi-zoom { opacity: 1; }\n.stx-mi-frame:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n\n/* video */\n.stx-mi-video { width: min(100%, 520px); }\n.stx-compact .stx-mi-video { width: min(100%, 280px); }\n.stx-mi-play { cursor: pointer; background: #111; }\n.stx-mi-poster {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mi-playbtn {\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  display: flex;\n  width: 62px;\n  height: 62px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  background: rgba(255, 255, 255, 0.95);\n  color: var(--st-accent, #09c286);\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);\n  transition: transform 0.15s;\n}\n.stx-mi-playbtn svg { width: 34px; height: 34px; margin-left: 4px; }\n.stx-mi-play:hover .stx-mi-playbtn { transform: translate(-50%, -50%) scale(1.08); }\n.stx-compact .stx-mi-playbtn { width: 48px; height: 48px; }\n.stx-compact .stx-mi-playbtn svg { width: 26px; height: 26px; }\n.stx-mi-player { cursor: default; background: #000; }\n.stx-mi-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }\n\n/* source line under the picture / video */\n.stx-mi-cap {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  padding: 7px 10px;\n  color: var(--st-text-dim, #8a8a8a) !important;\n  text-decoration: none !important;\n  font-size: 12.5px;\n}\n.stx-mi-cap:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-cap:hover .stx-mi-label { text-decoration: underline; }\n.stx-mi-cap svg { flex: none; width: 14px; height: 14px; margin-right: auto; opacity: 0.7; }\n.stx-mi-host {\n  flex: none;\n  padding: 2px 7px;\n  border-radius: 9px;\n  font-weight: bold;\n  font-size: 11px;\n  line-height: 14px;\n  color: #fff;\n  direction: ltr;\n}\n.stx-h-imgbb { background: #2a7ae2; }\n.stx-h-postimages { background: #6d4ad8; }\n.stx-h-streamable { background: #0f90fa; }\n.stx-mi-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n\n/* enlarged picture */\n.stx-lightbox {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 48px 16px 64px;\n  box-sizing: border-box;\n  background: rgba(10, 10, 10, 0.9);\n  opacity: 0;\n  transition: opacity 0.18s;\n  cursor: zoom-out;\n}\n.stx-lightbox.stx-show { opacity: 1; }\n.stx-lightbox img {\n  max-width: 100%;\n  max-height: 100%;\n  border-radius: 6px;\n  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);\n  cursor: default;\n}\n.stx-lb-close {\n  position: absolute;\n  top: 12px;\n  left: 12px;\n  display: flex;\n  width: 40px;\n  height: 40px;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff;\n  cursor: pointer;\n}\n.stx-lb-close:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-close svg { width: 24px; height: 24px; }\n.stx-lb-open {\n  position: absolute;\n  bottom: 18px;\n  left: 50%;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 16px;\n  border-radius: 20px;\n  transform: translateX(-50%);\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff !important;\n  font: bold 13px Arial, sans-serif;\n  text-decoration: none !important;\n  direction: rtl;\n  white-space: nowrap;\n}\n.stx-lb-open:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-open svg { width: 15px; height: 15px; }\n\n/* ---- more sites ---- */\n.stx-h-imgur { background: #1bb76e; }\n.stx-h-reddit { background: #ff4500; }\n.stx-h-x { background: #0f1419; }\n.stx-h-discord { background: #5865f2; }\n.stx-h-wikimedia { background: #36c; }\n.stx-h-pinterest { background: #e60023; }\n.stx-h-tumblr { background: #001935; }\n.stx-h-imgbox { background: #2b6cb0; }\n.stx-h-gyazo { background: #1e88e5; }\n.stx-h-googlephotos { background: #4285f4; }\n.stx-h-unsplash { background: #111; }\n.stx-h-youtube { background: #f00; }\n.stx-h-vimeo { background: #1ab7ea; }\n.stx-h-tiktok { background: #111; }\n.stx-h-instagram { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }\n.stx-h-twitch { background: #9146ff; }\n.stx-h-dailymotion { background: #0d0d0d; }\n.stx-h-spotify { background: #1db954; }\n.stx-h-soundcloud { background: #ff5500; }\n\n/* tall videos (Shorts, TikTok, Instagram): not wider than a phone screen */\n.stx-mi-video.stx-mi-tall { width: min(100%, 300px); }\n.stx-compact .stx-mi-video.stx-mi-tall { width: min(100%, 210px); }\n@media only screen and (max-width: 899px) {\n  /* on a phone a tall video would fill the whole screen: like a phone held in the hand */\n  .stx-mi-video.stx-mi-tall { width: min(62%, 240px); }\n}\n/* a video site with no preview picture: its name on a soft dark backdrop */\n.stx-mi-sitemark {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  align-items: flex-end;\n  padding: 12px 14px;\n  color: rgba(255, 255, 255, 0.78);\n  font: bold 15px/1 system-ui, sans-serif;\n  direction: ltr;\n  background: radial-gradient(circle at 50% 45%, #3a3a3a, #121212 70%);\n}\n/* once the site's picture came: just the picture */\n.stx-mi-has-poster .stx-mi-sitemark { display: none; }\n.stx-mi-poster { z-index: 1; }\n.stx-mi-poster:not([src]) { display: none; }\n.stx-mi-playbtn { z-index: 2; }\n.stx-mi-site-twitch .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #6b3fd6, #1d1035 75%); }\n.stx-mi-site-tiktok .stx-mi-sitemark {\n  background: radial-gradient(circle at 30% 25%, rgba(37, 244, 238, 0.45), transparent 45%), radial-gradient(circle at 75% 80%, rgba(254, 44, 85, 0.5), transparent 50%), #111;\n  justify-content: center;\n  align-items: flex-end;\n  padding-bottom: 22px;\n  font-size: 18px;\n}\n.stx-mi-site-instagram .stx-mi-sitemark { background: linear-gradient(160deg, #833ab4, #c13584 45%, #e1306c 70%, #fd8d32); }\n.stx-mi-site-vimeo .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #1f6f8f, #0b2833 75%); }\n\n/* short clips play like a GIF */\n.stx-mi-clip .stx-mi-frame { background: #000; }\n.stx-mi-clip video { display: block; width: 100%; max-height: 420px; }\n.stx-compact .stx-mi-clip video { max-height: 260px; }\n\n/* music: the cover, the name and the artist (a card like the pictures), then the site's own player */\n.stx-mi-audio { width: min(100%, 440px); }\n.stx-mi-audiobar {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  padding: 10px;\n  border: 0;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: inherit;\n  text-align: start;\n  cursor: pointer;\n}\n.stx-mi-audiobar:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-audiobar:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-mi-cover {\n  position: relative;\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 64px;\n  height: 64px;\n  border-radius: 8px;\n  overflow: hidden;\n  background: #1db954;\n  color: rgba(255, 255, 255, 0.9);\n}\n.stx-mi-site-soundcloud .stx-mi-cover { background: linear-gradient(135deg, #ff7700, #ff3300); }\n.stx-mi-cover svg { width: 30px; height: 30px; }\n.stx-mi-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }\n.stx-mi-cover:not(.stx-mi-has-cover) img { display: none; }\n.stx-mi-audiowords { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }\n.stx-mi-audiotxt {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font: bold 15px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n}\n.stx-mi-audioby {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.55));\n}\n.stx-mi-audioplay {\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 42px;\n  height: 42px;\n  border-radius: 50%;\n  color: #fff;\n  background: var(--st-accent, #09c286);\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);\n  transition: transform 0.15s;\n}\n.stx-mi-audiobar:hover .stx-mi-audioplay { transform: scale(1.06); }\n.stx-mi-audioplay svg { width: 24px; height: 24px; margin-left: 3px; }\n.stx-mi-audioplayer { position: relative; background: var(--st-surface-2, #f4f4f4); }\n.stx-mi-audioplayer iframe { display: block; width: 100%; height: 100%; border: 0; }\n\n/* src/gifs.css */\n/* Stips++ — GIFs and stickers: the button by each text box, the previews of what\n   was added, and the place a GIF or sticker takes in a post (its look is drawn\n   inside it, see gifs.js). Colors read the theme variables (--st-*). */\n\n/* ---------------------------------------------------------- in posts --- */\n\n/* Until it is drawn, the label and link inside it don't show. */\nstx-gif {\n  display: block;\n  max-width: 100%;\n  margin: 6px 0;\n  font-size: 0 !important;\n  line-height: 0 !important;\n  color: transparent !important;\n  white-space: normal;\n}\nstx-gif[data-kind=\"sticker\"] { width: 124px; height: 124px; }\n.chat-message-area stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\nstx-gif[data-kind=\"gif\"] { min-height: 60px; }\n@media (max-width: 599px) {\n  stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\n}\n/* in the middle of a sentence: a big emoji in the line */\nstx-gif[data-kind=\"sticker\"][data-inline] { display: inline-block; vertical-align: middle; width: 64px; height: 64px; margin: 0 2px; }\n\n/* ------------------------------------------------- the answer / question box --- */\n\n.stx-gf-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin: 4px 0 2px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-gf-row[hidden] { display: none; }\n.stx-gf-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 32px;\n  padding: 0 10px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-text-dim, #757575);\n  font: 500 14px Arial, sans-serif;\n  cursor: pointer;\n  transition: background 0.15s, color 0.15s, border-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-chip svg { width: 18px; height: 18px; flex: none; }\n.stx-gf-chip:hover,\n.stx-gf-chip[aria-expanded=\"true\"] {\n  color: var(--st-accent, #09c286);\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n}\n.stx-gf-chip:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n.stx-gf-strip { display: flex; flex-wrap: wrap; gap: 6px; }\n.stx-gf-strip:empty { display: none; }\n.stx-gf-att {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 46px;\n  height: 46px;\n  border-radius: 9px;\n  background: var(--st-surface-2, #f3f3f3);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n  overflow: visible;\n  animation: stx-gf-in 0.18s ease-out;\n}\n.stx-gf-att img { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; }\n.stx-gf-att-sticker img { width: 82%; height: 82%; object-fit: contain; }\n.stx-gf-att-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  width: 20px;\n  height: 20px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: var(--st-text, #3d3d3d);\n  color: var(--st-surface, #fff);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n}\n.stx-gf-att-x svg { width: 13px; height: 13px; }\n@keyframes stx-gf-in { from { transform: scale(0.85); opacity: 0; } }\n\n/* ---------------------------------------------------- the chat bar --- */\n\n.stx-gf-chatbar .message-input { padding-right: 94px !important; }\n.stx-gf-btn-chat {\n  position: absolute;\n  top: 14px;\n  right: 52px;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #aaa);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  z-index: 2;\n  transition: color 0.15s, background 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-btn-chat[hidden],\n.stx-gf-row[hidden] { display: none !important; }\n.stx-gf-btn-chat svg { width: 25px; height: 25px; }\n.stx-gf-btn-chat:hover,\n.stx-gf-btn-chat[aria-expanded=\"true\"] { color: var(--st-accent, #09c286); background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-gf-btn-chat:focus-visible { outline: 2px solid var(--st-accent, #09c286); }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-gf-att { animation: none; }\n  .stx-gf-chip, .stx-gf-btn-chat { transition: none; }\n}\n\n/* The \"סטיפס++\" link Stips++ adds under an answer with a GIF or sticker is for\n   people without Stips++: with Stips++ the GIF itself shows, so the link is\n   hidden (but not while the answer is being edited). */\n.item-links:not(.in-edit-view) li:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"]) { display: none; }\n.item-links:not(.in-edit-view):not(:has(li:not(:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"])))) { display: none; }\n\n/* src/rich-box.css */\n/* Stips++ — GIFs and stickers as pictures in the box (rich-box.js). The editor\n   takes the look of Stips's own box (its font, padding, border are copied). */\n\n/* out of sight, but as wide as before: Stips's autosize measures it on each\n   input, and at 1px wide it would make it thousands of pixels tall */\ntextarea.stx-rb-hidden {\n  position: absolute !important;\n  height: 1px !important;\n  clip-path: inset(50%) !important;\n  min-height: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n  overflow: hidden !important;\n}\n\n.stx-rb {\n  display: block;\n  width: 100%;\n  max-height: 60vh;\n  overflow-y: auto;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  outline: none;\n  cursor: text;\n}\n.stx-rb[data-placeholder]:empty::before { content: attr(data-placeholder); color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }\n\n.stx-rb-chip {\n  position: relative;\n  /* on a line of its own, as it will be in the post */\n  display: table;\n  margin: 6px 0;\n  line-height: 0;\n  border-radius: 8px;\n  cursor: grab;\n  user-select: none;\n  -webkit-user-select: none;\n  transition: opacity 0.15s, box-shadow 0.15s;\n}\n.stx-rb-chip img { display: block; border-radius: 8px; pointer-events: none; }\n.stx-rb-gif img { height: 96px; max-width: 200px; object-fit: cover; background: var(--st-surface-2, #f3f3f3); }\n.stx-rb-sticker img { width: 64px; height: 64px; }\n.stx-rb-chip:hover, .stx-rb-chip:focus-within { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\n.stx-rb-dragging { opacity: 0.35; }\n.stx-rb-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  display: grid;\n  place-items: center;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  border: 2px solid var(--st-surface, #fff);\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.72);\n  color: #fff;\n  cursor: pointer;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-rb-x svg { width: 14px; height: 14px; fill: currentColor; }\n.stx-rb-chip:hover .stx-rb-x, .stx-rb-focus .stx-rb-chip .stx-rb-x { opacity: 1; }\n@media (hover: none) { .stx-rb-x { opacity: 1; } }\n\n/* the small previews under the box aren't needed while the box shows the pictures */\n.stx-gf-row.stx-rb-on .stx-gf-strip { display: none; }\n\n/* src/export.css */\n/* Stips++ — the question's export button. The window itself is styled inside its own shadow root (export.js). */\n\n/* beside the pin button, drawn like it */\n.page-item-card .bottom > .stx-ex-btn {\n  flex: none;\n  align-self: center;\n  width: 40px;\n  height: 40px;\n  margin: 0 2px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #999);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.page-item-card .bottom > .stx-ex-btn svg {\n  width: 22px;\n  height: 22px;\n  display: block;\n}\n.page-item-card .bottom > .stx-ex-btn:hover {\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-accent, #09c286);\n}\n.page-item-card .bottom > .stx-ex-btn:focus-visible {\n  outline: 2px solid var(--st-accent, #09c286);\n  outline-offset: 1px;\n}\n\n/* where the question has no such row: a small chip under it */\n.stx-ex-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  margin: 2px 16px 12px;\n  height: 36px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-text-dim, #757575);\n  font: 500 14px/1 Arial, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n}\n.stx-ex-chip svg {\n  width: 17px;\n  height: 17px;\n}\n.stx-ex-chip:hover {\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-accent, #09c286);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ex-btn,\n  .stx-ex-chip {\n    transition: none;\n  }\n}\n\n/* src/votes.css */\n/* Stips++ — answer votes (see votes.js). Stips's own pieces are left as they\n   are; the numbers we add sit in the same row, in the same gray as Stips's\n   number, and take the theme's colors. */\n\napp-item-votes .votesArea > .stx-vc { display: none; }\n\n/* likes and dislikes, each next to its arrow */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .score { display: none !important; }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 7px;\n  min-width: 10px;\n  margin: 0 9px 0 3px; /* Stips's arrow reaches 10px past its own box */\n  font-size: 17px;\n  line-height: 22px;\n  color: var(--st-text-dim, #bbb);\n  text-align: center;\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  transition: color .15s;\n}\n/* the number of the arrow you chose takes its color */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-up[data-selected] { color: var(--st-accent, rgba(9, 194, 134, 0.85)); }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-down[data-selected] { color: #e2537a; }\n\n/* the share of likes */\napp-item-votes .votesArea > .stx-vpct {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 11px;\n  margin-right: 8px;\n  font-size: 12px;\n  line-height: 16px;\n  color: var(--st-text-faint, #c4c4c4);\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  white-space: nowrap;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  app-item-votes .votesArea > .stx-vc { transition: none; }\n}\n\n/* a long name stops (with \"…\") before the votes, which can be wider now */\n/* (!important: Stips's own width rule for this area is more specific) */\n.item-card .bottom[data-stx-fit] .profile-area { width: calc(100% - var(--stx-side-w) - 6px) !important; min-width: 0; flex-wrap: nowrap !important; }\n.item-card .bottom[data-stx-fit] .profile-area > *,\n.item-card .bottom[data-stx-fit] .profile-area .item-profile,\n.item-card .bottom[data-stx-fit] .profile-area .name-area { min-width: 0; max-width: 100%; }\n\n/* Stips's \"שלח פרח\" in a full row: its own pill with only the flower (votes.js decides) */\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button { width: 38px; padding: 2px 0; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .send-text { display: none; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .answer-flower { right: 7px; }\n/* the flower keeps its size; the name and the time give way */\n.item-card .bottom[data-stx-fit] .profile-area > app-item-flower { flex: none; min-width: auto; }\n.item-card .bottom[data-stx-fit] .profile-area > app-item-profile { flex: 0 1 auto; overflow: hidden; }\n\n/* narrow screens: the reply button keeps only its arrow */\n.item-card .bottom[data-stx-tight] > .stx-reply-btn { padding: 0 8px; }\n.item-card .bottom[data-stx-tight] > .stx-reply-btn > span {\n  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;\n}\n.item-card .bottom[data-stx-tight] app-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc { margin: 0 8px 0 1px; }\n.item-card .bottom[data-stx-tight] app-item-votes .votesArea > .stx-vpct { margin-right: 5px; }\n\n/* src/times.css */\n/* Stips++ — exact times and the daily question limit (see times.js). */\r\n\r\n/* the exact time: part of Stips's own time text, in its font and color (\"9 דקות · 21:05\") */\r\n.stx-time {\r\n  display: inline;\r\n  margin: 0;\r\n  padding: 0;\r\n  background: none;\r\n  color: inherit;\r\n  font: inherit;\r\n  white-space: nowrap;\r\n  font-variant-numeric: tabular-nums;\r\n  cursor: default;\r\n}\r\n.stx-time::before {\r\n  content: '·';\r\n  margin: 0 0.35em;\r\n  opacity: 0.7;\r\n}\r\n.stx-time svg { display: none; }\r\n\r\n/* how many questions are left today: a line under your name in the question form */\r\n.add-item-profile > .stx-limit,\r\n.form-user-profile > .stx-limit {\r\n  --used: 0;\r\n  --c: var(--st-accent, #09c286);\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  width: max-content;\r\n  max-width: 100%;\r\n  box-sizing: border-box;\r\n  margin: -6px 0 6px;\r\n  padding: 0 9px 0 7px;\r\n  height: 22px;\r\n  border-radius: 11px;\r\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\r\n  color: var(--st-text-dim, #777);\r\n  font-size: 12.5px;\r\n  white-space: nowrap;\r\n  cursor: default;\r\n  clear: none;\r\n}\r\n.add-item-profile > .stx-limit[data-avatar] {\r\n  margin-right: 51px; /* lined up with the name, after Stips's picture */\r\n}\r\n.add-item-profile > .stx-limit[data-level='low'],\r\n.form-user-profile > .stx-limit[data-level='low'] {\r\n  --c: #f29b1d;\r\n  color: #b86e00;\r\n}\r\n.add-item-profile > .stx-limit[data-level='none'],\r\n.form-user-profile > .stx-limit[data-level='none'] {\r\n  --c: #e2537a;\r\n  color: #c43562;\r\n  font-weight: bold;\r\n}\r\n.stx-limit-ring {\r\n  width: 13px;\r\n  height: 13px;\r\n  flex: none;\r\n  border-radius: 50%;\r\n  background: conic-gradient(var(--c) calc(var(--used) * 360deg), var(--st-border, rgba(0, 0, 0, 0.14)) 0);\r\n  -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px);\r\n  mask: radial-gradient(circle, transparent 3.5px, #000 4px);\r\n}\r\n\r\n/* no name row in the form: the counter gets a line of its own under the box */\r\n.item-card > .content > .stx-limit[data-own] { margin: 4px 12px 10px; }\r\n\r\n/* Stips's new-question screen: on the left of the name row, level with the name */\r\n.form-user-profile > .stx-limit { position: absolute; left: 12px; top: 17px; margin: 0; }\r\n.form-user-profile:has(> .stx-limit) .user-nickname { width: auto; max-width: calc(100% - 230px); }\r\n\n/* src/thanks.css */\n/* Stips++ — \"delete all\" bar on your own wall of thanks. Same card look as the notes under it. */\n\n.stx-tw-bar {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 50px;\n  margin: 14px 0 10px;\n  padding: 7px 14px 7px 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: var(--st-shadow, 0 1px 1px 0 rgba(0, 0, 0, 0.23));\n  font: 14px/1.35 Arial, sans-serif;\n  color: var(--st-text-dim, #5e5e5e);\n  direction: rtl;\n  overflow: hidden;\n  box-sizing: border-box;\n}\n.stx-tw-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }\n.stx-tw-lines { min-width: 0; display: flex; flex-direction: column; }\n.stx-tw-sub { display: none; font-size: 12px; opacity: 0.8; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-sub { display: block; }\n.stx-tw-info svg { flex: none; width: 19px; height: 19px; color: var(--st-accent, #09c286); }\n.stx-tw-bar[data-state=\"done\"] .stx-tw-info { color: var(--st-accent, #07a571); font-weight: bold; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-text { font-variant-numeric: tabular-nums; }\n\n.stx-tw-btn {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  margin: 0;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  font: 14px/1 Arial, sans-serif;\n  color: var(--st-error, #d93a3a);\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-tw-btn[hidden] { display: none; }\n.stx-tw-btn svg { width: 19px; height: 19px; }\n.stx-tw-btn:hover { background: rgba(217, 58, 58, 0.09); }\n.stx-tw-btn:active { background: rgba(217, 58, 58, 0.16); }\n.stx-tw-btn.stx-neutral { color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-btn.stx-neutral:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-btn:disabled { opacity: 0.6; cursor: default; background: transparent; }\n.stx-tw-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n.stx-tw-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(127, 127, 127, 0.15); }\n.stx-tw-progress[hidden] { display: none; }\n.stx-tw-progress i { position: absolute; right: 0; top: 0; bottom: 0; width: 0; background: var(--st-error, #d93a3a); transition: width 0.2s ease-out; }\n\n.stx-tw-spin {\n  width: 14px;\n  height: 14px;\n  border: 2px solid currentColor;\n  border-left-color: transparent;\n  border-radius: 50%;\n  animation: stx-tw-spin 0.7s linear infinite;\n}\n@keyframes stx-tw-spin { to { transform: rotate(360deg); } }\n\n/* a deleted note folds away */\n.item-wrapper.stx-tw-gone {\n  overflow: hidden;\n  max-height: 0 !important;\n  opacity: 0;\n  transition: max-height 0.3s ease, opacity 0.2s ease;\n}\n\n/* ---- confirmation (looks like the site's material dialogs) ---- */\n.stx-tw-back {\n  position: fixed;\n  inset: 0;\n  z-index: 3000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  background: rgba(0, 0, 0, 0.32);\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-tw-back.stx-show { opacity: 1; }\n.stx-tw-dialog {\n  width: min(430px, 100%);\n  box-sizing: border-box;\n  padding: 22px 24px 14px;\n  border-radius: 6px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, #3d3d3d);\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  font: 15px/1.5 Arial, sans-serif;\n  direction: rtl;\n  text-align: right;\n  transform: scale(0.96);\n  transition: transform 0.15s;\n}\n.stx-tw-back.stx-show .stx-tw-dialog { transform: none; }\n.stx-tw-dhead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }\n.stx-tw-dicon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(217, 58, 58, 0.1); color: var(--st-error, #d93a3a); }\n.stx-tw-dicon svg { width: 22px; height: 22px; }\n.stx-tw-dtitle { font-size: 19px; font-weight: bold; color: var(--st-text, #222); }\n.stx-tw-dbody { margin-bottom: 8px; }\n.stx-tw-dlist { margin: 0 0 6px; padding: 0 18px 0 0; color: var(--st-text-dim, #5e5e5e); font-size: 14px; }\n.stx-tw-dlist li { margin: 3px 0; }\n.stx-tw-dlist b { color: var(--st-text, #222); }\n.stx-tw-dtime {\n  display: flex;\n  gap: 10px;\n  margin: 12px 0 2px;\n  padding: 10px 12px;\n  border-radius: 6px;\n  background: rgba(9, 194, 134, 0.09);\n  color: var(--st-text-dim, #5e5e5e);\n  font-size: 13.5px;\n  line-height: 1.45;\n}\n.stx-tw-dtime > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--st-accent, #09c286); }\n.stx-tw-dtime b { display: block; margin-bottom: 2px; font-size: 14.5px; color: var(--st-text, #222); }\n.stx-tw-dactions { display: flex; justify-content: flex-start; flex-direction: row-reverse; gap: 8px; margin-top: 16px; }\n.stx-tw-dactions button {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 4px;\n  font: bold 14px/1 Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-tw-dactions button svg { width: 18px; height: 18px; }\n.stx-tw-dno { background: transparent; color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-dno:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-dyes { background: var(--st-error, #d93a3a); color: #fff; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2); }\n.stx-tw-dyes:hover { filter: brightness(0.94); }\n.stx-tw-dactions button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* src/brand.css */\n/* Stips++ — a small \"++\" chip after the Stips logo in the top bar (on its left,\n   since Hebrew reads right to left): yellow, like a sticker on the logo. */\n\n.logo-image > a[href=\"/\"] {\n  position: relative;\n  display: inline-block;\n  vertical-align: middle;\n}\n.logo-image > a[href=\"/\"]::after {\n  content: '';\n  position: absolute;\n  left: -21px;\n  top: -3px;\n  width: 21px;\n  height: 13px;\n  background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Crect x='.5' y='.5' width='25' height='15' rx='7.5' fill='%23ffd23f'/%3E%3Cpath d='M8.6 4.9v6.2M5.5 8h6.2M17.4 4.9v6.2M14.3 8h6.2' stroke='%23077a55' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E\") center / contain no-repeat;\n  transform: rotate(-8deg);\n  filter: drop-shadow(0 1px 1.5px rgba(0, 60, 40, 0.3));\n  pointer-events: none;\n}\n\n/* src/emoji.css */\n/* Stips++ — emoji in a question title over a photo: a light shadow instead of the title's heavy black glow. */\n.item-image .title .stx-emo {\n  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);\n}\n\n/* src/profile.css */\n/*\r\n * Stips++ — profile looks (header, picture frame, name, badge) and their menu.\r\n * The menu is built like the site's own panels: flat white cards on the\r\n * light gray page color, Arial, green tabs and buttons.\r\n */\r\n\r\napp-user-profile .profile-avatar-card > .background { position: relative; }\r\napp-user-profile .profile-avatar-card > .background[data-stx-look] { animation: stx-pf-in 0.35s ease-out; }\r\n@keyframes stx-pf-in { from { filter: saturate(0.6) brightness(1.08); } to { filter: none; } }\r\n\r\n/* the frame around the picture: placed and sized by profile.js from the picture itself */\r\napp-user-profile .stx-pf-frame {\r\n  position: absolute;\r\n  z-index: 1;\r\n  background: center / 100% 100% no-repeat;\r\n  pointer-events: none;\r\n}\r\napp-user-profile .stx-pf-framed .content .nickname { margin-top: 8px !important; }\r\n\r\n/* a Stips++ user's name: sized to the text (the gradient fits it) */\r\napp-user-profile .content .nickname.stx-pf-member {\r\n  width: fit-content !important;\r\n  max-width: calc(100% - 64px);\r\n  box-sizing: content-box !important;\r\n  margin-left: auto !important;\r\n  margin-right: auto !important;\r\n}\r\n/* room for the badge on the other side too, so the name stays centered */\r\napp-user-profile .content .nickname.stx-pf-badged { padding-inline-start: calc(12px + 1.6em) !important; }\r\n.stx-pf-grad { animation: stx-pf-shine 6s linear infinite; }\r\n@keyframes stx-pf-shine { to { background-position: 200% 0; } }\r\n\r\n/* the Stips++ tag: a small green \"++\" chip right after the name */\r\n.stx-pf-badge {\r\n  display: inline-block;\r\n  width: 1.3em;\r\n  height: 0.8em;\r\n  margin-inline-start: 0.3em;\r\n  vertical-align: 0.02em;\r\n  line-height: 0;\r\n  cursor: default;\r\n  -webkit-text-fill-color: initial;\r\n  filter: drop-shadow(0 1px 1px rgba(0, 70, 45, 0.18));\r\n  transition: filter 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-pf-badge svg { display: block; width: 100%; height: 100%; overflow: visible; }\r\n/* Only a mouse gets a hover effect, and it never moves the badge: on phones a\r\n   tap leaves \"hover\" stuck, and Firefox stops drawing a moved badge inside a\r\n   gradient name until the page scrolls. */\r\n@media (hover: hover) and (pointer: fine) {\r\n  .stx-pf-badge:hover { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)) brightness(1.1) saturate(1.15); }\r\n}\r\n.stx-pf-badge[hidden] { display: none; }\r\n\r\n/* the palette button on your own header (same size and feel as the message button) */\r\n.stx-pf-btn {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0;\r\n  z-index: 2;\r\n  width: 40px;\r\n  height: 40px;\r\n  margin: 8px;\r\n  padding: 8px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: rgba(255, 255, 255, 0.85);\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s, transform 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-pf-btn svg { display: block; width: 24px; height: 24px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)); }\r\n.stx-pf-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }\r\n.stx-pf-btn:active { transform: scale(0.94); }\r\n.stx-pf-btn:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.9); outline-offset: -2px; }\r\n.stx-pf-light .stx-pf-btn { color: rgba(0, 0, 0, 0.62); }\r\n.stx-pf-light .stx-pf-btn svg { filter: none; }\r\n.stx-pf-light .stx-pf-btn:hover { background: rgba(0, 0, 0, 0.07); color: rgba(0, 0, 0, 0.8); }\r\n/* phones: Stips's back arrow (.elastic-layer-toolbar, 58px, fixed on the right)\r\n   sits over the top-right corner of the header, so the button goes beside it */\r\n@media only screen and (max-width: 899px) {\r\n  .user-profile-toolbar > .stx-pf-btn, .profile-avatar-card > .background > .stx-pf-btn { right: 50px; }\r\n}\r\n\r\n/* --------------------------------------------------------------- the panel --- */\r\n\r\nhtml.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }\r\n\r\n.stx-pf-back {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 3000;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  padding: 24px;\r\n  background: rgba(0, 0, 0, 0.6);\r\n  opacity: 0;\r\n  transition: opacity 0.2s;\r\n}\r\n.stx-pf-back.stx-show { opacity: 1; }\r\n.stx-pf-dialog {\r\n  display: flex;\r\n  flex-direction: column;\r\n  width: 520px;\r\n  max-width: 100%;\r\n  height: min(780px, calc(100vh - 48px));\r\n  height: min(780px, calc(100dvh - 48px)); /* phones: not under the address bar */\r\n  box-sizing: border-box;\r\n  background: var(--st-bg, #f6f6f6);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  box-shadow: rgba(0, 0, 0, 0.57) 0 2px 10px 0, rgba(0, 0, 0, 0.44) 0 0 15px 0;\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  text-align: right;\r\n  overflow: hidden;\r\n  transform: translateY(10px);\r\n  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-pf-back.stx-show .stx-pf-dialog { transform: none; }\r\n.stx-pf-dialog button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }\r\n.stx-pf-dialog [hidden] { display: none !important; }\r\n\r\n/* title bar */\r\n.stx-pf-head {\r\n  flex: none;\r\n  display: flex;\r\n  align-items: center;\r\n  height: 56px;\r\n  padding: 0 16px 0 6px;\r\n  background: var(--st-surface, #fff);\r\n}\r\n.stx-pf-title { flex: 1; font-size: 20px; font-weight: 500; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-pf-x {\r\n  flex: none;\r\n  width: 40px;\r\n  height: 40px;\r\n  padding: 8px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  cursor: pointer;\r\n}\r\n.stx-pf-x svg { width: 24px; height: 24px; display: block; }\r\n.stx-pf-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n\r\n/* live preview: the top of your profile, smaller */\r\n.stx-pf-preview {\r\n  position: relative;\r\n  flex: none;\r\n  height: 170px;\r\n  background: var(--st-surface, #fff);\r\n  overflow: hidden;\r\n}\r\n.stx-pf-pv-bg { height: 80px; background-color: rgb(89, 107, 208); }\r\n.stx-pf-pv-bg.stx-pf-swap { animation: stx-pf-swap 0.25s ease-out; }\r\n@keyframes stx-pf-swap { from { opacity: 0.55; } to { opacity: 1; } }\r\n.stx-pf-preview .stx-pf-pv-pic { position: absolute; top: 80px; left: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; }\r\n.stx-pf-pv-pic .stx-pf-pic-img { box-shadow: 0 0 0 3px var(--st-surface, #fff); }\r\n.stx-pf-has-frame .stx-pf-pv-pic .stx-pf-pic-img { box-shadow: none; }\r\n.stx-pf-pv-name {\r\n  position: absolute;\r\n  bottom: 10px;\r\n  left: 0;\r\n  right: 0;\r\n  text-align: center;\r\n  font-size: 18px;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\r\n  white-space: nowrap;\r\n}\r\n.stx-pf-pv-nm { display: inline-block; max-width: 70%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; line-height: 1.3; }\r\n.stx-pf-pv-label {\r\n  position: absolute;\r\n  top: 8px;\r\n  right: 8px;\r\n  max-width: 60%;\r\n  padding: 2px 10px;\r\n  border-radius: 12px;\r\n  background: rgba(0, 0, 0, 0.35);\r\n  color: #fff;\r\n  font-size: 12px;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.stx-pf-preview.stx-pf-light .stx-pf-pv-label { background: rgba(255, 255, 255, 0.7); color: rgba(0, 0, 0, 0.75); }\r\n\r\n/* a picture with room for its frame: picture = the middle 70% */\r\n.stx-pf-pic { position: relative; display: block; }\r\n.stx-pf-pic-img {\r\n  position: absolute;\r\n  inset: 15%;\r\n  border-radius: 50%;\r\n  overflow: hidden;\r\n  background: #ffc107;\r\n  color: #fff;\r\n  font: bold 20px/1 Arial, sans-serif;\r\n  display: grid;\r\n  place-items: center;\r\n}\r\n.stx-pf-pic-img img { width: 100%; height: 100%; object-fit: cover; display: block; }\r\n.stx-pf-pic-frame { position: absolute; inset: 0; background: center / 100% 100% no-repeat; pointer-events: none; }\r\n\r\n/* tabs, exactly like the profile's own tabs */\r\n.stx-pf-tabs {\r\n  position: relative;\r\n  flex: none;\r\n  display: flex;\r\n  background: var(--st-surface, #fff);\r\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\r\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);\r\n  z-index: 1;\r\n}\r\n.stx-pf-tab {\r\n  flex: 1;\r\n  height: 48px;\r\n  border: 0;\r\n  background: transparent;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-size: 14px;\r\n  font-weight: 500;\r\n  opacity: 0.6;\r\n  cursor: pointer;\r\n  transition: opacity 0.15s, background-color 0.15s;\r\n}\r\n.stx-pf-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\r\n.stx-pf-tab.stx-on { opacity: 1; }\r\n.stx-pf-ink {\r\n  position: absolute;\r\n  right: 0;\r\n  bottom: 0;\r\n  width: calc(100% / 3);\r\n  height: 2px;\r\n  background: var(--st-accent, #09c286);\r\n  transition: transform 0.5s cubic-bezier(0.35, 0, 0.25, 1);\r\n}\r\n\r\n/* the scrolling area under the tabs: white sections on the page gray */\r\n.stx-pf-panes { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 8px 0; }\r\n.stx-pf-sec { background: var(--st-surface, #fff); padding: 12px 16px 14px; }\r\n.stx-pf-sec + .stx-pf-sec { margin-top: 8px; }\r\n.stx-pf-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin-bottom: 10px; }\r\n.stx-pf-sec-t { font-size: 14px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.75)); }\r\n\r\n/* choice chips */\r\n.stx-pf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }\r\n.stx-pf-chip {\r\n  height: 30px;\r\n  padding: 0 12px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: var(--st-surface-2, #ededed);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\r\n  font-size: 13px;\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s;\r\n}\r\n.stx-pf-chip:hover { filter: brightness(0.96); }\r\n.stx-pf-chip.stx-on { background: var(--st-accent, #09c286); color: #fff; font-weight: bold; }\r\n\r\n/* backgrounds */\r\n.stx-pf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }\r\n.stx-pf-tile {\r\n  position: relative;\r\n  display: block;\r\n  min-width: 0;\r\n  padding: 0;\r\n  border: 0;\r\n  background: transparent;\r\n  cursor: pointer;\r\n  text-align: center;\r\n}\r\n.stx-pf-tile-bg {\r\n  display: block;\r\n  aspect-ratio: 2.4;\r\n  border-radius: 4px;\r\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\r\n  transition: transform 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-pf-tile:hover .stx-pf-tile-bg { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18); }\r\n.stx-pf-tile.stx-on .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\r\n.stx-pf-tile-name {\r\n  display: block;\r\n  margin-top: 5px;\r\n  font-size: 12px;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.stx-pf-tile.stx-on .stx-pf-tile-name, .stx-pf-ftile.stx-on .stx-pf-tile-name { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\r\n.stx-pf-tile-ck {\r\n  position: absolute;\r\n  top: 5px;\r\n  right: 5px;\r\n  width: 20px;\r\n  height: 20px;\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: var(--st-accent, #09c286);\r\n  color: #fff;\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\r\n  opacity: 0;\r\n  transform: scale(0.5);\r\n  transition: opacity 0.15s, transform 0.15s;\r\n}\r\n.stx-pf-tile-ck svg { width: 14px; height: 14px; }\r\n.stx-pf-tile.stx-on .stx-pf-tile-ck { opacity: 1; transform: none; }\r\n.stx-pf-tile:focus-visible { outline: none; }\r\n.stx-pf-tile:focus-visible .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\r\n\r\n/* colors */\r\n.stx-pf-swatches { display: grid; grid-template-columns: repeat(var(--stx-cols, 12), 1fr); gap: 8px; }\r\n.stx-pf-swatch {\r\n  position: relative;\r\n  aspect-ratio: 1;\r\n  min-width: 0;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  cursor: pointer;\r\n  color: #fff;\r\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\r\n  transition: transform 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-pf-swatch.stx-pf-light { color: rgba(0, 0, 0, 0.7); }\r\n.stx-pf-swatch svg { width: 62%; height: 62%; opacity: 0; transform: scale(0.5); transition: opacity 0.15s, transform 0.15s; }\r\n.stx-pf-swatch:hover { transform: scale(1.1); }\r\n.stx-pf-swatch.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\r\n.stx-pf-swatch.stx-on svg { opacity: 1; transform: none; }\r\n.stx-pf-swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\r\n\r\n/* \"your own color\": a small button that opens the color picker */\r\n.stx-pf-own {\r\n  position: relative;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 30px;\r\n  padding: 0 6px 0 12px;\r\n  border-radius: 15px;\r\n  background: var(--st-surface-2, #ededed);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\r\n  font-size: 13px;\r\n  cursor: pointer;\r\n  transition: box-shadow 0.15s, filter 0.15s;\r\n}\r\n.stx-pf-own:hover { filter: brightness(0.96); }\r\n.stx-pf-own-dot {\r\n  width: 22px;\r\n  height: 22px;\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: conic-gradient(#f44336, #ffeb3b, #4caf50, #00bcd4, #3f51b5, #e91e63, #f44336);\r\n  color: #444;\r\n}\r\n.stx-pf-own-dot svg { width: 13px; height: 13px; padding: 2px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); }\r\n.stx-pf-own.stx-on { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\r\n.stx-pf-own.stx-on .stx-pf-own-dot { background: var(--stx-own); }\r\n.stx-pf-own-txt[dir='ltr'] { font-family: monospace; font-size: 13px; }\r\n.stx-pf-own input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }\r\n.stx-pf-own:focus-within { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n/* frames */\r\n.stx-pf-fgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }\r\n.stx-pf-ftile {\r\n  position: relative;\r\n  display: block;\r\n  min-width: 0;\r\n  padding: 4px 2px 6px;\r\n  border: 0;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  cursor: pointer;\r\n  text-align: center;\r\n  transition: background-color 0.15s;\r\n}\r\n.stx-pf-ftile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\r\n.stx-pf-ftile.stx-on { background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\r\n.stx-pf-ftile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\r\n.stx-pf-ftile .stx-pf-pic { width: 86%; margin: 0 auto; aspect-ratio: 1; }\r\n.stx-pf-ft-none {\r\n  position: absolute;\r\n  top: 4%;\r\n  left: 4%;\r\n  width: 26%;\r\n  height: 26%;\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, #9e9e9e);\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n}\r\n.stx-pf-ft-none svg { width: 80%; height: 80%; }\r\n\r\n/* name */\r\n.stx-pf-ngrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }\r\n.stx-pf-ntile {\r\n  min-width: 0;\r\n  padding: 9px 6px 7px;\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.1));\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  cursor: pointer;\r\n  text-align: center;\r\n  transition: background-color 0.15s, border-color 0.15s;\r\n}\r\n.stx-pf-ntile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\r\n.stx-pf-ntile.stx-on { border-color: transparent; background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\r\n.stx-pf-ntile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n.stx-pf-nt-sample {\r\n  display: inline-block;\r\n  max-width: 100%;\r\n  vertical-align: top;\r\n  font: bold 16px/1.35 Arial, sans-serif;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.stx-pf-nt-grad {\r\n  background-size: 200% 100%;\r\n  -webkit-background-clip: text;\r\n  background-clip: text;\r\n  color: transparent;\r\n  -webkit-text-fill-color: transparent;\r\n  animation: stx-pf-shine 6s linear infinite;\r\n}\r\n.stx-pf-nt-label { display: block; margin-top: 2px; font-size: 11.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\r\n.stx-pf-ntile.stx-on .stx-pf-nt-label { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\r\n\r\n/* a switch, like the site's slide toggles */\r\n.stx-pf-switch { display: flex; align-items: center; gap: 14px; cursor: pointer; }\r\n.stx-pf-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }\r\n.stx-pf-switch-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }\r\n.stx-pf-switch-txt b { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-size: 14px; }\r\n.stx-pf-switch-txt b .stx-pf-badge { margin: 0 2px; }\r\n.stx-pf-switch-txt span { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); font-size: 12.5px; }\r\n.stx-pf-switch-ui {\r\n  position: relative;\r\n  flex: none;\r\n  width: 36px;\r\n  height: 14px;\r\n  margin: 0 4px;\r\n  border-radius: 7px;\r\n  background: rgba(0, 0, 0, 0.38);\r\n  transition: background-color 0.15s;\r\n}\r\n.stx-pf-switch-ui::after {\r\n  content: '';\r\n  position: absolute;\r\n  top: -3px;\r\n  right: -2px;\r\n  width: 20px;\r\n  height: 20px;\r\n  border-radius: 50%;\r\n  background: #fafafa;\r\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\r\n  transition: transform 0.15s, background-color 0.15s;\r\n}\r\n.stx-pf-switch input:checked + .stx-pf-switch-ui { background: rgba(9, 194, 134, 0.54); }\r\n.stx-pf-switch input:checked + .stx-pf-switch-ui::after { transform: translateX(-20px); background: var(--st-accent, #09c286); }\r\n.stx-pf-switch input:focus-visible + .stx-pf-switch-ui { outline: 2px solid var(--st-accent, #09c286); outline-offset: 5px; }\r\n\r\n/* bottom: note, error, buttons */\r\n.stx-pf-foot { flex: none; background: var(--st-surface, #fff); box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.08); z-index: 1; }\r\n.stx-pf-note {\r\n  display: flex;\r\n  gap: 8px;\r\n  padding: 10px 16px 0;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font-size: 12.5px;\r\n  line-height: 1.45;\r\n}\r\n.stx-pf-note svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--st-accent, #09c286); }\r\n.stx-pf-err {\r\n  margin: 10px 16px 0;\r\n  padding: 8px 12px;\r\n  border-radius: 4px;\r\n  background: rgba(217, 58, 58, 0.09);\r\n  color: var(--st-error, #c62828);\r\n  font-size: 13px;\r\n}\r\n.stx-pf-actions { display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; }\r\n.stx-pf-spacer { flex: 1; }\r\n.stx-pf-actions button {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 36px;\r\n  min-width: 64px;\r\n  justify-content: center;\r\n  padding: 0 16px;\r\n  border: 0;\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  font: 500 14px/1 Arial, sans-serif;\r\n  cursor: pointer;\r\n  white-space: nowrap;\r\n  transition: background-color 0.15s, opacity 0.15s, filter 0.15s;\r\n}\r\n.stx-pf-actions button:disabled { cursor: default; opacity: 0.4; }\r\n.stx-pf-reset { padding: 0 8px !important; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\r\n.stx-pf-reset svg { width: 18px; height: 18px; }\r\n.stx-pf-short { display: none; }\r\n.stx-pf-reset:not(:disabled):hover, .stx-pf-cancel:not(:disabled):hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n.stx-pf-cancel { color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-pf-save { background: var(--st-accent, #09c286) !important; color: #fff; }\r\n.stx-pf-save:not(:disabled):hover { filter: brightness(0.94); }\r\n.stx-pf-actions button:focus-visible, .stx-pf-chip:focus-visible, .stx-pf-tab:focus-visible, .stx-pf-x:focus-visible {\r\n  outline: 2px solid var(--st-accent, #09c286);\r\n  outline-offset: 1px;\r\n}\r\n.stx-pf-busy .stx-pf-panes, .stx-pf-busy .stx-pf-tabs, .stx-pf-busy .stx-pf-reset { pointer-events: none; }\r\n.stx-pf-spin {\r\n  width: 14px;\r\n  height: 14px;\r\n  border: 2px solid currentColor;\r\n  border-left-color: transparent;\r\n  border-radius: 50%;\r\n  animation: stx-pf-spin 0.7s linear infinite;\r\n}\r\n@keyframes stx-pf-spin { to { transform: rotate(360deg); } }\r\n\r\n/* toast, like the site's snack bar */\r\n.stx-pf-toast {\r\n  position: fixed;\r\n  left: 50%;\r\n  bottom: 24px;\r\n  z-index: 3100;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n  max-width: min(420px, calc(100vw - 32px));\r\n  padding: 11px 16px;\r\n  border-radius: 4px;\r\n  background: #323232;\r\n  color: #fff;\r\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  opacity: 0;\r\n  transform: translate(-50%, 16px);\r\n  transition: opacity 0.2s, transform 0.2s;\r\n  pointer-events: none;\r\n}\r\n.stx-pf-toast.stx-show { opacity: 1; transform: translate(-50%, 0); }\r\n.stx-pf-toast-ic { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #09c286; }\r\n.stx-pf-toast-ic svg { width: 15px; height: 15px; }\r\n.stx-pf-toast-txt { display: flex; flex-direction: column; }\r\n.stx-pf-toast-txt span { font-size: 12.5px; opacity: 0.8; }\r\n\r\n/* phones: full screen like the site's own pages there, and quieter: less\r\n   height up top, one swipeable row for chips and colors instead of walls of\r\n   choices, smaller tiles, and the name samples stand still */\r\n@media (max-width: 600px) {\r\n  .stx-pf-back { padding: 0; }\r\n  .stx-pf-dialog { width: 100%; height: 100%; box-shadow: none; transform: translateY(24px); }\r\n  .stx-pf-head { height: 48px; padding: 0 14px 0 4px; }\r\n  .stx-pf-title { font-size: 17px; }\r\n  .stx-pf-preview { height: 128px; }\r\n  .stx-pf-pv-bg { height: 60px; }\r\n  .stx-pf-preview .stx-pf-pv-pic { top: 60px; width: 74px; height: 74px; margin: -37px 0 0 -37px; }\r\n  .stx-pf-pv-name { bottom: 6px; font-size: 16px; }\r\n  .stx-pf-pv-label { top: 6px; right: 6px; font-size: 11px; }\r\n  .stx-pf-tab { height: 42px; font-size: 13.5px; }\r\n  .stx-pf-panes { padding: 6px 0; }\r\n  .stx-pf-sec { padding: 10px 12px 12px; }\r\n  .stx-pf-sec + .stx-pf-sec { margin-top: 6px; }\r\n  .stx-pf-sec-h { margin-bottom: 8px; }\r\n  .stx-pf-chips, .stx-pf-swatches {\r\n    display: flex;\r\n    flex-wrap: nowrap;\r\n    overflow-x: auto;\r\n    overscroll-behavior-x: contain;\r\n    scrollbar-width: none;\r\n    margin-inline: -12px;\r\n    padding-inline: 12px;\r\n  }\r\n  .stx-pf-chips::-webkit-scrollbar, .stx-pf-swatches::-webkit-scrollbar { display: none; }\r\n  .stx-pf-chips { margin-bottom: 10px; }\r\n  .stx-pf-chip { flex: none; }\r\n  .stx-pf-swatches { gap: 10px; padding-top: 4px; padding-bottom: 4px; }\r\n  .stx-pf-swatch { flex: none; width: 32px; height: 32px; }\r\n  .stx-pf-grid { gap: 8px 6px; }\r\n  .stx-pf-tile-name { font-size: 11px; margin-top: 3px; }\r\n  .stx-pf-ngrid { gap: 6px; }\r\n  .stx-pf-ntile { padding: 7px 4px 6px; }\r\n  .stx-pf-nt-sample { font-size: 14px; }\r\n  .stx-pf-nt-grad { animation: none; }\r\n  .stx-pf-note { display: none; }\r\n  .stx-pf-actions { padding: 8px 10px 10px; }\r\n  .stx-pf-long { display: none; }\r\n  .stx-pf-short { display: inline; }\r\n}\r\n@media (max-width: 340px) {\r\n  .stx-pf-fgrid { grid-template-columns: repeat(3, 1fr); }\r\n  .stx-pf-grid { grid-template-columns: repeat(2, 1fr); }\r\n}\r\n/* touch screens: a tap leaves \"hover\" stuck, so no hover looks there */\r\n@media (hover: none) {\r\n  .stx-pf-swatch:hover { transform: none; }\r\n  .stx-pf-tile:not(.stx-on):hover .stx-pf-tile-bg { transform: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }\r\n  .stx-pf-tile.stx-on:hover .stx-pf-tile-bg { transform: none; }\r\n  .stx-pf-ftile:not(.stx-on):hover, .stx-pf-ntile:not(.stx-on):hover, .stx-pf-tab:hover, .stx-pf-x:hover { background: transparent; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-pf-back, .stx-pf-dialog, .stx-pf-toast, .stx-pf-ink, .stx-pf-tile-bg, .stx-pf-swatch, .stx-pf-badge { transition: none; }\r\n  .stx-pf-grad, .stx-pf-nt-grad { animation: none; }\r\n  app-user-profile .profile-avatar-card > .background[data-stx-look] { animation: none; }\r\n}\r\n\r\n/* ---- looks around the site: posts and the side menu (profile.js) ---- */\r\n\r\n/* the ++ tag after a name in a post or the menu: small, like Stips's own labels */\r\n.stx-pf-small .stx-pf-badge {\r\n  width: max(1.3em, 18px);\r\n  height: max(0.8em, 11px);\r\n  margin-inline-start: 0.3em;\r\n  vertical-align: -0.05em;\r\n}\r\n.stx-pf-small.stx-pf-grad { display: inline-block; }\r\n\r\n/* a small frame drawn around a small picture */\r\napp-profile-avatar.stx-pf-has-mini { position: relative; display: inline-block; }\r\n.stx-pf-mini {\r\n  position: absolute;\r\n  z-index: 1;\r\n  pointer-events: none;\r\n  background: center / contain no-repeat;\r\n}\r\n\r\n/* the side menu: a small round palette button on your picture */\r\napp-profile-avatar.stx-pf-menu-av { position: relative; }\r\n.stx-pf-menu-btn {\r\n  position: absolute !important;\r\n  top: auto !important;\r\n  right: auto !important;\r\n  bottom: 2px !important;\r\n  left: 2px !important;\r\n  margin: 0 !important;\r\n  z-index: 2;\r\n  width: 30px !important;\r\n  height: 30px !important;\r\n  padding: 0 !important;\r\n  display: grid !important;\r\n  place-items: center;\r\n  border: 2px solid #fff !important;\r\n  border-radius: 50% !important;\r\n  background: var(--st-accent, #09c286) !important;\r\n  color: #fff !important;\r\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);\r\n  cursor: pointer;\r\n  transition: transform 0.15s;\r\n}\r\n.stx-pf-menu-btn:hover, .stx-pf-menu-btn:focus-visible { transform: scale(1.08); outline: none; background: var(--st-accent, #09c286) !important; }\r\n.stx-pf-menu-btn svg { width: 17px; height: 17px; filter: none; }\r\n\r\n/* אנשי קשר: the name under the picture keeps its own line */\r\napp-contacts a.list-contact .nickname.stx-pf-small { display: block; }\r\napp-contacts a.list-contact .nickname.stx-pf-small.stx-pf-grad { display: inline-block; }\r\n/* the bar on top of a chat: only the tag, in the bar's own colors */\r\n.stx-pf-tagonly .stx-pf-badge { vertical-align: -2px; }\r\n\n/* src/settings.css */\n/* Stips++ — the settings screen (settings-ui.js), drawn like Stips's settings page:\n   the green bar, rows 46px high with a grey icon on the right, a thin line\n   between rows, Stips's green switches. Theme colors when a theme is on. */\n\nhtml.stx-s-open, html.stx-s-open body { overflow: hidden !important; }\n\n.stx-s-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.18s;\n  font-family: Arial, Helvetica, sans-serif;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-s-scrim.stx-s-in { background: rgba(0, 0, 0, 0.32); }\n\n.stx-s {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  width: min(560px, calc(100vw - 32px));\n  max-height: min(820px, calc(100vh - 48px));\n  border-radius: 2px;\n  overflow: hidden;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-s-in .stx-s { opacity: 1; transform: none; }\n\n/* phones: a full screen, like Stips's own pages */\n@media only screen and (max-width: 899px) {\n  .stx-s-scrim { align-items: stretch; }\n  .stx-s { width: 100%; max-height: none; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-s-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  height: 56px;\n  padding: 0 8px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-s-bar h2 {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: 0;\n  font: 500 20px/1 Arial, Helvetica, sans-serif;\n  color: inherit;\n}\n.stx-s-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-s-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-s-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n\n.stx-s-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding-bottom: env(safe-area-inset-bottom, 0);\n}\n\n.stx-s-sec { padding: 0; }\n.stx-s-sec + .stx-s-sec { border-top: 8px solid var(--st-bg, #ededed); }\n.stx-s-sec h3 {\n  margin: 0;\n  padding: 16px 16px 6px;\n  font: bold 13px/1.2 Arial, Helvetica, sans-serif;\n  color: var(--st-accent, #09c286);\n}\n.stx-s-sechint { margin: -2px 16px 6px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n\n.stx-s-row {\n  display: flex;\n  align-items: center;\n  gap: 0;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 48px;\n  margin: 0;\n  padding: 8px 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 15px/1.3 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  user-select: none;\n}\nlabel.stx-s-row:hover, .stx-s-link:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-s-row:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-s-themes, .stx-s-choice { border-bottom: 0; cursor: default; padding-bottom: 2px; }\n.stx-s-ico {\n  flex: none;\n  width: 24px;\n  margin-left: 24px;\n  font-size: 24px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n}\n.stx-s-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 2px; }\n.stx-s-title { color: var(--st-text, rgba(0, 0, 0, 0.6)); }\n.stx-s-hint { font-size: 12.5px; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n.stx-s-row .stx-switch { margin-right: 12px; }\n.stx-s-row.stx-s-dis { cursor: default; }\n.stx-s-row.stx-s-dis .stx-s-txt, .stx-s-row.stx-s-dis .stx-s-ico { opacity: 0.45; }\n\n/* a choice of two or three (Stips has none; drawn like its tabs: green underline) */\n.stx-s-seg {\n  display: flex;\n  gap: 8px;\n  padding: 4px 64px 12px 16px;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-seg button {\n  flex: 0 1 auto;\n  height: 32px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 16px;\n  background: var(--st-hover, rgba(0, 0, 0, 0.07));\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font: 14px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;\n}\n.stx-s-seg button:hover { background: var(--st-border, rgba(0, 0, 0, 0.12)); }\n.stx-s-seg button[aria-checked=\"true\"] {\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);\n}\n.stx-s-seg button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n/* themes: small previews of each */\n.stx-s-tg {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));\n  gap: 12px 10px;\n  padding: 6px 64px 4px 16px;\n}\n@media only screen and (max-width: 420px) { .stx-s-tg { padding-left: 16px; padding-right: 16px; grid-template-columns: repeat(3, 1fr); } }\n.stx-s-credit {\n  padding: 8px 16px 12px 16px;\n  font-size: 11.5px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.4));\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-credit a { color: inherit !important; text-decoration: underline; }\n\n.stx-s-link { border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\n.stx-s-ver { margin: 0; padding: 14px 16px 22px; font-size: 12px; color: var(--st-text-faint, rgba(0, 0, 0, 0.4)); }\n\n.stx-s-reload {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 48px;\n  padding: 6px 16px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font-size: 14px;\n  animation: stx-s-up 0.2s ease-out;\n}\n.stx-s-reload span { flex: 1; }\n.stx-s-reload button {\n  padding: 8px 10px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-s-reload button:hover { background: rgba(255, 255, 255, 0.08); }\n@keyframes stx-s-up { from { transform: translateY(100%); } }\n\n/* our row in Stips's settings page and side menu */\n.stx-s-entry { cursor: pointer; }\n\n/* the parts that are off (settings.js) */\nhtml[data-stx-off~=\"logoMark\"] .logo-image > a[href=\"/\"]::after { display: none !important; }\nhtml[data-stx-off~=\"times\"] .stx-time { display: none !important; }\nhtml[data-stx-off~=\"limit\"] .stx-limit { display: none !important; }\nhtml[data-stx-off~=\"exportButton\"] .stx-ex-btn { display: none !important; }\nhtml[data-stx-off~=\"thanksTools\"] .stx-tw-bar { display: none !important; }\nhtml[data-stx-off~=\"gifButton\"] .stx-gf-btn, html[data-stx-off~=\"gifButton\"] .stx-gf-chip { display: none !important; }\nhtml[data-stx-off~=\"votesShare\"] .stx-vpct { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] .stx-new-pill, html[data-stx-off~=\"newMarks\"] .stx-new-count,\nhtml[data-stx-off~=\"newMarks\"] .stx-new-dot, html[data-stx-off~=\"newMarks\"] .stx-new-summary { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] app-item.stx-new .item-card { box-shadow: var(--st-shadow, 0 1px 2px rgba(0, 0, 0, 0.1)) !important; }\n\n/* \"גרסה · לבדוק עכשיו\": a Material text button at the end of the row */\n.stx-s-upd { cursor: default; }\n.stx-s-btn {\n  flex: none;\n  height: 36px;\n  min-width: 64px;\n  margin-inline-start: 8px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-accent, #09c286);\n  font: 500 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-s-btn:hover { background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); }\n.stx-s-btn:disabled { color: var(--st-text-dim, rgba(0, 0, 0, 0.38)); cursor: default; background: transparent; }\n.stx-s-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* src/live.css */\n/* Stips++ — live updates (live.js): the \"new\" button and the soft flash on new items. */\n\n.stx-live-pill {\n  position: fixed;\n  top: 72px;\n  left: 50%;\n  z-index: 1001;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px 0 14px;\n  border: 0;\n  border-radius: 18px;\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-accent, #fff);\n  font: bold 14px/1 Arial, Helvetica, sans-serif;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  cursor: pointer;\n  opacity: 0;\n  transform: translate(-50%, -12px);\n  transition: opacity 0.2s, transform 0.2s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-live-pill.stx-show { opacity: 1; transform: translate(-50%, 0); }\n/* the ☰ menu, search or a window is open: out of the way until it closes */\n.stx-live-pill.stx-live-covered { opacity: 0 !important; pointer-events: none; visibility: hidden; }\n.stx-live-pill:hover { filter: brightness(1.06); }\n.stx-live-pill:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }\n.stx-live-pill svg { width: 18px; height: 18px; flex: none; }\n/* new answers are below you: the button sits at the bottom */\n.stx-live-pill.stx-live-down { top: auto; bottom: 84px; transform: translate(-50%, 12px); }\n.stx-live-pill.stx-live-down.stx-show { transform: translate(-50%, 0); }\n@media (min-width: 900px) { .stx-live-pill { top: 80px; } }\n\n/* a new item fades in with a soft tint */\napp-item.stx-live-new { animation: stx-live-in 2.6s ease-out; }\n@keyframes stx-live-in {\n  0% { opacity: 0; transform: translateY(-6px); background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  12% { opacity: 1; transform: none; }\n  40% { background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  100% { background-color: transparent; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-live-pill { transition: none; }\n  app-item.stx-live-new { animation: none; }\n}\n\n/* a number that changed by itself (answers, pins, likes): the new one fades in\n   softly, in Stips's own colors (no flash, nothing that moves) */\n.stx-live-bump { animation: stx-live-bump 0.5s ease-out; }\n@keyframes stx-live-bump { from { opacity: 0.25; } to { opacity: 1; } }\n@media (prefers-reduced-motion: reduce) { .stx-live-bump { animation: none; } }\n\n/* src/pen-history.css */\n/* Stips++ — \"המסרים שלי\" (pen-history.js): Stips's own pieces, in the theme's colors */\n\n/* ---- the bar on top of חברים לעט: a card like the posts under it ---- */\n.stx-ph-entry {\n  /* above the phone's pull-to-refresh strip (an invisible layer at z-index 2 that took the tap) */\n  position: relative;\n  z-index: 3;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 52px;\n  margin: 0 0 10px;\n  padding: 0 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: 16px/1 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23);\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ph-entry:hover { background: var(--st-surface-2, #f8f8f8); }\n.stx-ph-entry:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-ph-entry-icon { width: 24px; height: 24px; flex: none; margin-left: 14px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-ph-entry-text { flex: 1; }\n.stx-ph-entry-count {\n  min-width: 22px;\n  height: 22px;\n  padding: 0 7px;\n  box-sizing: border-box;\n  border-radius: 11px;\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  font: bold 12.5px/22px Arial, Helvetica, sans-serif;\n  text-align: center;\n}\n.stx-ph-entry-count[hidden] { display: none; }\n.stx-ph-entry-chev { width: 22px; height: 22px; flex: none; color: var(--st-text-faint, rgba(0, 0, 0, 0.35)); }\n\n/* ---- the page: a dialog on a computer, the whole screen on a phone ---- */\nhtml.stx-ph-open { overflow: hidden; }\n.stx-ph-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n}\n.stx-ph-scrim.stx-ph-in { background: rgba(0, 0, 0, 0.32); }\n.stx-ph {\n  display: flex;\n  flex-direction: column;\n  width: min(600px, calc(100vw - 32px));\n  height: min(820px, calc(100vh - 48px));\n  border-radius: 4px;\n  overflow: hidden;\n  background: var(--st-bg, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-ph-in .stx-ph { opacity: 1; transform: none; }\n@media only screen and (max-width: 899px) {\n  .stx-ph-scrim { align-items: stretch; }\n  .stx-ph { width: 100%; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-ph-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 56px;\n  padding: 0 8px 0 16px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-ph-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-ph-back svg { width: 24px; height: 24px; transform: scaleX(-1); }\n.stx-ph-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-ph-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n.stx-ph-head h2 { margin: 0; font: 400 20px/1.1 Arial, Helvetica, sans-serif; color: inherit; }\n.stx-ph-sub { margin-top: 2px; font-size: 12.5px; opacity: 0.85; }\n.stx-ph-sub:empty { display: none; }\n\n.stx-ph-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px));\n}\n\n/* the filters: Stips's tabs (a line under the chosen one) */\n.stx-ph-tabs {\n  position: sticky;\n  top: 0;\n  z-index: 1;\n  display: flex;\n  margin-bottom: 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.stx-ph-tabs[hidden] { display: none; }\n.stx-ph-tab {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  flex: 1 0 auto;\n  min-width: 72px;\n  height: 48px;\n  padding: 0 16px;\n  border: 0;\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 500 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: color 0.15s, background-color 0.15s;\n}\n.stx-ph-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-ph-tab::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  height: 2px;\n  background: var(--st-accent, #09c286);\n  transform: scaleX(0);\n  transition: transform 0.2s;\n}\n.stx-ph-tab-n { font-size: 12.5px; opacity: 0.7; }\n.stx-ph-tab[aria-selected=\"true\"] { color: var(--st-accent, #09c286); }\n.stx-ph-tab[aria-selected=\"true\"]::after { transform: none; }\n.stx-ph-tab:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n\n.stx-ph-note {\n  margin: 10px 16px 8px;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n}\n.stx-ph-note[hidden] { display: none; }\n.stx-ph-note::before {\n  content: \"\";\n  display: inline-block;\n  width: 10px;\n  height: 10px;\n  margin-left: 7px;\n  border: 2px solid var(--st-accent, #09c286);\n  border-left-color: transparent;\n  border-radius: 50%;\n  vertical-align: -1px;\n  animation: stx-ph-spin 0.8s linear infinite;\n}\n@keyframes stx-ph-spin { to { transform: rotate(360deg); } }\n\n/* ---- a post: like Stips's own card (text on white, a grey strip under it) ---- */\n.stx-ph-card {\n  margin: 0 0 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);\n}\n.stx-ph-text {\n  padding: 16px 16px 14px;\n  font: 18px/1.45 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.stx-ph-foot {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px 16px;\n  background: var(--st-surface-2, #f8f8f8);\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\n}\n.stx-ph-when { flex: 1; min-width: 0; }\n.stx-ph-date {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  font: bold 14px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n}\n.stx-ph-date svg { width: 15px; height: 15px; flex: none; opacity: 0.75; }\n.stx-ph-meta {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 2px 12px;\n  margin-top: 3px;\n  font-size: 13px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.45));\n}\n.stx-ph-jumps { display: inline-flex; align-items: center; gap: 3px; }\n.stx-ph-jumps svg { width: 13px; height: 13px; color: var(--st-accent, #09c286); }\n\n.stx-ph-side { display: flex; align-items: center; gap: 6px; flex: none; }\n.stx-ph-badge {\n  padding: 3px 8px;\n  border-radius: 2px;\n  font: bold 12px/1.3 Arial, Helvetica, sans-serif;\n  white-space: nowrap;\n}\n.stx-ph-badge-board { background: var(--st-accent-tint, rgba(9, 194, 134, 0.12)); color: var(--st-accent, #09c286); }\n.stx-ph-badge-off { background: rgba(127, 127, 127, 0.12); color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-badge-deleted { background: rgba(229, 57, 53, 0.1); color: #d32f2f; }\n.stx-ph-deleted .stx-ph-text { color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n\n.stx-ph-copy {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 34px;\n  height: 34px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: var(--st-icon, #b5b5b5);\n  cursor: pointer;\n  transition: color 0.15s, background-color 0.15s;\n}\n.stx-ph-copy svg { width: 18px; height: 18px; }\n.stx-ph-copy:hover,\n.stx-ph-copy:focus-visible { color: var(--st-accent, #09c286); background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); outline: none; }\n.stx-ph-copy.stx-ph-copied { color: var(--st-accent, #09c286); }\n\n/* nothing yet */\n.stx-ph-empty { padding: 56px 32px; text-align: center; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-empty-icon { width: 56px; height: 56px; color: var(--st-accent, #09c286); opacity: 0.5; }\n.stx-ph-empty-title { margin-top: 12px; font: bold 18px/1.3 Arial, Helvetica, sans-serif; color: var(--st-text, rgba(0, 0, 0, 0.8)); }\n.stx-ph-empty-text { max-width: 320px; margin: 8px auto 0; font-size: 14.5px; line-height: 1.5; }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ph, .stx-ph-scrim { transition: none; }\n  .stx-ph-note::before { animation: none; }\n}\n\n/* src/poll.css */\n/* Stips++ — polls (poll.js). Colors come from the theme (theme-base.js), with Stips's own as the fallback. */\r\n\r\nhtml[data-stx-off~=\"polls\"] .stx-poll,\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-att,\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-mi { display: none !important; }\r\n\r\n.stx-poll-src[hidden] { display: none !important; }\r\n\r\n/* ---------------------------------------------------------- the poll --- */\r\n\r\n.stx-poll {\r\n  --stx-pa: var(--st-accent, #09c286);\r\n  display: block;\r\n  box-sizing: border-box;\r\n  max-width: 560px;\r\n  margin: 4px 0 12px;\r\n  padding: 14px 14px 12px;\r\n  border-radius: 12px;\r\n  background: var(--st-surface-2, #f5f6f7);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.07));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font: 14px/1.45 Arial, sans-serif;\r\n  white-space: normal;\r\n  text-align: right;\r\n  direction: rtl;\r\n}\r\n.stx-poll-head { display: flex; align-items: center; gap: 8px; }\r\n.stx-poll-badge {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  color: var(--stx-pa);\r\n  font-size: 12px;\r\n  font-weight: bold;\r\n  letter-spacing: 0.2px;\r\n}\r\n.stx-poll-badge svg { width: 16px; height: 16px; }\r\n.stx-poll-kind { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-kind::before { content: '·'; margin-left: 8px; }\r\n.stx-poll-q { margin: 6px 0 10px; font-size: 15.5px; font-weight: bold; line-height: 1.4; overflow-wrap: anywhere; }\r\n\r\n.stx-poll-opts { display: flex; flex-direction: column; gap: 6px; }\r\n.stx-poll-opt {\r\n  --stx-p: 0%;\r\n  position: relative;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n  min-height: 44px;\r\n  box-sizing: border-box;\r\n  padding: 9px 12px;\r\n  border-radius: 9px;\r\n  background: var(--st-surface, #fff);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.09));\r\n  cursor: pointer;\r\n  overflow: hidden;\r\n  isolation: isolate;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-poll-still .stx-poll-opt { cursor: default; }\r\n.stx-poll:not(.stx-poll-still) .stx-poll-opt:hover { border-color: color-mix(in srgb, var(--stx-pa) 55%, transparent); }\r\n.stx-poll-opt:has(input:checked) { border-color: var(--stx-pa); box-shadow: 0 0 0 1px var(--stx-pa) inset; }\r\n.stx-poll-opt:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--stx-pa); }\r\n\r\n/* the result: a quiet bar behind the option, from the right */\r\n.stx-poll-bar {\r\n  position: absolute;\r\n  top: 0;\r\n  bottom: 0;\r\n  right: 0;\r\n  width: 0;\r\n  z-index: -1;\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.13));\r\n  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-poll-has .stx-poll-bar { width: var(--stx-p); }\r\n.stx-poll-top .stx-poll-bar { background: color-mix(in srgb, var(--stx-pa) 22%, transparent); }\r\n\r\n.stx-poll-opt input {\r\n  appearance: none;\r\n  -webkit-appearance: none;\r\n  flex: none;\r\n  width: 20px;\r\n  height: 20px;\r\n  margin: 0;\r\n  border: 2px solid var(--st-text-faint, rgba(0, 0, 0, 0.38));\r\n  border-radius: 50%;\r\n  background: var(--st-surface, #fff);\r\n  cursor: inherit;\r\n  outline: none;\r\n  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-multi .stx-poll-opt input { border-radius: 5px; }\r\n.stx-poll-opt input:checked { border-color: var(--stx-pa); background: var(--stx-pa); box-shadow: inset 0 0 0 3px var(--st-surface, #fff); }\r\n.stx-poll-multi .stx-poll-opt input:checked {\r\n  box-shadow: none;\r\n  background: var(--stx-pa) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E\") center / 16px no-repeat;\r\n}\r\n.stx-poll-opt input:disabled { opacity: 0.75; }\r\n.stx-poll-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }\r\n/* each option and question reads in its own direction (\"C++\"), still on the right like the rest */\r\n.stx-poll-text, .stx-poll-q, .stx-poll-att-q, .stx-poll-att-opts span { text-align: right; }\r\n.stx-poll-pct { flex: none; min-width: 32px; text-align: left; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 13px; font-weight: bold; font-variant-numeric: tabular-nums; }\r\n.stx-poll-top .stx-poll-pct { color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-poll-mine .stx-poll-text::after {\r\n  content: 'הבחירה שלך';\r\n  display: inline-block;\r\n  margin-right: 8px;\r\n  padding: 1px 7px;\r\n  border-radius: 10px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font-size: 11px;\r\n  font-weight: bold;\r\n  vertical-align: 1px;\r\n}\r\n\r\n.stx-poll-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 22px; margin-top: 10px; }\r\n.stx-poll-count { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12.5px; }\r\n.stx-poll-go {\r\n  flex: none;\r\n  min-width: 88px;\r\n  height: 34px;\r\n  padding: 0 18px;\r\n  border: 0;\r\n  border-radius: 17px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n  transition: opacity 0.15s, filter 0.15s;\r\n}\r\n.stx-poll-go:hover:not(:disabled) { filter: brightness(1.06); }\r\n.stx-poll-go:disabled { opacity: 0.4; cursor: default; }\r\n.stx-poll-still .stx-poll-go { pointer-events: none; }\r\n.stx-poll-hint {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  max-height: 0;\r\n  overflow: hidden;\r\n  color: var(--stx-pa);\r\n  font-size: 12.5px;\r\n  font-weight: bold;\r\n  opacity: 0;\r\n  transition: max-height 0.25s, opacity 0.25s, margin 0.25s;\r\n}\r\n.stx-poll-hint svg { flex: none; width: 16px; height: 16px; }\r\n.stx-poll-hint.stx-show { max-height: 40px; margin-top: 8px; opacity: 1; }\r\n\r\n/* ------------------------------------- the card above the details box --- */\r\n\r\n.stx-poll-att {\r\n  box-sizing: border-box;\r\n  margin: 8px 12px 4px;\r\n  padding: 10px 12px 10px;\r\n  border-radius: 10px;\r\n  background: var(--st-surface-2, #f5f6f7);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.07));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  text-align: right;\r\n  direction: rtl;\r\n  cursor: pointer;\r\n  animation: stx-poll-in 0.18s ease-out;\r\n}\r\n.stx-poll-att:hover { border-color: color-mix(in srgb, var(--st-accent, #09c286) 45%, transparent); }\r\n.stx-poll-att-head { display: flex; align-items: center; gap: 8px; }\r\n.stx-poll-att-head .stx-poll-kind { flex: 1; }\r\n.stx-poll-att .stx-poll-badge { color: var(--st-accent, #09c286); }\r\n.stx-poll-att-edit, .stx-poll-att-del {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  height: 30px;\r\n  padding: 0 8px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 13px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-att-del { width: 30px; padding: 0; justify-content: center; }\r\n.stx-poll-att-edit svg, .stx-poll-att-del svg { width: 17px; height: 17px; }\r\n.stx-poll-att-edit:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); color: var(--st-accent, #09c286); }\r\n.stx-poll-att-del:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); color: var(--st-error, #d32f2f); }\r\n.stx-poll-att-q { margin: 4px 0 6px; font-weight: bold; overflow-wrap: anywhere; }\r\n.stx-poll-att-opts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }\r\n.stx-poll-att-opts li { display: flex; align-items: center; gap: 8px; color: var(--st-text-dim, rgba(0, 0, 0, 0.7)); overflow-wrap: anywhere; }\r\n.stx-poll-att-mark { flex: none; width: 12px; height: 12px; box-sizing: border-box; border: 1.5px solid var(--st-text-faint, rgba(0, 0, 0, 0.38)); border-radius: 50%; }\r\n.stx-poll-att-mark.stx-sq { border-radius: 3px; }\r\n@keyframes stx-poll-in { from { opacity: 0; transform: translateY(-4px); } }\r\n\r\n/* ------------------------------------------------------------ the editor --- */\r\n\r\nhtml.stx-poll-lock, html.stx-poll-lock body { overflow: hidden !important; }\r\n\r\n.stx-poll-back {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 3000;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  padding: 24px;\r\n  background: rgba(0, 0, 0, 0.55);\r\n  opacity: 0;\r\n  transition: opacity 0.18s;\r\n}\r\n.stx-poll-back.stx-show { opacity: 1; }\r\n.stx-poll-dialog {\r\n  display: flex;\r\n  flex-direction: column;\r\n  width: 480px;\r\n  max-width: 100%;\r\n  max-height: calc(100vh - 48px);\r\n  max-height: calc(100dvh - 48px);\r\n  box-sizing: border-box;\r\n  border-radius: 4px;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  text-align: right;\r\n  overflow: hidden;\r\n  transform: translateY(10px) scale(0.98);\r\n  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-poll-back.stx-show .stx-poll-dialog { transform: none; }\r\n.stx-poll-dialog button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }\r\n.stx-poll-dialog [hidden] { display: none !important; }\r\n\r\n.stx-poll-dhead { flex: none; display: flex; align-items: center; height: 56px; padding: 0 20px 0 8px; }\r\n.stx-poll-dtitle { flex: 1; margin: 0; font-size: 20px; font-weight: 500; }\r\n.stx-poll-x {\r\n  width: 40px;\r\n  height: 40px;\r\n  padding: 8px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  cursor: pointer;\r\n}\r\n.stx-poll-x svg { display: block; width: 24px; height: 24px; }\r\n.stx-poll-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n\r\n.stx-poll-dbody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 12px; }\r\n.stx-poll-field { display: block; }\r\n.stx-poll-label { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); font-size: 12.5px; font-weight: bold; }\r\n.stx-poll-sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 0 6px; }\r\n.stx-poll-counter { color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); font-size: 12px; font-variant-numeric: tabular-nums; }\r\n.stx-poll-input {\r\n  display: block;\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n  height: 40px;\r\n  padding: 0 2px;\r\n  border: 0;\r\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.2));\r\n  border-radius: 0;\r\n  background: transparent;\r\n  color: inherit;\r\n  font: 15px Arial, sans-serif;\r\n  outline: none;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-input::placeholder { color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n.stx-poll-input:focus { border-bottom-color: var(--st-accent, #09c286); box-shadow: 0 1px 0 var(--st-accent, #09c286); }\r\n.stx-poll-qin { margin-top: 2px; font-size: 16px; }\r\n\r\n.stx-poll-olist { margin: 0; padding: 0; list-style: none; }\r\n.stx-poll-orow { position: relative; display: flex; align-items: center; gap: 4px; background: var(--st-surface, #fff); }\r\n.stx-poll-orow + .stx-poll-orow { margin-top: 2px; }\r\n.stx-poll-orow .stx-poll-input { flex: 1; min-width: 0; }\r\n.stx-poll-grip, .stx-poll-orm {\r\n  flex: none;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  width: 32px;\r\n  height: 36px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.38));\r\n  cursor: pointer;\r\n}\r\n.stx-poll-grip { cursor: grab; touch-action: none; }\r\n.stx-poll-grip svg, .stx-poll-orm svg { width: 20px; height: 20px; }\r\n.stx-poll-orm svg { width: 18px; height: 18px; }\r\n.stx-poll-grip:hover, .stx-poll-grip:focus-visible { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); background: var(--st-hover, rgba(0, 0, 0, 0.05)); outline: none; }\r\n.stx-poll-orm:hover:not(:disabled) { color: var(--st-error, #d32f2f); background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-orm:disabled { visibility: hidden; }\r\n.stx-poll-sorting .stx-poll-orow { transition: none; }\r\n.stx-poll-dragging {\r\n  z-index: 2;\r\n  border-radius: 6px;\r\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);\r\n}\r\n.stx-poll-dragging .stx-poll-grip { cursor: grabbing; color: var(--st-accent, #09c286); }\r\n\r\n.stx-poll-add {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 36px;\r\n  margin-top: 6px;\r\n  padding: 0 10px 0 14px;\r\n  border: 0;\r\n  border-radius: 18px;\r\n  background: transparent;\r\n  color: var(--st-accent, #09c286);\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-add svg { width: 20px; height: 20px; }\r\n.stx-poll-add:hover:not(:disabled) { background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); }\r\n.stx-poll-add:disabled { opacity: 0.4; cursor: default; }\r\n\r\n.stx-poll-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\r\n.stx-poll-segb {\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: flex-start;\r\n  gap: 2px;\r\n  padding: 10px 12px;\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.14));\r\n  border-radius: 8px;\r\n  background: transparent;\r\n  color: inherit;\r\n  text-align: right;\r\n  cursor: pointer;\r\n  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-segl { font-size: 14px; font-weight: bold; }\r\n.stx-poll-segs { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-segb:hover { border-color: color-mix(in srgb, var(--st-accent, #09c286) 50%, transparent); }\r\n.stx-poll-segb[aria-checked='true'] {\r\n  border-color: var(--st-accent, #09c286);\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.08));\r\n  box-shadow: 0 0 0 1px var(--st-accent, #09c286) inset;\r\n}\r\n.stx-poll-segb[aria-checked='true'] .stx-poll-segl { color: var(--st-accent, #09c286); }\r\n.stx-poll-segb:focus-visible, .stx-poll-ptab:focus-visible, .stx-poll-btn:focus-visible, .stx-poll-add:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n.stx-poll-ptabs { display: inline-flex; padding: 2px; border-radius: 16px; background: var(--st-surface-2, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-ptab {\r\n  height: 26px;\r\n  padding: 0 12px;\r\n  border: 0;\r\n  border-radius: 13px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 12px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-ptab[aria-selected='true'] { background: var(--st-surface, #fff); color: var(--st-text, rgba(0, 0, 0, 0.87)); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }\r\n.stx-poll-prev { padding: 12px; border-radius: 8px; background: var(--st-bg, #ededed); }\r\n.stx-poll-prev .stx-poll { margin: 0; max-width: none; background: var(--st-surface, #fff); }\r\n.stx-poll-prev .stx-poll-opt { background: var(--st-surface-2, #f7f7f7); }\r\n.stx-poll-plain {\r\n  padding: 12px 14px;\r\n  border-radius: 2px;\r\n  background: var(--st-surface, #fff);\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);\r\n  white-space: pre-wrap;\r\n  font-size: 13.5px;\r\n  line-height: 1.5;\r\n  overflow-wrap: anywhere;\r\n}\r\n.stx-poll-empty { padding: 18px 0; text-align: center; color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n\r\n.stx-poll-err { flex: none; padding: 0 20px; color: var(--st-error, #d32f2f); font-size: 13px; font-weight: bold; }\r\n.stx-poll-err:not(:empty) { padding-top: 8px; }\r\n.stx-poll-dfoot { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\r\n.stx-poll-grow { flex: 1; }\r\n.stx-poll-btn {\r\n  min-width: 64px;\r\n  height: 36px;\r\n  padding: 0 14px;\r\n  border: 0;\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-btn:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-del { color: var(--st-error, #d32f2f); }\r\n.stx-poll-save { background: var(--st-accent, #09c286); color: var(--st-on-accent, #fff); padding: 0 18px; }\r\n.stx-poll-save:hover { background: var(--st-accent, #09c286); filter: brightness(1.06); }\r\n.stx-poll-save:disabled { opacity: 0.6; cursor: default; }\r\n\r\n/* phones: the editor fills the screen */\r\n@media (max-width: 600px) {\r\n  .stx-poll-back { padding: 0; align-items: stretch; }\r\n  .stx-poll-dialog { width: 100%; max-height: none; height: 100%; border-radius: 0; transform: translateY(24px); }\r\n  .stx-poll-dbody { padding: 4px 16px 12px; }\r\n  .stx-poll-seg { grid-template-columns: 1fr; }\r\n  .stx-poll-dfoot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }\r\n  .stx-poll { padding: 12px 12px 10px; }\r\n  .stx-poll-opt { min-height: 46px; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-poll-back, .stx-poll-dialog, .stx-poll-bar, .stx-poll-hint, .stx-poll-opt, .stx-poll-att { transition: none; animation: none; }\r\n}\r\n\r\n/* ------------------------------------------- Stips's own dialog look ------ */\r\n/* like Stips's \"צירוף קישור\" window: Material dialog, bold title, underlined\r\n   fields, round radio buttons, \"ביטול\" and a raised green \"אישור\" on the left */\r\n.stx-poll-back { background: rgba(0, 0, 0, 0.32); }\r\n.stx-poll-dialog { width: 440px; }\r\n.stx-poll-dhead { height: auto; padding: 24px 24px 6px; }\r\n.stx-poll-dtitle { font-size: 16px; font-weight: bold; }\r\n.stx-poll-x { display: none; }\r\n.stx-poll-dbody { padding: 4px 24px 8px; }\r\n.stx-poll-label { font-size: 12px; font-weight: normal; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\r\n.stx-poll-sec { margin: 20px 0 4px; }\r\n.stx-poll-input { border-bottom-color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }\r\n.stx-poll-input:focus { box-shadow: 0 1px 0 var(--st-accent, #09c286); }\r\n.stx-poll-grip, .stx-poll-orm { border-radius: 50%; width: 32px; height: 32px; }\r\n.stx-poll-add { border-radius: 4px; padding: 0 8px; font-weight: bold; }\r\n\r\n.stx-poll-seg { display: flex; flex-direction: column; gap: 0; }\r\n.stx-poll-segb {\r\n  position: relative;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  align-items: baseline;\r\n  gap: 0 8px;\r\n  padding: 8px 32px 8px 0;\r\n  border: 0;\r\n  border-radius: 0;\r\n  background: none;\r\n  box-shadow: none !important;\r\n}\r\n.stx-poll-segb::before {\r\n  content: '';\r\n  position: absolute;\r\n  right: 2px;\r\n  top: 9px;\r\n  width: 16px;\r\n  height: 16px;\r\n  box-sizing: border-box;\r\n  border: 2px solid var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  border-radius: 50%;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-segb[aria-checked='true']::before { border-color: var(--st-accent, #09c286); box-shadow: inset 0 0 0 3px var(--st-surface, #fff), inset 0 0 0 8px var(--st-accent, #09c286); }\r\n.stx-poll-segb:hover, .stx-poll-segb[aria-checked='true'] { background: none; }\r\n.stx-poll-segl { font-weight: normal; font-size: 14px; }\r\n.stx-poll-segb[aria-checked='true'] .stx-poll-segl { color: inherit; }\r\n\r\n.stx-poll-ptabs { padding: 0; border-radius: 0; background: none; gap: 4px; }\r\n.stx-poll-ptab { height: 30px; border-radius: 0; padding: 0 8px; border-bottom: 2px solid transparent; font-weight: bold; }\r\n.stx-poll-ptab[aria-selected='true'] { background: none; box-shadow: none; color: var(--st-accent, #09c286); border-bottom-color: var(--st-accent, #09c286); }\r\n.stx-poll-prev { border-radius: 4px; }\r\n\r\n.stx-poll-err { padding: 0 24px; }\r\n.stx-poll-dfoot { border-top: 0; padding: 8px 16px 16px; gap: 4px; }\r\n.stx-poll-btn { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; padding: 0 16px; }\r\n.stx-poll-del { color: var(--st-error, #d32f2f); }\r\n.stx-poll-save {\r\n  color: var(--st-on-accent, #fff);\r\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\r\n}\r\n.stx-poll-save:active { box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12); }\r\n\r\n/* phones: a dialog too, with a margin, like Stips's */\r\n@media (max-width: 600px) {\r\n  .stx-poll-back { padding: 16px; align-items: center; }\r\n  .stx-poll-dialog { width: 100%; height: auto; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); border-radius: 4px; transform: translateY(10px) scale(0.98); }\r\n  .stx-poll-dhead { padding: 20px 20px 4px; }\r\n  .stx-poll-dbody { padding: 4px 20px 8px; }\r\n  .stx-poll-dfoot { padding: 8px 12px 12px; }\r\n}\r\n\r\n/* the poll's purpose (optional) */\r\n.stx-poll-why { margin: -6px 0 10px; font-size: 13px; line-height: 1.45; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); overflow-wrap: anywhere; text-align: right; }\r\n.stx-poll-att-why { margin: -2px 0 6px; font-size: 12.5px; line-height: 1.45; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); overflow-wrap: anywhere; text-align: right; }\r\n.stx-poll-wfield { margin-top: 16px; }\r\n.stx-poll-input.stx-poll-win { height: auto; min-height: 44px; padding: 8px 2px 6px; resize: vertical; font-size: 14.5px; line-height: 1.4; }\r\n.stx-poll-whint { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.4; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\r\n\n/* src/updates.css */\n/* Stips++ — \"what's new\" and the new-version bar (updates.js).\n   Drawn with Stips's own parts: a dialog with its green bar and 2px corners,\n   and Material's snackbar (dark, one line, a text button) for the new version. */\n\n.stx-up-scrim,\n.stx-up-bar {\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-up-scrim .material-icons,\n.stx-up-bar .material-icons {\n  font-family: 'Material Icons';\n  font-weight: normal;\n  font-style: normal;\n  line-height: 1;\n  letter-spacing: normal;\n  text-transform: none;\n  white-space: nowrap;\n  direction: ltr;\n  -webkit-font-smoothing: antialiased;\n  overflow: hidden;\n  max-width: 1em;\n}\n\n/* ---- what's new: a dialog ---- */\n.stx-up-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100001;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px 16px;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n}\n.stx-up-scrim.stx-up-in { background: rgba(0, 0, 0, 0.32); }\n.stx-up-card {\n  display: flex;\n  flex-direction: column;\n  width: min(420px, 100%);\n  max-height: calc(100vh - 48px);\n  overflow: hidden;\n  box-sizing: border-box;\n  border-radius: 2px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  transform: scale(0.96);\n  opacity: 0;\n  transition: transform 0.2s cubic-bezier(0, 0, 0.2, 1), opacity 0.2s;\n}\n.stx-up-in .stx-up-card { transform: none; opacity: 1; }\n.stx-up-head {\n  flex: none;\n  padding: 18px 24px 16px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n}\n.stx-up-title { font: 500 20px/1.2 Arial, Helvetica, sans-serif; }\n.stx-up-sub { margin-top: 4px; font-size: 14px; opacity: 0.85; }\n.stx-up-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 8px 0; list-style: none; }\n.stx-up-list li { display: flex; align-items: flex-start; padding: 10px 24px; }\n.stx-up-list li .material-icons { flex: none; width: 24px; margin: 1px 0 0 24px; font-size: 24px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-up-list b { display: block; font-size: 16px; font-weight: normal; line-height: 1.3; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-up-list span:not(.material-icons) { display: block; margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-up-actions {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 8px;\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n}\n.stx-up-more,\n.stx-up-ok {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  height: 36px;\n  min-width: 64px;\n  box-sizing: border-box;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 2px;\n  font: 500 15px/1 Arial, Helvetica, sans-serif;\n  text-decoration: none;\n  cursor: pointer;\n  transition: background-color 0.15s, box-shadow 0.15s;\n}\n.stx-up-more { background: transparent; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-up-more:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\n.stx-up-ok {\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\n}\n.stx-up-ok:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12); }\n.stx-up-ok:focus-visible,\n.stx-up-more:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* ---- a new version: Material's snackbar ---- */\n.stx-up-bar {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 99990;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: max-content;\n  min-width: 288px;\n  max-width: min(568px, calc(100vw - 24px));\n  min-height: 48px;\n  box-sizing: border-box;\n  padding: 6px 8px 6px 4px;\n  padding-inline-start: 24px;\n  border-radius: 2px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  transform: translate(-50%, calc(100% + 32px));\n  transition: transform 0.25s cubic-bezier(0, 0, 0.2, 1);\n}\n.stx-up-bar.stx-up-in { transform: translate(-50%, 0); }\n.stx-up-bar-text { flex: 1; min-width: 0; padding: 6px 0; }\n.stx-up-bar-text b { display: block; font-size: 14px; font-weight: normal; line-height: 1.35; }\n.stx-up-bar-text span { display: block; margin-top: 2px; font-size: 12.5px; color: rgba(255, 255, 255, 0.6); }\n.stx-up-go {\n  flex: none;\n  height: 36px;\n  min-width: 64px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: #4ee6b0;\n  font: bold 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-up-go:hover { background: rgba(255, 255, 255, 0.08); }\n.stx-up-go:disabled { opacity: 0.5; cursor: default; }\n.stx-up-later {\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: rgba(255, 255, 255, 0.6);\n  cursor: pointer;\n}\n.stx-up-later:hover { background: rgba(255, 255, 255, 0.08); }\n.stx-up-later .material-icons { font-size: 20px; }\n.stx-up-bar button:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n/* phones: the whole width, above Stips's bottom bar, like Stips's own snackbars */\n@media (max-width: 599px) {\n  .stx-up-bar {\n    left: 8px;\n    right: 8px;\n    width: auto;\n    min-width: 0;\n    max-width: none;\n    bottom: calc(72px + env(safe-area-inset-bottom, 0px));\n    transform: translateY(calc(100% + 80px));\n  }\n  .stx-up-bar.stx-up-in { transform: none; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-up-card, .stx-up-bar { transition: none; }\n}\n\n/* ---- installing from the app: one window until Android's question ---- */\n.stx-up-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 24px 8px; font-size: 15px; line-height: 1.5; }\n.stx-up-body p { margin: 0 0 12px; }\n.stx-up-body b { font-weight: bold; }\n.stx-up-path { padding: 8px 12px; border-radius: 2px; background: var(--st-hover, rgba(0, 0, 0, 0.05)); font-size: 14px; }\n.stx-up-note { font-size: 13px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-up-wait { display: flex; align-items: flex-start; gap: 16px; }\n.stx-up-wait p { flex: 1; }\n.stx-up-spin {\n  flex: none;\n  width: 28px;\n  height: 28px;\n  box-sizing: border-box;\n  border: 3px solid var(--st-accent, #09c286);\n  border-top-color: transparent;\n  border-radius: 50%;\n  animation: stx-up-spin 0.9s linear infinite;\n}\n@keyframes stx-up-spin { to { transform: rotate(360deg); } }\n.stx-up-actions[hidden] { display: none; }\n.stx-up-body bdi { white-space: nowrap; }\n\n/* src/onboarding.css */\n/* Stips++ — the app's welcome (onboarding.js).\n * Built from Stips's own parts: its green bar (56px, white 20px title), flat\n * white cards with its one-pixel shadow on its light grey, two-line rows with a\n * grey 24px icon, Material buttons (2px corners) and Arial; the big title in\n * Varela Round, the font Stips uses for its titles. Theme colors throughout. */\n\n.stx-ob {\n  --ob-bg: var(--st-bg, #f6f6f6);\n  --ob-card: var(--st-surface, #fff);\n  --ob-text: var(--st-text, rgba(0, 0, 0, 0.87));\n  --ob-dim: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n  --ob-faint: var(--st-text-faint, rgba(0, 0, 0, 0.38));\n  --ob-line: var(--st-border, rgba(0, 0, 0, 0.12));\n  --ob-accent: var(--st-accent, #09c286);\n  --ob-tint: var(--st-accent-tint, rgba(9, 194, 134, 0.12));\n  --ob-on: var(--st-on-primary, #fff);\n  --ob-head: var(--st-header-bg, #09c286);\n  --ob-head-text: var(--st-header-text, #fff);\n  --ob-ease: cubic-bezier(0.4, 0, 0.2, 1);\n\n  position: fixed;\n  inset: 0;\n  z-index: 2147483100;\n  display: flex;\n  flex-direction: column;\n  background: var(--ob-bg);\n  color: var(--ob-text);\n  font: 16px/1.4 Arial, Helvetica, sans-serif;\n  opacity: 0;\n  transition: opacity 0.22s var(--ob-ease), background-color 0.3s, color 0.3s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ob.stx-ob-in { opacity: 1; }\n.stx-ob * { box-sizing: border-box; }\nhtml.stx-ob-open, html.stx-ob-open body { overflow: hidden !important; }\nhtml.stx-ob-open .stx-up-bar, html.stx-ob-open .stx-live-pill { visibility: hidden !important; }\n.stx-ob .material-icons { font-family: 'Material Icons'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-smoothing: antialiased; }\n\n/* ------------------------------------------------------------ the bar --- */\n\n.stx-ob-bar {\n  flex: none;\n  position: relative;\n  z-index: 2;\n  padding-top: env(safe-area-inset-top);\n  background: var(--ob-head);\n  color: var(--ob-head-text);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);\n  transition: background-color 0.3s;\n}\n.stx-ob-bar-in {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  height: 56px;\n  padding: 0 16px 0 8px;\n}\n.stx-ob-title { margin: 0; font: 500 20px/1 Arial, Helvetica, sans-serif; color: inherit; }\n.stx-ob-skip {\n  height: 36px;\n  min-width: 64px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: none;\n  color: inherit;\n  font: 500 15px Arial, Helvetica, sans-serif;\n  opacity: 0.9;\n  cursor: pointer;\n  transition: background-color 0.15s, opacity 0.2s;\n}\n.stx-ob-skip:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-ob-skip.stx-ob-hide { opacity: 0; pointer-events: none; }\n\n/* ------------------------------------------------------------ the pages --- */\n\n.stx-ob-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }\n.stx-ob-page {\n  position: absolute;\n  inset: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 16px 0 24px;\n  outline: none;\n  transition: transform 0.24s var(--ob-ease), opacity 0.2s var(--ob-ease);\n}\n/* right to left: the next page comes in from the left */\n.stx-ob-page.stx-ob-from-next { transform: translateX(-24px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-from-back { transform: translateX(24px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-leave { pointer-events: none; opacity: 0; }\n.stx-ob-page.stx-ob-to-back { transform: translateX(24px); }\n.stx-ob-page.stx-ob-to-next { transform: translateX(-24px); }\n.stx-ob-inner { max-width: 600px; margin: 0 auto; }\n\n/* Stips's card: white, square, one pixel of shadow */\n.stx-ob-card {\n  margin: 0 0 8px;\n  overflow: hidden;\n  border-radius: 2px;\n  background: var(--ob-card);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23);\n  transition: background-color 0.3s;\n}\n.stx-ob-label { margin: 0; padding: 16px 16px 8px; font: 500 14px/1.2 Arial, Helvetica, sans-serif; color: var(--ob-accent); }\n.stx-ob-intro { margin: 0; padding: 4px 16px 16px; font-size: 15px; line-height: 1.5; color: var(--ob-dim); }\n\n/* two-line rows, as in Stips's lists */\n.stx-ob-row {\n  display: flex;\n  align-items: center;\n  min-height: 64px;\n  padding: 10px 16px;\n  border-bottom: 1px solid var(--ob-line);\n  animation: stx-ob-in 0.3s var(--ob-ease) both;\n  animation-delay: calc(var(--i, 0) * 40ms + 60ms);\n}\n.stx-ob-row:last-child { border-bottom: 0; }\n.stx-ob-ico { flex: none; width: 24px; margin-left: 32px; font-size: 24px !important; color: var(--ob-dim); }\n.stx-ob-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }\n.stx-ob-t { font-size: 16px; color: var(--ob-text); }\n.stx-ob-s { font-size: 14px; line-height: 1.35; color: var(--ob-dim); }\n.stx-ob-inl { font-size: 16px !important; vertical-align: -3px; }\n\n/* --- hello --- */\n.stx-ob-hero { display: flex; flex-direction: column; align-items: center; padding: 28px 24px 24px; text-align: center; }\n.stx-ob-icon { width: 76px; height: 76px; margin-bottom: 14px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18)); }\n.stx-ob-name { margin: 0 0 6px; font: 400 30px/1.15 'Varela Round', Arial, sans-serif; color: var(--ob-text); }\n.stx-ob-name-sm { font-size: 24px; }\n.stx-ob-tag { max-width: 380px; margin: 0; font-size: 15px; line-height: 1.5; color: var(--ob-dim); }\n.stx-ob-tag b { color: var(--ob-text); font-weight: bold; }\n.stx-ob-note { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 16px 16px 0; font-size: 13px; line-height: 1.45; color: var(--ob-faint); }\n.stx-ob-note .material-icons { flex: none; font-size: 16px; margin-top: 1px; }\n\n/* --- theme: the settings screen's own cards --- */\n.stx-ob-tg { padding: 16px !important; }\n\n/* --- settings: the settings screen's own rows --- */\n.stx-ob-set .stx-s-row:last-child, .stx-ob-set .stx-s-seg:last-child { border-bottom: 0; }\n\n/* --- account --- */\n.stx-ob-av {\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 88px;\n  height: 88px;\n  margin-bottom: 14px;\n  border-radius: 50%;\n  background: var(--ob-tint);\n  color: var(--ob-accent);\n}\n.stx-ob-av > .material-icons { font-size: 52px; }\n.stx-ob-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }\n.stx-ob-ok {\n  position: absolute;\n  bottom: -2px;\n  left: -2px;\n  display: grid;\n  place-items: center;\n  width: 30px;\n  height: 30px;\n  border: 3px solid var(--ob-card);\n  border-radius: 50%;\n  background: var(--ob-accent);\n  color: var(--ob-on);\n}\n.stx-ob-ok .material-icons { font-size: 17px; }\n.stx-ob-auth { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 300px; margin-top: 20px; }\n.stx-ob-auth .stx-ob-btn { height: 44px; font-size: 16px; }\n.stx-ob-lock { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 16px 14px; border-top: 1px solid var(--ob-line); font-size: 13px; line-height: 1.45; color: var(--ob-dim); }\n.stx-ob-lock .material-icons { flex: none; font-size: 18px; }\n.stx-ob-path { min-height: 56px; animation: none; }\n\n/* ------------------------------------------------- buttons (Material) --- */\n\n.stx-ob-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  height: 36px;\n  min-width: 88px;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 2px;\n  font: 500 15px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.2s, box-shadow 0.2s, color 0.2s, opacity 0.2s;\n}\n.stx-ob-raised {\n  background: var(--ob-accent);\n  color: var(--ob-on);\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\n}\n.stx-ob-raised:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12); }\n.stx-ob-raised:active { box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12); }\n.stx-ob-flat { background: transparent; color: var(--ob-accent); box-shadow: none; }\n.stx-ob-flat:hover { background: var(--ob-tint); }\n\n/* ------------------------------------------------------------ the foot --- */\n\n.stx-ob-foot {\n  flex: none;\n  position: relative;\n  z-index: 2;\n  padding-bottom: env(safe-area-inset-bottom);\n  background: var(--ob-card);\n  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.1);\n  transition: background-color 0.3s;\n}\n.stx-ob-foot-in { position: relative; display: flex; align-items: center; justify-content: space-between; height: 60px; max-width: 600px; margin: 0 auto; padding: 0 8px; }\n.stx-ob-back.stx-ob-hide { visibility: hidden; }\n.stx-ob-next { min-width: 104px; }\n.stx-ob-dots { position: absolute; left: 50%; display: flex; gap: 8px; transform: translateX(-50%); }\n.stx-ob-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--ob-line); transition: background-color 0.2s, transform 0.2s; }\n.stx-ob-dots i.stx-on { background: var(--ob-accent); transform: scale(1.15); }\n\n.stx-ob button:focus-visible { outline: 2px solid var(--ob-accent); outline-offset: 2px; }\n.stx-ob-bar button:focus-visible { outline-color: var(--ob-head-text); outline-offset: -2px; }\n\n/* ------------------------------------------------------------ motion --- */\n\n@keyframes stx-ob-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }\n\n@media (min-width: 900px) {\n  .stx-ob-bar-in { height: 64px; padding: 0 24px 0 16px; }\n  .stx-ob-page { padding-top: 24px; }\n}\n@media (max-height: 620px) {\n  .stx-ob-hero { padding: 18px 20px 16px; }\n  .stx-ob-icon { width: 60px; height: 60px; margin-bottom: 10px; }\n  .stx-ob-row { min-height: 56px; padding: 8px 16px; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-ob, .stx-ob-page, .stx-ob-btn, .stx-ob-dots i { transition: none; }\n  .stx-ob * { animation: none !important; }\n}\n\n/* src/lists.css */\n/* Stips++ — saved items, your pins, quick gestures and chat replies (lists.js, quick.js, chat-reply.js).\r\n   Colors come from the theme (theme-base.js), with Stips's own as the fallback. */\r\n\r\nhtml[data-stx-off~=\"savedItems\"] .stx-saved-tabs,\r\nhtml[data-stx-off~=\"savedItems\"] .stx-saved-q,\r\nhtml[data-stx-off~=\"chatReply\"] .stx-cr-btn,\r\nhtml[data-stx-off~=\"chatReply\"] .stx-cr-bar { display: none !important; }\r\n\r\n/* ------------------------------------------------------------ your pins --- */\r\n\r\n/* only the pin turns green; the count next to it stays as it was */\r\nhtml:not([data-stx-off~=\"pinnedMark\"]) i.app-icon-pin.pinned,\r\nhtml:not([data-stx-off~=\"pinnedMark\"]) i.app-icon-pin.stx-pinned {\r\n  color: var(--st-accent, #09c286) !important;\r\n}\r\n\r\n/* ------------------------------------------- \"שמרתי\": שאלות / תשובות --- */\r\n\r\n.stx-saved-tabs {\r\n  display: flex;\r\n  justify-content: center;\r\n  gap: 8px;\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n  padding: 2px 12px 12px;\r\n  direction: rtl;\r\n  font-family: Roboto, Arial, sans-serif;\r\n}\r\n.stx-st {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 32px;\r\n  padding: 0 16px;\r\n  border: 0;\r\n  border-radius: 16px;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), inset 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.06));\r\n  font: inherit;\r\n  font-size: 14px;\r\n  cursor: pointer;\r\n  transition: background 0.15s, color 0.15s;\r\n}\r\n.stx-st:hover { background: var(--st-hover, #f3f3f3); }\r\n.stx-st.stx-on {\r\n  background: var(--st-accent, #09c286);\r\n  color: var(--st-on-accent, #fff);\r\n  box-shadow: none;\r\n  font-weight: 500;\r\n}\r\n.stx-st-n:empty { display: none; }\r\n.stx-st-n { font-size: 12px; opacity: 0.75; }\r\n.stx-st:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n/* a saved answer: which question it answers */\r\n/* the answer's question, on top of the card: the height of Stips's arrow (40px), so\r\n   the arrow sits in this row; the text starts where the answer's text starts (16px\r\n   from the side, 38px clear of the arrow) */\r\n.stx-saved-q {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  box-sizing: border-box;\r\n  min-height: 40px;\r\n  margin: 0;\r\n  padding: 8px 16px 8px 38px;\r\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54)) !important;\r\n  font-size: 13px;\r\n  line-height: 1.35;\r\n  text-decoration: none !important;\r\n  direction: rtl;\r\n  min-width: 0;\r\n}\r\n.stx-saved-q .material-icons { font-size: 18px; line-height: 1; color: var(--st-accent, #09c286); flex: none; }\r\n.stx-saved-ql { flex: none; }\r\n.stx-saved-qt {\r\n  flex: 1 1 auto;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-weight: bold;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  white-space: nowrap;\r\n  min-width: 0;\r\n}\r\n.stx-saved-q:hover .stx-saved-qt { text-decoration: underline; }\r\n/* the answer under it: a little less air on top, the header already gives it */\r\napp-item.stx-saved-ans .stx-saved-q + .content { padding-top: 10px; }\r\napp-item.stx-saved-ans .item-card { cursor: pointer; }\r\n\r\n/* --------------------------------------------------------- swipe to reply --- */\r\n\r\n.stx-sw-moving { transition: none !important; will-change: transform; position: relative; z-index: 2; }\r\n.stx-sw-back { transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) !important; }\r\n.stx-sw-ico {\r\n  position: fixed;\r\n  z-index: 2147483000;\r\n  width: 36px;\r\n  height: 36px;\r\n  border-radius: 50%;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  background: var(--st-surface-3, #e9ecef);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n  opacity: var(--p, 0);\r\n  transform: scale(calc(0.5 + var(--p, 0) * 0.5));\r\n  pointer-events: none;\r\n  transition: background 0.12s, color 0.12s;\r\n}\r\n.stx-sw-ico svg { width: 20px; height: 20px; }\r\n.stx-sw-ico.stx-ready { background: var(--st-accent, #09c286); color: var(--st-on-accent, #fff); }\r\n\r\n/* ------------------------------------------------- double tap: the pin --- */\r\n\r\n.stx-qp {\r\n  position: fixed;\r\n  z-index: 2147483000;\r\n  width: 0;\r\n  height: 0;\r\n  pointer-events: none;\r\n  --pc: var(--st-accent, #09c286);\r\n}\r\n.stx-qp i.app-icon-pin {\r\n  position: absolute;\r\n  left: -40px;\r\n  top: -40px;\r\n  width: 80px;\r\n  height: 80px;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  font-size: 64px;\r\n  line-height: 1;\r\n  color: var(--pc);\r\n  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));\r\n  animation: stx-qp-pop 0.95s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;\r\n}\r\n.stx-qp-ring {\r\n  position: absolute;\r\n  left: -34px;\r\n  top: -34px;\r\n  width: 68px;\r\n  height: 68px;\r\n  border-radius: 50%;\r\n  border: 3px solid var(--pc);\r\n  opacity: 0;\r\n  animation: stx-qp-ring 0.6s ease-out 0.05s forwards;\r\n}\r\n.stx-qp-ring2 { animation-delay: 0.16s; border-width: 2px; }\r\n.stx-qp-dot {\r\n  position: absolute;\r\n  left: -4px;\r\n  top: -4px;\r\n  width: 8px;\r\n  height: 8px;\r\n  border-radius: 50%;\r\n  background: var(--pc);\r\n  opacity: 0;\r\n  transform: rotate(var(--a)) translateY(0);\r\n  animation: stx-qp-dot 0.55s ease-out 0.08s forwards;\r\n}\r\n@keyframes stx-qp-pop {\r\n  0% { transform: scale(0) rotate(calc(var(--tilt) - 25deg)); opacity: 0; }\r\n  16% { transform: scale(1.3) rotate(calc(var(--tilt) + 8deg)); opacity: 1; }\r\n  30% { transform: scale(0.92) rotate(calc(var(--tilt) - 3deg)); }\r\n  44% { transform: scale(1.06) rotate(var(--tilt)); }\r\n  70% { transform: translateY(-8px) scale(1) rotate(var(--tilt)); opacity: 1; }\r\n  100% { transform: translateY(-110px) scale(0.55) rotate(var(--tilt)); opacity: 0; }\r\n}\r\n@keyframes stx-qp-ring {\r\n  0% { transform: scale(0.3); opacity: 0.9; }\r\n  100% { transform: scale(1.9); opacity: 0; }\r\n}\r\n@keyframes stx-qp-dot {\r\n  0% { transform: rotate(var(--a)) translateY(-10px) scale(1); opacity: 1; }\r\n  100% { transform: rotate(var(--a)) translateY(-58px) scale(0.2); opacity: 0; }\r\n}\r\n.stx-qp-calm i.app-icon-pin { animation: stx-qp-calm 0.9s ease forwards; }\r\n.stx-qp-calm .stx-qp-ring, .stx-qp-calm .stx-qp-dot { display: none; }\r\n@keyframes stx-qp-calm {\r\n  0% { opacity: 0; }\r\n  20%, 70% { opacity: 1; }\r\n  100% { opacity: 0; }\r\n}\r\n\r\n/* ----------------------------------------------------------- chat replies --- */\r\n\r\n/* the reply arrow next to a message (on hover, on a computer) */\r\napp-messages .chat-message { position: relative; }\r\n.stx-cr-btn {\r\n  position: absolute;\r\n  top: 50%;\r\n  margin-top: -15px;\r\n  width: 30px;\r\n  height: 30px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n  cursor: pointer;\r\n  opacity: 0;\r\n  pointer-events: none;\r\n  transition: opacity 0.15s;\r\n  z-index: 1;\r\n}\r\n.stx-cr-btn svg { width: 18px; height: 18px; }\r\n/* beside the bubble, on the side toward the middle of the chat */\r\napp-messages .chat-message-area:not(.user-msg) .stx-cr-btn { left: -38px; }\r\napp-messages .chat-message-area.user-msg .stx-cr-btn { right: -38px; }\r\n@media (hover: hover) {\r\n  app-messages .msg:hover .stx-cr-btn,\r\n  .stx-cr-btn:focus-visible { opacity: 1; pointer-events: auto; }\r\n}\r\n.stx-cr-btn:hover { color: var(--st-accent, #09c286); }\r\n\r\n/* a quote: in a message and in the bar above the box */\r\n.stx-cq {\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 1px;\r\n  margin: 0 0 6px;\r\n  padding: 5px 10px 6px;\r\n  border-radius: 8px;\r\n  border-inline-start: 4px solid var(--st-accent, #09c286);\r\n  background: rgba(0, 0, 0, 0.06);\r\n  background: color-mix(in srgb, currentColor 9%, transparent);\r\n  cursor: pointer;\r\n  text-align: right;\r\n  direction: rtl;\r\n  min-width: 120px;\r\n  max-width: 100%;\r\n  box-sizing: border-box;\r\n  white-space: normal;\r\n  line-height: 1.35;\r\n}\r\n.stx-cq.stx-cq-mine { border-inline-start-color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n.stx-cq-who {\r\n  font-size: 12.5px;\r\n  font-weight: bold;\r\n  color: var(--st-accent, #09c286);\r\n}\r\n.stx-cq.stx-cq-mine .stx-cq-who { color: inherit; opacity: 0.75; }\r\n.stx-cq-who:empty { display: none; }\r\n.stx-cq-text {\r\n  font-size: 13px;\r\n  opacity: 0.8;\r\n  overflow: hidden;\r\n  display: -webkit-box;\r\n  -webkit-line-clamp: 2;\r\n  -webkit-box-orient: vertical;\r\n  overflow-wrap: anywhere;\r\n}\r\n.stx-cq:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n\r\n.stx-cr-bar {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  padding: 8px 10px 4px;\r\n  direction: rtl;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\r\n  animation: stx-cr-in 0.16s ease-out;\r\n}\r\n.stx-cr-bar .stx-cq { flex: 1; margin: 0; cursor: default; min-width: 0; }\r\n.stx-cr-ico { display: flex; color: var(--st-accent, #09c286); flex: none; }\r\n.stx-cr-ico svg { width: 20px; height: 20px; }\r\n.stx-cr-x {\r\n  flex: none;\r\n  width: 32px;\r\n  height: 32px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  cursor: pointer;\r\n}\r\n.stx-cr-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n.stx-cr-x svg { width: 20px; height: 20px; }\r\n@keyframes stx-cr-in {\r\n  from { transform: translateY(8px); opacity: 0; }\r\n  to { transform: none; opacity: 1; }\r\n}\r\n\r\n/* the quoted message, when its quote is tapped */\r\n.stx-cq-flash { animation: stx-cq-flash 1.5s ease; }\r\n@keyframes stx-cq-flash {\r\n  0%, 30% { box-shadow: 0 0 0 3px var(--st-accent, #09c286); }\r\n  100% { box-shadow: 0 0 0 3px transparent; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-cr-bar, .stx-cq-flash { animation: none; }\r\n  .stx-sw-back { transition: none !important; }\r\n}\r\n";
+  const CSS = "/* src/threads.css */\n/* Stips++ — threaded replies. Colors and type follow the site (Arial, #09c286). */\n\napp-item-list.stx-threaded {\n  --stx-accent: #09c286;\n  --stx-accent-dark: #07a571;\n  --stx-muted: #5e5e5e;\n  --stx-icon: #b5b5b5; /* between the site's vote arrows (#e5e5e5) and score (#bbb) */\n  --stx-line: #dcdcdc;\n  --stx-indent: 22px;\n  display: flex !important;\n  flex-direction: column !important;\n}\n@media (max-width: 600px) {\n  app-item-list.stx-threaded { --stx-indent: 14px; }\n}\n\n/* Things in the list that aren't answers keep their place. */\napp-item-list.stx-threaded > .response-count-title { order: -2; }\napp-item-list.stx-threaded > .stx-new-summary { order: -1; }\napp-item-list.stx-threaded > :not(app-item):not(.stx-toggle):not(.response-count-title):not(.stx-new-summary) { order: 999999; }\n\n.stx-hidden { display: none !important; }\n\n/* ---- replies: indent + thread line ---- */\n\napp-item.stx-reply {\n  position: relative;\n  margin-right: calc(var(--stx-depth, 1) * var(--stx-indent));\n}\napp-item.stx-reply::before {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: -10px;\n  bottom: 6px;\n  border-right: 2px solid var(--stx-line);\n}\napp-item.stx-reply::after {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: 22px;\n  width: 9px;\n  border-top: 2px solid var(--stx-line);\n}\n@media (max-width: 600px) {\n  app-item.stx-reply::before, app-item.stx-reply::after { right: -9px; }\n  app-item.stx-reply::after { width: 6px; }\n}\napp-item.stx-reply .item-card { margin-bottom: 6px; }\napp-item.stx-reply .item-card .content { padding-top: 10px; padding-bottom: 10px; }\n\n/* \"replying to\" chip at the top of a reply */\n.stx-replyto {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  max-width: 100%;\n  margin: -2px 0 5px;\n  padding: 0;\n  border: 0;\n  background: none;\n  font: 12.5px/16px Arial, sans-serif;\n  color: #8a8a8a;\n  text-align: right;\n  white-space: nowrap;\n  overflow: hidden;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-replyto svg { flex: none; width: 14px; height: 14px; transform: scaleX(-1); color: #c0c0c0; }\n.stx-replyto b { flex: none; color: var(--stx-accent-dark); font-weight: bold; }\n.stx-replyto .stx-snip { overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.stx-replyto .stx-snip::before { content: \"·\"; margin: 0 4px; color: #c4c4c4; }\n.stx-replyto:hover b { text-decoration: underline; }\n\n/* ---- show / hide replies row (TikTok style) ---- */\n\n.stx-toggle {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: -2px calc(var(--stx-depth, 1) * var(--stx-indent)) 10px 0;\n  min-height: 24px;\n  font: bold 13px Arial, sans-serif;\n  color: var(--stx-muted);\n}\n.stx-toggle .stx-dash {\n  flex: none;\n  width: 22px;\n  border-top: 1px solid #c4c4c4;\n}\n.stx-link {\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 2px;\n  border: 0;\n  background: none;\n  font: inherit;\n  color: inherit;\n  cursor: pointer;\n  border-radius: 4px;\n}\n.stx-link svg { width: 18px; height: 18px; }\n.stx-link:hover { color: var(--stx-accent-dark); }\n.stx-link.stx-hide { color: #9a9a9a; font-weight: normal; }\n.stx-link.stx-hide:hover { color: var(--stx-accent-dark); }\n.stx-link + .stx-link { margin-right: 8px; }\n\n/* ---- new since your last visit ---- */\n\n/* badge on a folded thread: \"הצג 7 תגובות (3 חדשות)\" */\n.stx-new-count {\n  display: inline-flex;\n  align-items: center;\n  height: 18px;\n  margin-right: 6px;\n  padding: 0 7px;\n  border-radius: 9px;\n  background: var(--stx-accent);\n  color: #fff;\n  font: bold 11.5px/1 Arial, sans-serif;\n  white-space: nowrap;\n}\n.stx-toggle.stx-has-new { color: var(--stx-accent-dark); }\n.stx-toggle.stx-has-new .stx-dash { border-top-color: var(--stx-accent); }\n.stx-toggle.stx-has-new .stx-link:not(.stx-hide):hover { color: #058a5e; }\n\n/* \"חדש\" next to the time of answers you haven't seen before */\n.stx-new-pill {\n  display: inline-block;\n  margin-right: 6px;\n  padding: 1px 6px;\n  border-radius: 8px;\n  background: #e3f8f0;\n  color: #07a571;\n  font: bold 11px/14px Arial, sans-serif;\n  vertical-align: 1px;\n}\n/* green edge on the right of a new answer's card */\napp-item.stx-new .item-card { box-shadow: inset -3px 0 0 #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\napp-item.stx-new.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\n\n/* bar under \"N תשובות\" when new replies wait inside folded threads */\n.stx-new-summary {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 0 0 10px;\n  padding: 7px 12px;\n  border-radius: 2px;\n  background: #effaf6;\n  box-shadow: inset -3px 0 0 #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #3d3d3d;\n  direction: rtl;\n}\n.stx-new-dot {\n  flex: none;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: #09c286;\n  box-shadow: 0 0 0 3px rgba(9, 194, 134, 0.2);\n}\n.stx-ns-text { flex: 1; min-width: 0; }\n.stx-ns-open {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 6px 3px 2px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  font: bold 13px Arial, sans-serif;\n  color: #07a571;\n  cursor: pointer;\n}\n.stx-ns-open svg { width: 18px; height: 18px; }\n.stx-ns-open:hover { background: rgba(9, 194, 134, 0.1); }\n.stx-ns-open:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- reply button: sits right after the votes, on their center line ---- */\n\n.item-card .bottom > .stx-reply-btn {\n  position: absolute;\n  left: calc(12px + var(--stx-votes-w, 92px)); /* the votes start 6px in (votes.js measures them) */\n  top: 50%;\n  transform: translateY(-50%);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 30px;\n  margin: 0;\n  padding: 0 9px 0 11px;\n  border: 0;\n  border-radius: 15px;\n  background: transparent;\n  font: 13px/1 Arial, sans-serif;\n  color: var(--stx-icon, #b5b5b5);\n  white-space: nowrap;\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n  transition: color 0.15s, background-color 0.15s;\n}\n/* hairline between the votes and the button */\n.item-card .bottom > .stx-reply-btn::before {\n  content: \"\";\n  position: absolute;\n  left: -3px;\n  top: 8px;\n  bottom: 8px;\n  border-left: 1px solid #e4e4e4;\n}\n.item-card .bottom > .stx-reply-btn svg {\n  width: 19px;\n  height: 19px;\n  transform: scaleX(-1); /* points back, right-to-left */\n}\n.item-card .bottom > .stx-reply-btn:hover,\n.item-card .bottom > .stx-reply-btn:focus-visible {\n  color: var(--stx-accent-dark, #07a571);\n  background: rgba(9, 194, 134, 0.09);\n  outline: none;\n}\n.item-card .bottom > .stx-reply-btn:active { background: rgba(9, 194, 134, 0.16); }\n/* a finger is wider than a mouse: more room between the minus and \"הגב\",\n   so a tap on the minus doesn't land on \"הגב\" (the gap itself does nothing) */\n@media (pointer: coarse) {\n  .item-card .bottom > .stx-reply-btn { left: calc(26px + var(--stx-votes-w, 92px)); }\n  .item-card .bottom > .stx-reply-btn::before { left: -10px; }\n}\n/* answers without votes (e.g. your own): start at the edge */\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn { left: 6px; }\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn::before { display: none; }\n/* the answer being replied to */\napp-item.stx-target .item-card .bottom > .stx-reply-btn { color: var(--stx-accent-dark, #07a571); }\n\n/* keyboard focus for our other buttons */\n.stx-link:focus-visible, .stx-replyto:focus-visible, .stx-cb-close:focus-visible {\n  outline: 2px solid rgba(9, 194, 134, 0.5);\n  outline-offset: 1px;\n}\n\n/* ---- highlights ---- */\n\napp-item.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\napp-item.stx-flash .item-card { animation: stx-flash 1.6s ease-out; }\n@keyframes stx-flash {\n  0%, 30% { box-shadow: 0 0 0 2px #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); background: #f0fbf7; }\n  100% { box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\n}\n\n/* ---- composer banner ---- */\n\n.stx-compose-banner {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #effaf6;\n  border-right: 3px solid #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #444;\n  direction: rtl;\n}\n.stx-compose-banner > svg { flex: none; width: 16px; height: 16px; transform: scaleX(-1); color: #09c286; }\n.stx-cb-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-cb-text b { color: #07a571; }\n.stx-cb-text .stx-snip { color: #888; }\n.stx-cb-text .stx-snip::before { content: \"·\"; margin: 0 5px; color: #c4c4c4; }\n/* Shown the way the site's right-to-left text shows it (\"^34\" reads as \"34^\"). */\n.stx-marker {\n  flex: none;\n  direction: rtl;\n  unicode-bidi: isolate;\n  padding: 1px 6px;\n  border: 1px solid #cdeee2;\n  border-radius: 4px;\n  background: #fff;\n  font: bold 12px/16px Consolas, monospace;\n  color: #07a571;\n}\n.stx-marker:empty { display: none; }\n.stx-cb-close {\n  flex: none;\n  display: inline-flex;\n  padding: 3px;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: #888;\n  cursor: pointer;\n}\n.stx-cb-close svg { width: 16px; height: 16px; }\n.stx-cb-close:hover { background: rgba(0, 0, 0, 0.06); color: #333; }\n\n/* ---- toast ---- */\n\n/* like Stips's own messages (Material's snack bar): a dark bar at the bottom */\n.stx-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 2147483647;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(288px, calc(100vw - 24px));\n  max-width: min(568px, calc(100vw - 24px));\n  min-height: 48px;\n  transform: translate(-50%, 16px);\n  padding: 8px 16px;\n  border-radius: 4px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font: 14px/1.4 Arial, sans-serif;\n  direction: rtl;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.2s, transform 0.2s;\n}\n.stx-toast.stx-show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }\n.stx-toast-text { flex: 1; }\n.stx-toast-act {\n  flex: none;\n  margin: -4px 0 -4px -8px;\n  padding: 8px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-toast-act:hover { background: rgba(255, 255, 255, 0.08); }\n@media (max-width: 599px) { .stx-toast { bottom: 12px; } }\n\n/* src/mentions.css */\n/* Stips++ — @mentions. Same type and greens as the rest of Stips++ (Arial, #09c286). */\n\n/* ---- \"@name\" in an answer ---- */\na.stx-mention {\n  color: #07a571;\n  font-weight: bold;\n  text-decoration: none;\n  border-radius: 3px;\n  cursor: pointer;\n  unicode-bidi: isolate;\n}\na.stx-mention:hover { text-decoration: underline; }\na.stx-mention:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- autocomplete list (looks like the site's material menus) ---- */\n.stx-mention-menu {\n  position: fixed;\n  z-index: 2147483000;\n  max-height: 290px;\n  overflow-y: auto;\n  padding: 6px 0;\n  border-radius: 4px;\n  background: #fff;\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);\n  direction: rtl;\n  font: 14px Arial, sans-serif;\n  animation: stx-mm-in 0.12s ease-out;\n}\n@keyframes stx-mm-in {\n  from { opacity: 0; transform: translateY(4px); }\n  to { opacity: 1; transform: none; }\n}\n.stx-mm-item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 44px;\n  padding: 5px 14px;\n  box-sizing: border-box;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-mm-item.stx-active { background: rgba(9, 194, 134, 0.09); }\n.stx-mm-avatar {\n  position: relative;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 50%;\n  overflow: hidden;\n  color: #fff;\n  font: bold 15px Arial, sans-serif;\n}\n.stx-mm-avatar img {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mm-text { display: flex; flex-direction: column; min-width: 0; }\n.stx-mm-name {\n  font-weight: bold;\n  color: #333;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-mm-item.stx-active .stx-mm-name { color: #07a571; }\n.stx-mm-src { font-size: 12px; color: #8a8a8a; line-height: 15px; }\n.stx-mm-empty { padding: 10px 14px; font-size: 13px; color: #8a8a8a; }\n\n/* ---- \"they will get an update\" bar above the answer box ---- */\n.stx-mention-bar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #fafafa;\n  border-right: 3px solid #dcdcdc;\n  font: 13px/17px Arial, sans-serif;\n  color: #555;\n  direction: rtl;\n}\n.stx-mention-bar.stx-on { background: #effaf6; border-right-color: #09c286; }\n.stx-mention-bar > svg { flex: none; width: 16px; height: 16px; color: #b5b5b5; }\n.stx-mention-bar.stx-on > svg { color: #09c286; }\n.stx-mb-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }\n.stx-mb-main { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-mb-help { font-size: 12px; line-height: 15px; color: #8a8a8a; }\n\n/* material-like slide toggle */\n.stx-switch {\n  position: relative;\n  flex: none;\n  width: 36px;\n  height: 20px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  cursor: pointer;\n}\n.stx-switch::before {\n  content: \"\";\n  position: absolute;\n  top: 3px;\n  right: 0;\n  left: 0;\n  height: 14px;\n  border-radius: 7px;\n  background: rgba(0, 0, 0, 0.38);\n  transition: background-color 0.15s;\n}\n.stx-switch > span {\n  position: absolute;\n  top: 0;\n  right: 0;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fafafa;\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\n  transition: transform 0.15s, background-color 0.15s;\n}\n.stx-switch[aria-checked=\"true\"]::before { background: rgba(9, 194, 134, 0.5); }\n.stx-switch[aria-checked=\"true\"] > span { background: #09c286; transform: translateX(-16px); }\n/* anonymous answer: locked off */\n.stx-mention-bar.stx-anon { background: #f6f6f6; border-right-color: #d0d0d0; }\n.stx-mention-bar.stx-anon .stx-mb-main { color: #888; }\n.stx-switch:disabled { cursor: not-allowed; opacity: 0.45; }\n.stx-switch:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 2px; border-radius: 10px; }\n\n/* ---- mention in Stips' notifications screen ---- */\n.stx-ntf-at {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  font: bold 12px/1 Arial, sans-serif;\n  vertical-align: 1px;\n}\n\n/* ---- \"X replied to your answer\" notification ---- */\n.stx-ntf-re {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  vertical-align: -4px;\n}\n.stx-ntf-re svg { width: 13px; height: 13px; }\n.stx-ntf-quote {\n  display: block;\n  margin-top: 3px;\n  color: #777;\n  font-size: 13px;\n  font-style: normal;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.stx-ntf-quote::before { content: '\"'; }\n.stx-ntf-quote::after { content: '\"'; }\n\n/* src/media.css */\n/* Stips++ — pictures and videos inside posts. Site look: Arial, #09c286, soft cards.\n   Colors read the theme variables (--st-*) when a theme is on. */\n\na.stx-mlink {\n  color: var(--st-link, #07a571);\n  text-decoration: none;\n  word-break: break-all;\n  unicode-bidi: isolate;\n}\na.stx-mlink:hover { text-decoration: underline; }\n\n.stx-media-box {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 10px 0 4px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-mi {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  max-width: min(100%, 520px);\n  border-radius: 10px;\n  overflow: hidden;\n  background: var(--st-surface-2, #f6f6f6);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-media-box.stx-multi {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  max-width: 520px;\n  gap: 8px;\n}\n.stx-multi .stx-mi { max-width: none; }\n.stx-multi .stx-mi-img .stx-mi-frame { height: 190px; aspect-ratio: auto !important; }\n.stx-multi .stx-mi-img .stx-mi-frame img { width: 100%; height: 100%; max-height: none; object-fit: cover; }\n.stx-compact.stx-multi .stx-mi-img .stx-mi-frame { height: 120px; }\n.stx-multi .stx-mi-video { grid-column: 1 / -1; width: auto; }\n.stx-mi.stx-failed { display: none; }\n\n/* the picture / poster area */\n.stx-mi-frame {\n  position: relative;\n  display: block;\n  width: 100%;\n  min-width: 160px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: var(--st-surface-3, #ececec);\n  cursor: zoom-in;\n  overflow: hidden;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-mi-img .stx-mi-frame img {\n  display: block;\n  max-width: 100%;\n  max-height: 420px;\n  width: auto;\n  height: auto;\n  margin: 0 auto;\n  object-fit: contain;\n  transition: opacity 0.25s;\n}\n.stx-compact .stx-mi-img .stx-mi-frame img { max-height: 260px; }\n.stx-mi-img.stx-loading .stx-mi-frame { min-height: 150px; }\n.stx-mi-img.stx-loading .stx-mi-frame img { opacity: 0; }\n.stx-mi-img.stx-loading .stx-mi-frame::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);\n  background-size: 200% 100%;\n  animation: stx-shimmer 1.2s linear infinite;\n}\n@keyframes stx-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }\n\n.stx-mi-zoom {\n  position: absolute;\n  top: 8px;\n  left: 8px;\n  display: flex;\n  width: 30px;\n  height: 30px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.45);\n  color: #fff;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-mi-zoom svg { width: 18px; height: 18px; }\n.stx-mi-frame:hover .stx-mi-zoom, .stx-mi-frame:focus-visible .stx-mi-zoom { opacity: 1; }\n.stx-mi-frame:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n\n/* video */\n.stx-mi-video { width: min(100%, 520px); }\n.stx-compact .stx-mi-video { width: min(100%, 280px); }\n.stx-mi-play { cursor: pointer; background: #111; }\n.stx-mi-poster {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mi-playbtn {\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  display: flex;\n  width: 62px;\n  height: 62px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  background: rgba(255, 255, 255, 0.95);\n  color: var(--st-accent, #09c286);\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);\n  transition: transform 0.15s;\n}\n.stx-mi-playbtn svg { width: 34px; height: 34px; margin-left: 4px; }\n.stx-mi-play:hover .stx-mi-playbtn { transform: translate(-50%, -50%) scale(1.08); }\n.stx-compact .stx-mi-playbtn { width: 48px; height: 48px; }\n.stx-compact .stx-mi-playbtn svg { width: 26px; height: 26px; }\n.stx-mi-player { cursor: default; background: #000; }\n.stx-mi-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }\n\n/* source line under the picture / video */\n.stx-mi-cap {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  padding: 7px 10px;\n  color: var(--st-text-dim, #8a8a8a) !important;\n  text-decoration: none !important;\n  font-size: 12.5px;\n}\n.stx-mi-cap:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-cap:hover .stx-mi-label { text-decoration: underline; }\n.stx-mi-cap svg { flex: none; width: 14px; height: 14px; margin-right: auto; opacity: 0.7; }\n.stx-mi-host {\n  flex: none;\n  padding: 2px 7px;\n  border-radius: 9px;\n  font-weight: bold;\n  font-size: 11px;\n  line-height: 14px;\n  color: #fff;\n  direction: ltr;\n}\n.stx-h-imgbb { background: #2a7ae2; }\n.stx-h-postimages { background: #6d4ad8; }\n.stx-h-streamable { background: #0f90fa; }\n.stx-mi-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n\n/* enlarged picture */\n.stx-lightbox {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 48px 16px 64px;\n  box-sizing: border-box;\n  background: rgba(10, 10, 10, 0.9);\n  opacity: 0;\n  transition: opacity 0.18s;\n  cursor: zoom-out;\n}\n.stx-lightbox.stx-show { opacity: 1; }\n.stx-lightbox img {\n  max-width: 100%;\n  max-height: 100%;\n  border-radius: 6px;\n  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);\n  cursor: default;\n}\n.stx-lb-close {\n  position: absolute;\n  top: 12px;\n  left: 12px;\n  display: flex;\n  width: 40px;\n  height: 40px;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff;\n  cursor: pointer;\n}\n.stx-lb-close:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-close svg { width: 24px; height: 24px; }\n.stx-lb-open {\n  position: absolute;\n  bottom: 18px;\n  left: 50%;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 16px;\n  border-radius: 20px;\n  transform: translateX(-50%);\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff !important;\n  font: bold 13px Arial, sans-serif;\n  text-decoration: none !important;\n  direction: rtl;\n  white-space: nowrap;\n}\n.stx-lb-open:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-open svg { width: 15px; height: 15px; }\n\n/* ---- more sites ---- */\n.stx-h-imgur { background: #1bb76e; }\n.stx-h-reddit { background: #ff4500; }\n.stx-h-x { background: #0f1419; }\n.stx-h-discord { background: #5865f2; }\n.stx-h-wikimedia { background: #36c; }\n.stx-h-pinterest { background: #e60023; }\n.stx-h-tumblr { background: #001935; }\n.stx-h-imgbox { background: #2b6cb0; }\n.stx-h-gyazo { background: #1e88e5; }\n.stx-h-googlephotos { background: #4285f4; }\n.stx-h-unsplash { background: #111; }\n.stx-h-youtube { background: #f00; }\n.stx-h-vimeo { background: #1ab7ea; }\n.stx-h-tiktok { background: #111; }\n.stx-h-instagram { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }\n.stx-h-twitch { background: #9146ff; }\n.stx-h-dailymotion { background: #0d0d0d; }\n.stx-h-spotify { background: #1db954; }\n.stx-h-soundcloud { background: #ff5500; }\n\n/* tall videos (Shorts, TikTok, Instagram): not wider than a phone screen */\n.stx-mi-video.stx-mi-tall { width: min(100%, 300px); }\n.stx-compact .stx-mi-video.stx-mi-tall { width: min(100%, 210px); }\n@media only screen and (max-width: 899px) {\n  /* on a phone a tall video would fill the whole screen: like a phone held in the hand */\n  .stx-mi-video.stx-mi-tall { width: min(62%, 240px); }\n}\n/* a video site with no preview picture: its name on a soft dark backdrop */\n.stx-mi-sitemark {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  align-items: flex-end;\n  padding: 12px 14px;\n  color: rgba(255, 255, 255, 0.78);\n  font: bold 15px/1 system-ui, sans-serif;\n  direction: ltr;\n  background: radial-gradient(circle at 50% 45%, #3a3a3a, #121212 70%);\n}\n/* once the site's picture came: just the picture */\n.stx-mi-has-poster .stx-mi-sitemark { display: none; }\n.stx-mi-poster { z-index: 1; }\n.stx-mi-poster:not([src]) { display: none; }\n.stx-mi-playbtn { z-index: 2; }\n.stx-mi-site-twitch .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #6b3fd6, #1d1035 75%); }\n.stx-mi-site-tiktok .stx-mi-sitemark {\n  background: radial-gradient(circle at 30% 25%, rgba(37, 244, 238, 0.45), transparent 45%), radial-gradient(circle at 75% 80%, rgba(254, 44, 85, 0.5), transparent 50%), #111;\n  justify-content: center;\n  align-items: flex-end;\n  padding-bottom: 22px;\n  font-size: 18px;\n}\n.stx-mi-site-instagram .stx-mi-sitemark { background: linear-gradient(160deg, #833ab4, #c13584 45%, #e1306c 70%, #fd8d32); }\n.stx-mi-site-vimeo .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #1f6f8f, #0b2833 75%); }\n\n/* short clips play like a GIF */\n.stx-mi-clip .stx-mi-frame { background: #000; }\n.stx-mi-clip video { display: block; width: 100%; max-height: 420px; }\n.stx-compact .stx-mi-clip video { max-height: 260px; }\n\n/* music: the cover, the name and the artist (a card like the pictures), then the site's own player */\n.stx-mi-audio { width: min(100%, 440px); }\n.stx-mi-audiobar {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  padding: 10px;\n  border: 0;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: inherit;\n  text-align: start;\n  cursor: pointer;\n}\n.stx-mi-audiobar:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-audiobar:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-mi-cover {\n  position: relative;\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 64px;\n  height: 64px;\n  border-radius: 8px;\n  overflow: hidden;\n  background: #1db954;\n  color: rgba(255, 255, 255, 0.9);\n}\n.stx-mi-site-soundcloud .stx-mi-cover { background: linear-gradient(135deg, #ff7700, #ff3300); }\n.stx-mi-cover svg { width: 30px; height: 30px; }\n.stx-mi-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }\n.stx-mi-cover:not(.stx-mi-has-cover) img { display: none; }\n.stx-mi-audiowords { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }\n.stx-mi-audiotxt {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font: bold 15px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n}\n.stx-mi-audioby {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.55));\n}\n.stx-mi-audioplay {\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 42px;\n  height: 42px;\n  border-radius: 50%;\n  color: #fff;\n  background: var(--st-accent, #09c286);\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);\n  transition: transform 0.15s;\n}\n.stx-mi-audiobar:hover .stx-mi-audioplay { transform: scale(1.06); }\n.stx-mi-audioplay svg { width: 24px; height: 24px; margin-left: 3px; }\n.stx-mi-audioplayer { position: relative; background: var(--st-surface-2, #f4f4f4); }\n.stx-mi-audioplayer iframe { display: block; width: 100%; height: 100%; border: 0; }\n\n/* src/gifs.css */\n/* Stips++ — GIFs and stickers: the button by each text box, the previews of what\n   was added, and the place a GIF or sticker takes in a post (its look is drawn\n   inside it, see gifs.js). Colors read the theme variables (--st-*). */\n\n/* ---------------------------------------------------------- in posts --- */\n\n/* Until it is drawn, the label and link inside it don't show. */\nstx-gif {\n  display: block;\n  max-width: 100%;\n  margin: 6px 0;\n  font-size: 0 !important;\n  line-height: 0 !important;\n  color: transparent !important;\n  white-space: normal;\n}\nstx-gif[data-kind=\"sticker\"] { width: 124px; height: 124px; }\n.chat-message-area stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\nstx-gif[data-kind=\"gif\"] { min-height: 60px; }\n@media (max-width: 599px) {\n  stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\n}\n/* in the middle of a sentence: a big emoji in the line */\nstx-gif[data-kind=\"sticker\"][data-inline] { display: inline-block; vertical-align: middle; width: 64px; height: 64px; margin: 0 2px; }\n\n/* ------------------------------------------------- the answer / question box --- */\n\n.stx-gf-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin: 4px 0 2px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-gf-row[hidden] { display: none; }\n.stx-gf-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 32px;\n  padding: 0 10px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-text-dim, #757575);\n  font: 500 14px Arial, sans-serif;\n  cursor: pointer;\n  transition: background 0.15s, color 0.15s, border-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-chip svg { width: 18px; height: 18px; flex: none; }\n.stx-gf-chip:hover,\n.stx-gf-chip[aria-expanded=\"true\"] {\n  color: var(--st-accent, #09c286);\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n}\n.stx-gf-chip:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n.stx-gf-strip { display: flex; flex-wrap: wrap; gap: 6px; }\n.stx-gf-strip:empty { display: none; }\n.stx-gf-att {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 46px;\n  height: 46px;\n  border-radius: 9px;\n  background: var(--st-surface-2, #f3f3f3);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n  overflow: visible;\n  animation: stx-gf-in 0.18s ease-out;\n}\n.stx-gf-att img { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; }\n.stx-gf-att-sticker img { width: 82%; height: 82%; object-fit: contain; }\n.stx-gf-att-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  width: 20px;\n  height: 20px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: var(--st-text, #3d3d3d);\n  color: var(--st-surface, #fff);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n}\n.stx-gf-att-x svg { width: 13px; height: 13px; }\n@keyframes stx-gf-in { from { transform: scale(0.85); opacity: 0; } }\n\n/* ---------------------------------------------------- the chat bar --- */\n\n.stx-gf-chatbar .message-input { padding-right: 94px !important; }\n.stx-gf-btn-chat {\n  position: absolute;\n  top: 14px;\n  right: 52px;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #aaa);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  z-index: 2;\n  transition: color 0.15s, background 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-btn-chat[hidden],\n.stx-gf-row[hidden] { display: none !important; }\n.stx-gf-btn-chat svg { width: 25px; height: 25px; }\n.stx-gf-btn-chat:hover,\n.stx-gf-btn-chat[aria-expanded=\"true\"] { color: var(--st-accent, #09c286); background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-gf-btn-chat:focus-visible { outline: 2px solid var(--st-accent, #09c286); }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-gf-att { animation: none; }\n  .stx-gf-chip, .stx-gf-btn-chat { transition: none; }\n}\n\n/* The \"סטיפס++\" link Stips++ adds under an answer with a GIF or sticker is for\n   people without Stips++: with Stips++ the GIF itself shows, so the link is\n   hidden (but not while the answer is being edited). */\n.item-links:not(.in-edit-view) li:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"]) { display: none; }\n.item-links:not(.in-edit-view):not(:has(li:not(:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"])))) { display: none; }\n\n/* src/rich-box.css */\n/* Stips++ — GIFs and stickers as pictures in the box (rich-box.js). The editor\n   takes the look of Stips's own box (its font, padding, border are copied). */\n\n/* out of sight, but as wide as before: Stips's autosize measures it on each\n   input, and at 1px wide it would make it thousands of pixels tall */\ntextarea.stx-rb-hidden {\n  position: absolute !important;\n  height: 1px !important;\n  clip-path: inset(50%) !important;\n  min-height: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n  overflow: hidden !important;\n}\n\n.stx-rb {\n  display: block;\n  width: 100%;\n  max-height: 60vh;\n  overflow-y: auto;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  outline: none;\n  cursor: text;\n}\n.stx-rb[data-placeholder]:empty::before { content: attr(data-placeholder); color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }\n\n.stx-rb-chip {\n  position: relative;\n  /* on a line of its own, as it will be in the post */\n  display: table;\n  margin: 6px 0;\n  line-height: 0;\n  border-radius: 8px;\n  cursor: grab;\n  user-select: none;\n  -webkit-user-select: none;\n  transition: opacity 0.15s, box-shadow 0.15s;\n}\n.stx-rb-chip img { display: block; border-radius: 8px; pointer-events: none; }\n.stx-rb-gif img { height: 96px; max-width: 200px; object-fit: cover; background: var(--st-surface-2, #f3f3f3); }\n.stx-rb-sticker img { width: 64px; height: 64px; }\n.stx-rb-chip:hover, .stx-rb-chip:focus-within { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\n.stx-rb-dragging { opacity: 0.35; }\n.stx-rb-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  display: grid;\n  place-items: center;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  border: 2px solid var(--st-surface, #fff);\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.72);\n  color: #fff;\n  cursor: pointer;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-rb-x svg { width: 14px; height: 14px; fill: currentColor; }\n.stx-rb-chip:hover .stx-rb-x, .stx-rb-focus .stx-rb-chip .stx-rb-x { opacity: 1; }\n@media (hover: none) { .stx-rb-x { opacity: 1; } }\n\n/* the small previews under the box aren't needed while the box shows the pictures */\n.stx-gf-row.stx-rb-on .stx-gf-strip { display: none; }\n\n/* src/export.css */\n/* Stips++ — the question's export button. The window itself is styled inside its own shadow root (export.js). */\n\n/* beside the pin button, drawn like it */\n.page-item-card .bottom > .stx-ex-btn {\n  flex: none;\n  align-self: center;\n  width: 40px;\n  height: 40px;\n  margin: 0 2px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #999);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.page-item-card .bottom > .stx-ex-btn svg {\n  width: 22px;\n  height: 22px;\n  display: block;\n}\n.page-item-card .bottom > .stx-ex-btn:hover {\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-accent, #09c286);\n}\n.page-item-card .bottom > .stx-ex-btn:focus-visible {\n  outline: 2px solid var(--st-accent, #09c286);\n  outline-offset: 1px;\n}\n\n/* where the question has no such row: a small chip under it */\n.stx-ex-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  margin: 2px 16px 12px;\n  height: 36px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-text-dim, #757575);\n  font: 500 14px/1 Arial, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n}\n.stx-ex-chip svg {\n  width: 17px;\n  height: 17px;\n}\n.stx-ex-chip:hover {\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-accent, #09c286);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ex-btn,\n  .stx-ex-chip {\n    transition: none;\n  }\n}\n\n/* src/votes.css */\n/* Stips++ — answer votes (see votes.js). Stips's own pieces are left as they\n   are; the numbers we add sit in the same row, in the same gray as Stips's\n   number, and take the theme's colors. */\n\napp-item-votes .votesArea > .stx-vc { display: none; }\n\n/* likes and dislikes, each next to its arrow */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .score { display: none !important; }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 7px;\n  min-width: 10px;\n  margin: 0 9px 0 3px; /* Stips's arrow reaches 10px past its own box */\n  font-size: 17px;\n  line-height: 22px;\n  color: var(--st-text-dim, #bbb);\n  text-align: center;\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  transition: color .15s;\n}\n/* the number of the arrow you chose takes its color */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-up[data-selected] { color: var(--st-accent, rgba(9, 194, 134, 0.85)); }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-down[data-selected] { color: #e2537a; }\n\n/* the share of likes */\napp-item-votes .votesArea > .stx-vpct {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 11px;\n  margin-right: 8px;\n  font-size: 12px;\n  line-height: 16px;\n  color: var(--st-text-faint, #c4c4c4);\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  white-space: nowrap;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  app-item-votes .votesArea > .stx-vc { transition: none; }\n}\n\n/* a long name stops (with \"…\") before the votes, which can be wider now */\n/* (!important: Stips's own width rule for this area is more specific) */\n.item-card .bottom[data-stx-fit] .profile-area { width: calc(100% - var(--stx-side-w) - 6px) !important; min-width: 0; flex-wrap: nowrap !important; }\n.item-card .bottom[data-stx-fit] .profile-area > *,\n.item-card .bottom[data-stx-fit] .profile-area .item-profile,\n.item-card .bottom[data-stx-fit] .profile-area .name-area { min-width: 0; max-width: 100%; }\n\n/* Stips's \"שלח פרח\" in a full row: its own pill with only the flower (votes.js decides) */\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button { width: 38px; padding: 2px 0; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .send-text { display: none; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .answer-flower { right: 7px; }\n/* the flower keeps its size; the name and the time give way */\n.item-card .bottom[data-stx-fit] .profile-area > app-item-flower { flex: none; min-width: auto; }\n.item-card .bottom[data-stx-fit] .profile-area > app-item-profile { flex: 0 1 auto; overflow: hidden; }\n\n/* narrow screens: the reply button keeps only its arrow */\n.item-card .bottom[data-stx-tight] > .stx-reply-btn { padding: 0 8px; }\n.item-card .bottom[data-stx-tight] > .stx-reply-btn > span {\n  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;\n}\n.item-card .bottom[data-stx-tight] app-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc { margin: 0 8px 0 1px; }\n.item-card .bottom[data-stx-tight] app-item-votes .votesArea > .stx-vpct { margin-right: 5px; }\n\n/* src/times.css */\n/* Stips++ — exact times and the daily question limit (see times.js). */\r\n\r\n/* the exact time: part of Stips's own time text, in its font and color (\"9 דקות · 21:05\") */\r\n.stx-time {\r\n  display: inline;\r\n  margin: 0;\r\n  padding: 0;\r\n  background: none;\r\n  color: inherit;\r\n  font: inherit;\r\n  white-space: nowrap;\r\n  font-variant-numeric: tabular-nums;\r\n  cursor: default;\r\n}\r\n.stx-time::before {\r\n  content: '·';\r\n  margin: 0 0.35em;\r\n  opacity: 0.7;\r\n}\r\n.stx-time svg { display: none; }\r\n\r\n/* how many questions are left today: a line under your name in the question form */\r\n.add-item-profile > .stx-limit,\r\n.form-user-profile > .stx-limit {\r\n  --used: 0;\r\n  --c: var(--st-accent, #09c286);\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  width: max-content;\r\n  max-width: 100%;\r\n  box-sizing: border-box;\r\n  margin: -6px 0 6px;\r\n  padding: 0 9px 0 7px;\r\n  height: 22px;\r\n  border-radius: 11px;\r\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\r\n  color: var(--st-text-dim, #777);\r\n  font-size: 12.5px;\r\n  white-space: nowrap;\r\n  cursor: default;\r\n  clear: none;\r\n}\r\n.add-item-profile > .stx-limit[data-avatar] {\r\n  margin-right: 51px; /* lined up with the name, after Stips's picture */\r\n}\r\n.add-item-profile > .stx-limit[data-level='low'],\r\n.form-user-profile > .stx-limit[data-level='low'] {\r\n  --c: #f29b1d;\r\n  color: #b86e00;\r\n}\r\n.add-item-profile > .stx-limit[data-level='none'],\r\n.form-user-profile > .stx-limit[data-level='none'] {\r\n  --c: #e2537a;\r\n  color: #c43562;\r\n  font-weight: bold;\r\n}\r\n.stx-limit-ring {\r\n  width: 13px;\r\n  height: 13px;\r\n  flex: none;\r\n  border-radius: 50%;\r\n  background: conic-gradient(var(--c) calc(var(--used) * 360deg), var(--st-border, rgba(0, 0, 0, 0.14)) 0);\r\n  -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px);\r\n  mask: radial-gradient(circle, transparent 3.5px, #000 4px);\r\n}\r\n\r\n/* no name row in the form: the counter gets a line of its own under the box */\r\n.item-card > .content > .stx-limit[data-own] { margin: 4px 12px 10px; }\r\n\r\n/* Stips's new-question screen: on the left of the name row, level with the name */\r\n.form-user-profile > .stx-limit { position: absolute; left: 12px; top: 17px; margin: 0; }\r\n.form-user-profile:has(> .stx-limit) .user-nickname { width: auto; max-width: calc(100% - 230px); }\r\n\n/* src/thanks.css */\n/* Stips++ — \"delete all\" bar on your own wall of thanks. Same card look as the notes under it. */\n\n.stx-tw-bar {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 50px;\n  margin: 14px 0 10px;\n  padding: 7px 14px 7px 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: var(--st-shadow, 0 1px 1px 0 rgba(0, 0, 0, 0.23));\n  font: 14px/1.35 Arial, sans-serif;\n  color: var(--st-text-dim, #5e5e5e);\n  direction: rtl;\n  overflow: hidden;\n  box-sizing: border-box;\n}\n.stx-tw-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }\n.stx-tw-lines { min-width: 0; display: flex; flex-direction: column; }\n.stx-tw-sub { display: none; font-size: 12px; opacity: 0.8; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-sub { display: block; }\n.stx-tw-info svg { flex: none; width: 19px; height: 19px; color: var(--st-accent, #09c286); }\n.stx-tw-bar[data-state=\"done\"] .stx-tw-info { color: var(--st-accent, #07a571); font-weight: bold; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-text { font-variant-numeric: tabular-nums; }\n\n.stx-tw-btn {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  margin: 0;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  font: 14px/1 Arial, sans-serif;\n  color: var(--st-error, #d93a3a);\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-tw-btn[hidden] { display: none; }\n.stx-tw-btn svg { width: 19px; height: 19px; }\n.stx-tw-btn:hover { background: rgba(217, 58, 58, 0.09); }\n.stx-tw-btn:active { background: rgba(217, 58, 58, 0.16); }\n.stx-tw-btn.stx-neutral { color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-btn.stx-neutral:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-btn:disabled { opacity: 0.6; cursor: default; background: transparent; }\n.stx-tw-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n.stx-tw-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(127, 127, 127, 0.15); }\n.stx-tw-progress[hidden] { display: none; }\n.stx-tw-progress i { position: absolute; right: 0; top: 0; bottom: 0; width: 0; background: var(--st-error, #d93a3a); transition: width 0.2s ease-out; }\n\n.stx-tw-spin {\n  width: 14px;\n  height: 14px;\n  border: 2px solid currentColor;\n  border-left-color: transparent;\n  border-radius: 50%;\n  animation: stx-tw-spin 0.7s linear infinite;\n}\n@keyframes stx-tw-spin { to { transform: rotate(360deg); } }\n\n/* a deleted note folds away */\n.item-wrapper.stx-tw-gone {\n  overflow: hidden;\n  max-height: 0 !important;\n  opacity: 0;\n  transition: max-height 0.3s ease, opacity 0.2s ease;\n}\n\n/* ---- confirmation (looks like the site's material dialogs) ---- */\n.stx-tw-back {\n  position: fixed;\n  inset: 0;\n  z-index: 3000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  background: rgba(0, 0, 0, 0.32);\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-tw-back.stx-show { opacity: 1; }\n.stx-tw-dialog {\n  width: min(430px, 100%);\n  box-sizing: border-box;\n  padding: 22px 24px 14px;\n  border-radius: 6px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, #3d3d3d);\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  font: 15px/1.5 Arial, sans-serif;\n  direction: rtl;\n  text-align: right;\n  transform: scale(0.96);\n  transition: transform 0.15s;\n}\n.stx-tw-back.stx-show .stx-tw-dialog { transform: none; }\n.stx-tw-dhead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }\n.stx-tw-dicon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(217, 58, 58, 0.1); color: var(--st-error, #d93a3a); }\n.stx-tw-dicon svg { width: 22px; height: 22px; }\n.stx-tw-dtitle { font-size: 19px; font-weight: bold; color: var(--st-text, #222); }\n.stx-tw-dbody { margin-bottom: 8px; }\n.stx-tw-dlist { margin: 0 0 6px; padding: 0 18px 0 0; color: var(--st-text-dim, #5e5e5e); font-size: 14px; }\n.stx-tw-dlist li { margin: 3px 0; }\n.stx-tw-dlist b { color: var(--st-text, #222); }\n.stx-tw-dtime {\n  display: flex;\n  gap: 10px;\n  margin: 12px 0 2px;\n  padding: 10px 12px;\n  border-radius: 6px;\n  background: rgba(9, 194, 134, 0.09);\n  color: var(--st-text-dim, #5e5e5e);\n  font-size: 13.5px;\n  line-height: 1.45;\n}\n.stx-tw-dtime > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--st-accent, #09c286); }\n.stx-tw-dtime b { display: block; margin-bottom: 2px; font-size: 14.5px; color: var(--st-text, #222); }\n.stx-tw-dactions { display: flex; justify-content: flex-start; flex-direction: row-reverse; gap: 8px; margin-top: 16px; }\n.stx-tw-dactions button {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 4px;\n  font: bold 14px/1 Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-tw-dactions button svg { width: 18px; height: 18px; }\n.stx-tw-dno { background: transparent; color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-dno:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-dyes { background: var(--st-error, #d93a3a); color: #fff; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2); }\n.stx-tw-dyes:hover { filter: brightness(0.94); }\n.stx-tw-dactions button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* src/brand.css */\n/* Stips++ — a small \"++\" chip after the Stips logo in the top bar (on its left,\n   since Hebrew reads right to left): yellow, like a sticker on the logo. */\n\n.logo-image > a[href=\"/\"] {\n  position: relative;\n  display: inline-block;\n  vertical-align: middle;\n}\n.logo-image > a[href=\"/\"]::after {\n  content: '';\n  position: absolute;\n  left: -21px;\n  top: -3px;\n  width: 21px;\n  height: 13px;\n  background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Crect x='.5' y='.5' width='25' height='15' rx='7.5' fill='%23ffd23f'/%3E%3Cpath d='M8.6 4.9v6.2M5.5 8h6.2M17.4 4.9v6.2M14.3 8h6.2' stroke='%23077a55' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E\") center / contain no-repeat;\n  transform: rotate(-8deg);\n  filter: drop-shadow(0 1px 1.5px rgba(0, 60, 40, 0.3));\n  pointer-events: none;\n}\n\n/* src/emoji.css */\n/* Stips++ — emoji in a question title over a photo: a light shadow instead of the title's heavy black glow. */\n.item-image .title .stx-emo {\n  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);\n}\n\n/* src/profile.css */\n/*\r\n * Stips++ — profile looks (header, picture frame, name, badge) and their menu.\r\n * The menu is built like the site's own panels: flat white cards on the\r\n * light gray page color, Arial, green tabs and buttons.\r\n */\r\n\r\napp-user-profile .profile-avatar-card > .background { position: relative; }\r\napp-user-profile .profile-avatar-card > .background[data-stx-look] { animation: stx-pf-in 0.35s ease-out; }\r\n@keyframes stx-pf-in { from { filter: saturate(0.6) brightness(1.08); } to { filter: none; } }\r\n\r\n/* the frame around the picture: placed and sized by profile.js from the picture itself */\r\napp-user-profile .stx-pf-frame {\r\n  position: absolute;\r\n  z-index: 1;\r\n  background: center / 100% 100% no-repeat;\r\n  pointer-events: none;\r\n}\r\napp-user-profile .stx-pf-framed .content .nickname { margin-top: 8px !important; }\r\n\r\n/* a Stips++ user's name: sized to the text (the gradient fits it) */\r\napp-user-profile .content .nickname.stx-pf-member {\r\n  width: fit-content !important;\r\n  max-width: calc(100% - 64px);\r\n  box-sizing: content-box !important;\r\n  margin-left: auto !important;\r\n  margin-right: auto !important;\r\n}\r\n/* room for the badge on the other side too, so the name stays centered */\r\napp-user-profile .content .nickname.stx-pf-badged { padding-inline-start: calc(12px + 1.6em) !important; }\r\n.stx-pf-grad { animation: stx-pf-shine 6s linear infinite; }\r\n@keyframes stx-pf-shine { to { background-position: 200% 0; } }\r\n\r\n/* the Stips++ tag: a small green \"++\" chip right after the name */\r\n.stx-pf-badge {\r\n  display: inline-block;\r\n  width: 1.3em;\r\n  height: 0.8em;\r\n  margin-inline-start: 0.3em;\r\n  vertical-align: 0.02em;\r\n  line-height: 0;\r\n  cursor: default;\r\n  -webkit-text-fill-color: initial;\r\n  filter: drop-shadow(0 1px 1px rgba(0, 70, 45, 0.18));\r\n  transition: filter 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-pf-badge svg { display: block; width: 100%; height: 100%; overflow: visible; }\r\n/* Only a mouse gets a hover effect, and it never moves the badge: on phones a\r\n   tap leaves \"hover\" stuck, and Firefox stops drawing a moved badge inside a\r\n   gradient name until the page scrolls. */\r\n@media (hover: hover) and (pointer: fine) {\r\n  .stx-pf-badge:hover { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)) brightness(1.1) saturate(1.15); }\r\n}\r\n.stx-pf-badge[hidden] { display: none; }\r\n\r\n/* the palette button on your own header (same size and feel as the message button) */\r\n.stx-pf-btn {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0;\r\n  z-index: 2;\r\n  width: 40px;\r\n  height: 40px;\r\n  margin: 8px;\r\n  padding: 8px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: rgba(255, 255, 255, 0.85);\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s, transform 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-pf-btn svg { display: block; width: 24px; height: 24px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)); }\r\n.stx-pf-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }\r\n.stx-pf-btn:active { transform: scale(0.94); }\r\n.stx-pf-btn:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.9); outline-offset: -2px; }\r\n.stx-pf-light .stx-pf-btn { color: rgba(0, 0, 0, 0.62); }\r\n.stx-pf-light .stx-pf-btn svg { filter: none; }\r\n.stx-pf-light .stx-pf-btn:hover { background: rgba(0, 0, 0, 0.07); color: rgba(0, 0, 0, 0.8); }\r\n/* phones: Stips's back arrow (.elastic-layer-toolbar, 58px, fixed on the right)\r\n   sits over the top-right corner of the header, so the button goes beside it */\r\n@media only screen and (max-width: 899px) {\r\n  .user-profile-toolbar > .stx-pf-btn, .profile-avatar-card > .background > .stx-pf-btn { right: 50px; }\r\n}\r\n\r\n/* --------------------------------------------------------------- the panel --- */\r\n\r\nhtml.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }\r\n\r\n.stx-pf-back {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 3000;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  padding: 24px;\r\n  background: rgba(0, 0, 0, 0.6);\r\n  opacity: 0;\r\n  transition: opacity 0.2s;\r\n}\r\n.stx-pf-back.stx-show { opacity: 1; }\r\n.stx-pf-dialog {\r\n  display: flex;\r\n  flex-direction: column;\r\n  width: 520px;\r\n  max-width: 100%;\r\n  height: min(780px, calc(100vh - 48px));\r\n  height: min(780px, calc(100dvh - 48px)); /* phones: not under the address bar */\r\n  box-sizing: border-box;\r\n  background: var(--st-bg, #f6f6f6);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  box-shadow: rgba(0, 0, 0, 0.57) 0 2px 10px 0, rgba(0, 0, 0, 0.44) 0 0 15px 0;\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  text-align: right;\r\n  overflow: hidden;\r\n  transform: translateY(10px);\r\n  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-pf-back.stx-show .stx-pf-dialog { transform: none; }\r\n.stx-pf-dialog button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }\r\n.stx-pf-dialog [hidden] { display: none !important; }\r\n\r\n/* title bar */\r\n.stx-pf-head {\r\n  flex: none;\r\n  display: flex;\r\n  align-items: center;\r\n  height: 56px;\r\n  padding: 0 16px 0 6px;\r\n  background: var(--st-surface, #fff);\r\n}\r\n.stx-pf-title { flex: 1; font-size: 20px; font-weight: 500; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-pf-x {\r\n  flex: none;\r\n  width: 40px;\r\n  height: 40px;\r\n  padding: 8px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  cursor: pointer;\r\n}\r\n.stx-pf-x svg { width: 24px; height: 24px; display: block; }\r\n.stx-pf-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n\r\n/* live preview: the top of your profile, smaller */\r\n.stx-pf-preview {\r\n  position: relative;\r\n  flex: none;\r\n  height: 170px;\r\n  background: var(--st-surface, #fff);\r\n  overflow: hidden;\r\n}\r\n.stx-pf-pv-bg { height: 80px; background-color: rgb(89, 107, 208); }\r\n.stx-pf-pv-bg.stx-pf-swap { animation: stx-pf-swap 0.25s ease-out; }\r\n@keyframes stx-pf-swap { from { opacity: 0.55; } to { opacity: 1; } }\r\n.stx-pf-preview .stx-pf-pv-pic { position: absolute; top: 80px; left: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; }\r\n.stx-pf-pv-pic .stx-pf-pic-img { box-shadow: 0 0 0 3px var(--st-surface, #fff); }\r\n.stx-pf-has-frame .stx-pf-pv-pic .stx-pf-pic-img { box-shadow: none; }\r\n.stx-pf-pv-name {\r\n  position: absolute;\r\n  bottom: 10px;\r\n  left: 0;\r\n  right: 0;\r\n  text-align: center;\r\n  font-size: 18px;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\r\n  white-space: nowrap;\r\n}\r\n.stx-pf-pv-nm { display: inline-block; max-width: 70%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; line-height: 1.3; }\r\n.stx-pf-pv-label {\r\n  position: absolute;\r\n  top: 8px;\r\n  right: 8px;\r\n  max-width: 60%;\r\n  padding: 2px 10px;\r\n  border-radius: 12px;\r\n  background: rgba(0, 0, 0, 0.35);\r\n  color: #fff;\r\n  font-size: 12px;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.stx-pf-preview.stx-pf-light .stx-pf-pv-label { background: rgba(255, 255, 255, 0.7); color: rgba(0, 0, 0, 0.75); }\r\n\r\n/* a picture with room for its frame: picture = the middle 70% */\r\n.stx-pf-pic { position: relative; display: block; }\r\n.stx-pf-pic-img {\r\n  position: absolute;\r\n  inset: 15%;\r\n  border-radius: 50%;\r\n  overflow: hidden;\r\n  background: #ffc107;\r\n  color: #fff;\r\n  font: bold 20px/1 Arial, sans-serif;\r\n  display: grid;\r\n  place-items: center;\r\n}\r\n.stx-pf-pic-img img { width: 100%; height: 100%; object-fit: cover; display: block; }\r\n.stx-pf-pic-frame { position: absolute; inset: 0; background: center / 100% 100% no-repeat; pointer-events: none; }\r\n\r\n/* tabs, exactly like the profile's own tabs */\r\n.stx-pf-tabs {\r\n  position: relative;\r\n  flex: none;\r\n  display: flex;\r\n  background: var(--st-surface, #fff);\r\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\r\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);\r\n  z-index: 1;\r\n}\r\n.stx-pf-tab {\r\n  flex: 1;\r\n  height: 48px;\r\n  border: 0;\r\n  background: transparent;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-size: 14px;\r\n  font-weight: 500;\r\n  opacity: 0.6;\r\n  cursor: pointer;\r\n  transition: opacity 0.15s, background-color 0.15s;\r\n}\r\n.stx-pf-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\r\n.stx-pf-tab.stx-on { opacity: 1; }\r\n.stx-pf-ink {\r\n  position: absolute;\r\n  right: 0;\r\n  bottom: 0;\r\n  width: calc(100% / 3);\r\n  height: 2px;\r\n  background: var(--st-accent, #09c286);\r\n  transition: transform 0.5s cubic-bezier(0.35, 0, 0.25, 1);\r\n}\r\n\r\n/* the scrolling area under the tabs: white sections on the page gray */\r\n.stx-pf-panes { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 8px 0; }\r\n.stx-pf-sec { background: var(--st-surface, #fff); padding: 12px 16px 14px; }\r\n.stx-pf-sec + .stx-pf-sec { margin-top: 8px; }\r\n.stx-pf-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin-bottom: 10px; }\r\n.stx-pf-sec-t { font-size: 14px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.75)); }\r\n\r\n/* choice chips */\r\n.stx-pf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }\r\n.stx-pf-chip {\r\n  height: 30px;\r\n  padding: 0 12px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: var(--st-surface-2, #ededed);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\r\n  font-size: 13px;\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s;\r\n}\r\n.stx-pf-chip:hover { filter: brightness(0.96); }\r\n.stx-pf-chip.stx-on { background: var(--st-accent, #09c286); color: #fff; font-weight: bold; }\r\n\r\n/* backgrounds */\r\n.stx-pf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }\r\n.stx-pf-tile {\r\n  position: relative;\r\n  display: block;\r\n  min-width: 0;\r\n  padding: 0;\r\n  border: 0;\r\n  background: transparent;\r\n  cursor: pointer;\r\n  text-align: center;\r\n}\r\n.stx-pf-tile-bg {\r\n  display: block;\r\n  aspect-ratio: 2.4;\r\n  border-radius: 4px;\r\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\r\n  transition: transform 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-pf-tile:hover .stx-pf-tile-bg { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18); }\r\n.stx-pf-tile.stx-on .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\r\n.stx-pf-tile-name {\r\n  display: block;\r\n  margin-top: 5px;\r\n  font-size: 12px;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.stx-pf-tile.stx-on .stx-pf-tile-name, .stx-pf-ftile.stx-on .stx-pf-tile-name { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\r\n.stx-pf-tile-ck {\r\n  position: absolute;\r\n  top: 5px;\r\n  right: 5px;\r\n  width: 20px;\r\n  height: 20px;\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: var(--st-accent, #09c286);\r\n  color: #fff;\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\r\n  opacity: 0;\r\n  transform: scale(0.5);\r\n  transition: opacity 0.15s, transform 0.15s;\r\n}\r\n.stx-pf-tile-ck svg { width: 14px; height: 14px; }\r\n.stx-pf-tile.stx-on .stx-pf-tile-ck { opacity: 1; transform: none; }\r\n.stx-pf-tile:focus-visible { outline: none; }\r\n.stx-pf-tile:focus-visible .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\r\n\r\n/* colors */\r\n.stx-pf-swatches { display: grid; grid-template-columns: repeat(var(--stx-cols, 12), 1fr); gap: 8px; }\r\n.stx-pf-swatch {\r\n  position: relative;\r\n  aspect-ratio: 1;\r\n  min-width: 0;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  cursor: pointer;\r\n  color: #fff;\r\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\r\n  transition: transform 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-pf-swatch.stx-pf-light { color: rgba(0, 0, 0, 0.7); }\r\n.stx-pf-swatch svg { width: 62%; height: 62%; opacity: 0; transform: scale(0.5); transition: opacity 0.15s, transform 0.15s; }\r\n.stx-pf-swatch:hover { transform: scale(1.1); }\r\n.stx-pf-swatch.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\r\n.stx-pf-swatch.stx-on svg { opacity: 1; transform: none; }\r\n.stx-pf-swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\r\n\r\n/* \"your own color\": a small button that opens the color picker */\r\n.stx-pf-own {\r\n  position: relative;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 30px;\r\n  padding: 0 6px 0 12px;\r\n  border-radius: 15px;\r\n  background: var(--st-surface-2, #ededed);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\r\n  font-size: 13px;\r\n  cursor: pointer;\r\n  transition: box-shadow 0.15s, filter 0.15s;\r\n}\r\n.stx-pf-own:hover { filter: brightness(0.96); }\r\n.stx-pf-own-dot {\r\n  width: 22px;\r\n  height: 22px;\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: conic-gradient(#f44336, #ffeb3b, #4caf50, #00bcd4, #3f51b5, #e91e63, #f44336);\r\n  color: #444;\r\n}\r\n.stx-pf-own-dot svg { width: 13px; height: 13px; padding: 2px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); }\r\n.stx-pf-own.stx-on { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\r\n.stx-pf-own.stx-on .stx-pf-own-dot { background: var(--stx-own); }\r\n.stx-pf-own-txt[dir='ltr'] { font-family: monospace; font-size: 13px; }\r\n.stx-pf-own input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }\r\n.stx-pf-own:focus-within { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n/* frames */\r\n.stx-pf-fgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }\r\n.stx-pf-ftile {\r\n  position: relative;\r\n  display: block;\r\n  min-width: 0;\r\n  padding: 4px 2px 6px;\r\n  border: 0;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  cursor: pointer;\r\n  text-align: center;\r\n  transition: background-color 0.15s;\r\n}\r\n.stx-pf-ftile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\r\n.stx-pf-ftile.stx-on { background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\r\n.stx-pf-ftile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\r\n.stx-pf-ftile .stx-pf-pic { width: 86%; margin: 0 auto; aspect-ratio: 1; }\r\n.stx-pf-ft-none {\r\n  position: absolute;\r\n  top: 4%;\r\n  left: 4%;\r\n  width: 26%;\r\n  height: 26%;\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, #9e9e9e);\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n}\r\n.stx-pf-ft-none svg { width: 80%; height: 80%; }\r\n\r\n/* name */\r\n.stx-pf-ngrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }\r\n.stx-pf-ntile {\r\n  min-width: 0;\r\n  padding: 9px 6px 7px;\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.1));\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  cursor: pointer;\r\n  text-align: center;\r\n  transition: background-color 0.15s, border-color 0.15s;\r\n}\r\n.stx-pf-ntile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\r\n.stx-pf-ntile.stx-on { border-color: transparent; background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\r\n.stx-pf-ntile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n.stx-pf-nt-sample {\r\n  display: inline-block;\r\n  max-width: 100%;\r\n  vertical-align: top;\r\n  font: bold 16px/1.35 Arial, sans-serif;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.stx-pf-nt-grad {\r\n  background-size: 200% 100%;\r\n  -webkit-background-clip: text;\r\n  background-clip: text;\r\n  color: transparent;\r\n  -webkit-text-fill-color: transparent;\r\n  animation: stx-pf-shine 6s linear infinite;\r\n}\r\n.stx-pf-nt-label { display: block; margin-top: 2px; font-size: 11.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\r\n.stx-pf-ntile.stx-on .stx-pf-nt-label { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\r\n\r\n/* a switch, like the site's slide toggles */\r\n.stx-pf-switch { display: flex; align-items: center; gap: 14px; cursor: pointer; }\r\n.stx-pf-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }\r\n.stx-pf-switch-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }\r\n.stx-pf-switch-txt b { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-size: 14px; }\r\n.stx-pf-switch-txt b .stx-pf-badge { margin: 0 2px; }\r\n.stx-pf-switch-txt span { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); font-size: 12.5px; }\r\n.stx-pf-switch-ui {\r\n  position: relative;\r\n  flex: none;\r\n  width: 36px;\r\n  height: 14px;\r\n  margin: 0 4px;\r\n  border-radius: 7px;\r\n  background: rgba(0, 0, 0, 0.38);\r\n  transition: background-color 0.15s;\r\n}\r\n.stx-pf-switch-ui::after {\r\n  content: '';\r\n  position: absolute;\r\n  top: -3px;\r\n  right: -2px;\r\n  width: 20px;\r\n  height: 20px;\r\n  border-radius: 50%;\r\n  background: #fafafa;\r\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\r\n  transition: transform 0.15s, background-color 0.15s;\r\n}\r\n.stx-pf-switch input:checked + .stx-pf-switch-ui { background: rgba(9, 194, 134, 0.54); }\r\n.stx-pf-switch input:checked + .stx-pf-switch-ui::after { transform: translateX(-20px); background: var(--st-accent, #09c286); }\r\n.stx-pf-switch input:focus-visible + .stx-pf-switch-ui { outline: 2px solid var(--st-accent, #09c286); outline-offset: 5px; }\r\n\r\n/* bottom: note, error, buttons */\r\n.stx-pf-foot { flex: none; background: var(--st-surface, #fff); box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.08); z-index: 1; }\r\n.stx-pf-note {\r\n  display: flex;\r\n  gap: 8px;\r\n  padding: 10px 16px 0;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font-size: 12.5px;\r\n  line-height: 1.45;\r\n}\r\n.stx-pf-note svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--st-accent, #09c286); }\r\n.stx-pf-err {\r\n  margin: 10px 16px 0;\r\n  padding: 8px 12px;\r\n  border-radius: 4px;\r\n  background: rgba(217, 58, 58, 0.09);\r\n  color: var(--st-error, #c62828);\r\n  font-size: 13px;\r\n}\r\n.stx-pf-actions { display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; }\r\n.stx-pf-spacer { flex: 1; }\r\n.stx-pf-actions button {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 36px;\r\n  min-width: 64px;\r\n  justify-content: center;\r\n  padding: 0 16px;\r\n  border: 0;\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  font: 500 14px/1 Arial, sans-serif;\r\n  cursor: pointer;\r\n  white-space: nowrap;\r\n  transition: background-color 0.15s, opacity 0.15s, filter 0.15s;\r\n}\r\n.stx-pf-actions button:disabled { cursor: default; opacity: 0.4; }\r\n.stx-pf-reset { padding: 0 8px !important; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\r\n.stx-pf-reset svg { width: 18px; height: 18px; }\r\n.stx-pf-short { display: none; }\r\n.stx-pf-reset:not(:disabled):hover, .stx-pf-cancel:not(:disabled):hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n.stx-pf-cancel { color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-pf-save { background: var(--st-accent, #09c286) !important; color: #fff; }\r\n.stx-pf-save:not(:disabled):hover { filter: brightness(0.94); }\r\n.stx-pf-actions button:focus-visible, .stx-pf-chip:focus-visible, .stx-pf-tab:focus-visible, .stx-pf-x:focus-visible {\r\n  outline: 2px solid var(--st-accent, #09c286);\r\n  outline-offset: 1px;\r\n}\r\n.stx-pf-busy .stx-pf-panes, .stx-pf-busy .stx-pf-tabs, .stx-pf-busy .stx-pf-reset { pointer-events: none; }\r\n.stx-pf-spin {\r\n  width: 14px;\r\n  height: 14px;\r\n  border: 2px solid currentColor;\r\n  border-left-color: transparent;\r\n  border-radius: 50%;\r\n  animation: stx-pf-spin 0.7s linear infinite;\r\n}\r\n@keyframes stx-pf-spin { to { transform: rotate(360deg); } }\r\n\r\n/* toast, like the site's snack bar */\r\n.stx-pf-toast {\r\n  position: fixed;\r\n  left: 50%;\r\n  bottom: 24px;\r\n  z-index: 3100;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n  max-width: min(420px, calc(100vw - 32px));\r\n  padding: 11px 16px;\r\n  border-radius: 4px;\r\n  background: #323232;\r\n  color: #fff;\r\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  opacity: 0;\r\n  transform: translate(-50%, 16px);\r\n  transition: opacity 0.2s, transform 0.2s;\r\n  pointer-events: none;\r\n}\r\n.stx-pf-toast.stx-show { opacity: 1; transform: translate(-50%, 0); }\r\n.stx-pf-toast-ic { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #09c286; }\r\n.stx-pf-toast-ic svg { width: 15px; height: 15px; }\r\n.stx-pf-toast-txt { display: flex; flex-direction: column; }\r\n.stx-pf-toast-txt span { font-size: 12.5px; opacity: 0.8; }\r\n\r\n/* phones: full screen like the site's own pages there, and quieter: less\r\n   height up top, one swipeable row for chips and colors instead of walls of\r\n   choices, smaller tiles, and the name samples stand still */\r\n@media (max-width: 600px) {\r\n  .stx-pf-back { padding: 0; }\r\n  .stx-pf-dialog { width: 100%; height: 100%; box-shadow: none; transform: translateY(24px); }\r\n  .stx-pf-head { height: 48px; padding: 0 14px 0 4px; }\r\n  .stx-pf-title { font-size: 17px; }\r\n  .stx-pf-preview { height: 128px; }\r\n  .stx-pf-pv-bg { height: 60px; }\r\n  .stx-pf-preview .stx-pf-pv-pic { top: 60px; width: 74px; height: 74px; margin: -37px 0 0 -37px; }\r\n  .stx-pf-pv-name { bottom: 6px; font-size: 16px; }\r\n  .stx-pf-pv-label { top: 6px; right: 6px; font-size: 11px; }\r\n  .stx-pf-tab { height: 42px; font-size: 13.5px; }\r\n  .stx-pf-panes { padding: 6px 0; }\r\n  .stx-pf-sec { padding: 10px 12px 12px; }\r\n  .stx-pf-sec + .stx-pf-sec { margin-top: 6px; }\r\n  .stx-pf-sec-h { margin-bottom: 8px; }\r\n  .stx-pf-chips, .stx-pf-swatches {\r\n    display: flex;\r\n    flex-wrap: nowrap;\r\n    overflow-x: auto;\r\n    overscroll-behavior-x: contain;\r\n    scrollbar-width: none;\r\n    margin-inline: -12px;\r\n    padding-inline: 12px;\r\n  }\r\n  .stx-pf-chips::-webkit-scrollbar, .stx-pf-swatches::-webkit-scrollbar { display: none; }\r\n  .stx-pf-chips { margin-bottom: 10px; }\r\n  .stx-pf-chip { flex: none; }\r\n  .stx-pf-swatches { gap: 10px; padding-top: 4px; padding-bottom: 4px; }\r\n  .stx-pf-swatch { flex: none; width: 32px; height: 32px; }\r\n  .stx-pf-grid { gap: 8px 6px; }\r\n  .stx-pf-tile-name { font-size: 11px; margin-top: 3px; }\r\n  .stx-pf-ngrid { gap: 6px; }\r\n  .stx-pf-ntile { padding: 7px 4px 6px; }\r\n  .stx-pf-nt-sample { font-size: 14px; }\r\n  .stx-pf-nt-grad { animation: none; }\r\n  .stx-pf-note { display: none; }\r\n  .stx-pf-actions { padding: 8px 10px 10px; }\r\n  .stx-pf-long { display: none; }\r\n  .stx-pf-short { display: inline; }\r\n}\r\n@media (max-width: 340px) {\r\n  .stx-pf-fgrid { grid-template-columns: repeat(3, 1fr); }\r\n  .stx-pf-grid { grid-template-columns: repeat(2, 1fr); }\r\n}\r\n/* touch screens: a tap leaves \"hover\" stuck, so no hover looks there */\r\n@media (hover: none) {\r\n  .stx-pf-swatch:hover { transform: none; }\r\n  .stx-pf-tile:not(.stx-on):hover .stx-pf-tile-bg { transform: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }\r\n  .stx-pf-tile.stx-on:hover .stx-pf-tile-bg { transform: none; }\r\n  .stx-pf-ftile:not(.stx-on):hover, .stx-pf-ntile:not(.stx-on):hover, .stx-pf-tab:hover, .stx-pf-x:hover { background: transparent; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-pf-back, .stx-pf-dialog, .stx-pf-toast, .stx-pf-ink, .stx-pf-tile-bg, .stx-pf-swatch, .stx-pf-badge { transition: none; }\r\n  .stx-pf-grad, .stx-pf-nt-grad { animation: none; }\r\n  app-user-profile .profile-avatar-card > .background[data-stx-look] { animation: none; }\r\n}\r\n\r\n/* ---- looks around the site: posts and the side menu (profile.js) ---- */\r\n\r\n/* the ++ tag after a name in a post or the menu: small, like Stips's own labels */\r\n.stx-pf-small .stx-pf-badge {\r\n  width: max(1.3em, 18px);\r\n  height: max(0.8em, 11px);\r\n  margin-inline-start: 0.3em;\r\n  vertical-align: -0.05em;\r\n}\r\n.stx-pf-small.stx-pf-grad { display: inline-block; }\r\n\r\n/* a small frame drawn around a small picture */\r\napp-profile-avatar.stx-pf-has-mini { position: relative; display: inline-block; }\r\n.stx-pf-mini {\r\n  position: absolute;\r\n  z-index: 1;\r\n  pointer-events: none;\r\n  background: center / contain no-repeat;\r\n}\r\n\r\n/* the side menu: a small round palette button on your picture */\r\napp-profile-avatar.stx-pf-menu-av { position: relative; }\r\n.stx-pf-menu-btn {\r\n  position: absolute !important;\r\n  top: auto !important;\r\n  right: auto !important;\r\n  bottom: 2px !important;\r\n  left: 2px !important;\r\n  margin: 0 !important;\r\n  z-index: 2;\r\n  width: 30px !important;\r\n  height: 30px !important;\r\n  padding: 0 !important;\r\n  display: grid !important;\r\n  place-items: center;\r\n  border: 2px solid #fff !important;\r\n  border-radius: 50% !important;\r\n  background: var(--st-accent, #09c286) !important;\r\n  color: #fff !important;\r\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);\r\n  cursor: pointer;\r\n  transition: transform 0.15s;\r\n}\r\n.stx-pf-menu-btn:hover, .stx-pf-menu-btn:focus-visible { transform: scale(1.08); outline: none; background: var(--st-accent, #09c286) !important; }\r\n.stx-pf-menu-btn svg { width: 17px; height: 17px; filter: none; }\r\n\r\n/* אנשי קשר: the name under the picture keeps its own line */\r\napp-contacts a.list-contact .nickname.stx-pf-small { display: block; }\r\napp-contacts a.list-contact .nickname.stx-pf-small.stx-pf-grad { display: inline-block; }\r\n/* the bar on top of a chat: only the tag, in the bar's own colors */\r\n.stx-pf-tagonly .stx-pf-badge { vertical-align: -2px; }\r\n\n/* src/profile-anim.css */\n/* Stips++ — the animated profile backgrounds' layers (profile-anim.js). Only transform and opacity move. */\n\n.stx-anim {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n  pointer-events: none;\n  z-index: -1;\n  border-radius: inherit;\n  contain: strict;\n}\n.stx-anim-l {\n  position: absolute;\n  display: block;\n  will-change: transform;\n  animation-timing-function: linear;\n  animation-iteration-count: infinite;\n  backface-visibility: hidden;\n}\n/* a tile, one tile larger on every side: moving it by one tile loops without a seam */\n.stx-anim-tile {\n  top: calc(-1 * var(--th));\n  bottom: calc(-1 * var(--th));\n  left: calc(-1 * var(--tw));\n  right: calc(-1 * var(--tw));\n  background-repeat: repeat;\n}\n.stx-anim-big { inset: -30%; background-repeat: no-repeat; }\n.stx-anim-wide { top: 0; bottom: 0; left: 0; width: 300%; background-repeat: no-repeat; }\n.stx-anim-round { left: 50%; top: 50%; width: max(160%, 620px); aspect-ratio: 1; transform: translate(-50%, -50%); background-repeat: no-repeat; }\n.stx-anim-streak { left: -35%; top: 14%; width: 32%; height: 2px; border-radius: 2px; opacity: 0; background-repeat: no-repeat; }\n\n.stx-a-pan { animation-name: stx-a-pan; }\n.stx-a-pan.stx-a-tw { animation-name: stx-a-pan, stx-a-twinkle; animation-timing-function: linear, ease-in-out; animation-direction: normal, alternate; }\n.stx-a-twinkle { animation-name: stx-a-twinkle; animation-timing-function: ease-in-out; animation-direction: alternate; will-change: opacity; }\n.stx-a-drift { animation-name: stx-a-drift; animation-timing-function: ease-in-out; animation-direction: alternate; }\n.stx-a-drift2 { animation-name: stx-a-drift2; animation-timing-function: ease-in-out; animation-direction: alternate; }\n.stx-a-float { animation-name: stx-a-float; animation-timing-function: ease-in-out; animation-direction: alternate; }\n.stx-a-float2 { animation-name: stx-a-float2; animation-timing-function: ease-in-out; animation-direction: alternate; }\n.stx-a-sway { animation-name: stx-a-sway; animation-timing-function: ease-in-out; animation-direction: alternate; }\n.stx-a-slide { animation-name: stx-a-slide; animation-timing-function: ease-in-out; animation-direction: alternate; }\n.stx-a-sheen { animation-name: stx-a-sheen; animation-timing-function: ease-in-out; }\n.stx-a-spin { animation-name: stx-a-spin; }\n.stx-a-breathe { animation-name: stx-a-breathe; animation-timing-function: ease-in-out; animation-direction: alternate; }\n.stx-a-shoot { animation-name: stx-a-shoot; animation-timing-function: ease-in; }\n.stx-a-shoot2 { animation-name: stx-a-shoot2; animation-timing-function: ease-in; }\n\n@keyframes stx-a-pan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--tx), var(--ty), 0); } }\n@keyframes stx-a-twinkle { from { opacity: 0.35; } to { opacity: 1; } }\n@keyframes stx-a-drift { from { transform: translate3d(-9%, 3%, 0) scale(1); } to { transform: translate3d(9%, -4%, 0) scale(1.12); } }\n@keyframes stx-a-drift2 { from { transform: translate3d(8%, -3%, 0) scale(1.1); } to { transform: translate3d(-10%, 5%, 0) scale(0.95); } }\n@keyframes stx-a-float { from { transform: translate3d(-4%, 16%, 0) scale(0.95); } to { transform: translate3d(4%, -16%, 0) scale(1.08); } }\n@keyframes stx-a-float2 { from { transform: translate3d(10%, -12%, 0) scale(1.05); } to { transform: translate3d(-10%, 12%, 0) scale(0.92); } }\n@keyframes stx-a-sway { from { transform: translate3d(-7%, 0, 0) skewX(-4deg); } to { transform: translate3d(7%, 0, 0) skewX(4deg); } }\n@keyframes stx-a-slide { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-62%, 0, 0); } }\n@keyframes stx-a-sheen { 0% { transform: translate3d(-66.6%, 0, 0); } 55%, 100% { transform: translate3d(0, 0, 0); } }\n@keyframes stx-a-spin { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }\n@keyframes stx-a-breathe { from { transform: translate(-50%, -50%) scale(0.92); opacity: 0.55; } to { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } }\n@keyframes stx-a-shoot {\n  0% { transform: translate3d(0, 0, 0) rotate(18deg); opacity: 0; }\n  4% { opacity: 1; }\n  22% { transform: translate3d(420%, 90px, 0) rotate(18deg); opacity: 0; }\n  100% { transform: translate3d(420%, 90px, 0) rotate(18deg); opacity: 0; }\n}\n@keyframes stx-a-shoot2 {\n  0% { transform: translate3d(60%, 30px, 0) rotate(14deg); opacity: 0; }\n  5% { opacity: 0.9; }\n  20% { transform: translate3d(400%, 110px, 0) rotate(14deg); opacity: 0; }\n  100% { transform: translate3d(400%, 110px, 0) rotate(14deg); opacity: 0; }\n}\n\n/* in the picker, a background moves only while you point at it or it is chosen */\n.stx-pf-tile .stx-anim-l { animation-play-state: paused; }\n.stx-pf-tile:hover .stx-anim-l,\n.stx-pf-tile:focus-visible .stx-anim-l,\n.stx-pf-tile.stx-on .stx-anim-l { animation-play-state: running; }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-anim-l { animation: none !important; }\n  .stx-anim-streak { display: none; }\n}\n\n/* src/rewards.css */\n/*\r\n * Stips++ — the flower path (rewards.js): the path window, locked items in\r\n * the menus, the red \"waiting to claim\" number, profile patterns and the\r\n * Spotify players in descriptions.\r\n */\r\n\r\nhtml.stx-rw-lock, html.stx-rw-lock body { overflow: hidden !important; }\r\n\r\n/* ------------------------------------------------------------ red number --- */\r\n\r\n.stx-rw-dot {\r\n  position: absolute;\r\n  top: 2px;\r\n  left: 2px;\r\n  min-width: 17px;\r\n  height: 17px;\r\n  padding: 0 4px;\r\n  box-sizing: border-box;\r\n  border-radius: 9px;\r\n  background: #f0373b;\r\n  color: #fff;\r\n  font: bold 11px/17px Arial, sans-serif;\r\n  text-align: center;\r\n  box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 1px 3px rgba(0, 0, 0, 0.3);\r\n  pointer-events: none;\r\n  animation: stx-rw-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);\r\n  z-index: 3;\r\n}\r\n.stx-rw-dot[hidden] { display: none; }\r\n@keyframes stx-rw-pop { from { transform: scale(0.3); } to { transform: none; } }\r\n\r\n/* ---------------------------------------------------------------- window --- */\r\n\r\n.stx-rw-back {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 2147483100; /* over everything of ours, the settings panel too */\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  padding: 24px;\r\n  background: rgba(8, 10, 18, 0.62);\r\n  opacity: 0;\r\n  transition: opacity 0.2s;\r\n}\r\n.stx-rw-back.stx-show { opacity: 1; }\r\n.stx-rw {\r\n  display: flex;\r\n  flex-direction: column;\r\n  width: 640px;\r\n  max-width: 100%;\r\n  max-height: min(820px, calc(100vh - 48px));\r\n  max-height: min(820px, calc(100dvh - 48px));\r\n  box-sizing: border-box;\r\n  background: var(--st-bg, #f6f6f6);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  border-radius: 14px;\r\n  overflow: hidden;\r\n  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);\r\n  font: 14px/1.45 Arial, sans-serif;\r\n  text-align: right;\r\n  transform: translateY(14px) scale(0.98);\r\n  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-rw-back.stx-show .stx-rw { transform: none; }\r\n.stx-rw button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }\r\n\r\n.stx-rw-bar {\r\n  flex: none;\r\n  display: flex;\r\n  align-items: center;\r\n  height: 54px;\r\n  padding: 0 18px 0 6px;\r\n  background: var(--st-surface, #fff);\r\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\r\n}\r\n.stx-rw-title { flex: 1; margin: 0; font-size: 19px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-rw-x {\r\n  width: 42px;\r\n  height: 42px;\r\n  padding: 9px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  cursor: pointer;\r\n}\r\n.stx-rw-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n.stx-rw-x svg { display: block; width: 24px; height: 24px; }\r\n.stx-rw-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }\r\n\r\n/* you */\r\n.stx-rw-hero {\r\n  position: relative;\r\n  display: grid;\r\n  grid-template-columns: auto 1fr;\r\n  align-items: center;\r\n  gap: 4px 14px;\r\n  padding: 18px 20px 16px;\r\n  color: #fff;\r\n  background:\r\n    radial-gradient(120% 140% at 100% 0%, rgba(255, 255, 255, 0.18), transparent 55%),\r\n    linear-gradient(135deg, #0aa877 0%, #07946b 45%, #0b6f63 100%);\r\n  overflow: hidden;\r\n}\r\n.stx-rw-hero::after {\r\n  content: '';\r\n  position: absolute;\r\n  inset: 0;\r\n  background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Cg fill='%23fff' opacity='.07'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3Ccircle cx='31' cy='27' r='2'/%3E%3C/g%3E%3C/svg%3E\");\r\n  pointer-events: none;\r\n}\r\n.stx-rw-bloom {\r\n  grid-row: span 2;\r\n  width: 54px;\r\n  height: 54px;\r\n  display: grid;\r\n  place-items: center;\r\n  border-radius: 50%;\r\n  background: rgba(255, 255, 255, 0.16);\r\n  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);\r\n  color: #ff8fb4;\r\n}\r\n.stx-rw-bloom svg { width: 36px; height: 36px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2)); animation: stx-rw-sway 6s ease-in-out infinite; }\r\n@keyframes stx-rw-sway { 50% { transform: rotate(14deg) scale(1.05); } }\r\n.stx-rw-hero-num { font-size: 24px; font-weight: bold; letter-spacing: -0.2px; }\r\n.stx-rw-hero-sub { font-size: 13.5px; opacity: 0.92; }\r\n.stx-rw-meter {\r\n  position: relative;\r\n  height: 8px;\r\n  border-radius: 4px;\r\n  background: rgba(255, 255, 255, 0.22);\r\n  overflow: hidden;\r\n}\r\n.stx-rw-hero .stx-rw-meter { grid-column: 1 / -1; margin-top: 12px; }\r\n.stx-rw-meter-fill {\r\n  position: absolute;\r\n  inset: 0 0 0 auto;\r\n  width: 0;\r\n  border-radius: inherit;\r\n  background: linear-gradient(270deg, #fff, #d8fff0);\r\n  box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);\r\n  transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-rw-hero-stats { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; opacity: 0.95; }\r\n.stx-rw-wait b {\r\n  display: inline-block;\r\n  min-width: 18px;\r\n  padding: 0 5px;\r\n  margin-inline-end: 4px;\r\n  border-radius: 9px;\r\n  background: #f0373b;\r\n  color: #fff;\r\n  text-align: center;\r\n  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);\r\n}\r\n\r\n/* the line of rewards */\r\n.stx-rw-trackwrap {\r\n  overflow-x: auto;\r\n  overflow-y: hidden;\r\n  scrollbar-width: thin;\r\n  background: var(--st-surface, #fff);\r\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\r\n  scroll-snap-type: x proximity;\r\n}\r\n.stx-rw-track {\r\n  position: relative;\r\n  display: flex;\r\n  width: max-content;\r\n  padding: 18px 26px 14px;\r\n}\r\n.stx-rw-line {\r\n  position: absolute;\r\n  top: 45px;\r\n  right: 74px;\r\n  left: 74px;\r\n  height: 6px;\r\n  border-radius: 3px;\r\n  background: var(--st-surface-2, #e7e9ec);\r\n}\r\n/* fills from the first reward (right) to where you are */\r\n.stx-rw-line-fill {\r\n  position: absolute;\r\n  top: 0;\r\n  bottom: 0;\r\n  right: 0;\r\n  width: calc(var(--pos, 0) * 100%);\r\n  border-radius: inherit;\r\n  background: linear-gradient(270deg, #13d39a, #09c286 60%, #06a8a0);\r\n  box-shadow: 0 0 8px rgba(9, 194, 134, 0.45);\r\n  transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-rw-node {\r\n  position: relative;\r\n  flex: none;\r\n  width: 96px;\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: center;\r\n  gap: 6px;\r\n  padding: 0 0 4px;\r\n  border: 0;\r\n  background: transparent;\r\n  color: inherit;\r\n  cursor: pointer;\r\n  scroll-snap-align: center;\r\n  outline: none;\r\n}\r\n.stx-rw-orb {\r\n  position: relative;\r\n  width: 56px;\r\n  height: 56px;\r\n  display: grid;\r\n  place-items: center;\r\n  border-radius: 50%;\r\n  color: #fff;\r\n  background: linear-gradient(145deg, var(--c1), var(--c2));\r\n  box-shadow: 0 0 0 4px var(--st-surface, #fff), 0 4px 12px rgba(0, 0, 0, 0.18);\r\n  transition: transform 0.2s cubic-bezier(0.2, 1.4, 0.4, 1), box-shadow 0.2s, filter 0.2s;\r\n}\r\n.stx-rw-orb-ic { width: 28px; height: 28px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25)); }\r\n.stx-rw-orb-badge {\r\n  position: absolute;\r\n  bottom: -3px;\r\n  left: -3px;\r\n  min-width: 20px;\r\n  height: 20px;\r\n  display: grid;\r\n  place-items: center;\r\n  box-sizing: border-box;\r\n  border-radius: 10px;\r\n  background: #6b7280;\r\n  color: #fff;\r\n  font: bold 12px/1 Arial, sans-serif;\r\n  box-shadow: 0 0 0 2px var(--st-surface, #fff);\r\n}\r\n.stx-rw-orb-badge svg { width: 12px; height: 12px; }\r\n.stx-rw-locked .stx-rw-orb { background: var(--st-surface-2, #e3e5e8); color: var(--st-text-dim, #9aa0a8); box-shadow: 0 0 0 4px var(--st-surface, #fff); }\r\n.stx-rw-locked .stx-rw-orb-ic { filter: none; opacity: 0.75; }\r\n.stx-rw-claimed .stx-rw-orb-badge { background: #09c286; }\r\n.stx-rw-claimable .stx-rw-orb-badge { background: #f0373b; }\r\n.stx-rw-claimable .stx-rw-orb { animation: stx-rw-glow 2s ease-in-out infinite; }\r\n@keyframes stx-rw-glow {\r\n  0%, 100% { box-shadow: 0 0 0 4px var(--st-surface, #fff), 0 0 0 4px var(--c1), 0 4px 14px rgba(0, 0, 0, 0.18); }\r\n  50% { box-shadow: 0 0 0 4px var(--st-surface, #fff), 0 0 0 9px color-mix(in srgb, var(--c1) 30%, transparent), 0 6px 22px color-mix(in srgb, var(--c1) 55%, transparent); }\r\n}\r\n.stx-rw-node:hover .stx-rw-orb, .stx-rw-node.stx-on .stx-rw-orb { transform: translateY(-3px) scale(1.07); }\r\n.stx-rw-node.stx-on .stx-rw-orb { box-shadow: 0 0 0 4px var(--st-surface, #fff), 0 0 0 7px var(--c1), 0 8px 18px rgba(0, 0, 0, 0.22); }\r\n.stx-rw-node.stx-rw-locked.stx-on .stx-rw-orb { box-shadow: 0 0 0 4px var(--st-surface, #fff), 0 0 0 7px #9aa0a8, 0 8px 18px rgba(0, 0, 0, 0.16); }\r\n.stx-rw-node:focus-visible .stx-rw-orb { outline: 3px solid rgba(9, 194, 134, 0.6); outline-offset: 6px; }\r\n.stx-rw-at { display: inline-flex; align-items: center; gap: 3px; margin-top: 4px; font-weight: bold; font-size: 13.5px; color: var(--st-text, rgba(0, 0, 0, 0.82)); }\r\n.stx-rw-at-ic { width: 14px; height: 14px; color: #ff6f9c; }\r\n.stx-rw-st { font-size: 11.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.5)); }\r\n.stx-rw-claimable .stx-rw-st { color: #e0262b; font-weight: bold; }\r\n.stx-rw-claimed .stx-rw-st { color: #09a674; }\r\n.stx-rw-flash .stx-rw-orb { animation: stx-rw-flash 1.6s ease-out; }\r\n@keyframes stx-rw-flash { 0%, 40% { transform: scale(1.18); } 20%, 60% { transform: scale(1); } 100% { transform: none; } }\r\n.stx-rw-burst .stx-rw-orb { animation: stx-rw-unlock 0.7s cubic-bezier(0.2, 1.4, 0.4, 1); }\r\n@keyframes stx-rw-unlock { 0% { transform: scale(1); filter: brightness(1); } 35% { transform: scale(1.32) rotate(-8deg); filter: brightness(1.5); } 100% { transform: scale(1.07); filter: none; } }\r\n.stx-rw-burst-fx { position: absolute; inset: 50% auto auto 50%; pointer-events: none; }\r\n.stx-rw-burst-fx i {\r\n  position: absolute;\r\n  width: 8px;\r\n  height: 8px;\r\n  margin: -4px;\r\n  border-radius: 50% 0;\r\n  opacity: 0;\r\n  animation: stx-rw-petal 0.95s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;\r\n}\r\n@keyframes stx-rw-petal {\r\n  0% { opacity: 1; transform: translate(0, 0) scale(0.4) rotate(0); }\r\n  70% { opacity: 1; }\r\n  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(200deg); }\r\n}\r\n\r\n/* one reward */\r\n.stx-rw-detail {\r\n  display: grid;\r\n  grid-template-columns: 210px 1fr;\r\n  gap: 18px;\r\n  margin: 12px;\r\n  padding: 16px;\r\n  border-radius: 12px;\r\n  background: var(--st-surface, #fff);\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);\r\n  border-top: 3px solid var(--c1);\r\n}\r\n.stx-rw-in { animation: stx-rw-in 0.28s ease-out; }\r\n@keyframes stx-rw-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }\r\n.stx-rw-won .stx-rw-pv { animation: stx-rw-won 0.8s ease-out; }\r\n@keyframes stx-rw-won { 30% { transform: scale(1.04); filter: brightness(1.15) saturate(1.2); } }\r\n.stx-rw-info { min-width: 0; display: flex; flex-direction: column; gap: 6px; }\r\n.stx-rw-tag {\r\n  align-self: flex-start;\r\n  padding: 2px 9px;\r\n  border-radius: 10px;\r\n  background: color-mix(in srgb, var(--c1) 14%, transparent);\r\n  color: color-mix(in srgb, var(--c1) 75%, var(--st-text, #000));\r\n  font-size: 11.5px;\r\n  font-weight: bold;\r\n}\r\n.stx-rw-dtitle { margin: 0; font-size: 18px; line-height: 1.3; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-rw-desc { margin: 0; font-size: 13.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.62)); }\r\n.stx-rw-need { margin-top: 4px; display: flex; flex-direction: column; gap: 6px; }\r\n.stx-rw-need-txt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; }\r\n.stx-rw-need-ic { width: 16px; height: 16px; color: #ff6f9c; }\r\n.stx-rw-need-have { color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); margin-inline-start: auto; }\r\n.stx-rw-meter-sm { height: 6px; background: var(--st-surface-2, #e7e9ec); }\r\n.stx-rw-meter-sm .stx-rw-meter-fill { background: linear-gradient(270deg, var(--c1), var(--c2)); box-shadow: none; }\r\n.stx-rw-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }\r\n.stx-rw-claim {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  height: 40px;\r\n  padding: 0 18px;\r\n  border: 0;\r\n  border-radius: 20px;\r\n  color: #fff;\r\n  font-size: 14.5px;\r\n  font-weight: bold;\r\n  background: linear-gradient(135deg, var(--c1), var(--c2));\r\n  box-shadow: 0 4px 14px color-mix(in srgb, var(--c1) 45%, transparent);\r\n  cursor: pointer;\r\n  position: relative;\r\n  overflow: hidden;\r\n  transition: transform 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-rw-claim::after {\r\n  content: '';\r\n  position: absolute;\r\n  inset: 0;\r\n  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);\r\n  transform: translateX(-120%);\r\n  animation: stx-rw-sheen 2.6s ease-in-out infinite;\r\n}\r\n@keyframes stx-rw-sheen { 55%, 100% { transform: translateX(120%); } }\r\n.stx-rw-claim:hover { transform: translateY(-1px); }\r\n.stx-rw-claim:active { transform: scale(0.97); }\r\n.stx-rw-claim svg { width: 20px; height: 20px; }\r\n.stx-rw-got, .stx-rw-nope {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 5px;\r\n  height: 32px;\r\n  padding: 0 12px;\r\n  border-radius: 16px;\r\n  font-size: 13px;\r\n  font-weight: bold;\r\n}\r\n.stx-rw-got { background: rgba(9, 194, 134, 0.12); color: #08a271; }\r\n.stx-rw-nope { background: var(--st-surface-2, #eef0f2); color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\r\n.stx-rw-got svg, .stx-rw-nope svg { width: 16px; height: 16px; }\r\n.stx-rw-use {\r\n  height: 32px;\r\n  padding: 0 14px;\r\n  border: 1px solid var(--st-accent, #09c286);\r\n  border-radius: 16px;\r\n  background: transparent;\r\n  color: var(--st-accent, #09a674);\r\n  font-size: 13px;\r\n  font-weight: bold;\r\n  cursor: pointer;\r\n}\r\n.stx-rw-use:hover:not(:disabled) { background: rgba(9, 194, 134, 0.08); }\r\n.stx-rw-use:disabled { opacity: 0.6; cursor: default; }\r\n.stx-rw-foot { padding: 4px 18px 18px; font-size: 12px; color: var(--st-text-dim, rgba(0, 0, 0, 0.5)); }\r\n\r\n/* previews */\r\n.stx-rw-pv {\r\n  position: relative;\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: center;\r\n  justify-content: center;\r\n  gap: 8px;\r\n  min-height: 170px;\r\n  padding: 12px;\r\n  box-sizing: border-box;\r\n  border-radius: 10px;\r\n  background:\r\n    radial-gradient(90% 80% at 50% 30%, color-mix(in srgb, var(--c1) 16%, transparent), transparent 70%),\r\n    var(--st-bg, #f4f5f7);\r\n  overflow: hidden;\r\n}\r\n.stx-rw-d-locked .stx-rw-pv > :not(.stx-rw-pv-cap) { filter: saturate(0.85); }\r\n.stx-rw-pv-swap > :first-child { animation: stx-rw-in 0.35s ease-out; }\r\n.stx-rw-pv-cap { font-size: 12px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); text-align: center; }\r\n.stx-rw-av {\r\n  display: grid;\r\n  place-items: center;\r\n  border-radius: 50%;\r\n  background: linear-gradient(135deg, #8b95a7, #5c6577);\r\n  color: #fff;\r\n  font-weight: bold;\r\n}\r\n.stx-rw-pv-pic { position: relative; width: 118px; height: 118px; }\r\n.stx-rw-pv-pic .stx-rw-av { position: absolute; inset: 15%; font-size: 34px; }\r\n.stx-rw-pv-fr { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }\r\n.stx-rw-pv-card { width: 100%; border-radius: 10px; overflow: hidden; background: var(--st-surface, #fff); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }\r\n.stx-rw-pv-head { position: relative; height: 78px; isolation: isolate; overflow: hidden; }\r\n.stx-rw-pv-body { display: flex; align-items: center; gap: 8px; padding: 0 10px 10px; margin-top: -16px; position: relative; }\r\n.stx-rw-av-sm { width: 38px; height: 38px; font-size: 16px; box-shadow: 0 0 0 3px var(--st-surface, #fff); flex: none; }\r\n.stx-rw-pv-name { margin-top: 14px; font-weight: bold; font-size: 13px; }\r\n.stx-rw-pv-pat {\r\n  width: 100%;\r\n  min-height: 110px;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n  padding: 14px;\r\n  box-sizing: border-box;\r\n  border-radius: 10px;\r\n  background-color: var(--st-surface, #fff);\r\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);\r\n}\r\n.stx-rw-pv-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; }\r\n.stx-rw-pv-lines span { height: 8px; border-radius: 4px; background: var(--st-text, #000); opacity: 0.16; }\r\n.stx-rw-pv-lines span:nth-child(2) { width: 75%; }\r\n.stx-rw-pv-lines span:nth-child(3) { width: 50%; }\r\n.stx-rw-pv-grad {\r\n  font-size: 30px;\r\n  font-weight: bold;\r\n  line-height: 1.3;\r\n  max-width: 100%;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  white-space: nowrap;\r\n  background-size: 200% 100%;\r\n  -webkit-background-clip: text;\r\n  background-clip: text;\r\n  color: transparent;\r\n  -webkit-text-fill-color: transparent;\r\n  animation: stx-pf-shine 6s linear infinite;\r\n}\r\n.stx-rw-pv-votes {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 12px;\r\n  padding: 10px 16px;\r\n  border-radius: 22px;\r\n  background: var(--st-surface, #fff);\r\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);\r\n  font-size: 16px;\r\n  font-weight: bold;\r\n}\r\n.stx-rw-pv-up { color: #09a674; }\r\n.stx-rw-pv-down { color: #e0484d; }\r\n.stx-rw-pv-pct {\r\n  padding: 2px 9px;\r\n  border-radius: 12px;\r\n  background: linear-gradient(135deg, #09c286, #0a8f6a);\r\n  color: #fff;\r\n  animation: stx-rw-pulse 2.4s ease-in-out infinite;\r\n}\r\n@keyframes stx-rw-pulse { 50% { transform: scale(1.08); } }\r\n.stx-rw-pv-sp {\r\n  width: 100%;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n  padding: 10px;\r\n  box-sizing: border-box;\r\n  border-radius: 10px;\r\n  background: linear-gradient(135deg, #1f3b2c, #121212);\r\n  color: #fff;\r\n  direction: ltr;\r\n}\r\n.stx-rw-pv-art { width: 50px; height: 50px; flex: none; display: grid; place-items: center; border-radius: 6px; background: linear-gradient(135deg, #1ed760, #0c8a3e); }\r\n.stx-rw-pv-art svg { width: 28px; height: 28px; }\r\n.stx-rw-pv-sptxt { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: right; direction: rtl; font-size: 12px; }\r\n.stx-rw-pv-sptxt b { font-size: 13.5px; }\r\n.stx-rw-pv-sptxt span { opacity: 0.7; }\r\n.stx-rw-pv-eq { display: flex; align-items: flex-end; gap: 2px; height: 18px; }\r\n.stx-rw-pv-eq i { width: 3px; height: 100%; border-radius: 2px; background: #1ed760; transform-origin: bottom; animation: stx-rw-eq 0.9s ease-in-out infinite alternate; }\r\n.stx-rw-pv-eq i:nth-child(2) { animation-delay: -0.3s; }\r\n.stx-rw-pv-eq i:nth-child(3) { animation-delay: -0.6s; }\r\n.stx-rw-pv-eq i:nth-child(4) { animation-delay: -0.15s; }\r\n@keyframes stx-rw-eq { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }\r\n.stx-rw-pv-play { width: 30px; height: 30px; flex: none; border-radius: 50%; background: #fff; position: relative; }\r\n.stx-rw-pv-play::after { content: ''; position: absolute; left: 11px; top: 9px; border-left: 10px solid #121212; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }\r\n\r\n@media (max-width: 600px) {\r\n  .stx-rw-back { padding: 0; align-items: flex-end; }\r\n  .stx-rw { width: 100%; max-height: calc(100dvh - 24px); border-radius: 16px 16px 0 0; }\r\n  .stx-rw-detail { grid-template-columns: 1fr; gap: 12px; margin: 10px; padding: 14px; }\r\n  .stx-rw-pv { min-height: 150px; }\r\n  .stx-rw-hero { padding: 16px; }\r\n  .stx-rw-hero-num { font-size: 21px; }\r\n  .stx-rw-node { width: 86px; }\r\n  .stx-rw-line { right: 69px; left: 69px; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-rw-back, .stx-rw, .stx-rw-meter-fill, .stx-rw-line-fill, .stx-rw-orb { transition: none; }\r\n  .stx-rw *, .stx-rw *::after, .stx-rw-dot { animation: none !important; }\r\n}\r\n\r\n/* ------------------------------------------- locked items in the menus --- */\r\n\r\n.stx-pf-locked { position: relative; }\r\n.stx-pf-locked .stx-pf-tile-bg, .stx-pf-locked .stx-pf-pic, .stx-pf-locked .stx-pf-nt-sample { filter: saturate(0.55) brightness(0.97); opacity: 0.72; }\r\n.stx-rw-lockchip {\r\n  position: absolute;\r\n  top: 5px;\r\n  left: 5px;\r\n  z-index: 2;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 3px;\r\n  height: 20px;\r\n  padding: 0 6px 0 5px;\r\n  border-radius: 10px;\r\n  background: rgba(20, 22, 28, 0.78);\r\n  color: #fff;\r\n  font: bold 11px/1 Arial, sans-serif;\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\r\n  pointer-events: none;\r\n  direction: rtl;\r\n}\r\n.stx-rw-lockchip svg { width: 12px; height: 12px; }\r\n.stx-rw-lockchip .stx-rw-fl { color: #ff8fb4; }\r\n.stx-pf-claimable .stx-rw-lockchip { background: #f0373b; }\r\n.stx-pf-ftile .stx-rw-lockchip { top: 2px; left: 50%; transform: translateX(-50%); }\r\n.stx-pf-ntile .stx-rw-lockchip { top: 6px; left: 6px; }\r\n\r\n/* a collection's title in a menu: what it is and when it opens */\r\n.stx-pf-rewardhead {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  margin: 6px 0 10px;\r\n  padding: 8px 10px;\r\n  border-radius: 8px;\r\n  background: linear-gradient(90deg, color-mix(in srgb, var(--c2, #09c286) 12%, transparent), color-mix(in srgb, var(--c1, #09c286) 12%, transparent));\r\n  font-size: 12.5px;\r\n  cursor: pointer;\r\n  border: 0;\r\n  width: 100%;\r\n  color: inherit;\r\n  text-align: right;\r\n}\r\n.stx-pf-rewardhead svg { width: 18px; height: 18px; flex: none; color: var(--c1, #09c286); }\r\n.stx-pf-rewardhead b { font-size: 13px; }\r\n.stx-pf-rewardhead span { color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\r\n.stx-pf-rewardhead .stx-rw-go { margin-inline-start: auto; font-weight: bold; color: var(--st-accent, #09a674); white-space: nowrap; }\r\n\r\n/* a warning in the menu, and on your profile: a part of your look others can't see */\r\n.stx-rw-warn {\r\n  display: flex;\r\n  align-items: flex-start;\r\n  gap: 10px;\r\n  padding: 10px 14px;\r\n  background: #fff4e0;\r\n  color: #6b4500;\r\n  font-size: 13px;\r\n  line-height: 1.45;\r\n}\r\n.stx-rw-warn svg { width: 20px; height: 20px; flex: none; margin-top: 1px; color: #d98a00; }\r\n.stx-rw-warn button {\r\n  flex: none;\r\n  height: 30px;\r\n  padding: 0 12px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: #d98a00;\r\n  color: #fff;\r\n  font: bold 12.5px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-rw-warn-txt { flex: 1; }\r\n.stx-rw-warn-page { position: fixed; z-index: 3050; inset: auto 12px 12px; max-width: 560px; margin: 0 auto; border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }\r\n.stx-rw-warn-x { background: transparent !important; color: #6b4500 !important; padding: 0 6px !important; }\r\n\r\n/* ---------------------------------------------------- profile patterns --- */\r\n\r\napp-user-profile .profile-avatar-card > .content.stx-pat,\r\napp-user-profile .mat-tab-body-wrapper.stx-pat {\r\n  background-repeat: repeat !important;\r\n  background-position: center top !important;\r\n}\r\n\r\n/* --------------------------------------------- Spotify in descriptions --- */\r\n\r\n.stx-sp { display: grid; gap: 10px; margin: 10px auto 4px; width: 100%; max-width: 560px; padding: 0 8px; box-sizing: border-box; }\r\n.stx-sp iframe { display: block; width: 100%; border: 0; border-radius: 12px; background: rgba(0, 0, 0, 0.06); color-scheme: normal; }\r\n.stx-sp-short iframe { height: 152px; }\r\n.stx-sp-tall iframe { height: 352px; }\r\n@media (max-width: 600px) { .stx-sp-tall iframe { height: 232px; } }\r\n\r\n/* ------------------------------------------- the menu's \"more\" tab bits --- */\r\n\r\n.stx-pf-pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\r\n.stx-pf-ptile {\r\n  position: relative;\r\n  aspect-ratio: 1.3;\r\n  border: 0;\r\n  border-radius: 6px;\r\n  background-color: var(--st-bg, #f6f6f6);\r\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\r\n  cursor: pointer;\r\n  padding: 0;\r\n  overflow: hidden;\r\n}\r\n.stx-pf-ptile span.stx-pf-pt-name {\r\n  position: absolute;\r\n  inset: auto 0 0;\r\n  padding: 2px 4px;\r\n  background: color-mix(in srgb, var(--st-surface, #fff) 85%, transparent);\r\n  font-size: 11px;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\r\n}\r\n.stx-pf-ptile.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\r\n.stx-pf-ptile .stx-pf-ft-none { position: absolute; inset: 0; display: grid; place-items: center; color: var(--st-text-dim, rgba(0, 0, 0, 0.4)); }\r\n.stx-pf-ptile .stx-pf-ft-none svg { width: 26px; height: 26px; }\r\n.stx-pf-pcolors { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }\r\n.stx-pf-pcolor {\r\n  width: 26px;\r\n  height: 26px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  cursor: pointer;\r\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);\r\n}\r\n.stx-pf-pcolor.stx-auto { background: conic-gradient(#222 0 50%, #eee 50% 100%); }\r\n.stx-pf-pcolor.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\r\n.stx-pf-plevel { display: flex; gap: 6px; margin-top: 12px; }\r\n.stx-pf-plevel button {\r\n  flex: 1;\r\n  height: 32px;\r\n  border: 0;\r\n  border-radius: 16px;\r\n  background: var(--st-surface-2, #ededed);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\r\n  font-size: 13px;\r\n  cursor: pointer;\r\n}\r\n.stx-pf-plevel button.stx-on { background: var(--st-accent, #09c286); color: #fff; font-weight: bold; }\r\n.stx-pf-sub { font-size: 12.5px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); margin-top: 14px; }\r\n\r\n/* the path button in the menu's title bar */\r\n.stx-pf-pathbtn {\r\n  position: relative;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 34px;\r\n  padding: 0 12px;\r\n  margin-inline-end: 4px;\r\n  border: 0;\r\n  border-radius: 17px;\r\n  background: linear-gradient(135deg, rgba(9, 194, 134, 0.14), rgba(255, 111, 156, 0.14));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.82));\r\n  font: bold 13px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-pf-pathbtn svg { width: 18px; height: 18px; color: #ff6f9c; }\r\n.stx-pf-pathbtn .stx-rw-dot { top: -4px; left: -4px; }\r\n.stx-pf-pathbtn:hover { filter: brightness(0.97); }\r\n\r\n/* the header's animated background sits under the header's own buttons */\r\napp-user-profile .profile-avatar-card > .background.stx-has-anim { isolation: isolate; overflow: hidden; }\r\n.stx-pf-pv-bg, .stx-pf-tile-bg { position: relative; isolation: isolate; overflow: hidden; }\r\n.stx-pf-tile-live {\r\n  position: absolute;\r\n  top: 5px;\r\n  left: 5px;\r\n  z-index: 1;\r\n  width: 18px;\r\n  height: 18px;\r\n  border-radius: 50%;\r\n  background: rgba(0, 0, 0, 0.45);\r\n  display: grid;\r\n  place-items: center;\r\n}\r\n.stx-pf-tile-live::after { content: ''; margin-left: 2px; border-left: 7px solid #fff; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }\r\n.stx-pf-locked .stx-pf-tile-live { display: none; }\r\n\r\n.stx-pf-grid > .stx-pf-rewardhead, .stx-pf-fgrid > .stx-pf-rewardhead, .stx-pf-ngrid > .stx-pf-rewardhead { grid-column: 1 / -1; margin: 6px 0 0; }\r\n.stx-pf-ftile, .stx-pf-ntile { position: relative; }\r\n.stx-pf-note-sm { margin: 0 0 10px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\r\n.stx-pf-switch.stx-pf-locked { opacity: 0.6; }\r\n.stx-pf-preview { background-repeat: repeat; }\r\n\r\n/* the settings panel: the path's row, and a setting that is a reward */\r\n.stx-s-path .stx-s-ico { position: relative; color: #ff6f9c !important; }\r\n.stx-s-path .stx-rw-dot { top: -6px; left: -8px; }\r\n.stx-s-path { width: 100%; border: 0; background: transparent; font: inherit; color: inherit; text-align: right; cursor: pointer; }\r\n.stx-s-chev { margin-inline-start: auto; color: var(--st-text-dim, rgba(0, 0, 0, 0.4)); }\r\n.stx-s-lock {\r\n  display: inline-block;\r\n  margin-inline-start: 8px;\r\n  padding: 1px 8px;\r\n  border-radius: 10px;\r\n  background: var(--st-surface-2, #eceef1);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font-size: 11.5px;\r\n  font-weight: bold;\r\n  vertical-align: 1px;\r\n}\r\n.stx-s-lock-go { background: #f0373b; color: #fff; }\r\nlabel.stx-s-row.stx-s-locked { cursor: pointer; }\r\nlabel.stx-s-row.stx-s-locked .stx-switch { opacity: 0.45; }\r\n\r\n/* the menu covers the page's note about your look (the menu has its own) */\r\nhtml.stx-pf-lock .stx-rw-warn-page { display: none; }\r\n\n/* src/settings.css */\n/* Stips++ — the settings screen (settings-ui.js), drawn like Stips's settings page:\n   the green bar, rows 46px high with a grey icon on the right, a thin line\n   between rows, Stips's green switches. Theme colors when a theme is on. */\n\nhtml.stx-s-open, html.stx-s-open body { overflow: hidden !important; }\n\n.stx-s-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.18s;\n  font-family: Arial, Helvetica, sans-serif;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-s-scrim.stx-s-in { background: rgba(0, 0, 0, 0.32); }\n\n.stx-s {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  width: min(560px, calc(100vw - 32px));\n  max-height: min(820px, calc(100vh - 48px));\n  border-radius: 2px;\n  overflow: hidden;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-s-in .stx-s { opacity: 1; transform: none; }\n\n/* phones: a full screen, like Stips's own pages */\n@media only screen and (max-width: 899px) {\n  .stx-s-scrim { align-items: stretch; }\n  .stx-s { width: 100%; max-height: none; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-s-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  height: 56px;\n  padding: 0 8px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-s-bar h2 {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: 0;\n  font: 500 20px/1 Arial, Helvetica, sans-serif;\n  color: inherit;\n}\n.stx-s-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-s-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-s-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n\n.stx-s-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding-bottom: env(safe-area-inset-bottom, 0);\n}\n\n.stx-s-sec { padding: 0; }\n.stx-s-sec + .stx-s-sec { border-top: 8px solid var(--st-bg, #ededed); }\n.stx-s-sec h3 {\n  margin: 0;\n  padding: 16px 16px 6px;\n  font: bold 13px/1.2 Arial, Helvetica, sans-serif;\n  color: var(--st-accent, #09c286);\n}\n.stx-s-sechint { margin: -2px 16px 6px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n\n.stx-s-row {\n  display: flex;\n  align-items: center;\n  gap: 0;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 48px;\n  margin: 0;\n  padding: 8px 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 15px/1.3 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  user-select: none;\n}\nlabel.stx-s-row:hover, .stx-s-link:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-s-row:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-s-themes, .stx-s-choice { border-bottom: 0; cursor: default; padding-bottom: 2px; }\n.stx-s-ico {\n  flex: none;\n  width: 24px;\n  margin-left: 24px;\n  font-size: 24px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n}\n.stx-s-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 2px; }\n.stx-s-title { color: var(--st-text, rgba(0, 0, 0, 0.6)); }\n.stx-s-hint { font-size: 12.5px; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n.stx-s-row .stx-switch { margin-right: 12px; }\n.stx-s-row.stx-s-dis { cursor: default; }\n.stx-s-row.stx-s-dis .stx-s-txt, .stx-s-row.stx-s-dis .stx-s-ico { opacity: 0.45; }\n\n/* a choice of two or three (Stips has none; drawn like its tabs: green underline) */\n.stx-s-seg {\n  display: flex;\n  gap: 8px;\n  padding: 4px 64px 12px 16px;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-seg button {\n  flex: 0 1 auto;\n  height: 32px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 16px;\n  background: var(--st-hover, rgba(0, 0, 0, 0.07));\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font: 14px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;\n}\n.stx-s-seg button:hover { background: var(--st-border, rgba(0, 0, 0, 0.12)); }\n.stx-s-seg button[aria-checked=\"true\"] {\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);\n}\n.stx-s-seg button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n/* themes: small previews of each */\n.stx-s-tg {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));\n  gap: 12px 10px;\n  padding: 6px 64px 4px 16px;\n}\n@media only screen and (max-width: 420px) { .stx-s-tg { padding-left: 16px; padding-right: 16px; grid-template-columns: repeat(3, 1fr); } }\n.stx-s-credit {\n  padding: 8px 16px 12px 16px;\n  font-size: 11.5px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.4));\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-credit a { color: inherit !important; text-decoration: underline; }\n\n.stx-s-link { border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\n.stx-s-ver { margin: 0; padding: 14px 16px 22px; font-size: 12px; color: var(--st-text-faint, rgba(0, 0, 0, 0.4)); }\n\n.stx-s-reload {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 48px;\n  padding: 6px 16px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font-size: 14px;\n  animation: stx-s-up 0.2s ease-out;\n}\n.stx-s-reload span { flex: 1; }\n.stx-s-reload button {\n  padding: 8px 10px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-s-reload button:hover { background: rgba(255, 255, 255, 0.08); }\n@keyframes stx-s-up { from { transform: translateY(100%); } }\n\n/* our row in Stips's settings page and side menu */\n.stx-s-entry { cursor: pointer; }\n\n/* the parts that are off (settings.js) */\nhtml[data-stx-off~=\"logoMark\"] .logo-image > a[href=\"/\"]::after { display: none !important; }\nhtml[data-stx-off~=\"times\"] .stx-time { display: none !important; }\nhtml[data-stx-off~=\"limit\"] .stx-limit { display: none !important; }\nhtml[data-stx-off~=\"exportButton\"] .stx-ex-btn { display: none !important; }\nhtml[data-stx-off~=\"thanksTools\"] .stx-tw-bar { display: none !important; }\nhtml[data-stx-off~=\"gifButton\"] .stx-gf-btn, html[data-stx-off~=\"gifButton\"] .stx-gf-chip { display: none !important; }\nhtml[data-stx-off~=\"votesShare\"] .stx-vpct { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] .stx-new-pill, html[data-stx-off~=\"newMarks\"] .stx-new-count,\nhtml[data-stx-off~=\"newMarks\"] .stx-new-dot, html[data-stx-off~=\"newMarks\"] .stx-new-summary { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] app-item.stx-new .item-card { box-shadow: var(--st-shadow, 0 1px 2px rgba(0, 0, 0, 0.1)) !important; }\n\n/* \"גרסה · לבדוק עכשיו\": a Material text button at the end of the row */\n.stx-s-upd { cursor: default; }\n.stx-s-btn {\n  flex: none;\n  height: 36px;\n  min-width: 64px;\n  margin-inline-start: 8px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-accent, #09c286);\n  font: 500 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-s-btn:hover { background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); }\n.stx-s-btn:disabled { color: var(--st-text-dim, rgba(0, 0, 0, 0.38)); cursor: default; background: transparent; }\n.stx-s-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* src/live.css */\n/* Stips++ — live updates (live.js): the \"new\" button and the soft flash on new items. */\n\n.stx-live-pill {\n  position: fixed;\n  top: 72px;\n  left: 50%;\n  z-index: 1001;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px 0 14px;\n  border: 0;\n  border-radius: 18px;\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-accent, #fff);\n  font: bold 14px/1 Arial, Helvetica, sans-serif;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  cursor: pointer;\n  opacity: 0;\n  transform: translate(-50%, -12px);\n  transition: opacity 0.2s, transform 0.2s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-live-pill.stx-show { opacity: 1; transform: translate(-50%, 0); }\n/* the ☰ menu, search or a window is open: out of the way until it closes */\n.stx-live-pill.stx-live-covered { opacity: 0 !important; pointer-events: none; visibility: hidden; }\n.stx-live-pill:hover { filter: brightness(1.06); }\n.stx-live-pill:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }\n.stx-live-pill svg { width: 18px; height: 18px; flex: none; }\n/* new answers are below you: the button sits at the bottom */\n.stx-live-pill.stx-live-down { top: auto; bottom: 84px; transform: translate(-50%, 12px); }\n.stx-live-pill.stx-live-down.stx-show { transform: translate(-50%, 0); }\n@media (min-width: 900px) { .stx-live-pill { top: 80px; } }\n\n/* a new item fades in with a soft tint */\napp-item.stx-live-new { animation: stx-live-in 2.6s ease-out; }\n@keyframes stx-live-in {\n  0% { opacity: 0; transform: translateY(-6px); background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  12% { opacity: 1; transform: none; }\n  40% { background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  100% { background-color: transparent; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-live-pill { transition: none; }\n  app-item.stx-live-new { animation: none; }\n}\n\n/* a number that changed by itself (answers, pins, likes): the new one fades in\n   softly, in Stips's own colors (no flash, nothing that moves) */\n.stx-live-bump { animation: stx-live-bump 0.5s ease-out; }\n@keyframes stx-live-bump { from { opacity: 0.25; } to { opacity: 1; } }\n@media (prefers-reduced-motion: reduce) { .stx-live-bump { animation: none; } }\n\n/* src/pen-history.css */\n/* Stips++ — \"המסרים שלי\" (pen-history.js): Stips's own pieces, in the theme's colors */\n\n/* ---- the bar on top of חברים לעט: a card like the posts under it ---- */\n.stx-ph-entry {\n  /* above the phone's pull-to-refresh strip (an invisible layer at z-index 2 that took the tap) */\n  position: relative;\n  z-index: 3;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 52px;\n  margin: 0 0 10px;\n  padding: 0 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: 16px/1 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23);\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ph-entry:hover { background: var(--st-surface-2, #f8f8f8); }\n.stx-ph-entry:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-ph-entry-icon { width: 24px; height: 24px; flex: none; margin-left: 14px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-ph-entry-text { flex: 1; }\n.stx-ph-entry-count {\n  min-width: 22px;\n  height: 22px;\n  padding: 0 7px;\n  box-sizing: border-box;\n  border-radius: 11px;\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  font: bold 12.5px/22px Arial, Helvetica, sans-serif;\n  text-align: center;\n}\n.stx-ph-entry-count[hidden] { display: none; }\n.stx-ph-entry-chev { width: 22px; height: 22px; flex: none; color: var(--st-text-faint, rgba(0, 0, 0, 0.35)); }\n\n/* ---- the page: a dialog on a computer, the whole screen on a phone ---- */\nhtml.stx-ph-open { overflow: hidden; }\n.stx-ph-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n}\n.stx-ph-scrim.stx-ph-in { background: rgba(0, 0, 0, 0.32); }\n.stx-ph {\n  display: flex;\n  flex-direction: column;\n  width: min(600px, calc(100vw - 32px));\n  height: min(820px, calc(100vh - 48px));\n  border-radius: 4px;\n  overflow: hidden;\n  background: var(--st-bg, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-ph-in .stx-ph { opacity: 1; transform: none; }\n@media only screen and (max-width: 899px) {\n  .stx-ph-scrim { align-items: stretch; }\n  .stx-ph { width: 100%; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-ph-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 56px;\n  padding: 0 8px 0 16px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-ph-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-ph-back svg { width: 24px; height: 24px; transform: scaleX(-1); }\n.stx-ph-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-ph-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n.stx-ph-head h2 { margin: 0; font: 400 20px/1.1 Arial, Helvetica, sans-serif; color: inherit; }\n.stx-ph-sub { margin-top: 2px; font-size: 12.5px; opacity: 0.85; }\n.stx-ph-sub:empty { display: none; }\n\n.stx-ph-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px));\n}\n\n/* the filters: Stips's tabs (a line under the chosen one) */\n.stx-ph-tabs {\n  position: sticky;\n  top: 0;\n  z-index: 1;\n  display: flex;\n  margin-bottom: 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.stx-ph-tabs[hidden] { display: none; }\n.stx-ph-tab {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  flex: 1 0 auto;\n  min-width: 72px;\n  height: 48px;\n  padding: 0 16px;\n  border: 0;\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 500 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: color 0.15s, background-color 0.15s;\n}\n.stx-ph-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-ph-tab::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  height: 2px;\n  background: var(--st-accent, #09c286);\n  transform: scaleX(0);\n  transition: transform 0.2s;\n}\n.stx-ph-tab-n { font-size: 12.5px; opacity: 0.7; }\n.stx-ph-tab[aria-selected=\"true\"] { color: var(--st-accent, #09c286); }\n.stx-ph-tab[aria-selected=\"true\"]::after { transform: none; }\n.stx-ph-tab:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n\n.stx-ph-note {\n  margin: 10px 16px 8px;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n}\n.stx-ph-note[hidden] { display: none; }\n.stx-ph-note::before {\n  content: \"\";\n  display: inline-block;\n  width: 10px;\n  height: 10px;\n  margin-left: 7px;\n  border: 2px solid var(--st-accent, #09c286);\n  border-left-color: transparent;\n  border-radius: 50%;\n  vertical-align: -1px;\n  animation: stx-ph-spin 0.8s linear infinite;\n}\n@keyframes stx-ph-spin { to { transform: rotate(360deg); } }\n\n/* ---- a post: like Stips's own card (text on white, a grey strip under it) ---- */\n.stx-ph-card {\n  margin: 0 0 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);\n}\n.stx-ph-text {\n  padding: 16px 16px 14px;\n  font: 18px/1.45 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.stx-ph-foot {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px 16px;\n  background: var(--st-surface-2, #f8f8f8);\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\n}\n.stx-ph-when { flex: 1; min-width: 0; }\n.stx-ph-date {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  font: bold 14px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n}\n.stx-ph-date svg { width: 15px; height: 15px; flex: none; opacity: 0.75; }\n.stx-ph-meta {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 2px 12px;\n  margin-top: 3px;\n  font-size: 13px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.45));\n}\n.stx-ph-jumps { display: inline-flex; align-items: center; gap: 3px; }\n.stx-ph-jumps svg { width: 13px; height: 13px; color: var(--st-accent, #09c286); }\n\n.stx-ph-side { display: flex; align-items: center; gap: 6px; flex: none; }\n.stx-ph-badge {\n  padding: 3px 8px;\n  border-radius: 2px;\n  font: bold 12px/1.3 Arial, Helvetica, sans-serif;\n  white-space: nowrap;\n}\n.stx-ph-badge-board { background: var(--st-accent-tint, rgba(9, 194, 134, 0.12)); color: var(--st-accent, #09c286); }\n.stx-ph-badge-off { background: rgba(127, 127, 127, 0.12); color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-badge-deleted { background: rgba(229, 57, 53, 0.1); color: #d32f2f; }\n.stx-ph-deleted .stx-ph-text { color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n\n.stx-ph-copy {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 34px;\n  height: 34px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: var(--st-icon, #b5b5b5);\n  cursor: pointer;\n  transition: color 0.15s, background-color 0.15s;\n}\n.stx-ph-copy svg { width: 18px; height: 18px; }\n.stx-ph-copy:hover,\n.stx-ph-copy:focus-visible { color: var(--st-accent, #09c286); background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); outline: none; }\n.stx-ph-copy.stx-ph-copied { color: var(--st-accent, #09c286); }\n\n/* nothing yet */\n.stx-ph-empty { padding: 56px 32px; text-align: center; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-empty-icon { width: 56px; height: 56px; color: var(--st-accent, #09c286); opacity: 0.5; }\n.stx-ph-empty-title { margin-top: 12px; font: bold 18px/1.3 Arial, Helvetica, sans-serif; color: var(--st-text, rgba(0, 0, 0, 0.8)); }\n.stx-ph-empty-text { max-width: 320px; margin: 8px auto 0; font-size: 14.5px; line-height: 1.5; }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ph, .stx-ph-scrim { transition: none; }\n  .stx-ph-note::before { animation: none; }\n}\n\n/* src/poll.css */\n/* Stips++ — polls (poll.js). Colors come from the theme (theme-base.js), with Stips's own as the fallback. */\r\n\r\nhtml[data-stx-off~=\"polls\"] .stx-poll,\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-att,\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-mi { display: none !important; }\r\n\r\n.stx-poll-src[hidden] { display: none !important; }\r\n\r\n/* ---------------------------------------------------------- the poll --- */\r\n\r\n.stx-poll {\r\n  --stx-pa: var(--st-accent, #09c286);\r\n  display: block;\r\n  box-sizing: border-box;\r\n  max-width: 560px;\r\n  margin: 4px 0 12px;\r\n  padding: 14px 14px 12px;\r\n  border-radius: 12px;\r\n  background: var(--st-surface-2, #f5f6f7);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.07));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font: 14px/1.45 Arial, sans-serif;\r\n  white-space: normal;\r\n  text-align: right;\r\n  direction: rtl;\r\n}\r\n.stx-poll-head { display: flex; align-items: center; gap: 8px; }\r\n.stx-poll-badge {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  color: var(--stx-pa);\r\n  font-size: 12px;\r\n  font-weight: bold;\r\n  letter-spacing: 0.2px;\r\n}\r\n.stx-poll-badge svg { width: 16px; height: 16px; }\r\n.stx-poll-kind { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-kind::before { content: '·'; margin-left: 8px; }\r\n.stx-poll-q { margin: 6px 0 10px; font-size: 15.5px; font-weight: bold; line-height: 1.4; overflow-wrap: anywhere; }\r\n\r\n.stx-poll-opts { display: flex; flex-direction: column; gap: 6px; }\r\n.stx-poll-opt {\r\n  --stx-p: 0%;\r\n  position: relative;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n  min-height: 44px;\r\n  box-sizing: border-box;\r\n  padding: 9px 12px;\r\n  border-radius: 9px;\r\n  background: var(--st-surface, #fff);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.09));\r\n  cursor: pointer;\r\n  overflow: hidden;\r\n  isolation: isolate;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-poll-still .stx-poll-opt { cursor: default; }\r\n.stx-poll:not(.stx-poll-still) .stx-poll-opt:hover { border-color: color-mix(in srgb, var(--stx-pa) 55%, transparent); }\r\n.stx-poll-opt:has(input:checked) { border-color: var(--stx-pa); box-shadow: 0 0 0 1px var(--stx-pa) inset; }\r\n.stx-poll-opt:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--stx-pa); }\r\n\r\n/* the result: a quiet bar behind the option, from the right */\r\n.stx-poll-bar {\r\n  position: absolute;\r\n  top: 0;\r\n  bottom: 0;\r\n  right: 0;\r\n  width: 0;\r\n  z-index: -1;\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.13));\r\n  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-poll-has .stx-poll-bar { width: var(--stx-p); }\r\n.stx-poll-top .stx-poll-bar { background: color-mix(in srgb, var(--stx-pa) 22%, transparent); }\r\n\r\n.stx-poll-opt input {\r\n  appearance: none;\r\n  -webkit-appearance: none;\r\n  flex: none;\r\n  width: 20px;\r\n  height: 20px;\r\n  margin: 0;\r\n  border: 2px solid var(--st-text-faint, rgba(0, 0, 0, 0.38));\r\n  border-radius: 50%;\r\n  background: var(--st-surface, #fff);\r\n  cursor: inherit;\r\n  outline: none;\r\n  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-multi .stx-poll-opt input { border-radius: 5px; }\r\n.stx-poll-opt input:checked { border-color: var(--stx-pa); background: var(--stx-pa); box-shadow: inset 0 0 0 3px var(--st-surface, #fff); }\r\n.stx-poll-multi .stx-poll-opt input:checked {\r\n  box-shadow: none;\r\n  background: var(--stx-pa) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E\") center / 16px no-repeat;\r\n}\r\n.stx-poll-opt input:disabled { opacity: 0.75; }\r\n.stx-poll-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }\r\n/* each option and question reads in its own direction (\"C++\"), still on the right like the rest */\r\n.stx-poll-text, .stx-poll-q, .stx-poll-att-q, .stx-poll-att-opts span { text-align: right; }\r\n.stx-poll-pct { flex: none; min-width: 32px; text-align: left; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 13px; font-weight: bold; font-variant-numeric: tabular-nums; }\r\n.stx-poll-top .stx-poll-pct { color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-poll-mine .stx-poll-text::after {\r\n  content: 'הבחירה שלך';\r\n  display: inline-block;\r\n  margin-right: 8px;\r\n  padding: 1px 7px;\r\n  border-radius: 10px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font-size: 11px;\r\n  font-weight: bold;\r\n  vertical-align: 1px;\r\n}\r\n\r\n.stx-poll-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 22px; margin-top: 10px; }\r\n.stx-poll-count { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12.5px; }\r\n.stx-poll-go {\r\n  flex: none;\r\n  min-width: 88px;\r\n  height: 34px;\r\n  padding: 0 18px;\r\n  border: 0;\r\n  border-radius: 17px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n  transition: opacity 0.15s, filter 0.15s;\r\n}\r\n.stx-poll-go:hover:not(:disabled) { filter: brightness(1.06); }\r\n.stx-poll-go:disabled { opacity: 0.4; cursor: default; }\r\n.stx-poll-still .stx-poll-go { pointer-events: none; }\r\n.stx-poll-hint {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  max-height: 0;\r\n  overflow: hidden;\r\n  color: var(--stx-pa);\r\n  font-size: 12.5px;\r\n  font-weight: bold;\r\n  opacity: 0;\r\n  transition: max-height 0.25s, opacity 0.25s, margin 0.25s;\r\n}\r\n.stx-poll-hint svg { flex: none; width: 16px; height: 16px; }\r\n.stx-poll-hint.stx-show { max-height: 64px; margin-top: 8px; opacity: 1; }\r\n\r\n/* ------------------------------------------------- published results --- */\r\n\r\n/* the button on your own poll question: beside the export button, drawn like it */\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-pub { display: none !important; }\r\n.page-item-card .bottom > .stx-poll-pub {\r\n  flex: none;\r\n  align-self: center;\r\n  width: 40px;\r\n  height: 40px;\r\n  margin: 0 2px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-faint, #999);\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.page-item-card .bottom > .stx-poll-pub svg { width: 22px; height: 22px; display: block; }\r\n.page-item-card .bottom > .stx-poll-pub:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); color: var(--st-accent, #09c286); }\r\n.page-item-card .bottom > .stx-poll-pub:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n.page-item-card .bottom > .stx-poll-pub:disabled { opacity: 0.5; cursor: progress; }\r\n\r\n/* a results answer */\r\n.stx-poll-res {\r\n  border-color: color-mix(in srgb, var(--stx-pa) 35%, transparent);\r\n  background:\r\n    linear-gradient(to bottom, color-mix(in srgb, var(--stx-pa) 8%, transparent), transparent 70px),\r\n    var(--st-surface-2, #f5f6f7);\r\n}\r\n.stx-poll-res .stx-poll-opt { gap: 8px; }\r\n.stx-poll-n { flex: none; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-res .stx-poll-top .stx-poll-text { font-weight: bold; }\r\n.stx-poll-open {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  margin-top: 10px;\r\n  padding: 9px 10px;\r\n  border-radius: 9px;\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.13));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-size: 13px;\r\n  line-height: 1.4;\r\n}\r\n.stx-poll-open > svg { flex: none; width: 18px; height: 18px; color: var(--stx-pa); }\r\n.stx-poll-open > span { flex: 1; min-width: 0; }\r\n.stx-poll-tovote {\r\n  flex: none;\r\n  height: 30px;\r\n  padding: 0 14px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font: bold 13px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-tovote:hover { filter: brightness(1.06); }\r\n.stx-poll-tovote:focus-visible { outline: 2px solid var(--stx-pa); outline-offset: 2px; }\r\n\r\n/* ------------------------------------- the card above the details box --- */\r\n\r\n.stx-poll-att {\r\n  box-sizing: border-box;\r\n  margin: 8px 12px 4px;\r\n  padding: 10px 12px 10px;\r\n  border-radius: 10px;\r\n  background: var(--st-surface-2, #f5f6f7);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.07));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  text-align: right;\r\n  direction: rtl;\r\n  cursor: pointer;\r\n  animation: stx-poll-in 0.18s ease-out;\r\n}\r\n.stx-poll-att:hover { border-color: color-mix(in srgb, var(--st-accent, #09c286) 45%, transparent); }\r\n.stx-poll-att-head { display: flex; align-items: center; gap: 8px; }\r\n.stx-poll-att-head .stx-poll-kind { flex: 1; }\r\n.stx-poll-att .stx-poll-badge { color: var(--st-accent, #09c286); }\r\n.stx-poll-att-edit, .stx-poll-att-del {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  height: 30px;\r\n  padding: 0 8px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 13px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-att-del { width: 30px; padding: 0; justify-content: center; }\r\n.stx-poll-att-edit svg, .stx-poll-att-del svg { width: 17px; height: 17px; }\r\n.stx-poll-att-edit:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); color: var(--st-accent, #09c286); }\r\n.stx-poll-att-del:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); color: var(--st-error, #d32f2f); }\r\n.stx-poll-att-q { margin: 4px 0 6px; font-weight: bold; overflow-wrap: anywhere; }\r\n.stx-poll-att-opts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }\r\n.stx-poll-att-opts li { display: flex; align-items: center; gap: 8px; color: var(--st-text-dim, rgba(0, 0, 0, 0.7)); overflow-wrap: anywhere; }\r\n.stx-poll-att-mark { flex: none; width: 12px; height: 12px; box-sizing: border-box; border: 1.5px solid var(--st-text-faint, rgba(0, 0, 0, 0.38)); border-radius: 50%; }\r\n.stx-poll-att-mark.stx-sq { border-radius: 3px; }\r\n@keyframes stx-poll-in { from { opacity: 0; transform: translateY(-4px); } }\r\n\r\n/* ------------------------------------------------------------ the editor --- */\r\n\r\nhtml.stx-poll-lock, html.stx-poll-lock body { overflow: hidden !important; }\r\n\r\n.stx-poll-back {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 3000;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  padding: 24px;\r\n  background: rgba(0, 0, 0, 0.55);\r\n  opacity: 0;\r\n  transition: opacity 0.18s;\r\n}\r\n.stx-poll-back.stx-show { opacity: 1; }\r\n.stx-poll-dialog {\r\n  display: flex;\r\n  flex-direction: column;\r\n  width: 480px;\r\n  max-width: 100%;\r\n  max-height: calc(100vh - 48px);\r\n  max-height: calc(100dvh - 48px);\r\n  box-sizing: border-box;\r\n  border-radius: 4px;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  text-align: right;\r\n  overflow: hidden;\r\n  transform: translateY(10px) scale(0.98);\r\n  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-poll-back.stx-show .stx-poll-dialog { transform: none; }\r\n.stx-poll-dialog button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }\r\n.stx-poll-dialog [hidden] { display: none !important; }\r\n\r\n.stx-poll-dhead { flex: none; display: flex; align-items: center; height: 56px; padding: 0 20px 0 8px; }\r\n.stx-poll-dtitle { flex: 1; margin: 0; font-size: 20px; font-weight: 500; }\r\n.stx-poll-x {\r\n  width: 40px;\r\n  height: 40px;\r\n  padding: 8px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  cursor: pointer;\r\n}\r\n.stx-poll-x svg { display: block; width: 24px; height: 24px; }\r\n.stx-poll-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n\r\n.stx-poll-dbody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 12px; }\r\n.stx-poll-field { display: block; }\r\n.stx-poll-label { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); font-size: 12.5px; font-weight: bold; }\r\n.stx-poll-sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 0 6px; }\r\n.stx-poll-counter { color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); font-size: 12px; font-variant-numeric: tabular-nums; }\r\n.stx-poll-input {\r\n  display: block;\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n  height: 40px;\r\n  padding: 0 2px;\r\n  border: 0;\r\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.2));\r\n  border-radius: 0;\r\n  background: transparent;\r\n  color: inherit;\r\n  font: 15px Arial, sans-serif;\r\n  outline: none;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-input::placeholder { color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n.stx-poll-input:focus { border-bottom-color: var(--st-accent, #09c286); box-shadow: 0 1px 0 var(--st-accent, #09c286); }\r\n.stx-poll-qin { margin-top: 2px; font-size: 16px; }\r\n\r\n.stx-poll-olist { margin: 0; padding: 0; list-style: none; }\r\n.stx-poll-orow { position: relative; display: flex; align-items: center; gap: 4px; background: var(--st-surface, #fff); }\r\n.stx-poll-orow + .stx-poll-orow { margin-top: 2px; }\r\n.stx-poll-orow .stx-poll-input { flex: 1; min-width: 0; }\r\n.stx-poll-grip, .stx-poll-orm {\r\n  flex: none;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  width: 32px;\r\n  height: 36px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.38));\r\n  cursor: pointer;\r\n}\r\n.stx-poll-grip { cursor: grab; touch-action: none; }\r\n.stx-poll-grip svg, .stx-poll-orm svg { width: 20px; height: 20px; }\r\n.stx-poll-orm svg { width: 18px; height: 18px; }\r\n.stx-poll-grip:hover, .stx-poll-grip:focus-visible { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); background: var(--st-hover, rgba(0, 0, 0, 0.05)); outline: none; }\r\n.stx-poll-orm:hover:not(:disabled) { color: var(--st-error, #d32f2f); background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-orm:disabled { visibility: hidden; }\r\n.stx-poll-sorting .stx-poll-orow { transition: none; }\r\n.stx-poll-dragging {\r\n  z-index: 2;\r\n  border-radius: 6px;\r\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);\r\n}\r\n.stx-poll-dragging .stx-poll-grip { cursor: grabbing; color: var(--st-accent, #09c286); }\r\n\r\n.stx-poll-add {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 36px;\r\n  margin-top: 6px;\r\n  padding: 0 10px 0 14px;\r\n  border: 0;\r\n  border-radius: 18px;\r\n  background: transparent;\r\n  color: var(--st-accent, #09c286);\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-add svg { width: 20px; height: 20px; }\r\n.stx-poll-add:hover:not(:disabled) { background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); }\r\n.stx-poll-add:disabled { opacity: 0.4; cursor: default; }\r\n\r\n.stx-poll-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\r\n.stx-poll-segb {\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: flex-start;\r\n  gap: 2px;\r\n  padding: 10px 12px;\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.14));\r\n  border-radius: 8px;\r\n  background: transparent;\r\n  color: inherit;\r\n  text-align: right;\r\n  cursor: pointer;\r\n  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-segl { font-size: 14px; font-weight: bold; }\r\n.stx-poll-segs { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-segb:hover { border-color: color-mix(in srgb, var(--st-accent, #09c286) 50%, transparent); }\r\n.stx-poll-segb[aria-checked='true'] {\r\n  border-color: var(--st-accent, #09c286);\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.08));\r\n  box-shadow: 0 0 0 1px var(--st-accent, #09c286) inset;\r\n}\r\n.stx-poll-segb[aria-checked='true'] .stx-poll-segl { color: var(--st-accent, #09c286); }\r\n.stx-poll-segb:focus-visible, .stx-poll-ptab:focus-visible, .stx-poll-btn:focus-visible, .stx-poll-add:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n.stx-poll-ptabs { display: inline-flex; padding: 2px; border-radius: 16px; background: var(--st-surface-2, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-ptab {\r\n  height: 26px;\r\n  padding: 0 12px;\r\n  border: 0;\r\n  border-radius: 13px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 12px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-ptab[aria-selected='true'] { background: var(--st-surface, #fff); color: var(--st-text, rgba(0, 0, 0, 0.87)); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }\r\n.stx-poll-prev { padding: 12px; border-radius: 8px; background: var(--st-bg, #ededed); }\r\n.stx-poll-prev .stx-poll { margin: 0; max-width: none; background: var(--st-surface, #fff); }\r\n.stx-poll-prev .stx-poll-opt { background: var(--st-surface-2, #f7f7f7); }\r\n.stx-poll-plain {\r\n  padding: 12px 14px;\r\n  border-radius: 2px;\r\n  background: var(--st-surface, #fff);\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);\r\n  white-space: pre-wrap;\r\n  font-size: 13.5px;\r\n  line-height: 1.5;\r\n  overflow-wrap: anywhere;\r\n}\r\n.stx-poll-empty { padding: 18px 0; text-align: center; color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n\r\n.stx-poll-err { flex: none; padding: 0 20px; color: var(--st-error, #d32f2f); font-size: 13px; font-weight: bold; }\r\n.stx-poll-err:not(:empty) { padding-top: 8px; }\r\n.stx-poll-dfoot { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\r\n.stx-poll-grow { flex: 1; }\r\n.stx-poll-btn {\r\n  min-width: 64px;\r\n  height: 36px;\r\n  padding: 0 14px;\r\n  border: 0;\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-btn:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-del { color: var(--st-error, #d32f2f); }\r\n.stx-poll-save { background: var(--st-accent, #09c286); color: var(--st-on-accent, #fff); padding: 0 18px; }\r\n.stx-poll-save:hover { background: var(--st-accent, #09c286); filter: brightness(1.06); }\r\n.stx-poll-save:disabled { opacity: 0.6; cursor: default; }\r\n\r\n/* phones: the editor fills the screen */\r\n@media (max-width: 600px) {\r\n  .stx-poll-back { padding: 0; align-items: stretch; }\r\n  .stx-poll-dialog { width: 100%; max-height: none; height: 100%; border-radius: 0; transform: translateY(24px); }\r\n  .stx-poll-dbody { padding: 4px 16px 12px; }\r\n  .stx-poll-seg { grid-template-columns: 1fr; }\r\n  .stx-poll-dfoot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }\r\n  .stx-poll { padding: 12px 12px 10px; }\r\n  .stx-poll-opt { min-height: 46px; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-poll-back, .stx-poll-dialog, .stx-poll-bar, .stx-poll-hint, .stx-poll-opt, .stx-poll-att { transition: none; animation: none; }\r\n}\r\n\r\n/* ------------------------------------------- Stips's own dialog look ------ */\r\n/* like Stips's \"צירוף קישור\" window: Material dialog, bold title, underlined\r\n   fields, round radio buttons, \"ביטול\" and a raised green \"אישור\" on the left */\r\n.stx-poll-back { background: rgba(0, 0, 0, 0.32); }\r\n.stx-poll-dialog { width: 440px; }\r\n.stx-poll-dhead { height: auto; padding: 24px 24px 6px; }\r\n.stx-poll-dtitle { font-size: 16px; font-weight: bold; }\r\n.stx-poll-x { display: none; }\r\n.stx-poll-dbody { padding: 4px 24px 8px; }\r\n.stx-poll-label { font-size: 12px; font-weight: normal; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\r\n.stx-poll-sec { margin: 20px 0 4px; }\r\n.stx-poll-input { border-bottom-color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }\r\n.stx-poll-input:focus { box-shadow: 0 1px 0 var(--st-accent, #09c286); }\r\n.stx-poll-grip, .stx-poll-orm { border-radius: 50%; width: 32px; height: 32px; }\r\n.stx-poll-add { border-radius: 4px; padding: 0 8px; font-weight: bold; }\r\n\r\n.stx-poll-seg { display: flex; flex-direction: column; gap: 0; }\r\n.stx-poll-segb {\r\n  position: relative;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  align-items: baseline;\r\n  gap: 0 8px;\r\n  padding: 8px 32px 8px 0;\r\n  border: 0;\r\n  border-radius: 0;\r\n  background: none;\r\n  box-shadow: none !important;\r\n}\r\n.stx-poll-segb::before {\r\n  content: '';\r\n  position: absolute;\r\n  right: 2px;\r\n  top: 9px;\r\n  width: 16px;\r\n  height: 16px;\r\n  box-sizing: border-box;\r\n  border: 2px solid var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  border-radius: 50%;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-segb[aria-checked='true']::before { border-color: var(--st-accent, #09c286); box-shadow: inset 0 0 0 3px var(--st-surface, #fff), inset 0 0 0 8px var(--st-accent, #09c286); }\r\n.stx-poll-segb:hover, .stx-poll-segb[aria-checked='true'] { background: none; }\r\n.stx-poll-segl { font-weight: normal; font-size: 14px; }\r\n.stx-poll-segb[aria-checked='true'] .stx-poll-segl { color: inherit; }\r\n\r\n.stx-poll-ptabs { padding: 0; border-radius: 0; background: none; gap: 4px; }\r\n.stx-poll-ptab { height: 30px; border-radius: 0; padding: 0 8px; border-bottom: 2px solid transparent; font-weight: bold; }\r\n.stx-poll-ptab[aria-selected='true'] { background: none; box-shadow: none; color: var(--st-accent, #09c286); border-bottom-color: var(--st-accent, #09c286); }\r\n.stx-poll-prev { border-radius: 4px; }\r\n\r\n.stx-poll-err { padding: 0 24px; }\r\n.stx-poll-dfoot { border-top: 0; padding: 8px 16px 16px; gap: 4px; }\r\n.stx-poll-btn { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; padding: 0 16px; }\r\n.stx-poll-del { color: var(--st-error, #d32f2f); }\r\n.stx-poll-save {\r\n  color: var(--st-on-accent, #fff);\r\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\r\n}\r\n.stx-poll-save:active { box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12); }\r\n\r\n/* phones: a dialog too, with a margin, like Stips's */\r\n@media (max-width: 600px) {\r\n  .stx-poll-back { padding: 16px; align-items: center; }\r\n  .stx-poll-dialog { width: 100%; height: auto; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); border-radius: 4px; transform: translateY(10px) scale(0.98); }\r\n  .stx-poll-dhead { padding: 20px 20px 4px; }\r\n  .stx-poll-dbody { padding: 4px 20px 8px; }\r\n  .stx-poll-dfoot { padding: 8px 12px 12px; }\r\n}\r\n\r\n/* the poll's purpose (optional) */\r\n.stx-poll-why { margin: -6px 0 10px; font-size: 13px; line-height: 1.45; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); overflow-wrap: anywhere; text-align: right; }\r\n.stx-poll-att-why { margin: -2px 0 6px; font-size: 12.5px; line-height: 1.45; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); overflow-wrap: anywhere; text-align: right; }\r\n.stx-poll-wfield { margin-top: 16px; }\r\n.stx-poll-input.stx-poll-win { height: auto; min-height: 44px; padding: 8px 2px 6px; resize: vertical; font-size: 14.5px; line-height: 1.4; }\r\n.stx-poll-whint { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.4; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\r\n\n/* src/updates.css */\n/* Stips++ — \"what's new\" and the new-version bar (updates.js).\n   Drawn with Stips's own parts: a dialog with its green bar and 2px corners,\n   and Material's snackbar (dark, one line, a text button) for the new version. */\n\n.stx-up-scrim,\n.stx-up-bar {\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-up-scrim .material-icons,\n.stx-up-bar .material-icons {\n  font-family: 'Material Icons';\n  font-weight: normal;\n  font-style: normal;\n  line-height: 1;\n  letter-spacing: normal;\n  text-transform: none;\n  white-space: nowrap;\n  direction: ltr;\n  -webkit-font-smoothing: antialiased;\n  overflow: hidden;\n  max-width: 1em;\n}\n\n/* ---- what's new: a dialog ---- */\n.stx-up-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100001;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px 16px;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n}\n.stx-up-scrim.stx-up-in { background: rgba(0, 0, 0, 0.32); }\n.stx-up-card {\n  display: flex;\n  flex-direction: column;\n  width: min(420px, 100%);\n  max-height: calc(100vh - 48px);\n  overflow: hidden;\n  box-sizing: border-box;\n  border-radius: 2px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  transform: scale(0.96);\n  opacity: 0;\n  transition: transform 0.2s cubic-bezier(0, 0, 0.2, 1), opacity 0.2s;\n}\n.stx-up-in .stx-up-card { transform: none; opacity: 1; }\n.stx-up-head {\n  flex: none;\n  padding: 18px 24px 16px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n}\n.stx-up-title { font: 500 20px/1.2 Arial, Helvetica, sans-serif; }\n.stx-up-sub { margin-top: 4px; font-size: 14px; opacity: 0.85; }\n.stx-up-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 8px 0; list-style: none; }\n.stx-up-list li { display: flex; align-items: flex-start; padding: 10px 24px; }\n.stx-up-list li .material-icons { flex: none; width: 24px; margin: 1px 0 0 24px; font-size: 24px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-up-list b { display: block; font-size: 16px; font-weight: normal; line-height: 1.3; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-up-list span:not(.material-icons) { display: block; margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-up-actions {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 8px;\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n}\n.stx-up-more,\n.stx-up-ok {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  height: 36px;\n  min-width: 64px;\n  box-sizing: border-box;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 2px;\n  font: 500 15px/1 Arial, Helvetica, sans-serif;\n  text-decoration: none;\n  cursor: pointer;\n  transition: background-color 0.15s, box-shadow 0.15s;\n}\n.stx-up-more { background: transparent; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-up-more:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\n.stx-up-ok {\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\n}\n.stx-up-ok:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12); }\n.stx-up-ok:focus-visible,\n.stx-up-more:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* ---- a new version: Material's snackbar ---- */\n.stx-up-bar {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 99990;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: max-content;\n  min-width: 288px;\n  max-width: min(568px, calc(100vw - 24px));\n  min-height: 48px;\n  box-sizing: border-box;\n  padding: 6px 8px 6px 4px;\n  padding-inline-start: 24px;\n  border-radius: 2px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  transform: translate(-50%, calc(100% + 32px));\n  transition: transform 0.25s cubic-bezier(0, 0, 0.2, 1);\n}\n.stx-up-bar.stx-up-in { transform: translate(-50%, 0); }\n.stx-up-bar-text { flex: 1; min-width: 0; padding: 6px 0; }\n.stx-up-bar-text b { display: block; font-size: 14px; font-weight: normal; line-height: 1.35; }\n.stx-up-bar-text span { display: block; margin-top: 2px; font-size: 12.5px; color: rgba(255, 255, 255, 0.6); }\n.stx-up-go {\n  flex: none;\n  height: 36px;\n  min-width: 64px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: #4ee6b0;\n  font: bold 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-up-go:hover { background: rgba(255, 255, 255, 0.08); }\n.stx-up-go:disabled { opacity: 0.5; cursor: default; }\n.stx-up-later {\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: rgba(255, 255, 255, 0.6);\n  cursor: pointer;\n}\n.stx-up-later:hover { background: rgba(255, 255, 255, 0.08); }\n.stx-up-later .material-icons { font-size: 20px; }\n.stx-up-bar button:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n/* phones: the whole width, above Stips's bottom bar, like Stips's own snackbars */\n@media (max-width: 599px) {\n  .stx-up-bar {\n    left: 8px;\n    right: 8px;\n    width: auto;\n    min-width: 0;\n    max-width: none;\n    bottom: calc(72px + env(safe-area-inset-bottom, 0px));\n    transform: translateY(calc(100% + 80px));\n  }\n  .stx-up-bar.stx-up-in { transform: none; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-up-card, .stx-up-bar { transition: none; }\n}\n\n/* ---- installing from the app: one window until Android's question ---- */\n.stx-up-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 24px 8px; font-size: 15px; line-height: 1.5; }\n.stx-up-body p { margin: 0 0 12px; }\n.stx-up-body b { font-weight: bold; }\n.stx-up-path { padding: 8px 12px; border-radius: 2px; background: var(--st-hover, rgba(0, 0, 0, 0.05)); font-size: 14px; }\n.stx-up-note { font-size: 13px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-up-wait { display: flex; align-items: flex-start; gap: 16px; }\n.stx-up-wait p { flex: 1; }\n.stx-up-spin {\n  flex: none;\n  width: 28px;\n  height: 28px;\n  box-sizing: border-box;\n  border: 3px solid var(--st-accent, #09c286);\n  border-top-color: transparent;\n  border-radius: 50%;\n  animation: stx-up-spin 0.9s linear infinite;\n}\n@keyframes stx-up-spin { to { transform: rotate(360deg); } }\n.stx-up-actions[hidden] { display: none; }\n.stx-up-body bdi { white-space: nowrap; }\n\n/* src/onboarding.css */\n/* Stips++ — the app's welcome (onboarding.js).\n * Built from Stips's own parts: its green bar (56px, white 20px title), flat\n * white cards with its one-pixel shadow on its light grey, two-line rows with a\n * grey 24px icon, Material buttons (2px corners) and Arial; the big title in\n * Varela Round, the font Stips uses for its titles. Theme colors throughout. */\n\n.stx-ob {\n  --ob-bg: var(--st-bg, #f6f6f6);\n  --ob-card: var(--st-surface, #fff);\n  --ob-text: var(--st-text, rgba(0, 0, 0, 0.87));\n  --ob-dim: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n  --ob-faint: var(--st-text-faint, rgba(0, 0, 0, 0.38));\n  --ob-line: var(--st-border, rgba(0, 0, 0, 0.12));\n  --ob-accent: var(--st-accent, #09c286);\n  --ob-tint: var(--st-accent-tint, rgba(9, 194, 134, 0.12));\n  --ob-on: var(--st-on-primary, #fff);\n  --ob-head: var(--st-header-bg, #09c286);\n  --ob-head-text: var(--st-header-text, #fff);\n  --ob-ease: cubic-bezier(0.4, 0, 0.2, 1);\n\n  position: fixed;\n  inset: 0;\n  z-index: 2147483100;\n  display: flex;\n  flex-direction: column;\n  background: var(--ob-bg);\n  color: var(--ob-text);\n  font: 16px/1.4 Arial, Helvetica, sans-serif;\n  opacity: 0;\n  transition: opacity 0.22s var(--ob-ease), background-color 0.3s, color 0.3s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ob.stx-ob-in { opacity: 1; }\n.stx-ob * { box-sizing: border-box; }\nhtml.stx-ob-open, html.stx-ob-open body { overflow: hidden !important; }\nhtml.stx-ob-open .stx-up-bar, html.stx-ob-open .stx-live-pill { visibility: hidden !important; }\n.stx-ob .material-icons { font-family: 'Material Icons'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-smoothing: antialiased; }\n\n/* ------------------------------------------------------------ the bar --- */\n\n.stx-ob-bar {\n  flex: none;\n  position: relative;\n  z-index: 2;\n  padding-top: env(safe-area-inset-top);\n  background: var(--ob-head);\n  color: var(--ob-head-text);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);\n  transition: background-color 0.3s;\n}\n.stx-ob-bar-in {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  height: 56px;\n  padding: 0 16px 0 8px;\n}\n.stx-ob-title { margin: 0; font: 500 20px/1 Arial, Helvetica, sans-serif; color: inherit; }\n.stx-ob-skip {\n  height: 36px;\n  min-width: 64px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: none;\n  color: inherit;\n  font: 500 15px Arial, Helvetica, sans-serif;\n  opacity: 0.9;\n  cursor: pointer;\n  transition: background-color 0.15s, opacity 0.2s;\n}\n.stx-ob-skip:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-ob-skip.stx-ob-hide { opacity: 0; pointer-events: none; }\n\n/* ------------------------------------------------------------ the pages --- */\n\n.stx-ob-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }\n.stx-ob-page {\n  position: absolute;\n  inset: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 16px 0 24px;\n  outline: none;\n  transition: transform 0.24s var(--ob-ease), opacity 0.2s var(--ob-ease);\n}\n/* right to left: the next page comes in from the left */\n.stx-ob-page.stx-ob-from-next { transform: translateX(-24px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-from-back { transform: translateX(24px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-leave { pointer-events: none; opacity: 0; }\n.stx-ob-page.stx-ob-to-back { transform: translateX(24px); }\n.stx-ob-page.stx-ob-to-next { transform: translateX(-24px); }\n.stx-ob-inner { max-width: 600px; margin: 0 auto; }\n\n/* Stips's card: white, square, one pixel of shadow */\n.stx-ob-card {\n  margin: 0 0 8px;\n  overflow: hidden;\n  border-radius: 2px;\n  background: var(--ob-card);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23);\n  transition: background-color 0.3s;\n}\n.stx-ob-label { margin: 0; padding: 16px 16px 8px; font: 500 14px/1.2 Arial, Helvetica, sans-serif; color: var(--ob-accent); }\n.stx-ob-intro { margin: 0; padding: 4px 16px 16px; font-size: 15px; line-height: 1.5; color: var(--ob-dim); }\n\n/* two-line rows, as in Stips's lists */\n.stx-ob-row {\n  display: flex;\n  align-items: center;\n  min-height: 64px;\n  padding: 10px 16px;\n  border-bottom: 1px solid var(--ob-line);\n  animation: stx-ob-in 0.3s var(--ob-ease) both;\n  animation-delay: calc(var(--i, 0) * 40ms + 60ms);\n}\n.stx-ob-row:last-child { border-bottom: 0; }\n.stx-ob-ico { flex: none; width: 24px; margin-left: 32px; font-size: 24px !important; color: var(--ob-dim); }\n.stx-ob-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }\n.stx-ob-t { font-size: 16px; color: var(--ob-text); }\n.stx-ob-s { font-size: 14px; line-height: 1.35; color: var(--ob-dim); }\n.stx-ob-inl { font-size: 16px !important; vertical-align: -3px; }\n\n/* --- hello --- */\n.stx-ob-hero { display: flex; flex-direction: column; align-items: center; padding: 28px 24px 24px; text-align: center; }\n.stx-ob-icon { width: 76px; height: 76px; margin-bottom: 14px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18)); }\n.stx-ob-name { margin: 0 0 6px; font: 400 30px/1.15 'Varela Round', Arial, sans-serif; color: var(--ob-text); }\n.stx-ob-name-sm { font-size: 24px; }\n.stx-ob-tag { max-width: 380px; margin: 0; font-size: 15px; line-height: 1.5; color: var(--ob-dim); }\n.stx-ob-tag b { color: var(--ob-text); font-weight: bold; }\n.stx-ob-note { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 16px 16px 0; font-size: 13px; line-height: 1.45; color: var(--ob-faint); }\n.stx-ob-note .material-icons { flex: none; font-size: 16px; margin-top: 1px; }\n\n/* --- theme: the settings screen's own cards --- */\n.stx-ob-tg { padding: 16px !important; }\n\n/* --- settings: the settings screen's own rows --- */\n.stx-ob-set .stx-s-row:last-child, .stx-ob-set .stx-s-seg:last-child { border-bottom: 0; }\n\n/* --- account --- */\n.stx-ob-av {\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 88px;\n  height: 88px;\n  margin-bottom: 14px;\n  border-radius: 50%;\n  background: var(--ob-tint);\n  color: var(--ob-accent);\n}\n.stx-ob-av > .material-icons { font-size: 52px; }\n.stx-ob-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }\n.stx-ob-ok {\n  position: absolute;\n  bottom: -2px;\n  left: -2px;\n  display: grid;\n  place-items: center;\n  width: 30px;\n  height: 30px;\n  border: 3px solid var(--ob-card);\n  border-radius: 50%;\n  background: var(--ob-accent);\n  color: var(--ob-on);\n}\n.stx-ob-ok .material-icons { font-size: 17px; }\n.stx-ob-auth { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 300px; margin-top: 20px; }\n.stx-ob-auth .stx-ob-btn { height: 44px; font-size: 16px; }\n.stx-ob-lock { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 16px 14px; border-top: 1px solid var(--ob-line); font-size: 13px; line-height: 1.45; color: var(--ob-dim); }\n.stx-ob-lock .material-icons { flex: none; font-size: 18px; }\n.stx-ob-path { min-height: 56px; animation: none; }\n\n/* ------------------------------------------------- buttons (Material) --- */\n\n.stx-ob-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  height: 36px;\n  min-width: 88px;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 2px;\n  font: 500 15px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.2s, box-shadow 0.2s, color 0.2s, opacity 0.2s;\n}\n.stx-ob-raised {\n  background: var(--ob-accent);\n  color: var(--ob-on);\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\n}\n.stx-ob-raised:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12); }\n.stx-ob-raised:active { box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12); }\n.stx-ob-flat { background: transparent; color: var(--ob-accent); box-shadow: none; }\n.stx-ob-flat:hover { background: var(--ob-tint); }\n\n/* ------------------------------------------------------------ the foot --- */\n\n.stx-ob-foot {\n  flex: none;\n  position: relative;\n  z-index: 2;\n  padding-bottom: env(safe-area-inset-bottom);\n  background: var(--ob-card);\n  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.1);\n  transition: background-color 0.3s;\n}\n.stx-ob-foot-in { position: relative; display: flex; align-items: center; justify-content: space-between; height: 60px; max-width: 600px; margin: 0 auto; padding: 0 8px; }\n.stx-ob-back.stx-ob-hide { visibility: hidden; }\n.stx-ob-next { min-width: 104px; }\n.stx-ob-dots { position: absolute; left: 50%; display: flex; gap: 8px; transform: translateX(-50%); }\n.stx-ob-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--ob-line); transition: background-color 0.2s, transform 0.2s; }\n.stx-ob-dots i.stx-on { background: var(--ob-accent); transform: scale(1.15); }\n\n.stx-ob button:focus-visible { outline: 2px solid var(--ob-accent); outline-offset: 2px; }\n.stx-ob-bar button:focus-visible { outline-color: var(--ob-head-text); outline-offset: -2px; }\n\n/* ------------------------------------------------------------ motion --- */\n\n@keyframes stx-ob-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }\n\n@media (min-width: 900px) {\n  .stx-ob-bar-in { height: 64px; padding: 0 24px 0 16px; }\n  .stx-ob-page { padding-top: 24px; }\n}\n@media (max-height: 620px) {\n  .stx-ob-hero { padding: 18px 20px 16px; }\n  .stx-ob-icon { width: 60px; height: 60px; margin-bottom: 10px; }\n  .stx-ob-row { min-height: 56px; padding: 8px 16px; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-ob, .stx-ob-page, .stx-ob-btn, .stx-ob-dots i { transition: none; }\n  .stx-ob * { animation: none !important; }\n}\n\n/* src/lists.css */\n/* Stips++ — saved items, your pins, quick gestures and chat replies (lists.js, quick.js, chat-reply.js).\r\n   Colors come from the theme (theme-base.js), with Stips's own as the fallback. */\r\n\r\nhtml[data-stx-off~=\"savedItems\"] .stx-saved-tabs,\r\nhtml[data-stx-off~=\"savedItems\"] .stx-saved-q,\r\nhtml[data-stx-off~=\"chatReply\"] .stx-cr-btn,\r\nhtml[data-stx-off~=\"chatReply\"] .stx-cr-bar { display: none !important; }\r\n\r\n/* ------------------------------------------------------------ your pins --- */\r\n\r\n/* only the pin turns green; the count next to it stays as it was */\r\nhtml:not([data-stx-off~=\"pinnedMark\"]) i.app-icon-pin.pinned,\r\nhtml:not([data-stx-off~=\"pinnedMark\"]) i.app-icon-pin.stx-pinned {\r\n  color: var(--st-accent, #09c286) !important;\r\n}\r\n\r\n/* ------------------------------------------- \"שמרתי\": שאלות / תשובות --- */\r\n\r\n.stx-saved-tabs {\r\n  display: flex;\r\n  justify-content: center;\r\n  gap: 8px;\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n  padding: 2px 12px 12px;\r\n  direction: rtl;\r\n  font-family: Roboto, Arial, sans-serif;\r\n}\r\n.stx-st {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 32px;\r\n  padding: 0 16px;\r\n  border: 0;\r\n  border-radius: 16px;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), inset 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.06));\r\n  font: inherit;\r\n  font-size: 14px;\r\n  cursor: pointer;\r\n  transition: background 0.15s, color 0.15s;\r\n}\r\n.stx-st:hover { background: var(--st-hover, #f3f3f3); }\r\n.stx-st.stx-on {\r\n  background: var(--st-accent, #09c286);\r\n  color: var(--st-on-accent, #fff);\r\n  box-shadow: none;\r\n  font-weight: 500;\r\n}\r\n.stx-st-n:empty { display: none; }\r\n.stx-st-n { font-size: 12px; opacity: 0.75; }\r\n.stx-st:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n/* a saved answer: which question it answers */\r\n/* the answer's question, on top of the card: the height of Stips's arrow (40px), so\r\n   the arrow sits in this row; the text starts where the answer's text starts (16px\r\n   from the side, 38px clear of the arrow) */\r\n.stx-saved-q {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  box-sizing: border-box;\r\n  min-height: 40px;\r\n  margin: 0;\r\n  padding: 8px 16px 8px 38px;\r\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54)) !important;\r\n  font-size: 13px;\r\n  line-height: 1.35;\r\n  text-decoration: none !important;\r\n  direction: rtl;\r\n  min-width: 0;\r\n}\r\n.stx-saved-q .material-icons { font-size: 18px; line-height: 1; color: var(--st-accent, #09c286); flex: none; }\r\n.stx-saved-ql { flex: none; }\r\n.stx-saved-qt {\r\n  flex: 1 1 auto;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-weight: bold;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  white-space: nowrap;\r\n  min-width: 0;\r\n}\r\n.stx-saved-q:hover .stx-saved-qt { text-decoration: underline; }\r\n/* the answer under it: a little less air on top, the header already gives it */\r\napp-item.stx-saved-ans .stx-saved-q + .content { padding-top: 10px; }\r\napp-item.stx-saved-ans .item-card { cursor: pointer; }\r\n\r\n/* --------------------------------------------------------- swipe to reply --- */\r\n\r\n.stx-sw-moving { transition: none !important; will-change: transform; position: relative; z-index: 2; }\r\n.stx-sw-back { transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) !important; }\r\n.stx-sw-ico {\r\n  position: fixed;\r\n  z-index: 2147483000;\r\n  width: 36px;\r\n  height: 36px;\r\n  border-radius: 50%;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  background: var(--st-surface-3, #e9ecef);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n  opacity: var(--p, 0);\r\n  transform: scale(calc(0.5 + var(--p, 0) * 0.5));\r\n  pointer-events: none;\r\n  transition: background 0.12s, color 0.12s;\r\n}\r\n.stx-sw-ico svg { width: 20px; height: 20px; }\r\n.stx-sw-ico.stx-ready { background: var(--st-accent, #09c286); color: var(--st-on-accent, #fff); }\r\n\r\n/* ------------------------------------------------- double tap: the pin --- */\r\n\r\n.stx-qp {\r\n  position: fixed;\r\n  z-index: 2147483000;\r\n  width: 0;\r\n  height: 0;\r\n  pointer-events: none;\r\n  --pc: var(--st-accent, #09c286);\r\n}\r\n.stx-qp i.app-icon-pin {\r\n  position: absolute;\r\n  left: -40px;\r\n  top: -40px;\r\n  width: 80px;\r\n  height: 80px;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  font-size: 64px;\r\n  line-height: 1;\r\n  color: var(--pc);\r\n  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));\r\n  animation: stx-qp-pop 0.95s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;\r\n}\r\n.stx-qp-ring {\r\n  position: absolute;\r\n  left: -34px;\r\n  top: -34px;\r\n  width: 68px;\r\n  height: 68px;\r\n  border-radius: 50%;\r\n  border: 3px solid var(--pc);\r\n  opacity: 0;\r\n  animation: stx-qp-ring 0.6s ease-out 0.05s forwards;\r\n}\r\n.stx-qp-ring2 { animation-delay: 0.16s; border-width: 2px; }\r\n.stx-qp-dot {\r\n  position: absolute;\r\n  left: -4px;\r\n  top: -4px;\r\n  width: 8px;\r\n  height: 8px;\r\n  border-radius: 50%;\r\n  background: var(--pc);\r\n  opacity: 0;\r\n  transform: rotate(var(--a)) translateY(0);\r\n  animation: stx-qp-dot 0.55s ease-out 0.08s forwards;\r\n}\r\n@keyframes stx-qp-pop {\r\n  0% { transform: scale(0) rotate(calc(var(--tilt) - 25deg)); opacity: 0; }\r\n  16% { transform: scale(1.3) rotate(calc(var(--tilt) + 8deg)); opacity: 1; }\r\n  30% { transform: scale(0.92) rotate(calc(var(--tilt) - 3deg)); }\r\n  44% { transform: scale(1.06) rotate(var(--tilt)); }\r\n  70% { transform: translateY(-8px) scale(1) rotate(var(--tilt)); opacity: 1; }\r\n  100% { transform: translateY(-110px) scale(0.55) rotate(var(--tilt)); opacity: 0; }\r\n}\r\n@keyframes stx-qp-ring {\r\n  0% { transform: scale(0.3); opacity: 0.9; }\r\n  100% { transform: scale(1.9); opacity: 0; }\r\n}\r\n@keyframes stx-qp-dot {\r\n  0% { transform: rotate(var(--a)) translateY(-10px) scale(1); opacity: 1; }\r\n  100% { transform: rotate(var(--a)) translateY(-58px) scale(0.2); opacity: 0; }\r\n}\r\n.stx-qp-calm i.app-icon-pin { animation: stx-qp-calm 0.9s ease forwards; }\r\n.stx-qp-calm .stx-qp-ring, .stx-qp-calm .stx-qp-dot { display: none; }\r\n@keyframes stx-qp-calm {\r\n  0% { opacity: 0; }\r\n  20%, 70% { opacity: 1; }\r\n  100% { opacity: 0; }\r\n}\r\n\r\n/* ----------------------------------------------------------- chat replies --- */\r\n\r\n/* the reply arrow next to a message (on hover, on a computer) */\r\napp-messages .chat-message { position: relative; }\r\n.stx-cr-btn {\r\n  position: absolute;\r\n  top: 50%;\r\n  margin-top: -15px;\r\n  width: 30px;\r\n  height: 30px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n  cursor: pointer;\r\n  opacity: 0;\r\n  pointer-events: none;\r\n  transition: opacity 0.15s;\r\n  z-index: 1;\r\n}\r\n.stx-cr-btn svg { width: 18px; height: 18px; }\r\n/* beside the bubble, on the side toward the middle of the chat */\r\napp-messages .chat-message-area:not(.user-msg) .stx-cr-btn { left: -38px; }\r\napp-messages .chat-message-area.user-msg .stx-cr-btn { right: -38px; }\r\n@media (hover: hover) {\r\n  app-messages .msg:hover .stx-cr-btn,\r\n  .stx-cr-btn:focus-visible { opacity: 1; pointer-events: auto; }\r\n}\r\n.stx-cr-btn:hover { color: var(--st-accent, #09c286); }\r\n\r\n/* a quote: in a message and in the bar above the box */\r\n.stx-cq {\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 1px;\r\n  margin: 0 0 6px;\r\n  padding: 5px 10px 6px;\r\n  border-radius: 8px;\r\n  border-inline-start: 4px solid var(--st-accent, #09c286);\r\n  background: rgba(0, 0, 0, 0.06);\r\n  background: color-mix(in srgb, currentColor 9%, transparent);\r\n  cursor: pointer;\r\n  text-align: right;\r\n  direction: rtl;\r\n  min-width: 120px;\r\n  max-width: 100%;\r\n  box-sizing: border-box;\r\n  white-space: normal;\r\n  line-height: 1.35;\r\n}\r\n.stx-cq.stx-cq-mine { border-inline-start-color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n.stx-cq-who {\r\n  font-size: 12.5px;\r\n  font-weight: bold;\r\n  color: var(--st-accent, #09c286);\r\n}\r\n.stx-cq.stx-cq-mine .stx-cq-who { color: inherit; opacity: 0.75; }\r\n.stx-cq-who:empty { display: none; }\r\n.stx-cq-text {\r\n  font-size: 13px;\r\n  opacity: 0.8;\r\n  overflow: hidden;\r\n  display: -webkit-box;\r\n  -webkit-line-clamp: 2;\r\n  -webkit-box-orient: vertical;\r\n  overflow-wrap: anywhere;\r\n}\r\n.stx-cq:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n\r\n.stx-cr-bar {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  padding: 8px 10px 4px;\r\n  direction: rtl;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\r\n  animation: stx-cr-in 0.16s ease-out;\r\n}\r\n.stx-cr-bar .stx-cq { flex: 1; margin: 0; cursor: default; min-width: 0; }\r\n.stx-cr-ico { display: flex; color: var(--st-accent, #09c286); flex: none; }\r\n.stx-cr-ico svg { width: 20px; height: 20px; }\r\n.stx-cr-x {\r\n  flex: none;\r\n  width: 32px;\r\n  height: 32px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  cursor: pointer;\r\n}\r\n.stx-cr-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n.stx-cr-x svg { width: 20px; height: 20px; }\r\n@keyframes stx-cr-in {\r\n  from { transform: translateY(8px); opacity: 0; }\r\n  to { transform: none; opacity: 1; }\r\n}\r\n\r\n/* the quoted message, when its quote is tapped */\r\n.stx-cq-flash { animation: stx-cq-flash 1.5s ease; }\r\n@keyframes stx-cq-flash {\r\n  0%, 30% { box-shadow: 0 0 0 3px var(--st-accent, #09c286); }\r\n  100% { box-shadow: 0 0 0 3px transparent; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-cr-bar, .stx-cq-flash { animation: none; }\r\n  .stx-sw-back { transition: none !important; }\r\n}\r\n";
   function addCss() {
     const root = document.documentElement;
     if (!root) return requestAnimationFrame(addCss);
@@ -7265,6 +7265,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
  *   1 header color   R G B          4 name color      R G B
  *   2 header bg      catalog number 5 name gradient   its number
  *   3 picture frame  its number     6 flags           bit 0 = hide the Stips++ badge
+ *                                                     bit 1 = Spotify players in the description
+ *   7 pattern        its number, color<<2 | level   (1.3: behind the profile)
  *
  * A block with no fields still says "this user has Stips++" (the badge).
  * Fields this version doesn't know are skipped, so newer looks never break
@@ -7278,7 +7280,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
  *   { header: null | {kind:'color', color:'#rrggbb'} | {kind:'bg', id},
  *     frame:  null | id,
  *     name:   null | {kind:'color', color:'#rrggbb'} | {kind:'grad', id},
- *     hideBadge: false }
+ *     pattern: null | {id, color: 0-15 (0 = the theme's), level: 1-3},
+ *     hideBadge: false, spotify: false }
  *
  * Shared by the page hook and the content scripts; no DOM, no requests.
  */
@@ -7291,7 +7294,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const EDGE = '﻿';
   const MAGIC = 0xa7;
   const VERSION = 1;
-  const T = { HEADER_COLOR: 1, HEADER_BG: 2, FRAME: 3, NAME_COLOR: 4, NAME_GRAD: 5, FLAGS: 6 };
+  const T = { HEADER_COLOR: 1, HEADER_BG: 2, FRAME: 3, NAME_COLOR: 4, NAME_GRAD: 5, FLAGS: 6, PATTERN: 7 };
   const MAX_TEXT = 1000; // Stips' limit for a description
 
   // A whole block at the start; or what's left of one that lost its end.
@@ -7342,7 +7345,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   /** A clean look with every part present (unknown parts dropped). */
   function normalize(s) {
-    const out = { header: null, frame: null, name: null, hideBadge: false };
+    const out = { header: null, frame: null, name: null, pattern: null, hideBadge: false, spotify: false };
     if (!s || typeof s !== 'object') return out;
     const h = s.header;
     if (h && h.kind === 'color' && rgbOf(h.color)) out.header = { kind: 'color', color: hexOf(rgbOf(h.color)) };
@@ -7351,7 +7354,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const n = s.name;
     if (n && n.kind === 'color' && rgbOf(n.color)) out.name = { kind: 'color', color: hexOf(rgbOf(n.color)) };
     else if (n && n.kind === 'grad' && okId(n.id)) out.name = { kind: 'grad', id: Number(n.id) };
+    const pt = s.pattern;
+    if (pt && okId(pt.id)) {
+      const color = Number(pt.color) >= 0 && Number(pt.color) < 16 ? Math.floor(Number(pt.color)) : 0;
+      const level = [1, 2, 3].includes(Number(pt.level)) ? Number(pt.level) : 2;
+      out.pattern = { id: Number(pt.id), color, level };
+    }
     out.hideBadge = !!s.hideBadge;
+    out.spotify = !!s.spotify;
     return out;
   }
 
@@ -7366,7 +7376,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (s.frame) field(T.FRAME, [s.frame]);
     if (s.name && s.name.kind === 'color') field(T.NAME_COLOR, rgbOf(s.name.color));
     if (s.name && s.name.kind === 'grad') field(T.NAME_GRAD, [s.name.id]);
-    if (s.hideBadge) field(T.FLAGS, [1]);
+    if (s.pattern) field(T.PATTERN, [s.pattern.id, (s.pattern.color << 2) | s.pattern.level]);
+    if (s.hideBadge || s.spotify) field(T.FLAGS, [(s.hideBadge ? 1 : 0) | (s.spotify ? 2 : 0)]);
     bytes.push(crc8(bytes));
     return EDGE + toDigits(bytes) + EDGE;
   }
@@ -7404,7 +7415,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       else if (tag === T.FRAME && len === 1 && d[0]) s.frame = d[0];
       else if (tag === T.NAME_COLOR && len === 3) s.name = { kind: 'color', color: hexOf(d) };
       else if (tag === T.NAME_GRAD && len === 1 && d[0]) s.name = { kind: 'grad', id: d[0] };
-      else if (tag === T.FLAGS && len >= 1) s.hideBadge = !!(d[0] & 1);
+      else if (tag === T.FLAGS && len >= 1) {
+        s.hideBadge = !!(d[0] & 1);
+        s.spotify = !!(d[0] & 2);
+      } else if (tag === T.PATTERN && len >= 2 && d[0]) s.pattern = { id: d[0], color: (d[1] >> 2) & 15, level: [1, 2, 3].includes(d[1] & 3) ? d[1] & 3 : 2 };
       // anything else: a newer field, skipped
     }
     return { status: 'ok', style: s, block, clean };
@@ -7424,7 +7438,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   /** Does the look change anything you can see (besides the badge)? */
   function isPlain(style) {
     const s = normalize(style);
-    return !s.header && !s.frame && !s.name;
+    return !s.header && !s.frame && !s.name && !s.pattern && !s.spotify;
   }
 
   const api = { encode, parse, strip, same, normalize, isPlain, rgbOf, hexOf, crc8, MAX_TEXT, TAGS: T };
@@ -7702,6 +7716,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
  *    own notification: "X replied to your answer". Opening the notification
  *    list also checks the questions it links to.
  *
+ * 4. Answers you already saw live. Stips marks notifications read only when
+ *    the "עדכונים" screen opens. A new answer that live.js showed you on a
+ *    question you follow is read already, so its notification isn't counted
+ *    on the bell and shows as read in the list (nothing is sent to Stips).
+ *
  * 3. Emoji. Stips drops 4-byte characters (most emoji). Everything the site
  *    sends goes out with those emoji as short codes (see emoji.js), and every
  *    answer from the API comes back with the codes turned into emoji, so the
@@ -7824,6 +7843,101 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return isNaN(t) ? 0 : t;
   }
 
+  // ------------------------------------------- answers already seen live ---
+  //
+  // live.js writes each new answer it showed on screen to LIVE_READ_KEY:
+  // { ask, ans, t (the answer's time), at (when shown), ring (its question
+  // rings for you and it isn't yours) }. The bell gets one notification per
+  // such answer, a moment before or after we show it, so each answer that
+  // rings is paired with one rise of Stips's count, and the pairs aren't
+  // counted. Stips clears all when the "עדכונים" screen opens.
+  const LIVE_READ_KEY = 'stipsPlusLiveRead';
+  /** The setting (off by default, as in Stips: they stay unread). */
+  function liveSeenReadOn() {
+    try {
+      if (root.StipsSettings && root.StipsSettings.get) return root.StipsSettings.get('liveSeenRead') === true;
+      const s = JSON.parse(localStorage.getItem('stipsPlusSettings') || '{}') || {};
+      return s.liveSeenRead === true;
+    } catch (e) {
+      return false;
+    }
+  }
+  const PAIR_MS = 5 * 60e3; // an answer and its notification come this close together
+  const LIVE_KEEP_MS = 3 * 864e5;
+
+  function liveSeen() {
+    try {
+      const a = JSON.parse(localStorage.getItem(LIVE_READ_KEY) || '[]');
+      return Array.isArray(a) ? a.filter((x) => x && x.ask) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /**
+   * The count as Stips sent it, against what we know (pure, for the tests).
+   * st: { hidden, owed: [at], rises: [at], last } ; prev/cur: Stips's raw
+   * count before and now ; seen: liveSeen() ; now: Date.now().
+   * Returns the new st; st.hidden is how many of cur are already read.
+   */
+  function liveLedger(st, prev, cur, seen, now) {
+    const s = {
+      hidden: Number(st && st.hidden) || 0,
+      owed: ((st && st.owed) || []).slice(),
+      rises: ((st && st.rises) || []).slice(),
+      last: Number(st && st.last) || 0,
+    };
+    for (const x of seen) {
+      if (!(x.at > s.last)) continue;
+      if (x.ring) s.owed.push(x.at);
+      s.last = Math.max(s.last, x.at);
+    }
+    if (prev != null && cur != null) {
+      for (let i = prev; i < cur; i++) s.rises.push(now);
+      // read somewhere else (or the screen opened): fewer to hide
+      if (cur < prev) s.hidden = Math.min(s.hidden, cur);
+    }
+    s.owed = s.owed.filter((t) => now - t < PAIR_MS);
+    s.rises = s.rises.filter((t) => now - t < PAIR_MS);
+    while (s.owed.length && s.rises.length) {
+      s.owed.shift();
+      s.rises.shift();
+      s.hidden++;
+    }
+    if (cur != null) s.hidden = Math.min(s.hidden, cur);
+    return s;
+  }
+
+  /** Notifications in the list for answers already seen live show as read (pure). */
+  function markLiveRead(list, seen) {
+    if (!Array.isArray(list) || !seen.length) return false;
+    let changed = false;
+    for (const x of list) {
+      if (!x || x.viewed || /^stx-/.test(String(x.id)) || x.linkPageName !== 'ask') continue;
+      const at = timeOf(x);
+      if (!at) continue;
+      const hit = seen.some((s) => {
+        if (String(s.ask) !== String(x.linkItemId) || !s.t) return false;
+        const t = timeOf({ time: s.t });
+        return t && Math.abs(t - at) <= 90e3;
+      });
+      if (hit) {
+        x.viewed = true;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  function dropOldLiveSeen() {
+    const keep = liveSeen().filter((x) => Date.now() - (Number(x.at) || 0) < LIVE_KEEP_MS);
+    try {
+      localStorage.setItem(LIVE_READ_KEY, JSON.stringify(keep.slice(-300)));
+    } catch (e) {
+      // they're dropped next time
+    }
+  }
+
   /** Keep the signed-in user (from our own request or the site's). */
   // Each Stips account in this browser has its own inbox: when another
   // account signs in, the current one is put aside and the other's comes back.
@@ -7842,8 +7956,30 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       box = normalize(theirs || {});
     }
     box.me = { id: m.id, name: m.name, at: Date.now() };
+    // your flowers, for the flower path (rewards.js): Stips's own count
+    const fl = flowersIn(j.data.appUser.flowersCount);
+    if (fl != null) box.me.flowers = fl;
+    else if (theirsFlowers(box, m.id) != null) box.me.flowers = theirsFlowers(box, m.id);
     save(box);
+    tell('stx:me', { id: m.id });
     return false; // the site's answer itself is not changed
+  }
+
+  /** A flower count as Stips sends it (a number or a numeric string), or null. */
+  function flowersIn(v) {
+    if (v === null || v === undefined || v === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null;
+  }
+  const theirsFlowers = (box, id) => (box.me && Number(box.me.id) === id && box.me.flowers != null ? box.me.flowers : null);
+
+  /** Your flower count from your own profile page (when the site shows it). */
+  function rememberMyFlowers(n) {
+    const box = load();
+    if (!box.me || !box.me.id || box.me.flowers === n) return;
+    box.me.flowers = n;
+    save(box);
+    tell('stx:me', { id: box.me.id });
   }
 
   // Who am I (to tell mentions I got from ones I sent).
@@ -8074,7 +8210,15 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   function onNotifications(j, params) {
     if (!Array.isArray(j.data)) return false;
     const seenChanged = markSeen(j.data);
-    return onNotificationsInner(j, params) || seenChanged;
+    const liveChanged = liveSeenReadOn() && markLiveRead(j.data, liveSeen());
+    if (Number((params && params.page) || 1) === 1) {
+      // Stips marks them all read now: nothing left to hide
+      const b = load();
+      const st = liveLedger(b.liveRead, null, null, liveSeen(), Date.now());
+      b.liveRead = { hidden: 0, owed: [], rises: [], last: st.last };
+      save(b);
+    }
+    return onNotificationsInner(j, params) || seenChanged || liveChanged;
   }
 
   function onNotificationsInner(j, params) {
@@ -8449,6 +8593,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         changed = true;
       }
     }
+    const read = (liveSeenReadOn() && b.liveRead && b.liveRead.hidden) || 0;
+    if (read && typeof d.notificationsCount === 'number') {
+      d.notificationsCount = Math.max(0, d.notificationsCount - read);
+      changed = true;
+    }
     const extra = unseenMentions(b);
     if (extra && typeof d.notificationsCount === 'number') {
       d.notificationsCount += extra;
@@ -8536,17 +8685,24 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
   }
 
-  function publishLook(userid, style) {
-    try {
-      const all = JSON.parse(sessionStorage.getItem(LOOKS_KEY) || '{}') || {};
-      all[userid] = style || null;
-      const ids = Object.keys(all);
-      if (ids.length > 200) delete all[ids[0]];
-      sessionStorage.setItem(LOOKS_KEY, JSON.stringify(all));
-    } catch (e) {
-      // ignore
-    }
-    tell('stx:profile-look', { userid, style: style || null });
+  const FLOWERS_KEY = 'stipsPlusProfileFlowers'; // sessionStorage: { userid: flowers }
+
+  /** Tell the page about a profile's look, and its flowers (what the look may use). */
+  function publishLook(userid, style, flowers) {
+    const keep = (key, v) => {
+      try {
+        const all = JSON.parse(sessionStorage.getItem(key) || '{}') || {};
+        all[userid] = v;
+        const ids = Object.keys(all);
+        if (ids.length > 200) delete all[ids[0]];
+        sessionStorage.setItem(key, JSON.stringify(all));
+      } catch (e) {
+        // ignore
+      }
+    };
+    keep(LOOKS_KEY, style || null);
+    if (flowers != null) keep(FLOWERS_KEY, flowers);
+    tell('stx:profile-look', { userid, style: style || null, flowers: flowers == null ? null : flowers });
   }
 
   /**
@@ -8581,7 +8737,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         fixMine(me);
       }
     }
-    if (uid) publishLook(uid, style);
+    const flowers = d ? flowersIn(j.data.flowers) : null;
+    if (uid && me && uid === me && flowers != null) rememberMyFlowers(flowers);
+    if (uid) publishLook(uid, style, flowers);
     if (p.status === 'none') return false;
     if (d) d.text_status = p.clean;
     return true;
@@ -8779,7 +8937,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       module.exports = {
         onMessagesList, onConversation, onNotifications, onCount, load, save, INBOX_KEY, rememberMe,
         findReplies, rememberReplies, asksToScan, replyNotification, onAnswerList, onOmni, mineToScan,
-        onProfile, withMyBlock, withCredit, keepVotes, VOTES_KEY, pollHead, keepTimes, TIMES_KEY, mineDecision, MINE_KEY,
+        onProfile, withMyBlock, withCredit, keepVotes, VOTES_KEY, liveLedger, markLiveRead, LIVE_READ_KEY, pollHead, keepTimes, TIMES_KEY, mineDecision, MINE_KEY,
       };
     }
     return;
@@ -9155,6 +9313,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       const b = load();
       const msgGrew = n.msg != null && n.msg > (b.lastRawCount || 0);
       const ntfGrew = n.ntf != null && n.ntf > (b.lastRawNtf || 0);
+      if (n.ntf != null) {
+        b.liveRead = liveLedger(b.liveRead, b.lastRawNtf == null ? null : b.lastRawNtf, n.ntf, liveSeen(), Date.now());
+        if (Math.random() < 0.05) dropOldLiveSeen();
+      }
       if (n.msg != null) b.lastRawCount = n.msg;
       if (n.ntf != null) b.lastRawNtf = n.ntf;
       save(b);
@@ -10278,10 +10440,80 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (changed) requestAnimationFrame(bumps);
   }
 
+  // New answers you saw here are read: their notifications (on a question you
+  // follow) aren't counted on the bell or shown as new (page-hook.js).
+  const LIVE_READ_KEY = 'stipsPlusLiveRead';
+  let unseenLive = [];
+  function myUserId() {
+    try {
+      const b = JSON.parse(localStorage.getItem('stipsPlusMentionInbox') || 'null');
+      return b && b.me && b.me.id ? Number(b.me.id) : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+  // Does this question ring for you ("קבלת עדכונים")? Stips only asks when its
+  // arrow menu opens, so we ask the same way, once in a while per question.
+  const ringsOf = new Map(); // ask -> { v, at }
+  async function questionRings(q, ask, me) {
+    if (!q) return false;
+    const owner = Number((q.itemProfile && q.itemProfile.userid) || (q.data && q.data.userid) || q.userid || 0);
+    if (me && owner === me) return true;
+    if (q.parameters && typeof q.parameters.notificationRegistered === 'boolean') return q.parameters.notificationRegistered;
+    const c = ringsOf.get(ask);
+    if (c && Date.now() - c.at < 3 * 60e3) return c.v;
+    const j = await get('/api?name=smartdata.get&api_params=' + encodeURIComponent(JSON.stringify({ namespace: 'ask', unit: 'AskAdditionalData', id: Number(ask) })));
+    const r = j && j.data && (j.data.results || j.data);
+    const v = !!(r && r.notificationsRegistered);
+    ringsOf.set(ask, { v, at: Date.now() });
+    return v;
+  }
+  async function rememberLiveRead(l, raws) {
+    if (setting('liveSeenRead', false) !== true) return;
+    const me = myUserId();
+    const ask = String(l.apiParams.askid);
+    let rings = false;
+    try {
+      rings = await questionRings(l.listParentItem, ask, me);
+    } catch (e) {
+      rings = false;
+    }
+    const now = Date.now();
+    const rows = raws.map((r, i) => {
+      const p = (r.extra && r.extra.item_profile) || {};
+      const mine = !!me && !r.data.anonflg && Number(p.userid || 0) === me;
+      return { ask, ans: String(r.data.id), t: typeof r.data.time === 'string' ? r.data.time : '', at: now + i, ring: rings && !mine };
+    });
+    if (document.hidden) {
+      unseenLive = unseenLive.concat(rows); // read once you come back to the tab
+      return;
+    }
+    writeLiveRead(rows);
+  }
+  function writeLiveRead(rows) {
+    if (!rows.length) return;
+    try {
+      let all = JSON.parse(localStorage.getItem(LIVE_READ_KEY) || '[]');
+      if (!Array.isArray(all)) all = [];
+      const now = Date.now();
+      rows.forEach((x, i) => (x.at = now + i));
+      localStorage.setItem(LIVE_READ_KEY, JSON.stringify(all.concat(rows).slice(-300)));
+    } catch (e) {
+      // they count as new, as before
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !unseenLive.length) return;
+    const rows = unseenLive;
+    unseenLive = [];
+    writeLiveRead(rows);
+  });
+
   function insertEnd(l, raws, go) {
     if (!raws.length || dead(l)) return;
     const added = addToList(l, raws, false);
     if (!added.length) return;
+    rememberLiveRead(l, raws).catch(() => {}); // counted as before
     flash(added);
     const first = added[0];
     if (go) {
@@ -11436,6 +11668,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     liveAnswers: [true],
     livePen: [true],
     liveNotifications: [true], // new notifications come into the "עדכונים" screen while it's open
+    liveSeenRead: [false], // a new answer you saw live: its notification counts as read (page-hook.js)
     liveCounts: [true], // answers, pins, likes and "5 דקות" keep up by themselves
     liveMode: ['auto'], // 'auto': new posts slide in by themselves; 'button': "N new" button first
     liveEvery: ['normal'], // how often to look: 'fast' | 'normal' | 'saver'
@@ -12771,6 +13004,972 @@ li.stx-set-panel { padding: 4px 16px 14px; }
 })(typeof window !== 'undefined' ? window : globalThis);
 
   });
+  run("src/rewards-format.js", function (chrome) {
+/*
+ * Stips++ — the flower path: what each number of flowers unlocks (pure: used
+ * by rewards.js, profile.js, votes.js and the tests).
+ *
+ * Everything is worked out from the user's real Stips flower count, so there
+ * is no server and nothing to trust but Stips itself. Claiming is local (each
+ * account in each browser, synced where the browser syncs). Other users only
+ * see what someone's flower count allows: every Stips++ checks that on its own,
+ * from Stips's own profile data, wherever a look is drawn.
+ *
+ * A new reward is one more entry in REWARDS (ids are kept forever: claimed
+ * rewards are saved by id). What a reward unlocks is said by `owns` below:
+ * numbers of frames, backgrounds and name gradients are fixed (see
+ * profile-frames.js / profile-backgrounds.js), so each range belongs to one
+ * reward for good.
+ */
+(function (root) {
+  'use strict';
+  if (root.StipsRewardsFormat) return;
+
+  // The Stips account of the developer: every reward, now and later.
+  const DEV_ID = 424050;
+
+  const REWARDS = [
+    {
+      id: 'frames1', at: 25, kind: 'frame', title: 'מסגרות פריזמה', tag: 'קולקציית מסגרות',
+      desc: 'שש מסגרות חדשות לתמונת הפרופיל: זכוכית צבעונית, קריסטל, אוריגמי ועוד.',
+      colors: ['#7c5cff', '#22c1ee'],
+    },
+    {
+      id: 'anim1', at: 100, kind: 'bg', title: 'רקעים חיים: אורות', tag: 'רקעים מונפשים',
+      desc: 'חמישה רקעים שזזים לאט בראש הפרופיל: זוהר צפוני, מנורת לבה, גחליליות ועוד.',
+      colors: ['#13c39a', '#2a7de1'],
+    },
+    {
+      id: 'anim2', at: 150, kind: 'bg', title: 'רקעים חיים: שמיים', tag: 'רקעים מונפשים',
+      desc: 'חמישה רקעים של שמיים חיים: כוכבים מנצנצים, כוכבים נופלים, עננים בשקיעה ועוד.',
+      colors: ['#4a5bd8', '#f08a5d'],
+    },
+    {
+      id: 'agree', at: 200, kind: 'feature', title: 'אחוז ההסכמה', tag: 'סטטיסטיקה',
+      desc: 'ליד הניקוד של תשובה: כמה אחוזים מהמצביעים הסכימו איתה. מספרי הלייקים והדיסלייקים עצמם נשארים חינמיים.',
+      colors: ['#09c286', '#0a8f6a'],
+    },
+    {
+      id: 'anim3', at: 225, kind: 'bg', title: 'רקעים חיים: אנרגיה', tag: 'רקעים מונפשים',
+      desc: 'חמישה רקעים מלאי תנועה: פלזמה, גלי חשמל, בועות אור ועוד.',
+      colors: ['#ff4f8b', '#7b3cff'],
+    },
+    {
+      id: 'frames2', at: 250, kind: 'frame', title: 'מסגרות אגדיות', tag: 'קולקציית מסגרות',
+      desc: 'שש מסגרות מפוארות: עוף החול, קשקשי דרקון, אסטרולב, ערפילית ועוד.',
+      colors: ['#f2b233', '#e0457b'],
+    },
+    {
+      id: 'anim4', at: 300, kind: 'bg', title: 'רקעים חיים: יוקרה', tag: 'רקעים מונפשים',
+      desc: 'חמישה רקעים יוקרתיים: אבק זהב, הולוגרמה, עלי דובדבן נושרים ועוד.',
+      colors: ['#c9a14a', '#6b4bd6'],
+    },
+    {
+      id: 'patterns', at: 500, kind: 'pattern', title: 'דוגמאות לפרופיל', tag: 'עיצוב הפרופיל',
+      desc: 'דוגמה עדינה מאחורי השם, הנתונים, התשובות וקיר התודות. בוחרים דוגמה, צבע ועוצמה.',
+      colors: ['#00a3a3', '#5b6bd6'],
+    },
+    {
+      id: 'grads', at: 600, kind: 'name', title: 'מעברי צבע חדשים לשם', tag: 'עיצוב השם',
+      desc: 'שנים-עשר מעברי צבע חדשים לשם שלך: הולוגרמה, אופל, זוהר צפוני ועוד.',
+      colors: ['#ff6a88', '#7b61ff'],
+    },
+    {
+      id: 'spotify', at: 750, kind: 'feature', title: 'נגן Spotify בפרופיל', tag: 'מוזיקה',
+      desc: 'קישורים ל-Spotify בתיאור הפרופיל שלך הופכים לנגן שאפשר להאזין בו. בלי ניגון אוטומטי.',
+      colors: ['#1ed760', '#0c8a3e'],
+    },
+  ];
+  const byId = new Map(REWARDS.map((r) => [r.id, r]));
+  const rewardById = (id) => byId.get(id) || null;
+
+  // Which reward a numbered item belongs to (fixed ranges; free below them).
+  const RANGES = {
+    frame: [[101, 120, 'frames1'], [121, 140, 'frames2']],
+    bg: [[101, 110, 'anim1'], [111, 120, 'anim2'], [121, 130, 'anim3'], [131, 140, 'anim4']],
+    grad: [[41, 60, 'grads']],
+  };
+  function owner(kind, id) {
+    const n = Number(id);
+    for (const [a, b, r] of RANGES[kind] || []) if (n >= a && n <= b) return r;
+    return null;
+  }
+
+  const isDev = (uid) => Number(uid) === DEV_ID;
+
+  /** May someone with this many flowers (and this account) use the reward? */
+  function eligible(rewardId, flowers, uid) {
+    const r = rewardById(rewardId);
+    if (!r) return false;
+    if (isDev(uid)) return true;
+    return typeof flowers === 'number' && flowers >= r.at;
+  }
+
+  /** The rewards a look needs, one each (in path order). */
+  function needs(style) {
+    const out = new Set();
+    if (!style) return [];
+    if (style.header && style.header.kind === 'bg') {
+      const r = owner('bg', style.header.id);
+      if (r) out.add(r);
+    }
+    if (style.frame) {
+      const r = owner('frame', style.frame);
+      if (r) out.add(r);
+    }
+    if (style.name && style.name.kind === 'grad') {
+      const r = owner('grad', style.name.id);
+      if (r) out.add(r);
+    }
+    if (style.pattern) out.add('patterns');
+    if (style.spotify) out.add('spotify');
+    return REWARDS.map((r) => r.id).filter((id) => out.has(id));
+  }
+
+  /**
+   * The look with every part whose reward isn't allowed taken out.
+   * ok(rewardId) -> boolean. Returns { style, removed: [rewardId] }.
+   */
+  function sanitize(style, ok) {
+    if (!style) return { style, removed: [] };
+    const s = JSON.parse(JSON.stringify(style));
+    const removed = new Set();
+    const drop = (r) => r && !ok(r) && (removed.add(r), true);
+    if (s.header && s.header.kind === 'bg' && drop(owner('bg', s.header.id))) s.header = null;
+    if (s.frame && drop(owner('frame', s.frame))) s.frame = null;
+    if (s.name && s.name.kind === 'grad' && drop(owner('grad', s.name.id))) s.name = null;
+    if (s.pattern && drop('patterns')) s.pattern = null;
+    if (s.spotify && drop('spotify')) s.spotify = false;
+    return { style: s, removed: REWARDS.map((r) => r.id).filter((id) => removed.has(id)) };
+  }
+
+  /**
+   * Where someone stands: { flowers, done (rewards reached), next (reward or
+   * null), prevAt, toNext, stepPct (0–100 toward the next), pct (whole path) }.
+   */
+  function progress(flowers, uid) {
+    const f = Math.max(0, Number(flowers) || 0);
+    const dev = isDev(uid);
+    const done = REWARDS.filter((r) => dev || f >= r.at).length;
+    const next = dev ? null : REWARDS.find((r) => f < r.at) || null;
+    const prevAt = next ? REWARDS.slice().reverse().find((r) => r.at <= f)?.at || 0 : f;
+    const last = REWARDS[REWARDS.length - 1].at;
+    const stepPct = next ? Math.max(0, Math.min(100, ((f - prevAt) / (next.at - prevAt)) * 100)) : 100;
+    return { flowers: f, done, next, prevAt, toNext: next ? next.at - f : 0, stepPct, pct: dev ? 100 : Math.min(100, (f / last) * 100) };
+  }
+
+  /**
+   * Where a flower count sits on the path, from 0 (start) to REWARDS.length
+   * (the last reward): whole numbers are the rewards, so the line between two
+   * rewards fills evenly however far apart their numbers are.
+   */
+  function trackPos(flowers, uid) {
+    if (isDev(uid)) return REWARDS.length;
+    const f = Math.max(0, Number(flowers) || 0);
+    let prev = 0;
+    for (let i = 0; i < REWARDS.length; i++) {
+      const at = REWARDS[i].at;
+      if (f < at) return i + (f - prev) / (at - prev);
+      prev = at;
+    }
+    return REWARDS.length;
+  }
+
+  /**
+   * Spotify links in a profile description, in order, without repeats (at
+   * most `max`): [{ type, id, src, tall }]. src is Spotify's own player,
+   * which never starts by itself (no autoplay).
+   */
+  const SPOTIFY_RX = /https?:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]{22})(?![A-Za-z0-9])/g;
+  function spotifyLinks(text, max = 3) {
+    const out = [];
+    const seen = new Set();
+    for (const m of String(text || '').matchAll(SPOTIFY_RX)) {
+      const key = m[1] + ':' + m[2];
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ type: m[1], id: m[2], src: 'https://open.spotify.com/embed/' + m[1] + '/' + m[2], tall: !(m[1] === 'track' || m[1] === 'episode') });
+      if (out.length >= max) break;
+    }
+    return out;
+  }
+
+  const api = { DEV_ID, REWARDS, RANGES, rewardById, owner, isDev, eligible, needs, sanitize, progress, trackPos, spotifyLinks };
+  root.StipsRewardsFormat = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  });
+  run("src/rewards.js", function (chrome) {
+/*
+ * Stips++ — the flower path: rewards for your Stips flowers.
+ *
+ * What each number of flowers unlocks is in rewards-format.js. This file
+ * keeps what you claimed, knows your flower count, and draws the path
+ * itself: a line of rewards like a game's season pass, with a live preview
+ * of each one, a claim button and a red number for rewards waiting for you.
+ *
+ * Your flowers are Stips's own count, which the page hook keeps from the
+ * site's answers (stipsPlusMentionInbox: me.flowers). Claims are kept per
+ * Stips account (localStorage, and the browser's sync storage where there is
+ * one), never in your profile. Nobody else needs them: every Stips++ checks
+ * a look against its owner's flowers by itself (profile.js).
+ *
+ * API (globalThis.StipsRewards): flowers(), known(), eligible(id), claimed(id),
+ * usable(id), state(id), claimable(), count(), claim(id), adopt(style),
+ * open(focusId), onChange(fn), dot(node).
+ */
+(function () {
+  'use strict';
+
+  const RF = globalThis.StipsRewardsFormat;
+  if (!RF || globalThis.StipsRewards) return;
+
+  const INBOX_KEY = 'stipsPlusMentionInbox';
+  const KEY = 'stipsPlusRewards'; // { uid: { claimed: { rewardId: at } } }
+  const SYNC = (() => {
+    try {
+      const c = globalThis.chrome;
+      return c && c.storage && c.storage.sync && typeof c.storage.sync.get === 'function' ? c.storage.sync : null;
+    } catch (e) {
+      return null;
+    }
+  })();
+
+  // ------------------------------------------------------------- state ---
+
+  let me = { id: 0, name: '', flowers: null };
+  let all = readAll();
+  const subs = new Set();
+
+  function readMe() {
+    try {
+      const b = JSON.parse(localStorage.getItem(INBOX_KEY) || 'null');
+      const m = b && b.me;
+      const f = m && m.flowers != null && Number.isFinite(Number(m.flowers)) ? Number(m.flowers) : null;
+      return { id: m && m.id ? Number(m.id) : 0, name: (m && m.name) || '', flowers: f };
+    } catch (e) {
+      return { id: 0, name: '', flowers: null };
+    }
+  }
+  function readAll() {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function writeAll() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(all));
+    } catch (e) {
+      // full: claims stay for this page
+    }
+    if (SYNC && me.id) {
+      try {
+        SYNC.set({ [KEY + ':' + me.id]: mine() }, () => void (globalThis.chrome.runtime && globalThis.chrome.runtime.lastError));
+      } catch (e) {
+        // the add-on was updated or removed while the page stayed open
+      }
+    }
+  }
+  const mine = () => {
+    if (!me.id) return { claimed: {} };
+    const m = all[me.id] || (all[me.id] = { claimed: {} });
+    if (!m.claimed) m.claimed = {};
+    return m;
+  };
+
+  /** Claims from the browser's sync storage join the ones here (never removed). */
+  function pullSync() {
+    if (!SYNC || !me.id) return;
+    const k = KEY + ':' + me.id;
+    try {
+      SYNC.get(k, (got) => {
+        const theirs = got && got[k] && got[k].claimed;
+        if (!theirs) return;
+        const m = mine();
+        let added = false;
+        for (const id of Object.keys(theirs)) {
+          if (!m.claimed[id] && RF.rewardById(id)) {
+            m.claimed[id] = theirs[id];
+            added = true;
+          }
+        }
+        if (added) {
+          writeAll();
+          changed();
+        }
+      });
+    } catch (e) {
+      // no sync here
+    }
+  }
+
+  let lastSig = '';
+  function check() {
+    const m = readMe();
+    const sig = m.id + ':' + m.flowers;
+    if (sig === lastSig) return;
+    const newUser = m.id !== me.id;
+    lastSig = sig;
+    me = m;
+    if (newUser) {
+      all = readAll();
+      pullSync();
+    }
+    changed();
+  }
+
+  function changed() {
+    for (const fn of subs) {
+      try {
+        fn();
+      } catch (e) {
+        // one listener failing doesn't stop the others
+      }
+    }
+    if (view) view.update();
+  }
+
+  // ------------------------------------------------------------ queries ---
+
+  const flowers = () => me.flowers;
+  const known = () => me.flowers != null || RF.isDev(me.id);
+  const eligible = (id) => !!me.id && RF.eligible(id, me.flowers, me.id);
+  const claimed = (id) => !!mine().claimed[id];
+  /** May you choose it now (reached and claimed; the developer: everything). */
+  const usable = (id) => eligible(id) && (claimed(id) || RF.isDev(me.id));
+  /** 'claimed' | 'claimable' | 'locked' */
+  const state = (id) => (claimed(id) && eligible(id) ? 'claimed' : eligible(id) ? 'claimable' : 'locked');
+  const claimable = () => RF.REWARDS.filter((r) => state(r.id) === 'claimable');
+  const count = () => claimable().length;
+
+  function claim(id) {
+    if (!eligible(id) || claimed(id)) return false;
+    mine().claimed[id] = Date.now();
+    writeAll();
+    // the agreement percentage is a setting of its own: claiming it turns it on
+    if (id === 'agree' && globalThis.StipsSettings) globalThis.StipsSettings.set('votesShare', true);
+    changed();
+    return true;
+  }
+
+  /** A look you already have (say, chosen in another browser) claims what it uses. */
+  function adopt(style) {
+    let added = false;
+    for (const id of RF.needs(style)) {
+      if (eligible(id) && !claimed(id)) {
+        mine().claimed[id] = Date.now();
+        added = true;
+      }
+    }
+    if (added) {
+      writeAll();
+      changed();
+    }
+  }
+
+  function onChange(fn) {
+    subs.add(fn);
+    return () => subs.delete(fn);
+  }
+
+  // -------------------------------------------------------------- icons ---
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const ICONS = {
+    frames1:
+      '<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 1.4l1.6 2.5L12 6.4 10.4 3.9zM12 17.6l1.6 2.5-1.6 2.5-1.6-2.5zM1.4 12l2.5-1.6L6.4 12l-2.5 1.6zM17.6 12l2.5-1.6 2.5 1.6-2.5 1.6z"/>',
+    anim1:
+      '<path d="M2.5 15.5C6 10.4 8.4 8 12 8s6 2.4 9.5 7.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M4.5 19.5c2.6-3.2 4.7-4.7 7.5-4.7s4.9 1.5 7.5 4.7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" opacity=".55"/><circle cx="6" cy="4.6" r="1.3"/><circle cx="17.4" cy="3.8" r="1.1"/><circle cx="12" cy="2.6" r=".9"/>',
+    anim2: '<path d="M14.6 3A8.8 8.8 0 1 0 21 15.2 7.1 7.1 0 0 1 14.6 3z"/><path d="M19.2 2.4l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z"/>',
+    agree:
+      '<circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M8 16.8l8-9.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="8.5" cy="8.5" r="2"/><circle cx="15.5" cy="15.5" r="2"/>',
+    anim3: '<path d="M13.6 1.8L4.6 13.4h5.8L9.6 22.2l9.6-12.4h-6z"/>',
+    frames2:
+      '<circle cx="12" cy="14.6" r="6.2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M5.6 7.4L7.8 2.6l2.4 2.8L12 1.6l1.8 3.8 2.4-2.8 2.2 4.8z"/>',
+    anim4:
+      '<path d="M6.6 3h10.8l4.1 5.6L12 21.2 2.5 8.6z" opacity=".3"/><path d="M6.6 3h10.8l4.1 5.6H2.5zM2.5 8.6h19L12 21.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.4 8.6L12 21.2l3.6-12.6M9.6 3l-1.2 5.6M14.4 3l1.2 5.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>',
+    patterns:
+      '<rect x="3" y="3" width="5" height="5" rx="1.3"/><rect x="16" y="3" width="5" height="5" rx="1.3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.3"/><rect x="3" y="16" width="5" height="5" rx="1.3"/><rect x="16" y="16" width="5" height="5" rx="1.3"/><g opacity=".45"><circle cx="12" cy="5.5" r="2.5"/><circle cx="5.5" cy="12" r="2.5"/><circle cx="18.5" cy="12" r="2.5"/><circle cx="12" cy="18.5" r="2.5"/></g>',
+    grads: '<path d="M10.1 2.6h3.8l6.2 15.2h-3.6l-1.3-3.5H8.8l-1.3 3.5H3.9zm-.2 8.8h4.2L12 5.8z"/><rect x="3" y="19.4" width="18" height="2.6" rx="1.3" opacity=".55"/>',
+    spotify:
+      '<path d="M9 17.6V5.8l11-2.6V15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><ellipse cx="6.4" cy="17.7" rx="3.1" ry="2.5"/><ellipse cx="17.4" cy="15.2" rx="3.1" ry="2.5"/>',
+    lock: '<path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4z"/>',
+    check: '<path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/>',
+    gift: '<path d="M20 7h-2.2A3 3 0 0 0 12 4a3 3 0 0 0-5.8 3H4a1 1 0 0 0-1 1v3h18V8a1 1 0 0 0-1-1zM9 7a1 1 0 1 1 1-1v1zm5 0V6a1 1 0 1 1 1 1zM4 13v7a1 1 0 0 0 1 1h6v-8zm9 8h6a1 1 0 0 0 1-1v-7h-7z"/>',
+    close: '<path d="M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/>',
+    flower:
+      '<g transform="translate(12 12)"><g fill="currentColor"><ellipse rx="3.4" ry="5.4" transform="translate(0 -5.2)"/><ellipse rx="3.4" ry="5.4" transform="rotate(72) translate(0 -5.2)"/><ellipse rx="3.4" ry="5.4" transform="rotate(144) translate(0 -5.2)"/><ellipse rx="3.4" ry="5.4" transform="rotate(216) translate(0 -5.2)"/><ellipse rx="3.4" ry="5.4" transform="rotate(288) translate(0 -5.2)"/></g><circle r="3.2" fill="#ffd54a"/></g>',
+    arrow: '<path d="M15.4 7.4L14 6l-6 6 6 6 1.4-1.4L10.8 12z"/>',
+  };
+  function icon(name, cls) {
+    const s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('fill', 'currentColor');
+    if (cls) s.setAttribute('class', cls);
+    s.innerHTML = ICONS[name] || '';
+    return s;
+  }
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  const num = (n) => Number(n).toLocaleString('he-IL');
+  const flowersText = (n) => (n === 1 ? 'פרח אחד' : num(n) + ' פרחים');
+
+  // ------------------------------------------------------- the red dot ---
+
+  const dots = new Set();
+  /** A red number on a button: how many rewards wait to be claimed. */
+  function dot(node) {
+    if (!node) return;
+    let d = node.querySelector(':scope > .stx-rw-dot');
+    if (!d) {
+      d = el('span', 'stx-rw-dot');
+      d.setAttribute('aria-hidden', 'true');
+      node.appendChild(d);
+    }
+    dots.add(d);
+    paintDot(d);
+  }
+  function paintDot(d) {
+    const n = count();
+    d.textContent = n ? String(n) : '';
+    d.hidden = !n;
+    const host = d.parentNode;
+    if (host && host.getAttribute) {
+      const base = host.getAttribute('data-stx-label') || host.getAttribute('aria-label') || '';
+      if (!host.hasAttribute('data-stx-label') && base) host.setAttribute('data-stx-label', base);
+      const lbl = host.getAttribute('data-stx-label');
+      if (lbl) host.setAttribute('aria-label', n ? lbl + ' · ' + (n === 1 ? 'פרס אחד מחכה לאיסוף' : n + ' פרסים מחכים לאיסוף') : lbl);
+    }
+  }
+  onChange(() => {
+    for (const d of dots) {
+      if (!d.isConnected) dots.delete(d);
+      else paintDot(d);
+    }
+  });
+
+  // ------------------------------------------------------- live previews ---
+  //
+  // Each reward shows what it gives, moving through its items.
+
+  function avatar(cls) {
+    const a = el('span', 'stx-rw-av ' + (cls || ''));
+    a.textContent = (me.name || 'ס').trim().slice(0, 1);
+    return a;
+  }
+
+  function previewOf(r) {
+    const P = el('div', 'stx-rw-pv stx-rw-pv-' + r.kind);
+    let items = [];
+    let show = () => {};
+    const cap = el('div', 'stx-rw-pv-cap');
+    if (r.kind === 'frame') {
+      const FR = globalThis.StipsProfileFrames;
+      items = FR ? FR.list.filter((f) => f.reward === r.id) : [];
+      const box = el('span', 'stx-rw-pv-pic');
+      const fr = el('span', 'stx-rw-pv-fr');
+      box.append(avatar(), fr);
+      P.append(box);
+      show = (f) => {
+        fr.style.backgroundImage = f.css;
+        cap.textContent = f.name;
+      };
+    } else if (r.kind === 'bg') {
+      const A = globalThis.StipsProfileAnim;
+      items = A ? A.list.filter((b) => b.group === r.id) : [];
+      const card = el('div', 'stx-rw-pv-card');
+      const head = el('div', 'stx-rw-pv-head');
+      const body = el('div', 'stx-rw-pv-body');
+      body.append(avatar('stx-rw-av-sm'), el('span', 'stx-rw-pv-name', me.name || 'השם שלך'));
+      card.append(head, body);
+      P.append(card);
+      show = (b) => {
+        head.textContent = '';
+        head.style.background = b.css;
+        const L = A.layersFor(b.id);
+        if (L) head.appendChild(L);
+        cap.textContent = b.name;
+      };
+    } else if (r.kind === 'pattern') {
+      const PT = globalThis.StipsProfilePatterns;
+      items = PT ? PT.list.map((p, i) => ({ p, color: [0, 7, 9, 5, 12, 2][i % 6] })) : [];
+      const card = el('div', 'stx-rw-pv-pat');
+      const lines = el('div', 'stx-rw-pv-lines');
+      for (let i = 0; i < 3; i++) lines.appendChild(el('span'));
+      card.append(avatar('stx-rw-av-sm'), lines);
+      P.append(card);
+      const dark = () => document.documentElement.matches('[data-stx-dark], .stx-dark') || isDark(P);
+      show = (x) => {
+        card.style.backgroundImage = PT.imageOf(x.p.id, x.color, 3, dark());
+        cap.textContent = x.p.name;
+      };
+    } else if (r.kind === 'name') {
+      const FR = globalThis.StipsProfileFrames;
+      items = FR ? FR.NAME_GRADS.filter((g) => g.reward === r.id) : [];
+      const nm = el('span', 'stx-rw-pv-grad', me.name || 'השם שלך');
+      P.append(nm);
+      show = (g) => {
+        nm.style.backgroundImage = FR.gradCss(g);
+        cap.textContent = g.name;
+      };
+    } else if (r.id === 'agree') {
+      const row = el('div', 'stx-rw-pv-votes');
+      const up = el('span', 'stx-rw-pv-up');
+      up.append(el('b', '', '▲'), ' 42');
+      const down = el('span', 'stx-rw-pv-down');
+      down.append(el('b', '', '▼'), ' 3');
+      const pct = el('span', 'stx-rw-pv-pct', '93%');
+      row.append(up, down, pct);
+      P.append(row);
+      cap.textContent = '93% מהמצביעים הסכימו עם התשובה';
+    } else if (r.id === 'spotify') {
+      const sp = el('div', 'stx-rw-pv-sp');
+      const art = el('span', 'stx-rw-pv-art');
+      art.appendChild(icon('spotify'));
+      const txt = el('span', 'stx-rw-pv-sptxt');
+      txt.append(el('b', '', 'השיר שלך'), el('span', '', 'נגן בתוך הפרופיל'));
+      const play = el('span', 'stx-rw-pv-play');
+      const eq = el('span', 'stx-rw-pv-eq');
+      for (let i = 0; i < 4; i++) eq.appendChild(el('i'));
+      sp.append(art, txt, eq, play);
+      P.append(sp);
+      cap.textContent = 'בלי ניגון אוטומטי: מנגן רק כשלוחצים';
+    }
+    P.append(cap);
+    let i = 0;
+    let timer = 0;
+    if (items.length) show(items[0]);
+    const api = {
+      node: P,
+      start() {
+        if (timer || items.length < 2) return;
+        timer = setInterval(() => {
+          i = (i + 1) % items.length;
+          P.classList.remove('stx-rw-pv-swap');
+          void P.offsetWidth;
+          P.classList.add('stx-rw-pv-swap');
+          show(items[i]);
+        }, 2400);
+      },
+      stop() {
+        clearInterval(timer);
+        timer = 0;
+      },
+    };
+    return api;
+  }
+
+  function isDark(node) {
+    let n = node;
+    while (n && n.nodeType === 1) {
+      const c = getComputedStyle(n).backgroundColor;
+      const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(c);
+      if (m && (m[4] === undefined || Number(m[4]) > 0.5)) return 0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3] < 128;
+      n = n.parentElement;
+    }
+    return false;
+  }
+
+  // ------------------------------------------------------------ the path ---
+
+  let view = null;
+
+  function open(focusId) {
+    check();
+    if (view) {
+      view.focus(focusId);
+      return;
+    }
+    view = build(focusId);
+  }
+
+  function build(focusId) {
+    const lastFocus = document.activeElement;
+    const back = el('div', 'stx-rw-back');
+    const box = el('div', 'stx-rw');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', 'מסלול הפרחים');
+    box.dir = 'rtl';
+    back.appendChild(box);
+
+    // title bar
+    const head = el('div', 'stx-rw-bar');
+    const x = el('button', 'stx-rw-x');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'סגירה');
+    x.appendChild(icon('close'));
+    head.append(el('h2', 'stx-rw-title', 'מסלול הפרחים'), x);
+
+    // you: flowers, the whole path, the next reward
+    const hero = el('div', 'stx-rw-hero');
+    const bloom = el('span', 'stx-rw-bloom');
+    bloom.appendChild(icon('flower'));
+    const heroTxt = el('div', 'stx-rw-hero-txt');
+    const heroNum = el('div', 'stx-rw-hero-num');
+    const heroSub = el('div', 'stx-rw-hero-sub');
+    heroTxt.append(heroNum, heroSub);
+    const heroMeter = el('div', 'stx-rw-meter');
+    const heroFill = el('span', 'stx-rw-meter-fill');
+    heroMeter.appendChild(heroFill);
+    heroMeter.setAttribute('role', 'progressbar');
+    heroMeter.setAttribute('aria-valuemin', '0');
+    heroMeter.setAttribute('aria-valuemax', '100');
+    const heroStats = el('div', 'stx-rw-hero-stats');
+    hero.append(bloom, heroTxt, heroMeter, heroStats);
+
+    // the line of rewards
+    const trackWrap = el('div', 'stx-rw-trackwrap');
+    const track = el('div', 'stx-rw-track');
+    track.setAttribute('role', 'list');
+    const line = el('div', 'stx-rw-line');
+    const lineFill = el('span', 'stx-rw-line-fill');
+    line.appendChild(lineFill);
+    track.appendChild(line);
+    const nodes = RF.REWARDS.map((r) => {
+      const n = el('button', 'stx-rw-node');
+      n.type = 'button';
+      n.setAttribute('role', 'listitem');
+      n.dataset.id = r.id;
+      n.style.setProperty('--c1', r.colors[0]);
+      n.style.setProperty('--c2', r.colors[1]);
+      const orb = el('span', 'stx-rw-orb');
+      orb.appendChild(icon(r.id, 'stx-rw-orb-ic'));
+      const lk = el('span', 'stx-rw-orb-badge');
+      orb.appendChild(lk);
+      const at = el('span', 'stx-rw-at');
+      at.append(icon('flower', 'stx-rw-at-ic'), el('span', '', num(r.at)));
+      const st = el('span', 'stx-rw-st');
+      n.append(orb, at, st);
+      n.addEventListener('click', () => select(r.id, true));
+      n.addEventListener('mouseenter', () => peek(r.id));
+      n.addEventListener('mouseleave', () => peek(null));
+      n.addEventListener('focus', () => select(r.id, false));
+      track.appendChild(n);
+      return { r, n, lk, st };
+    });
+    trackWrap.appendChild(track);
+
+    // details of one reward
+    const detail = el('div', 'stx-rw-detail');
+    detail.setAttribute('aria-live', 'polite');
+
+    const foot = el('div', 'stx-rw-foot');
+    foot.textContent = 'הפרסים נפתחים לפי מספר הפרחים בפרופיל הסטיפס שלך. כל מי שיש לו סטיפס++ בודק את זה בעצמו, כך שאחרים רואים רק מה שבאמת פתחת.';
+
+    const body = el('div', 'stx-rw-body');
+    body.append(hero, trackWrap, detail, foot);
+    box.append(head, body);
+
+    let selected = null;
+    let peeking = null;
+    let pv = null;
+    let shownId = null;
+    let shownState = '';
+
+    function pickDefault() {
+      const c = claimable()[0];
+      if (c) return c.id;
+      const p = RF.progress(me.flowers, me.id);
+      return p.next ? p.next.id : RF.REWARDS[RF.REWARDS.length - 1].id;
+    }
+
+    function select(id, scroll) {
+      selected = id;
+      peeking = null;
+      update();
+      if (scroll) center(id);
+    }
+    function peek(id) {
+      if (!matchMedia('(hover: hover)').matches) return;
+      peeking = id;
+      update();
+    }
+    function center(id, smooth = true) {
+      const it = nodes.find((x) => x.r.id === id);
+      if (!it) return;
+      const w = trackWrap;
+      const nr = it.n.getBoundingClientRect();
+      const wr = w.getBoundingClientRect();
+      const delta = nr.left + nr.width / 2 - (wr.left + wr.width / 2);
+      w.scrollBy({ left: delta, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' });
+    }
+
+    function renderDetail(id) {
+      const r = RF.rewardById(id);
+      const s = state(id);
+      if (shownId === id && shownState === s) return;
+      const fresh = shownId !== id;
+      shownId = id;
+      shownState = s;
+      if (pv) pv.stop();
+      detail.textContent = '';
+      detail.style.setProperty('--c1', r.colors[0]);
+      detail.style.setProperty('--c2', r.colors[1]);
+      detail.className = 'stx-rw-detail stx-rw-d-' + s + (fresh ? ' stx-rw-in' : '');
+      pv = previewOf(r);
+      const info = el('div', 'stx-rw-info');
+      const tag = el('span', 'stx-rw-tag', r.tag);
+      const title = el('h3', 'stx-rw-dtitle', r.title);
+      const desc = el('p', 'stx-rw-desc', r.desc);
+      const need = el('div', 'stx-rw-need');
+      const f = me.flowers || 0;
+      const dev = RF.isDev(me.id);
+      const pct = dev ? 100 : Math.min(100, Math.round((f / r.at) * 100));
+      const needTxt = el('div', 'stx-rw-need-txt');
+      needTxt.append(icon('flower', 'stx-rw-need-ic'), el('b', '', flowersText(r.at)));
+      const have = el('span', 'stx-rw-need-have');
+      if (dev) have.textContent = 'פתוח לך תמיד';
+      else if (!known()) have.textContent = 'מספר הפרחים שלך עוד לא ידוע';
+      else if (f >= r.at) have.textContent = 'הגעת! יש לך ' + flowersText(f);
+      else have.textContent = 'יש לך ' + num(f) + ' · עוד ' + flowersText(r.at - f);
+      needTxt.appendChild(have);
+      const bar = el('div', 'stx-rw-meter stx-rw-meter-sm');
+      const fill = el('span', 'stx-rw-meter-fill');
+      fill.style.width = pct + '%';
+      bar.appendChild(fill);
+      need.append(needTxt, bar);
+      const act = el('div', 'stx-rw-act');
+      if (s === 'claimable') {
+        const b = el('button', 'stx-rw-claim');
+        b.type = 'button';
+        b.append(icon('gift'), el('span', '', 'לאסוף את הפרס'));
+        b.addEventListener('click', () => doClaim(id, b));
+        act.appendChild(b);
+      } else if (s === 'claimed') {
+        const ok = el('span', 'stx-rw-got');
+        ok.append(icon('check'), el('span', '', 'נאסף'));
+        act.appendChild(ok);
+        const go = useButton(r);
+        if (go) act.appendChild(go);
+      } else {
+        const lk = el('span', 'stx-rw-nope');
+        lk.append(icon('lock'), el('span', '', known() || dev ? 'נעול · נפתח ב-' + flowersText(r.at) : 'נעול'));
+        act.appendChild(lk);
+      }
+      info.append(tag, title, desc, need, act);
+      detail.append(pv.node, info);
+      pv.start();
+    }
+
+    /** "Use it" after claiming: where the reward is chosen. */
+    function useButton(r) {
+      const b = el('button', 'stx-rw-use');
+      b.type = 'button';
+      if (r.id === 'agree') {
+        const S = globalThis.StipsSettings;
+        const on = S && S.on('votesShare');
+        b.textContent = on ? 'מופעל בתשובות' : 'להפעלה';
+        b.disabled = !!on;
+        b.addEventListener('click', () => {
+          if (S) S.set('votesShare', true);
+          shownState = '';
+          update();
+        });
+        return b;
+      }
+      const tab = { frame: 'frame', bg: 'bg', name: 'name', pattern: 'more' }[r.kind] || (r.id === 'spotify' ? 'more' : null);
+      const UI = globalThis.StipsProfileUI;
+      if (!tab || !UI) return null;
+      b.textContent = r.id === 'spotify' ? 'להפעלה בעיצוב הפרופיל' : 'לבחירה בעיצוב הפרופיל';
+      b.addEventListener('click', () => {
+        close();
+        UI.open(tab, r.id);
+      });
+      return b;
+    }
+
+    function doClaim(id, btn) {
+      if (!claim(id)) return;
+      btn.disabled = true;
+      const it = nodes.find((x) => x.r.id === id);
+      if (it) {
+        it.n.classList.remove('stx-rw-burst');
+        void it.n.offsetWidth;
+        it.n.classList.add('stx-rw-burst');
+        burst(it.n.querySelector('.stx-rw-orb'), RF.rewardById(id).colors);
+      }
+      detail.classList.add('stx-rw-won');
+    }
+
+    function update() {
+      const p = RF.progress(me.flowers, me.id);
+      const dev = RF.isDev(me.id);
+      heroNum.textContent = known() && !dev ? flowersText(me.flowers) : dev ? 'כל הפרסים פתוחים' : 'כמה פרחים יש לך?';
+      if (!me.id) heroSub.textContent = 'צריך להתחבר לסטיפס כדי להתקדם במסלול.';
+      else if (!known()) heroSub.textContent = 'נדע אחרי שתפתח את הפרופיל שלך או תרענן את העמוד.';
+      else if (dev) heroSub.textContent = 'החשבון של המפתח: כל פרס, עכשיו ובעתיד.';
+      else if (p.next) heroSub.textContent = 'עוד ' + flowersText(p.toNext) + ' עד ' + p.next.title;
+      else heroSub.textContent = 'פתחת את כל המסלול. כל הכבוד!';
+      heroFill.style.width = p.pct + '%';
+      heroMeter.setAttribute('aria-valuenow', String(Math.round(p.pct)));
+      heroMeter.setAttribute('aria-label', 'התקדמות במסלול');
+      heroStats.textContent = '';
+      const got = RF.REWARDS.filter((r) => state(r.id) === 'claimed').length;
+      const wait = count();
+      heroStats.append(el('span', '', p.done + ' מתוך ' + RF.REWARDS.length + ' פרסים נפתחו'));
+      if (wait) {
+        const w = el('span', 'stx-rw-wait');
+        w.append(el('b', '', String(wait)), wait === 1 ? ' מחכה לאיסוף' : ' מחכים לאיסוף');
+        heroStats.appendChild(w);
+      } else if (got) heroStats.append(el('span', '', got + ' נאספו'));
+
+      // the line fills to where you are: evenly between two rewards
+      const pos = RF.trackPos(me.flowers, me.id);
+      const n = RF.REWARDS.length;
+      lineFill.style.setProperty('--pos', String(Math.max(0, Math.min(1, pos / n))));
+      for (const it of nodes) {
+        const s = state(it.r.id);
+        it.n.classList.toggle('stx-rw-claimable', s === 'claimable');
+        it.n.classList.toggle('stx-rw-claimed', s === 'claimed');
+        it.n.classList.toggle('stx-rw-locked', s === 'locked');
+        it.lk.textContent = '';
+        if (s === 'locked') it.lk.appendChild(icon('lock'));
+        else if (s === 'claimed') it.lk.appendChild(icon('check'));
+        else it.lk.textContent = '!';
+        it.st.textContent = s === 'claimed' ? 'נאסף' : s === 'claimable' ? 'לאסוף' : 'נעול';
+        const on = it.r.id === (peeking || selected);
+        it.n.classList.toggle('stx-on', on);
+        it.n.setAttribute('aria-current', on ? 'true' : 'false');
+        it.n.setAttribute('aria-label', it.r.title + ', ' + flowersText(it.r.at) + ', ' + it.st.textContent);
+      }
+      renderDetail(peeking || selected);
+    }
+
+    function focusOn(id) {
+      const target = id && RF.rewardById(id) ? id : pickDefault();
+      select(target, false);
+      requestAnimationFrame(() => {
+        center(target, false);
+        const it = nodes.find((x) => x.r.id === target);
+        if (it && id) {
+          it.n.classList.remove('stx-rw-flash');
+          void it.n.offsetWidth;
+          it.n.classList.add('stx-rw-flash');
+        }
+      });
+    }
+
+    function onKey(e) {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        e.preventDefault();
+        close();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        if (!e.target.closest || !e.target.closest('.stx-rw-node')) return;
+        const i = RF.REWARDS.findIndex((r) => r.id === selected);
+        const j = i + (e.key === 'ArrowLeft' ? 1 : -1); // RTL: left is next
+        if (j >= 0 && j < nodes.length) {
+          nodes[j].n.focus();
+          center(nodes[j].r.id);
+        }
+        e.preventDefault();
+      } else if (e.key === 'Tab') {
+        const f = [...box.querySelectorAll('button')].filter((n) => !n.disabled && n.offsetParent !== null);
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) {
+          f[f.length - 1].focus();
+          e.preventDefault();
+        } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) {
+          f[0].focus();
+          e.preventDefault();
+        }
+      }
+    }
+
+    function close() {
+      if (pv) pv.stop();
+      document.removeEventListener('keydown', onKey, true);
+      back.classList.remove('stx-show');
+      const wasLocked = back.dataset.lock === '1';
+      setTimeout(() => {
+        back.remove();
+        if (wasLocked) document.documentElement.classList.remove('stx-rw-lock');
+      }, 180);
+      view = null;
+      if (lastFocus && lastFocus.focus && lastFocus.isConnected) {
+        try {
+          lastFocus.focus({ preventScroll: true });
+        } catch (e) {
+          // ignore
+        }
+      }
+    }
+
+    x.addEventListener('click', close);
+    back.addEventListener('mousedown', (e) => {
+      if (e.target === back) close();
+    });
+    document.addEventListener('keydown', onKey, true);
+    if (!document.documentElement.classList.contains('stx-pf-lock')) {
+      back.dataset.lock = '1';
+      document.documentElement.classList.add('stx-rw-lock');
+    }
+    document.body.appendChild(back);
+    focusOn(focusId);
+    requestAnimationFrame(() => {
+      back.classList.add('stx-show');
+      const it = nodes.find((n) => n.r.id === selected);
+      if (it) it.n.focus({ preventScroll: true });
+    });
+    return { update, focus: focusOn, close };
+  }
+
+  /** A short burst of petals from a reward you just claimed. */
+  function burst(from, colors) {
+    if (!from || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const host = el('span', 'stx-rw-burst-fx');
+    for (let i = 0; i < 14; i++) {
+      const p = el('i');
+      const a = (i / 14) * Math.PI * 2;
+      const d = 38 + (i % 3) * 14;
+      p.style.setProperty('--dx', Math.round(Math.cos(a) * d) + 'px');
+      p.style.setProperty('--dy', Math.round(Math.sin(a) * d) + 'px');
+      p.style.background = i % 3 === 2 ? '#ffd54a' : colors[i % 2];
+      p.style.animationDelay = (i % 4) * 25 + 'ms';
+      host.appendChild(p);
+    }
+    from.appendChild(host);
+    setTimeout(() => host.remove(), 1200);
+  }
+
+  // -------------------------------------------------------------- start ---
+
+  check();
+  window.addEventListener('stx:profile-look', () => setTimeout(check, 0));
+  window.addEventListener('storage', (e) => {
+    if (e.key === INBOX_KEY) check();
+    if (e.key === KEY) {
+      all = readAll();
+      changed();
+    }
+  });
+  if (SYNC && globalThis.chrome.storage.onChanged) {
+    try {
+      globalThis.chrome.storage.onChanged.addListener((ch, area) => {
+        if (area === 'sync' && me.id && ch[KEY + ':' + me.id]) pullSync();
+      });
+    } catch (e) {
+      // ignore
+    }
+  }
+  // the page hook tells us when it learns your flowers from the site's answers
+  window.addEventListener('stx:me', () => setTimeout(check, 0));
+  setInterval(() => !document.hidden && check(), 60e3);
+  document.addEventListener('visibilitychange', () => !document.hidden && check());
+
+  globalThis.StipsRewards = { flowers, known, eligible, claimed, usable, state, claimable, count, claim, adopt, open, onChange, dot, myId: () => me.id, icon };
+})();
+
+  });
   run("src/repeat-ui.js", function (chrome) {
 /*
  * Stips++ — writing the same letter many times: up to 5 in a row.
@@ -13372,6 +14571,26 @@ li.stx-set-panel { padding: 4px 16px 14px; }
 
     renderSummary(list, st, hiddenNew, aid);
     if (nowSeen.length) markSeen(aid, nowSeen);
+    fitLockedHeight(list);
+  }
+
+  /**
+   * On phones Stips fixes the answer list's height when the answers first load
+   * (style.minHeight = its height then), before the replies are folded into
+   * threads. The list then got shorter but kept that height, which left a big
+   * empty space after the last answer. Fit the fixed height to the list as it
+   * is now, the same way Stips sets it.
+   */
+  function fitLockedHeight(list) {
+    const box = list.closest('.item-list');
+    if (!box || !box.style.minHeight) return;
+    const sc = box.closest('.item-screen-scroll-wrapper') || document.scrollingElement;
+    const top = sc ? sc.scrollTop : 0;
+    const was = box.style.minHeight;
+    box.style.minHeight = '';
+    const h = box.clientHeight + 'px';
+    box.style.minHeight = h;
+    if (sc && h !== was) sc.scrollTop = top;
   }
 
   /**
@@ -22454,7 +23673,9 @@ details.more > summary { display: none; }
     } else {
       area.querySelectorAll(':scope > .stx-vc').forEach((x) => x.remove());
     }
-    if (V.showPercent(n)) {
+    // the agreement percentage is a reward of the flower path (200 flowers)
+    const R = globalThis.StipsRewards;
+    if (V.showPercent(n) && (!R || R.usable('agree'))) {
       const last = area.querySelector(':scope > .score');
       const pct = piece(area, 'pct', 'stx-vpct', last);
       setText(pct, n.percent + '%');
@@ -22568,6 +23789,7 @@ details.more > summary { display: none; }
   observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
   window.addEventListener('stx:votes', schedule);
   window.addEventListener('popstate', schedule);
+  if (globalThis.StipsRewards) globalThis.StipsRewards.onChange(schedule);
   schedule();
 
   globalThis.StipsVotes = { detailed: () => detailed, setDetailed, refresh: schedule };
@@ -25397,6 +26619,290 @@ details.more > summary { display: none; }
     );
   }
 
+  // ------------------------------------------- flower path: פריזמה (25) ---
+
+  /** An annular piece between radii ri and ro, from angle a0 to a1. */
+  function sector(a0, a1, ri, ro) {
+    const [x0, y0] = at(a0, ro);
+    const [x1, y1] = at(a1, ro);
+    const [x2, y2] = at(a1, ri);
+    const [x3, y3] = at(a0, ri);
+    return `M${x0} ${y0}A${ro} ${ro} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 0 0 ${x3} ${y3}Z`;
+  }
+  /** Light from the top left over a band (glass, paper). */
+  const GLOSS = lin('gl', [[0, '#fff', 0.55], [0.45, '#fff', 0.08], [1, '#fff', 0]], 0.15, 0, 0.85, 1);
+
+  function stainedGlass() {
+    const C = ['#e63946', '#f4a261', '#e9c46a', '#2a9d8f', '#457b9d', '#9b5de5'];
+    let s = '';
+    for (let i = 0; i < 18; i++) s += `<path d='${sector(i * 20, i * 20 + 20, 70.5, 77.5)}' fill='${C[i % 6]}'/>`;
+    for (let i = 0; i < 12; i++) s += `<path d='${sector(i * 30 + 10, i * 30 + 40, 77.5, 85)}' fill='${C[(i * 2 + 3) % 6]}' opacity='.92'/>`;
+    let lead = '';
+    for (let i = 0; i < 18; i++) lead += `<path d='${sector(i * 20, i * 20 + 20, 70.5, 77.5)}'/>`;
+    for (let i = 0; i < 12; i++) lead += `<path d='${sector(i * 30 + 10, i * 30 + 40, 77.5, 85)}'/>`;
+    return svg(
+      defs(GLOSS, BAND_DEFS) +
+        ring(77.7, '#000', 16.4, `stroke-opacity='.28' filter='url(#bs)'`) +
+        s +
+        ring(77.7, 'url(#gl)', 14.5) +
+        `<g fill='none' stroke='#23232e' stroke-width='1.3' stroke-linejoin='round'>${lead}</g>` +
+        ring(70.5, '#23232e', 1.6) +
+        ring(85, '#23232e', 1.6)
+    );
+  }
+
+  function crystal() {
+    const rnd = seeded(101);
+    const shades = ['#e8f7ff', '#a9dcff', '#7fb8f0', '#cfeaff', '#93a7f5', '#bde3ff'];
+    let s = '';
+    const n = 24;
+    for (let i = 0; i < n; i++) {
+      const a0 = (i * 360) / n;
+      const a1 = ((i + 1) * 360) / n;
+      const am = (a0 + a1) / 2;
+      const p0 = at(a0, 71);
+      const p1 = at(a1, 71);
+      const tip = at(am, 82 + rnd() * 6);
+      const m0 = at(a0, 77 + rnd() * 2);
+      const m1 = at(a1, 77 + rnd() * 2);
+      s += `<path d='M${p0}L${tip}L${m0}Z' fill='${shades[i % 6]}'/>`;
+      s += `<path d='M${p0}L${p1}L${tip}Z' fill='${shades[(i + 2) % 6]}'/>`;
+      s += `<path d='M${p1}L${m1}L${tip}Z' fill='${shades[(i + 4) % 6]}'/>`;
+    }
+    let tw = '';
+    [[315, 86], [40, 88], [150, 85], [230, 87]].forEach(([a, d], i) => {
+      const [x, y] = at(a, d);
+      tw += sparkle(x, y, 3.2, '#fff', 'tw' + (i % 2 ? ' tw2' : i === 2 ? ' tw3' : ''));
+    });
+    return svg(
+      defs(BAND_DEFS) +
+        `<g filter='url(#bs)' opacity='.35'><circle cx='100' cy='100' r='80' fill='none' stroke='#3b5fa8' stroke-width='10'/></g>` +
+        `<g stroke='#fff' stroke-width='.45' stroke-opacity='.75' stroke-linejoin='round'>${s}</g>` +
+        ring(71, '#5b7fcf', 1) +
+        tw,
+      TWINKLE
+    );
+  }
+
+  function origami() {
+    const C = ['#ff8fa3', '#ffb38a', '#ffd97a', '#9be3a8', '#8fd3f0', '#b9a7f5'];
+    const n = 20;
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const a0 = (i * 360) / n;
+      const a1 = ((i + 1) * 360) / n;
+      const am = (a0 + a1) / 2 + 4;
+      const b0 = at(a0, 71);
+      const b1 = at(a1, 71);
+      const mid = at((a0 + a1) / 2, 74.5);
+      const tip = at(am, 87);
+      s += `<path d='M${b0}L${tip}L${mid}Z' fill='${C[i % 6]}'/><path d='M${mid}L${tip}L${b1}Z' fill='${C[i % 6]}'/><path d='M${mid}L${tip}L${b1}Z' fill='#000' opacity='.16'/>`;
+    }
+    return svg(
+      defs(BAND_DEFS, SHADOW) +
+        `<g filter='url(#ds)' stroke='#fff' stroke-width='.5' stroke-linejoin='round'>${s}</g>` +
+        ring(71.3, '#fff', 1.6) +
+        ring(71.3, '#d9d2e9', 0.5)
+    );
+  }
+
+  function holoRing() {
+    const cw = colorWheel(77, 8, ['#8fe9ff', '#c7a6ff', '#ffa8d9', '#ffe39a', '#9dffcf', '#8fe9ff', '#d0b3ff', '#ffb8a3']);
+    return svg(
+      defs(cw.defs, GLOSS, SHINE_DEFS, BAND_DEFS) +
+        ring(77, '#000', 9.6, `stroke-opacity='.25' filter='url(#bs)'`) +
+        `<g class='hr'>${cw.body}</g>` +
+        ring(77, 'url(#gl)', 8) +
+        ring(72.6, '#fff', 0.8, `stroke-opacity='.9'`) +
+        ring(81.4, '#fff', 0.8, `stroke-opacity='.9'`) +
+        shine(77, 6),
+      SPIN('hr', 24) + SPIN('sh', 7)
+    );
+  }
+
+  function prismBeam() {
+    const R = ['#ff3b3b', '#ff9b2f', '#ffe14a', '#3fdc6a', '#33b6ff', '#6a5cff', '#c34dff'];
+    let bands = '';
+    R.forEach((c, i) => {
+      const r = 76 + i * 1.5;
+      const C = Math.ceil(2 * Math.PI * r);
+      bands += ring(r1(r), c, 1.6, `stroke-dasharray='${r1(C * 0.36)} ${r1(C * 0.14)}' stroke-dashoffset='${i * 3}'`);
+    });
+    const [px, py] = at(0, 79);
+    return svg(
+      defs(blur('g', 1.6), lin('pg', [[0, '#ffffff'], [0.6, '#dfe9ff'], [1, '#b7c6ea']])) +
+        `<g class='pb'><g opacity='.55' filter='url(#g)'>${bands}</g>${bands}</g>` +
+        ring(72.4, '#ffffff', 2.2) +
+        ring(72.4, '#9aa6c8', 0.5, `stroke-opacity='.7'`) +
+        `<path d='M${px} ${r1(py - 9)}L${r1(px + 8.5)} ${r1(py + 6)}L${r1(px - 8.5)} ${r1(py + 6)}Z' fill='url(#pg)' stroke='#8d9bc4' stroke-width='.7' stroke-linejoin='round'/>` +
+        `<path d='M${px} ${r1(py - 9)}L${r1(px - 2)} ${r1(py + 6)}' stroke='#fff' stroke-width='.9' opacity='.8'/>`,
+      SPIN('pb', 40)
+    );
+  }
+
+  function mosaic() {
+    const C = ['#0f766e', '#d4a017', '#1e3a8a', '#14b8a6', '#b45309', '#2563eb'];
+    let s = '';
+    const row = (n, d, size, off, k) => {
+      for (let i = 0; i < n; i++) {
+        const a = (i * 360) / n + off;
+        s += place(a, d, `<rect x='${-size / 2}' y='${-size / 2}' width='${size}' height='${size}' rx='.8' fill='${C[(i + k) % 6]}'/>`, a);
+      }
+    };
+    row(40, 74, 4.6, 0, 0);
+    row(48, 80.4, 4.6, 3.75, 3);
+    return svg(
+      defs(GLOSS, BAND_DEFS) +
+        ring(77.2, '#000', 15, `stroke-opacity='.25' filter='url(#bs)'`) +
+        ring(77.2, '#f3ecdc', 14) +
+        s +
+        ring(77.2, 'url(#gl)', 14) +
+        ring(70.2, '#c8b98f', 0.8) +
+        ring(84.2, '#c8b98f', 0.8)
+    );
+  }
+
+  // ------------------------------------------- flower path: אגדי (250) ---
+
+  function phoenix() {
+    let back = '';
+    let front = '';
+    const feather = (len, w, grad) =>
+      `<path d='M0 0C${w} ${r1(-len * 0.3)} ${r1(w * 0.8)} ${r1(-len * 0.8)} 0 ${-len}C${r1(-w * 0.8)} ${r1(-len * 0.8)} ${-w} ${r1(-len * 0.3)} 0 0Z' fill='url(#${grad})'/>` +
+      `<path d='M0 -1L0 ${r1(-len * 0.85)}' stroke='#fff3c4' stroke-width='.5' opacity='.7'/>`;
+    for (let i = 0; i < 30; i++) {
+      const a = i * 12;
+      const top = Math.max(0, Math.cos(rad(a)));
+      back += place(a + 6, 73, feather(r1(11 + top * 9), 3.6, 'f2'), a + 6 + 18);
+      front += place(a, 73.5, feather(r1(8 + top * 6), 3, 'f1'), a + 18);
+    }
+    let em = '';
+    [[300, 90], [20, 92], [70, 88], [330, 94], [345, 86]].forEach(([a, d], i) => {
+      const [x, y] = at(a, d);
+      em += `<circle class='tw${i % 2 ? ' tw2' : ' tw3'}' cx='${x}' cy='${y}' r='${i % 2 ? 1 : 1.4}' fill='#ffd36b'/>`;
+    });
+    return svg(
+      defs(
+        lin('f1', [[0, '#fff1a8'], [0.45, '#ffb22e'], [1, '#e0361b']], 0, 1, 0, 0),
+        lin('f2', [[0, '#ff9a3c'], [0.5, '#e0361b'], [1, '#7a0f2b']], 0, 1, 0, 0),
+        metal('gold'),
+        BAND_DEFS
+      ) +
+        back +
+        front +
+        band(72.4, 3.2, 'gold') +
+        em,
+      TWINKLE
+    );
+  }
+
+  function dragonScales() {
+    const scale = (s) =>
+      `<path d='M${-s} 0Q${-s} ${r1(s * 1.25)} 0 ${r1(s * 1.5)}Q${s} ${r1(s * 1.25)} ${s} 0Z' fill='url(#sc)' stroke='#d8b04a' stroke-width='.55'/>` +
+      `<path d='M${r1(-s * 0.55)} ${r1(s * 0.25)}Q${r1(-s * 0.4)} ${r1(s * 0.9)} 0 ${r1(s * 1.05)}' fill='none' stroke='#b9ffd9' stroke-width='.6' opacity='.55'/>`;
+    let rows = '';
+    [[86, 30, 0, 5.4], [81, 30, 6, 5.4], [76, 30, 0, 5]].forEach(([d, n, off, s]) => {
+      for (let i = 0; i < n; i++) {
+        const a = (i * 360) / n + off;
+        rows += place(a, d, scale(s), a);
+      }
+    });
+    return svg(
+      defs(radial('sc', [[0, '#5fe3a1'], [0.6, '#11795a'], [1, '#053d2e']], 0.5, 0.2, 0.9), metal('gold'), BAND_DEFS) +
+        ring(81, '#000', 18, `stroke-opacity='.3' filter='url(#bs)'`) +
+        rows +
+        band(72, 2.6, 'gold')
+    );
+  }
+
+  function astrolabe() {
+    let ticks = '';
+    for (let a = 0; a < 360; a += 5) {
+      const [x0, y0] = at(a, 79.5);
+      const [x1, y1] = at(a, a % 30 ? 81.6 : 83.4);
+      ticks += `M${x0} ${y0}L${x1} ${y1}`;
+    }
+    let marks = '';
+    for (let i = 0; i < 12; i++) {
+      const a = i * 30 + 15;
+      marks += place(a, 88.5, i % 3 ? `<circle r='1.3'/>` : `<path d='M0 -2.6L1.6 0L0 2.6L-1.6 0Z'/>`, a);
+    }
+    const [sx, sy] = at(0, 92.5);
+    return svg(
+      defs(metal('gold'), BAND_DEFS, SHADOW) +
+        band(75, 5, 'gold') +
+        ring(81.5, '#7a5413', 0.6, `stroke-opacity='.7'`) +
+        `<g class='as'><path d='${ticks}' stroke='#8a6418' stroke-width='.7'/></g>` +
+        ring(88.5, 'url(#m)', 2.4, `filter='url(#ds)'`) +
+        `<g class='as2' fill='#a87a22'>${marks}</g>` +
+        `<path d='${star(sx, sy, 4.6)}' fill='url(#m)' stroke='#7a5413' stroke-width='.5' filter='url(#ds)'/>`,
+      SPIN('as', 120) + SPIN('as2', 80, -1)
+    );
+  }
+
+  function nebula() {
+    const rnd = seeded(124);
+    let clouds = '';
+    const C = ['#ff4fd8', '#5b7cff', '#22d3ee', '#a855f7', '#f472b6', '#38bdf8'];
+    for (let i = 0; i < 24; i++) {
+      const [x, y] = at(i * 15 + rnd() * 8, 77 + rnd() * 5);
+      clouds += `<circle cx='${x}' cy='${y}' r='${r1(8 + rnd() * 5)}' fill='${C[i % 6]}' opacity='.8'/>`;
+    }
+    let stars = '';
+    let tw = '';
+    for (let i = 0; i < 34; i++) {
+      const [x, y] = at(rnd() * 360, 71 + rnd() * 17);
+      if (i % 6) stars += `<circle cx='${x}' cy='${y}' r='${r1(0.3 + rnd() * 0.6)}'/>`;
+      else tw += sparkle(x, y, 2.2, '#fff', 'tw' + (i % 12 ? ' tw2' : ''));
+    }
+    return svg(
+      defs(blur('b', 4.2)) +
+        `<g class='nb' filter='url(#b)'>${clouds}</g>` +
+        ring(72, '#efe6ff', 1) +
+        `<g fill='#fff'>${stars}</g>${tw}`,
+      SPIN('nb', 70) + TWINKLE
+    );
+  }
+
+  function angelWings() {
+    const feather = (len) =>
+      `<path d='M0 0C2.6 ${r1(-len * 0.35)} 2.2 ${r1(-len * 0.85)} 0 ${-len}C-2.2 ${r1(-len * 0.85)} -2.6 ${r1(-len * 0.35)} 0 0Z' fill='url(#wf)' stroke='#c9b37a' stroke-width='.35'/>`;
+    let w = '';
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 3; k++) {
+        for (let i = 0; i < 9; i++) {
+          const a = side * (52 + i * 10.5 + k * 3);
+          const len = 25 - Math.abs(i - 3) * 1.7 - k * 5.5;
+          w += place(a, 73.5 - k * 0.5, feather(r1(len)), a + side * (30 - i * 2), 1.2);
+        }
+      }
+    }
+    return svg(
+      defs(lin('wf', [[0, '#ffffff'], [0.7, '#f4efe2'], [1, '#d9ccab']], 0, 1, 0, 0), lin('hl', [[0, '#fff6cf'], [0.5, '#f2cf63'], [1, '#c99a2e']]), SHADOW, BAND_DEFS) +
+        `<g filter='url(#ds)'>${w}</g>` +
+        ring(72, '#f2e6c4', 1.6) +
+        `<ellipse class='hb' cx='100' cy='12' rx='26' ry='5.5' fill='none' stroke='url(#hl)' stroke-width='2.6' filter='url(#ds)'/>`,
+      `@keyframes hb{50%{transform:translateY(-2px)}}.hb{animation:hb 4s ease-in-out infinite}`
+    );
+  }
+
+  function runes() {
+    const G = ['M-2 -3L-2 3M-2 -3L2 0L-2 1', 'M-2 3L0 -3L2 3', 'M0 -3L0 3M-2 -1L2 1', 'M-2 -3L2 3M2 -3L-2 3', 'M-2 3L-2 -3L2 -1', 'M0 -3L0 3M0 -3L2 -1M0 -3L-2 -1', 'M-2 -3L0 0L-2 3M2 -3L0 0L2 3', 'M-2 -2L2 -2L-2 2L2 2'];
+    let r = '';
+    for (let i = 0; i < 16; i++) {
+      const a = i * 22.5 + 11.25;
+      r += place(a, 79.5, `<path d='${G[i % G.length]}'/>`, a, 1.15);
+    }
+    return svg(
+      defs(blur('g', 1.8), metal('black'), BAND_DEFS) +
+        band(79.5, 10, 'black') +
+        `<g class='ru'><g fill='none' stroke='#29e6ff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' opacity='.6' filter='url(#g)'>${r}</g>` +
+        `<g fill='none' stroke='#c8fbff' stroke-width='.9' stroke-linecap='round' stroke-linejoin='round'>${r}</g></g>` +
+        ring(72.4, '#29e6ff', 1, `class='pl'`),
+      SPIN('ru', 60) + `@keyframes pl{50%{opacity:.35}}.pl{animation:pl 3s ease-in-out infinite}`
+    );
+  }
+
   // ---------------------------------------------------------------- list ---
 
   const GROUPS = [
@@ -25407,6 +26913,9 @@ details.more > summary { display: none; }
     { id: 'sky', name: 'שמיים' },
     { id: 'fun', name: 'חמוד' },
     { id: 'hobby', name: 'תחביבים' },
+    // the flower path (rewards-format.js): 101–120 and 121–140
+    { id: 'prism', name: 'פריזמה', reward: 'frames1' },
+    { id: 'legend', name: 'אגדי', reward: 'frames2' },
   ];
   // ids are saved in profiles: never reuse or renumber one (1–33 came before 1.2, drawn again in it)
   const FRAMES = [
@@ -25464,13 +26973,25 @@ details.more > summary { display: none; }
     { id: 33, group: 'hobby', name: 'כדורגל', make: football },
     { id: 52, group: 'hobby', name: 'כדורסל', make: basketball },
     { id: 51, group: 'hobby', name: 'עדשת מצלמה', make: lens },
+    { id: 101, group: 'prism', name: 'ויטראז\'', make: stainedGlass },
+    { id: 102, group: 'prism', name: 'קריסטל', make: crystal },
+    { id: 103, group: 'prism', name: 'אוריגמי', make: origami },
+    { id: 104, group: 'prism', name: 'הולוגרמה', make: holoRing },
+    { id: 105, group: 'prism', name: 'פריזמה', make: prismBeam },
+    { id: 106, group: 'prism', name: 'פסיפס', make: mosaic },
+    { id: 121, group: 'legend', name: 'עוף החול', make: phoenix },
+    { id: 122, group: 'legend', name: 'קשקשי דרקון', make: dragonScales },
+    { id: 123, group: 'legend', name: 'אסטרולב', make: astrolabe },
+    { id: 124, group: 'legend', name: 'ערפילית', make: nebula },
+    { id: 125, group: 'legend', name: 'כנפי מלאך', make: angelWings },
+    { id: 126, group: 'legend', name: 'רונות', make: runes },
   ];
   // each picture is drawn the first time it's needed (not all of them when the page opens)
   const lazy = (o, make) => {
     let css = null;
     return Object.defineProperty(o, 'css', { enumerable: true, get: () => (css === null ? (css = make()) : css) });
   };
-  const list = FRAMES.map((f) => lazy({ id: f.id, group: f.group, name: f.name }, f.make));
+  const list = FRAMES.map((f) => lazy({ id: f.id, group: f.group, name: f.name, ...(f.id > 100 ? { reward: f.id > 120 ? 'frames2' : 'frames1' } : {}) }, f.make));
   const byIdMap = new Map(list.map((f) => [f.id, f]));
   const frameById = (id) => byIdMap.get(Number(id)) || null;
 
@@ -25502,6 +27023,19 @@ details.more > summary { display: none; }
     { id: 22, name: 'ברונזה', stops: ['#6b3e16', '#b0773b', '#dca066', '#b0773b', '#6b3e16'] },
     { id: 23, name: 'לילה', stops: ['#1d2b4a', '#3d5f91', '#7f8fd6', '#3d5f91', '#1d2b4a'] },
     { id: 24, name: 'אבטיח', stops: ['#2e9d4a', '#ff4d6d', '#ff8fa3', '#ff4d6d', '#2e9d4a'] },
+    // the flower path (600 flowers): 41–60
+    { id: 41, name: 'הולוגרמה', stops: ['#2bb5d8', '#9b6cff', '#ff5fb7', '#f2a516', '#2bb5d8'], reward: 'grads' },
+    { id: 42, name: 'אופל', stops: ['#5b8def', '#47c1d9', '#e07ac8', '#8cc63f', '#5b8def'], reward: 'grads' },
+    { id: 43, name: 'זוהר צפוני', stops: ['#00c98d', '#00b4d8', '#7b61ff', '#00b4d8', '#00c98d'], reward: 'grads' },
+    { id: 44, name: 'גחלים', stops: ['#e63900', '#ff8a00', '#f5b82e', '#ff8a00', '#e63900'], reward: 'grads' },
+    { id: 45, name: 'סייבר', stops: ['#ff00c8', '#7a00ff', '#00c2e0', '#7a00ff', '#ff00c8'], reward: 'grads' },
+    { id: 46, name: 'שמפניה', stops: ['#8a6a35', '#c9a464', '#e2c387', '#c9a464', '#8a6a35'], reward: 'grads' },
+    { id: 47, name: 'גלקסיה', stops: ['#3a1c71', '#d76d77', '#f59a5b', '#d76d77', '#3a1c71'], reward: 'grads' },
+    { id: 48, name: 'ים טרופי', stops: ['#0096c7', '#2fbf71', '#0096c7'], reward: 'grads' },
+    { id: 49, name: 'ורוד ניאון', stops: ['#ff0f7b', '#f89b29', '#ff0f7b'], reward: 'grads' },
+    { id: 50, name: 'פלדה כחולה', stops: ['#304352', '#5f8db5', '#9db8d3', '#5f8db5', '#304352'], reward: 'grads' },
+    { id: 51, name: 'אמטיסט', stops: ['#5f2c82', '#9a5fd0', '#c98af0', '#9a5fd0', '#5f2c82'], reward: 'grads' },
+    { id: 52, name: 'קרח וכסף', stops: ['#4a6fa5', '#7fb8d9', '#a9cbe0', '#7fb8d9', '#4a6fa5'], reward: 'grads' },
   ];
   const gradById = (id) => NAME_GRADS.find((g) => g.id === Number(id)) || null;
   const gradCss = (g) => `linear-gradient(90deg, ${g.stops.join(', ')})`;
@@ -25509,6 +27043,454 @@ details.more > summary { display: none; }
 
   const api = { list, GROUPS, frameById, NAME_GRADS, gradById, gradCss };
   root.StipsProfileFrames = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  });
+  run("src/profile-anim.js", function (chrome) {
+/*
+ * Stips++ — the animated profile backgrounds (rewards of the flower path).
+ *
+ * Each one is a still background (`css`, also what anyone who asks for less
+ * motion sees, and the picker's tile) plus a few layers that move on top of
+ * it. Layers move only with transform and opacity, so the browser hands them
+ * to the GPU and nothing is drawn again while they move; tiled layers move by
+ * exactly one tile, so the loop has no seam. Nothing is downloaded.
+ *
+ * Numbers are saved in profiles like the still backgrounds' (which use
+ * 1–100): 101–110, 111–120, 121–130 and 131–140 are the four collections
+ * (rewards-format.js). Never reuse or renumber one.
+ *
+ * The keyframes live in profile-anim.css.
+ */
+(function (root) {
+  'use strict';
+  if (root.StipsProfileAnim) return;
+
+  const svgUrl = (body, w, h) =>
+    `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${body}</svg>`)}")`;
+  const lin = (deg, ...stops) => `linear-gradient(${deg}, ${stops.join(', ')})`;
+
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const r1 = (n) => Math.round(n * 10) / 10;
+
+  // ------------------------------------------------------------- tiles ---
+
+  /** Dots scattered over a tile (stars, sparks, dust); wraps at the edges. */
+  function dots(seed, w, h, n, color, rMin, rMax, glow) {
+    const r = rng(seed);
+    let out = glow ? `<defs><radialGradient id='g'><stop offset='0' stop-color='${color}'/><stop offset='1' stop-color='${color}' stop-opacity='0'/></radialGradient></defs>` : '';
+    for (let i = 0; i < n; i++) {
+      const x = r1(r() * w);
+      const y = r1(r() * h);
+      const s = r1(rMin + r() * (rMax - rMin));
+      const o = r1(0.35 + r() * 0.65);
+      const one = (cx, cy) =>
+        glow
+          ? `<circle cx='${cx}' cy='${cy}' r='${r1(s * 3)}' fill='url(#g)' opacity='${o}'/><circle cx='${cx}' cy='${cy}' r='${s}' fill='${color}' opacity='${o}'/>`
+          : `<circle cx='${cx}' cy='${cy}' r='${s}' fill='${color}' opacity='${o}'/>`;
+      out += one(x, y);
+      // copies across the edges, so the tile wraps without a cut
+      if (x < s * 3) out += one(r1(x + w), y);
+      if (x > w - s * 3) out += one(r1(x - w), y);
+      if (y < s * 3) out += one(x, r1(y + h));
+      if (y > h - s * 3) out += one(x, r1(y - h));
+    }
+    return svgUrl(out, w, h);
+  }
+
+  /** Four-point sparkles (gold dust, diamonds). */
+  function sparkles(seed, w, h, n, color) {
+    const r = rng(seed);
+    let out = '';
+    for (let i = 0; i < n; i++) {
+      const x = r1(8 + r() * (w - 16));
+      const y = r1(8 + r() * (h - 16));
+      const s = r1(1.6 + r() * 3.4);
+      const q = r1(s * 0.28);
+      out += `<path d='M${x} ${r1(y - s)}Q${r1(x + q)} ${r1(y - q)} ${r1(x + s)} ${y}Q${r1(x + q)} ${r1(y + q)} ${x} ${r1(y + s)}Q${r1(x - q)} ${r1(y + q)} ${r1(x - s)} ${y}Q${r1(x - q)} ${r1(y - q)} ${x} ${r1(y - s)}Z' fill='${color}' opacity='${r1(0.45 + r() * 0.55)}'/>`;
+    }
+    return svgUrl(out, w, h);
+  }
+
+  /** Sine waves across a tile, whole periods only (so it wraps). */
+  function waves(w, h, lines) {
+    let out = '';
+    for (const [y, amp, periods, color, width, op] of lines) {
+      let d = `M0 ${y}`;
+      const steps = periods * 16;
+      for (let i = 1; i <= steps; i++) {
+        const x = (i / steps) * w;
+        d += `L${r1(x)} ${r1(y + amp * Math.sin((i / steps) * periods * 2 * Math.PI))}`;
+      }
+      out += `<path d='${d}' fill='none' stroke='${color}' stroke-width='${width}' opacity='${op}' stroke-linecap='round'/>`;
+    }
+    return svgUrl(out, w, h);
+  }
+
+  const bubbles = (seed, w, h, n) => {
+    const r = rng(seed);
+    let out = '';
+    for (let i = 0; i < n; i++) {
+      const x = r1(10 + r() * (w - 20));
+      const y = r1(10 + r() * (h - 20));
+      const s = r1(2.5 + r() * 7);
+      out += `<circle cx='${x}' cy='${y}' r='${s}' fill='rgba(255,255,255,.07)' stroke='rgba(255,255,255,.5)' stroke-width='.8'/><circle cx='${r1(x - s * 0.35)}' cy='${r1(y - s * 0.35)}' r='${r1(s * 0.22)}' fill='rgba(255,255,255,.7)'/>`;
+    }
+    return svgUrl(out, w, h);
+  };
+
+  const petals = (seed, w, h, n) => {
+    const r = rng(seed);
+    let out = '';
+    for (let i = 0; i < n; i++) {
+      const x = r1(10 + r() * (w - 20));
+      const y = r1(10 + r() * (h - 20));
+      const s = r1(4 + r() * 4);
+      const a = Math.round(r() * 360);
+      const c = ['#f7a8c4', '#f4bfd3', '#ef8fb4', '#fbd3e0'][i % 4];
+      out += `<path transform='translate(${x} ${y}) rotate(${a})' d='M0 ${-s}C${r1(s * 0.8)} ${r1(-s * 0.6)} ${r1(s * 0.6)} ${r1(s * 0.7)} 0 ${s}C${r1(-s * 0.6)} ${r1(s * 0.7)} ${r1(-s * 0.8)} ${r1(-s * 0.6)} 0 ${-s}Z' fill='${c}' opacity='.9'/>`;
+    }
+    return svgUrl(out, w, h);
+  };
+
+  const clouds = (seed, w, h, n, color, op) => {
+    const r = rng(seed);
+    let out = `<defs><filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='6'/></filter></defs><g filter='url(#b)' fill='${color}' opacity='${op}'>`;
+    for (let i = 0; i < n; i++) {
+      const x = r1(40 + r() * (w - 80));
+      const y = r1(20 + r() * (h - 40));
+      const s = r1(14 + r() * 18);
+      out += `<ellipse cx='${x}' cy='${y}' rx='${r1(s * 2.6)}' ry='${s}'/><ellipse cx='${r1(x + s)}' cy='${r1(y - s * 0.5)}' rx='${r1(s * 1.4)}' ry='${r1(s * 0.9)}'/>`;
+    }
+    return svgUrl(out + '</g>', w, h);
+  };
+
+  const grid = (w, h, color) =>
+    svgUrl(`<path d='M0 0H${w}M0 0V${h}' stroke='${color}' stroke-width='1.2' fill='none'/>`, w, h);
+
+  const caustics = (seed, w, h, color) => {
+    const r = rng(seed);
+    let out = '';
+    for (let i = 0; i < 9; i++) {
+      const cx = r1(r() * w);
+      const cy = r1(r() * h);
+      const rx = r1(16 + r() * 22);
+      const ry = r1(10 + r() * 16);
+      const one = (x, y) => `<ellipse cx='${x}' cy='${y}' rx='${rx}' ry='${ry}' fill='none' stroke='${color}' stroke-width='${r1(0.8 + r() * 1.4)}' transform='rotate(${Math.round(r() * 180)} ${x} ${y})'/>`;
+      out += one(cx, cy) + one(r1(cx - w), cy) + one(r1(cx + w), cy) + one(cx, r1(cy - h)) + one(cx, r1(cy + h));
+    }
+    return svgUrl(`<g opacity='.55'>${out}</g>`, w, h);
+  };
+
+  // ------------------------------------------------------------ layers ---
+  //
+  // A layer: { bg, size (tile, for a tiled layer), anim, dur, delay, tx, ty
+  // (one tile, for 'pan'), op, blend, big (larger than the box, for drifts) }.
+
+  const blob = (pos, r, color) => `radial-gradient(circle at ${pos}, ${color} 0, transparent ${r})`;
+
+  const LIST = [
+    // ------------------------------------------------ collection 1: אורות
+    {
+      id: 101, group: 'anim1', name: 'זוהר צפוני', light: false,
+      css: `${blob('30% 40%', '45%', 'rgba(30,220,160,.45)')}, ${blob('70% 30%', '40%', 'rgba(110,90,255,.4)')}, ${lin('180deg', '#061529', '#0c2a40')}`,
+      layers: [
+        { bg: dots(11, 220, 140, 26, '#fff', 0.4, 1.1), size: [220, 140], anim: 'twinkle', dur: 5, op: 0.8 },
+        { bg: `${blob('35% 50%', '38%', 'rgba(25,230,165,.55)')}, ${blob('60% 40%', '30%', 'rgba(60,200,255,.35)')}`, big: true, anim: 'drift', dur: 16, blend: 'screen' },
+        { bg: `${blob('65% 45%', '34%', 'rgba(130,90,255,.5)')}`, big: true, anim: 'drift2', dur: 21, blend: 'screen' },
+      ],
+    },
+    {
+      id: 102, group: 'anim1', name: 'מנורת לבה', light: false,
+      css: `${blob('25% 70%', '35%', '#ff7a45')}, ${blob('75% 30%', '30%', '#ff3d81')}, ${lin('160deg', '#2a0b3d', '#5c1a5e')}`,
+      layers: [
+        { bg: blob('30% 75%', '28%', 'rgba(255,128,64,.95)'), big: true, anim: 'float', dur: 13 },
+        { bg: blob('70% 25%', '24%', 'rgba(255,61,129,.9)'), big: true, anim: 'float2', dur: 17 },
+        { bg: blob('50% 55%', '18%', 'rgba(255,196,80,.85)'), big: true, anim: 'float', dur: 11, delay: -5 },
+      ],
+    },
+    {
+      id: 103, group: 'anim1', name: 'גחליליות', light: false,
+      css: `${blob('50% 120%', '70%', 'rgba(90,140,40,.45)')}, ${lin('180deg', '#07150f', '#123222')}`,
+      layers: [
+        { bg: dots(31, 200, 130, 9, '#f6f08a', 1, 1.8, true), size: [200, 130], anim: 'pan', dur: 38, tx: 200, ty: -130 },
+        { bg: dots(32, 260, 150, 7, '#ffe27a', 1.2, 2.2, true), size: [260, 150], anim: 'pan', dur: 52, tx: -260, ty: -150, twinkle: true },
+      ],
+    },
+    {
+      id: 104, group: 'anim1', name: 'רשת ניאון', light: false,
+      css: `${blob('50% 62%', '22%', 'rgba(255,120,80,.9)')}, ${lin('180deg', '#1a0838 0%', '#3d0f5e 55%', '#12061f 56%', '#12061f 100%')}`,
+      layers: [
+        { bg: grid(44, 22, 'rgba(255,64,200,.55)'), size: [44, 22], anim: 'pan', dur: 2.6, tx: 0, ty: 22, mask: 'linear-gradient(180deg, transparent 52%, #000 75%)' },
+        { bg: dots(41, 240, 70, 14, '#fff', 0.4, 0.9), size: [240, 70], anim: 'twinkle', dur: 4, mask: 'linear-gradient(180deg, #000 30%, transparent 52%)' },
+      ],
+    },
+    {
+      id: 105, group: 'anim1', name: 'אור במים', light: false,
+      css: `${blob('50% -10%', '80%', 'rgba(170,255,240,.35)')}, ${lin('180deg', '#0a7f8c', '#0b4f73')}`,
+      layers: [
+        { bg: caustics(51, 180, 120, '#bffcff'), size: [180, 120], anim: 'pan', dur: 24, tx: 180, ty: 120, blend: 'screen' },
+        { bg: caustics(52, 240, 160, '#e2fffb'), size: [240, 160], anim: 'pan', dur: 31, tx: -240, ty: 160, blend: 'screen', op: 0.7 },
+      ],
+    },
+
+    // ------------------------------------------------ collection 2: שמיים
+    {
+      id: 111, group: 'anim2', name: 'שמי לילה', light: false,
+      css: `${blob('80% 0%', '60%', 'rgba(70,90,200,.45)')}, ${lin('180deg', '#050816', '#141c3f')}`,
+      layers: [
+        { bg: dots(111, 180, 120, 34, '#fff', 0.35, 1), size: [180, 120], anim: 'twinkle', dur: 3.4 },
+        { bg: dots(112, 240, 150, 22, '#cfe0ff', 0.5, 1.4), size: [240, 150], anim: 'twinkle', dur: 4.6, delay: -2 },
+      ],
+    },
+    {
+      id: 112, group: 'anim2', name: 'כוכבים נופלים', light: false,
+      css: `${blob('20% 10%', '55%', 'rgba(60,70,170,.5)')}, ${lin('170deg', '#060a1e', '#1b2150')}`,
+      layers: [
+        { bg: dots(121, 200, 130, 30, '#fff', 0.35, 1.1), size: [200, 130], anim: 'twinkle', dur: 4 },
+        { bg: 'linear-gradient(90deg, rgba(255,255,255,0), #fff)', streak: true, anim: 'shoot', dur: 5.5 },
+        { bg: 'linear-gradient(90deg, rgba(190,215,255,0), #dfe9ff)', streak: true, anim: 'shoot2', dur: 7.5, delay: -3 },
+      ],
+    },
+    {
+      id: 113, group: 'anim2', name: 'עננים בשקיעה', light: false,
+      css: lin('180deg', '#3b2a6b', '#c0507e 55%', '#f59e5b'),
+      layers: [
+        { bg: clouds(131, 360, 150, 4, '#ffd9c2', 0.5), size: [360, 150], anim: 'pan', dur: 70, tx: -360, ty: 0 },
+        { bg: clouds(132, 300, 150, 3, '#ffffff', 0.35), size: [300, 150], anim: 'pan', dur: 46, tx: -300, ty: 0 },
+      ],
+    },
+    {
+      id: 114, group: 'anim2', name: 'וילונות אור', light: false,
+      css: lin('180deg', '#04121c', '#0b2a33'),
+      layers: [
+        {
+          bg: 'repeating-linear-gradient(90deg, rgba(40,240,170,0) 0 18px, rgba(40,240,170,.5) 30px, rgba(40,240,170,0) 46px, rgba(150,90,255,0) 60px, rgba(150,90,255,.45) 74px, rgba(150,90,255,0) 92px)',
+          big: true, anim: 'sway', dur: 12, blend: 'screen', mask: 'linear-gradient(180deg, transparent, #000 30%, #000 55%, transparent 95%)',
+        },
+        { bg: dots(141, 200, 120, 16, '#fff', 0.35, 0.9), size: [200, 120], anim: 'twinkle', dur: 5 },
+      ],
+    },
+    {
+      id: 115, group: 'anim2', name: 'גלקסיה', light: false,
+      css: `${blob('50% 50%', '40%', 'rgba(150,90,255,.4)')}, #05040d`,
+      layers: [
+        { bg: dots(151, 220, 140, 30, '#fff', 0.35, 1), size: [220, 140], anim: 'twinkle', dur: 5 },
+        {
+          bg: 'conic-gradient(from 0deg, rgba(255,120,220,.0), rgba(255,120,220,.45), rgba(120,140,255,.0) 30%, rgba(120,200,255,.4) 50%, rgba(255,120,220,0) 70%, rgba(255,200,140,.35) 85%, rgba(255,120,220,0))',
+          round: true, anim: 'spin', dur: 90, blend: 'screen', mask: 'radial-gradient(circle, #000 0, transparent 62%)',
+        },
+      ],
+    },
+
+    // ----------------------------------------------- collection 3: אנרגיה
+    {
+      id: 121, group: 'anim3', name: 'פלזמה', light: false,
+      css: `${blob('30% 40%', '45%', '#ff3fa4')}, ${blob('70% 60%', '45%', '#3fd5ff')}, ${lin('135deg', '#3a0ca3', '#7209b7')}`,
+      layers: [
+        { bg: blob('35% 40%', '40%', 'rgba(255,63,164,.85)'), big: true, anim: 'drift', dur: 9, blend: 'screen' },
+        { bg: blob('65% 60%', '38%', 'rgba(63,213,255,.8)'), big: true, anim: 'drift2', dur: 11, blend: 'screen' },
+        { bg: blob('50% 50%', '26%', 'rgba(255,236,90,.6)'), big: true, anim: 'float', dur: 7, blend: 'screen' },
+      ],
+    },
+    {
+      id: 122, group: 'anim3', name: 'גלי חשמל', light: false,
+      css: `${blob('50% 50%', '70%', 'rgba(40,80,200,.35)')}, ${lin('180deg', '#050b1f', '#0c1a3d')}`,
+      layers: [
+        { bg: waves(320, 150, [[60, 18, 2, '#33e1ff', 2, 0.85], [90, 26, 1, '#7b8cff', 1.4, 0.6]]), size: [320, 150], anim: 'pan', dur: 6, tx: -320, ty: 0, blend: 'screen' },
+        { bg: waves(240, 150, [[75, 22, 2, '#ff4fd8', 1.6, 0.7]]), size: [240, 150], anim: 'pan', dur: 4.2, tx: 240, ty: 0, blend: 'screen' },
+      ],
+    },
+    {
+      id: 123, group: 'anim3', name: 'בועות אור', light: false,
+      css: lin('180deg', '#0b8fb0', '#0b4a8f'),
+      layers: [
+        { bg: bubbles(231, 200, 150, 9), size: [200, 150], anim: 'pan', dur: 16, tx: 0, ty: -150 },
+        { bg: bubbles(232, 150, 120, 6), size: [150, 120], anim: 'pan', dur: 10, tx: 0, ty: -120, op: 0.75 },
+      ],
+    },
+    {
+      id: 124, group: 'anim3', name: 'מכ״ם', light: false,
+      css: `${blob('50% 50%', '60%', 'rgba(0,200,120,.25)')}, #03140d`,
+      layers: [
+        { bg: 'repeating-radial-gradient(circle, rgba(40,255,160,.0) 0 26px, rgba(40,255,160,.45) 27px, rgba(40,255,160,0) 29px)', round: true, anim: 'breathe', dur: 4 },
+        { bg: 'conic-gradient(from 0deg, rgba(40,255,160,.55), rgba(40,255,160,0) 22%, rgba(40,255,160,0))', round: true, anim: 'spin', dur: 6, blend: 'screen' },
+      ],
+    },
+    {
+      id: 125, group: 'anim3', name: 'זרם צבעים', light: false,
+      css: lin('120deg', '#ff5f6d', '#845ec2', '#2c73d2', '#00c9a7'),
+      layers: [
+        { bg: lin('120deg', '#ff5f6d', '#ffc371', '#845ec2', '#2c73d2', '#00c9a7', '#ff5f6d', '#ffc371', '#845ec2'), wide: true, anim: 'slide', dur: 18 },
+      ],
+    },
+
+    // ------------------------------------------------ collection 4: יוקרה
+    {
+      id: 131, group: 'anim4', name: 'אבק זהב', light: false,
+      css: `${blob('50% 110%', '70%', 'rgba(201,161,74,.35)')}, ${lin('180deg', '#0d0c0a', '#22201a')}`,
+      layers: [
+        { bg: sparkles(311, 200, 130, 14, '#f1cf7a'), size: [200, 130], anim: 'pan', dur: 30, tx: 0, ty: -130, twinkle: true },
+        { bg: dots(312, 160, 110, 18, '#e8c26a', 0.4, 1.1), size: [160, 110], anim: 'pan', dur: 20, tx: 160, ty: -110 },
+      ],
+    },
+    {
+      id: 132, group: 'anim4', name: 'הולוגרמה', light: true,
+      css: lin('120deg', '#e0f7ff', '#f6e3ff', '#fff3d6', '#dcfff1'),
+      layers: [
+        { bg: lin('120deg', '#bdf3ff', '#f2c8ff', '#ffe8a8', '#c4ffe4', '#bdf3ff', '#f2c8ff', '#ffe8a8'), wide: true, anim: 'slide', dur: 12, op: 0.85 },
+        { bg: 'linear-gradient(105deg, transparent 35%, rgba(255,255,255,.85) 50%, transparent 65%)', wide: true, anim: 'sheen', dur: 5 },
+      ],
+    },
+    {
+      id: 133, group: 'anim4', name: 'עלי דובדבן', light: true,
+      css: lin('180deg', '#fde7f0', '#efe2fb'),
+      layers: [
+        { bg: petals(331, 220, 150, 7), size: [220, 150], anim: 'pan', dur: 22, tx: 110, ty: 150 },
+        { bg: petals(332, 180, 130, 5), size: [180, 130], anim: 'pan', dur: 15, tx: 90, ty: 130, op: 0.7 },
+      ],
+    },
+    {
+      id: 134, group: 'anim4', name: 'כרום נוזלי', light: false,
+      css: lin('160deg', '#2b3440', '#7d8a99', '#2b3440'),
+      layers: [
+        { bg: 'linear-gradient(100deg, transparent 20%, rgba(255,255,255,.55) 32%, transparent 44%, transparent 56%, rgba(180,200,230,.4) 66%, transparent 78%)', wide: true, anim: 'slide', dur: 9 },
+        { bg: blob('50% 50%', '35%', 'rgba(20,26,34,.6)'), big: true, anim: 'drift', dur: 14 },
+      ],
+    },
+    {
+      id: 135, group: 'anim4', name: 'נצנוץ יהלומים', light: false,
+      css: `${blob('30% 20%', '60%', 'rgba(80,140,255,.4)')}, ${lin('160deg', '#071640', '#0e2a6b')}`,
+      layers: [
+        { bg: sparkles(351, 180, 120, 12, '#ffffff'), size: [180, 120], anim: 'twinkle', dur: 2.8 },
+        { bg: sparkles(352, 230, 150, 9, '#bfe1ff'), size: [230, 150], anim: 'twinkle', dur: 3.6, delay: -1.5 },
+        { bg: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,.25) 50%, transparent 60%)', wide: true, anim: 'sheen', dur: 7 },
+      ],
+    },
+  ];
+
+  const GROUPS = [
+    { id: 'anim1', name: 'אורות' },
+    { id: 'anim2', name: 'שמיים' },
+    { id: 'anim3', name: 'אנרגיה' },
+    { id: 'anim4', name: 'יוקרה' },
+  ];
+
+  const byIdMap = new Map(LIST.map((b) => [b.id, b]));
+  const byId = (id) => byIdMap.get(Number(id)) || null;
+
+  /** The moving layers for a background, as one element (or null). */
+  function layersFor(id) {
+    const bg = byId(id);
+    if (!bg || typeof document === 'undefined') return null;
+    const wrap = document.createElement('span');
+    wrap.className = 'stx-anim';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.setAttribute('data-stx-anim', String(bg.id));
+    for (const L of bg.layers) {
+      const n = document.createElement('i');
+      const kind = L.size ? 'tile' : L.streak ? 'streak' : L.round ? 'round' : L.wide ? 'wide' : 'big';
+      n.className = 'stx-anim-l stx-anim-' + kind + ' stx-a-' + L.anim + (L.twinkle ? ' stx-a-tw' : '');
+      const st = n.style;
+      st.backgroundImage = L.bg;
+      if (L.size) {
+        const [w, h] = L.size;
+        st.backgroundSize = w + 'px ' + h + 'px';
+        st.setProperty('--tw', w + 'px');
+        st.setProperty('--th', h + 'px');
+        st.setProperty('--tx', (L.tx || 0) + 'px');
+        st.setProperty('--ty', (L.ty || 0) + 'px');
+      }
+      // a tiled layer that also twinkles runs two animations: its own speed, then the twinkle's
+      st.animationDuration = L.twinkle ? L.dur + 's, 3.2s' : L.dur + 's';
+      if (L.delay) st.animationDelay = L.delay + 's';
+      if (L.op != null) st.opacity = String(L.op);
+      if (L.blend) st.mixBlendMode = L.blend;
+      if (L.mask) {
+        st.webkitMaskImage = L.mask;
+        st.maskImage = L.mask;
+      }
+      wrap.appendChild(n);
+    }
+    return wrap;
+  }
+
+  const api = { list: LIST, GROUPS, byId, layersFor };
+  root.StipsProfileAnim = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  });
+  run("src/profile-patterns.js", function (chrome) {
+/*
+ * Stips++ — profile patterns (a reward of the flower path, 500 flowers): a
+ * quiet repeating pattern behind the profile's name and numbers and behind
+ * the answers, questions and thanks under the tabs (never the cover or the
+ * description).
+ *
+ * A pattern is saved as its number, a color (0 = the theme's own: dark lines
+ * on a light page, light lines on a dark one; 1–15 = COLORS) and a strength
+ * (1–3). The lines are always faint, so text stays easy to read in both
+ * themes. Numbers are fixed: never reuse or renumber one.
+ */
+(function (root) {
+  'use strict';
+  if (root.StipsProfilePatterns) return;
+
+  const COLORS = [null, '#e5484d', '#f76b15', '#f5a524', '#2fb344', '#12a594', '#0091ff', '#3e63dd', '#8e4ec6', '#d6409f', '#a18072', '#8b8d98', '#c9a14a', '#00a2c7', '#5b5bd6', '#e93d82'];
+  const COLOR_NAMES = ['של ערכת הנושא', 'אדום', 'כתום', 'צהוב', 'ירוק', 'טורקיז', 'כחול', 'כחול עמוק', 'סגול', 'ורוד', 'חום', 'אפור', 'זהב', 'תכלת', 'אינדיגו', 'פוקסיה'];
+
+  const T = (w, h, body) => ({ w, h, body });
+  // each tile is drawn in `C` (the color), with no background
+  const LIST = [
+    { id: 1, name: 'נקודות', t: T(22, 22, `<circle cx='11' cy='11' r='1.9' fill='C'/>`) },
+    { id: 2, name: 'רשת', t: T(26, 26, `<path d='M0 .5H26M.5 0V26' stroke='C' stroke-width='1'/>`) },
+    { id: 3, name: 'פסים', t: T(16, 16, `<path d='M-4 4L4 -4M0 16L16 0M12 20L20 12' stroke='C' stroke-width='1.6'/>`) },
+    { id: 4, name: 'גלים', t: T(40, 16, `<path d='M0 8C10 1 10 1 20 8S30 15 40 8' fill='none' stroke='C' stroke-width='1.4'/>`) },
+    { id: 5, name: 'משושים', t: T(28, 48.5, `<path d='M14 0L28 8.1V24.3L14 32.3L0 24.3V8.1ZM14 32.3V48.5M0 48.5V56.6M28 48.5V56.6' fill='none' stroke='C' stroke-width='1.1'/>`) },
+    { id: 6, name: 'משולשים', t: T(30, 26, `<path d='M15 3L27 23H3Z' fill='none' stroke='C' stroke-width='1.2' stroke-linejoin='round'/>`) },
+    { id: 7, name: 'פלוסים', t: T(24, 24, `<path d='M12 7V17M7 12H17' stroke='C' stroke-width='1.6' stroke-linecap='round'/>`) },
+    { id: 8, name: 'עיגולים', t: T(30, 30, `<circle cx='15' cy='15' r='8' fill='none' stroke='C' stroke-width='1.2'/><circle cx='0' cy='0' r='3' fill='C'/><circle cx='30' cy='0' r='3' fill='C'/><circle cx='0' cy='30' r='3' fill='C'/><circle cx='30' cy='30' r='3' fill='C'/>`) },
+    { id: 9, name: 'זיגזג', t: T(24, 14, `<path d='M0 10L6 4L12 10L18 4L24 10' fill='none' stroke='C' stroke-width='1.4' stroke-linejoin='round'/>`) },
+    { id: 10, name: 'כוכבים', t: T(36, 36, `<path d='M9 4L10.5 7.6L14.4 7.9L11.4 10.4L12.3 14.2L9 12.2L5.7 14.2L6.6 10.4L3.6 7.9L7.5 7.6Z' fill='C'/><path d='M27 22L28 24.4L30.6 24.6L28.6 26.3L29.2 28.8L27 27.5L24.8 28.8L25.4 26.3L23.4 24.6L26 24.4Z' fill='C'/>`) },
+    { id: 11, name: 'לבבות', t: T(32, 32, `<path d='M8 12C4 9 5 5 8 7C11 5 12 9 8 12Z' fill='C'/><path d='M24 28C20 25 21 21 24 23C27 21 28 25 24 28Z' fill='C'/>`) },
+    { id: 12, name: 'פרחים', t: T(40, 40, `<g fill='C'><circle cx='10' cy='7' r='2.6'/><circle cx='13' cy='10' r='2.6'/><circle cx='10' cy='13' r='2.6'/><circle cx='7' cy='10' r='2.6'/></g><circle cx='10' cy='10' r='1.6' fill='none' stroke='C' stroke-width='.8'/><g fill='C'><circle cx='30' cy='28' r='2'/><circle cx='32.4' cy='30.4' r='2'/><circle cx='30' cy='32.8' r='2'/><circle cx='27.6' cy='30.4' r='2'/></g>`) },
+    { id: 13, name: 'קונפטי', t: T(48, 48, `<g fill='C'><rect x='6' y='8' width='6' height='2.4' rx='1.2' transform='rotate(30 9 9)'/><rect x='30' y='4' width='6' height='2.4' rx='1.2' transform='rotate(-40 33 5)'/><circle cx='22' cy='22' r='1.8'/><rect x='38' y='30' width='6' height='2.4' rx='1.2' transform='rotate(70 41 31)'/><rect x='10' y='36' width='6' height='2.4' rx='1.2' transform='rotate(-15 13 37)'/><circle cx='42' cy='12' r='1.4'/><circle cx='28' cy='42' r='1.4'/></g>`) },
+    { id: 14, name: 'משבצות', t: T(28, 28, `<rect width='14' height='14' fill='C'/><rect x='14' y='14' width='14' height='14' fill='C'/>`), soft: 0.55 },
+    { id: 15, name: 'יהלומים', t: T(24, 32, `<path d='M12 2L22 16L12 30L2 16Z' fill='none' stroke='C' stroke-width='1.1' stroke-linejoin='round'/>`) },
+    { id: 16, name: 'טיפות', t: T(30, 34, `<path d='M8 6C8 6 3 12 3 15A5 5 0 0 0 13 15C13 12 8 6 8 6Z' fill='C'/><path d='M23 22C23 22 19 26.8 19 29A4 4 0 0 0 27 29C27 26.8 23 22 23 22Z' fill='C'/>`) },
+  ];
+  const byIdMap = new Map(LIST.map((p) => [p.id, p]));
+  const byId = (id) => byIdMap.get(Number(id)) || null;
+
+  // how strong the lines are: the theme's own color is drawn fainter than a chosen one
+  const ALPHA = { auto: [0, 0.06, 0.1, 0.15], color: [0, 0.12, 0.2, 0.3] };
+
+  /** The CSS background-image for a pattern, or '' (dark: the page is dark). */
+  function imageOf(id, color, level, dark) {
+    const p = byId(id);
+    if (!p) return '';
+    const lv = [1, 2, 3].includes(Number(level)) ? Number(level) : 2;
+    const c = COLORS[Number(color)] || null;
+    const ink = c || (dark ? '#ffffff' : '#000000');
+    const a = (c ? ALPHA.color : ALPHA.auto)[lv] * (p.soft || 1);
+    const body = p.t.body.replace(/'C'/g, `'${ink}'`);
+    const s = `<svg xmlns='http://www.w3.org/2000/svg' width='${p.t.w}' height='${p.t.h}' viewBox='0 0 ${p.t.w} ${p.t.h}'><g opacity='${Math.round(a * 1000) / 1000}'>${body}</g></svg>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+  }
+
+  const api = { list: LIST, COLORS, COLOR_NAMES, byId, imageOf };
+  root.StipsProfilePatterns = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -25530,6 +27512,12 @@ details.more > summary { display: none; }
  *
  * It's drawn with inline !important styles, which win over any stylesheet,
  * so the site's themes and ours never change another user's profile.
+ *
+ * Some parts of a look are rewards of the flower path (rewards-format.js):
+ * animated backgrounds, new frames and name styles, patterns and Spotify
+ * players. Each one is drawn only if its owner has the flowers for it (or is
+ * the developer's account), which we check here from Stips's own profile
+ * data, so nobody sees a reward someone didn't earn.
  */
 (function () {
   'use strict';
@@ -25537,10 +27525,15 @@ details.more > summary { display: none; }
   const PF = globalThis.StipsProfileFormat;
   const BG = globalThis.StipsProfileBackgrounds;
   const FR = globalThis.StipsProfileFrames;
+  const AN = globalThis.StipsProfileAnim;
+  const PT = globalThis.StipsProfilePatterns;
+  const RF = globalThis.StipsRewardsFormat;
+  const RW = () => globalThis.StipsRewards || null;
   if (!PF || !BG || !FR || globalThis.__stipsPlusProfile) return;
   globalThis.__stipsPlusProfile = true;
 
   const LOOKS_KEY = 'stipsPlusProfileLooks';
+  const FLOWERS_KEY = 'stipsPlusProfileFlowers';
   const INBOX_KEY = 'stipsPlusMentionInbox';
   const MINE_KEY = 'stipsPlusMyProfile';
   const HEADER_SEL = 'app-user-profile .profile-avatar-card > .background';
@@ -25559,6 +27552,12 @@ details.more > summary { display: none; }
     looks = JSON.parse(sessionStorage.getItem(LOOKS_KEY) || '{}') || {};
   } catch (e) {
     looks = {};
+  }
+  let flw = {}; // userid -> flowers (from the profile pages opened in this tab)
+  try {
+    flw = JSON.parse(sessionStorage.getItem(FLOWERS_KEY) || '{}') || {};
+  } catch (e) {
+    flw = {};
   }
   let preview = null; // { userid, style } while the menu is open
 
@@ -25592,6 +27591,13 @@ details.more > summary { display: none; }
     }
     if (!d || !d.userid) return;
     looks[d.userid] = d.style ? PF.normalize(d.style) : null;
+    if (d.flowers != null && Number.isFinite(Number(d.flowers))) flw[d.userid] = Number(d.flowers);
+    // what we learned here saves a request elsewhere on the site
+    if (!isMine(Number(d.userid))) {
+      const old = cache[d.userid];
+      cache[d.userid] = [looks[d.userid] || 0, Date.now(), flw[d.userid] != null ? flw[d.userid] : old && old[2] != null ? old[2] : null];
+      writeCache();
+    }
     schedule();
   });
 
@@ -25662,6 +27668,57 @@ details.more > summary { display: none; }
     return e;
   }
 
+  // ------------------------------------------------------- verification ---
+
+  /** Someone's flowers as far as we know them (null = not known). */
+  function flowersOf(uid) {
+    if (flw[uid] != null) return flw[uid];
+    const c = cache[uid];
+    return c && c[2] != null ? c[2] : null;
+  }
+
+  /**
+   * Someone else's look with only the rewards their flowers allow.
+   * unknown: it has rewards and we don't know their flowers yet (they're
+   * hidden until we do).
+   */
+  function verified(uid, style) {
+    if (!style || !RF) return { style, unknown: false };
+    const need = RF.needs(style);
+    if (!need.length || RF.isDev(uid)) return { style, unknown: false };
+    const f = flowersOf(uid);
+    if (f == null) return { style: RF.sanitize(style, () => false).style, unknown: true };
+    return { style: RF.sanitize(style, (r) => RF.eligible(r, f, uid)).style, unknown: false };
+  }
+
+  /** The rewards in your own look that your flowers don't reach (others don't see them). */
+  function myMissing(style) {
+    const R = RW();
+    if (!RF || !R || !R.known()) return [];
+    return RF.needs(style).filter((r) => !R.eligible(r));
+  }
+
+  /** A header choice as something to draw: { css, light, name, anim (id or 0) }. */
+  function headerLook(header) {
+    if (header && header.kind === 'bg' && AN) {
+      const a = AN.byId(header.id);
+      if (a) return { css: a.css, light: a.light, name: a.name, anim: a.id };
+    }
+    const st = BG.styleOf(header);
+    return st ? { css: st.css, light: st.light, name: st.name, anim: 0 } : null;
+  }
+
+  /** Put an animated background's moving layers in a box (or take them out). */
+  function setAnim(node, id) {
+    const have = node.querySelector(':scope > .stx-anim');
+    if (have && have.getAttribute('data-stx-anim') === String(id || '')) return;
+    if (have) have.remove();
+    node.classList.toggle('stx-has-anim', !!id);
+    if (!id || !AN) return;
+    const L = AN.layersFor(id);
+    if (L) node.prepend(L);
+  }
+
   // ----------------------------------------------------------- drawing ---
 
   const nameKey = (n) => (n ? (n.kind === 'color' ? n.color : 'g' + n.id) : '');
@@ -25691,7 +27748,7 @@ details.more > summary { display: none; }
 
   /** The header: a color or a background (null = leave it to the site). */
   function paintHeader(node, header) {
-    const style = BG.styleOf(header);
+    const style = headerLook(header);
     const key = style ? JSON.stringify(header) : '';
     if ((node.getAttribute('data-stx-look') || '') === key) return;
     if (style) {
@@ -25703,6 +27760,7 @@ details.more > summary { display: none; }
       node.removeAttribute('data-stx-look');
       node.classList.remove('stx-pf-light');
     }
+    setAnim(node, style && style.anim);
     // The site's message button follows the chosen look, not the theme:
     // dark on a light header, white on a dark one.
     for (const n of node.querySelectorAll('.send-message-button a, .send-message-button button')) {
@@ -25845,6 +27903,70 @@ details.more > summary { display: none; }
     if (av) paintFrame(av, card, style && style.frame);
     const nick = card.querySelector('.content .nickname');
     if (nick) paintName(nick, style);
+    const root = card.closest('app-user-profile');
+    paintPattern(card, root, style && style.pattern);
+    paintSpotify(root, !!(style && style.spotify));
+  }
+
+  /** Is the page behind a node dark (the theme)? */
+  function isDark(node) {
+    let n = node;
+    while (n && n.nodeType === 1) {
+      const c = getComputedStyle(n).backgroundColor;
+      const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(c);
+      if (m && (m[4] === undefined || Number(m[4]) > 0.5)) return 0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3] < 128;
+      n = n.parentElement;
+    }
+    return false;
+  }
+
+  /** The pattern behind the name and numbers, and behind what's under the tabs. */
+  function paintPattern(card, root, pattern) {
+    const spots = [card.querySelector(':scope > .content'), root && root.querySelector('mat-tab-group.profile-page-tabs .mat-tab-body-wrapper')].filter(Boolean);
+    for (const n of spots) {
+      const dark = pattern ? isDark(n) : false;
+      const key = pattern && PT ? [pattern.id, pattern.color, pattern.level, dark ? 'd' : 'l'].join('.') : '';
+      if ((n.getAttribute('data-stx-pat') || '') === key) continue;
+      const img = key ? PT.imageOf(pattern.id, pattern.color, pattern.level, dark) : '';
+      if (img) {
+        n.style.setProperty('background-image', img, 'important');
+        n.setAttribute('data-stx-pat', key);
+        n.classList.add('stx-pat');
+      } else {
+        n.style.removeProperty('background-image');
+        n.removeAttribute('data-stx-pat');
+        n.classList.remove('stx-pat');
+      }
+    }
+  }
+
+  /**
+   * Spotify links in the description as Spotify's own players (never playing
+   * by themselves). The text stays as it is; the players come after it.
+   */
+  function paintSpotify(root, on) {
+    if (!root) return;
+    const text = root.querySelector('.profile-text-status .content .text');
+    const have = root.querySelector('.profile-text-status .stx-sp');
+    const links = on && text && RF ? RF.spotifyLinks(text.textContent) : [];
+    const key = links.map((l) => l.type + ':' + l.id).join(',');
+    if (have && have.getAttribute('data-stx-sp') === key && have.previousElementSibling === text) return;
+    if (have) have.remove();
+    if (!links.length) return;
+    const box = el('div', 'stx-sp');
+    box.setAttribute('data-stx-sp', key);
+    for (const l of links) {
+      const w = el('div', l.tall ? 'stx-sp-tall' : 'stx-sp-short');
+      const f = document.createElement('iframe');
+      f.src = l.src;
+      f.loading = 'lazy';
+      f.title = 'נגן Spotify';
+      f.allow = 'clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      w.appendChild(f);
+      box.appendChild(w);
+    }
+    text.after(box);
   }
 
   function headerUser(header) {
@@ -25869,15 +27991,71 @@ details.more > summary { display: none; }
     for (const header of document.querySelectorAll(HEADER_SEL)) {
       const uid = headerUser(header);
       if (!uid) continue;
-      const style = preview && preview.userid === uid ? preview.style : looks[uid];
-      paint(header, style ? PF.normalize(style) : null);
-      if (isMine(uid)) addButton(header);
-      else {
+      const raw = preview && preview.userid === uid ? preview.style : looks[uid];
+      let style = raw ? PF.normalize(raw) : null;
+      if (style && !isMine(uid)) style = verified(uid, style).style;
+      paint(header, style);
+      if (isMine(uid)) {
+        addButton(header);
+        if (style && !preview) checkMine(style);
+      } else {
         const b = header.querySelector('.stx-pf-btn');
         if (b) b.remove();
       }
     }
     fitTextarea();
+  }
+
+  /**
+   * Your own look on your profile: rewards it already uses count as claimed,
+   * and a part your flowers don't reach (any more) gets a note with a fix,
+   * since nobody else sees it.
+   */
+  let warnedFor = '';
+  function checkMine(style) {
+    const R = RW();
+    if (!R) return;
+    R.adopt(style);
+    const miss = myMissing(style);
+    const key = miss.join(',');
+    const old = document.querySelector('.stx-rw-warn-page');
+    if (!miss.length) {
+      if (old) old.remove();
+      return;
+    }
+    if (warnedFor === key) return;
+    warnedFor = key;
+    if (old) old.remove();
+    const w = el('div', 'stx-rw-warn stx-rw-warn-page');
+    w.setAttribute('role', 'status');
+    w.appendChild(icon('info'));
+    const names = miss.map((r) => RF.rewardById(r).title).join(', ');
+    const at = Math.max(...miss.map((r) => RF.rewardById(r).at));
+    w.appendChild(el('span', 'stx-rw-warn-txt', 'חלק מהעיצוב שלך (' + names + ') דורש ' + at + ' פרחים, ולכן אחרים לא רואים אותו. אפשר להוריד אותו ולשמור את כל השאר.'));
+    const fix = el('button', '', 'תיקון אוטומטי');
+    fix.type = 'button';
+    const x = el('button', 'stx-rw-warn-x', '✕');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'סגירה');
+    w.append(fix, x);
+    x.addEventListener('click', () => w.remove());
+    fix.addEventListener('click', async () => {
+      fix.disabled = true;
+      fix.textContent = 'מתקן…';
+      try {
+        const clean = RF.sanitize(style, (r) => R.eligible(r)).style;
+        const saved = await save(clean);
+        looks[myId()] = saved;
+        w.remove();
+        toast('העיצוב תוקן', 'כל השאר נשאר כמו שהיה.');
+        schedule();
+      } catch (e) {
+        fix.disabled = false;
+        fix.textContent = 'תיקון אוטומטי';
+        toast('לא הצלחנו לתקן כרגע', errorText(String((e && e.message) || e)));
+      }
+    });
+    document.body.appendChild(w);
   }
 
   const SETTING = (k) => !globalThis.StipsSettings || globalThis.StipsSettings.on(k);
@@ -25919,6 +28097,7 @@ details.more > summary { display: none; }
       openMenu(headerUser(header), header);
     });
     bar.appendChild(b);
+    if (RW()) RW().dot(b);
   }
 
   // ------------------------------------------------------------- toast ---
@@ -26094,11 +28273,70 @@ details.more > summary { display: none; }
     return { node: sec, update };
   }
 
-  function openMenu(uid, header, whoIn) {
-    if (!uid || document.querySelector('.stx-pf-back')) return;
+  // ---------------------------------------- flower path rewards in the menu ---
+
+  const REWARD_TITLE = (id) => (RF && RF.rewardById(id) ? RF.rewardById(id) : null);
+  const canUse = (id) => !id || (!!RW() && RW().usable(id));
+
+  /** A small chip on a tile: what it needs (or that it waits to be claimed). */
+  function lockTile(t, rewardId) {
+    const R = RW();
+    const st = !rewardId ? 'open' : !R ? 'locked' : R.usable(rewardId) ? 'open' : R.state(rewardId);
+    const key = rewardId ? st : '';
+    if ((t.getAttribute('data-stx-lock') || '') === key) return;
+    t.setAttribute('data-stx-lock', key);
+    t.classList.toggle('stx-pf-locked', st === 'locked' || st === 'claimable');
+    t.classList.toggle('stx-pf-claimable', st === 'claimable');
+    const old = t.querySelector(':scope > .stx-rw-lockchip');
+    if (old) old.remove();
+    if (st !== 'locked' && st !== 'claimable') return;
+    const r = REWARD_TITLE(rewardId);
+    const chip = el('span', 'stx-rw-lockchip');
+    if (R) {
+      chip.appendChild(R.icon(st === 'claimable' ? 'gift' : 'lock'));
+      if (st === 'claimable') chip.appendChild(document.createTextNode('לאסוף'));
+      else {
+        chip.appendChild(R.icon('flower', 'stx-rw-fl'));
+        chip.appendChild(document.createTextNode(String(r.at)));
+      }
+    }
+    t.prepend(chip);
+    t.setAttribute('aria-label', (t.title || '') + (st === 'claimable' ? ' · פרס שמחכה לאיסוף' : ' · נפתח ב-' + r.at + ' פרחים'));
+  }
+
+  /** A collection's title row: what it is, when it opens, and the way to the path. */
+  function rewardHead(rewardId) {
+    const r = REWARD_TITLE(rewardId);
+    const R = RW();
+    const h = el('button', 'stx-pf-rewardhead');
+    h.type = 'button';
+    h.style.setProperty('--c1', r.colors[0]);
+    h.style.setProperty('--c2', r.colors[1]);
+    if (R) h.appendChild(R.icon(rewardId));
+    h.append(el('b', '', r.title), el('span', '', '· ' + r.at + ' פרחים'));
+    const go = el('span', 'stx-rw-go');
+    h.appendChild(go);
+    h.addEventListener('click', () => R && R.open(rewardId));
+    const update = () => {
+      const st = !R ? 'locked' : R.usable(rewardId) ? 'open' : R.state(rewardId);
+      go.textContent = st === 'open' ? 'פתוח לך' : st === 'claimable' ? 'לאסוף במסלול ›' : 'למסלול הפרחים ›';
+    };
+    update();
+    return { node: h, update };
+  }
+
+  let menuApi = null; // the open menu: { setTab }
+
+  function openMenu(uid, header, whoIn, startTab) {
+    if (!uid) return;
+    if (document.querySelector('.stx-pf-back')) {
+      if (menuApi && startTab) menuApi.setTab(startTab);
+      return;
+    }
     const saved = myStyle();
+    if (RW()) RW().adopt(saved);
     let draft = PF.normalize(saved);
-    let tab = 'bg';
+    let tab = startTab || 'bg';
     let bgGroup = 'all';
     let frameGroup = 'all';
     let busy = false;
@@ -26120,7 +28358,32 @@ details.more > summary { display: none; }
     x.title = 'סגירה';
     x.setAttribute('aria-label', 'סגירה');
     x.appendChild(icon('close'));
-    head.append(el('div', 'stx-pf-title', 'עיצוב הפרופיל'), x);
+    head.append(el('div', 'stx-pf-title', 'עיצוב הפרופיל'));
+    if (RW() && RF) {
+      const path = el('button', 'stx-pf-pathbtn');
+      path.type = 'button';
+      path.setAttribute('aria-label', 'מסלול הפרחים');
+      path.append(RW().icon('flower'), el('span', '', 'מסלול הפרחים'));
+      path.addEventListener('click', () => RW().open());
+      head.appendChild(path);
+      RW().dot(path);
+    }
+    head.appendChild(x);
+
+    // a part of your look your flowers don't reach: nobody else sees it
+    const warn = el('div', 'stx-rw-warn');
+    warn.hidden = true;
+    const warnTxt = el('span', 'stx-rw-warn-txt');
+    const warnFix = el('button', '', 'להוריד');
+    warnFix.type = 'button';
+    warn.append(icon('info'), warnTxt, warnFix);
+    warnFix.addEventListener('click', () => {
+      const R = RW();
+      if (!R) return;
+      draft = RF.sanitize(draft, (r) => R.eligible(r)).style;
+      err.hidden = true;
+      render();
+    });
 
     // live preview: a small copy of your profile card
     const pv = el('div', 'stx-pf-preview');
@@ -26138,6 +28401,7 @@ details.more > summary { display: none; }
       { id: 'bg', name: 'רקע' },
       { id: 'frame', name: 'מסגרת' },
       { id: 'name', name: 'שם' },
+      { id: 'more', name: 'עוד' },
     ];
     const tabs = el('div', 'stx-pf-tabs');
     tabs.setAttribute('role', 'tablist');
@@ -26155,6 +28419,7 @@ details.more > summary { display: none; }
       return { t, b };
     });
     tabs.appendChild(ink);
+    ink.style.width = 100 / TABS.length + '%';
     const panes = el('div', 'stx-pf-panes');
     // each tile is drawn when it comes near the view (not all of them when the window opens)
     const seen = new WeakMap();
@@ -26182,27 +28447,46 @@ details.more > summary { display: none; }
     const paneBg = el('div', 'stx-pf-pane');
     const headerColors = colorSection('צבע', BG.COLORS, (c) => choose({ header: { kind: 'color', color: c } }));
     const bgSec = section('רקעים');
-    const bgChips = chipRow([{ id: 'all', name: 'הכל' }, ...BG.GROUPS], (g) => {
+    const bgChips = chipRow([{ id: 'all', name: 'הכל' }, ...(AN && RF ? [{ id: 'anim', name: 'רקעים חיים ✦' }] : []), ...BG.GROUPS], (g) => {
       bgGroup = g;
       render();
     });
     const grid = el('div', 'stx-pf-grid');
-    const tileOf = (name, css, onClick) => {
+    const tileOf = (name, css, onClick, anim) => {
       const t = el('button', 'stx-pf-tile');
       t.type = 'button';
       t.title = name;
       t.setAttribute('aria-label', name);
       const sw = el('span', 'stx-pf-tile-bg');
-      whenSeen(t, () => (sw.style.background = typeof css === 'function' ? css() : css));
+      whenSeen(t, () => {
+        sw.style.background = typeof css === 'function' ? css() : css;
+        if (anim) setAnim(sw, anim);
+      });
       const ck = el('span', 'stx-pf-tile-ck');
       ck.appendChild(icon('check'));
       t.append(sw, ck, el('span', 'stx-pf-tile-name', name));
+      if (anim) t.appendChild(el('span', 'stx-pf-tile-live'));
       t.addEventListener('click', onClick);
       grid.appendChild(t);
       return t;
     };
     const plainTile = tileOf('רגיל', BG.DEFAULT_COLOR, () => choose({ header: null }));
     const tiles = BG.list.map((b) => ({ b, t: tileOf(b.name, () => b.css, () => choose({ header: { kind: 'bg', id: b.id } })) }));
+    // the animated backgrounds: a collection for each step of the flower path
+    const heads = [];
+    const animTiles = [];
+    if (AN && RF) {
+      for (const g of AN.GROUPS) {
+        const h = rewardHead(g.id);
+        h.node.classList.add('stx-pf-anim-head');
+        grid.appendChild(h.node);
+        heads.push({ group: g.id, h });
+        for (const b of AN.list.filter((x) => x.group === g.id)) {
+          const pick = () => (canUse(g.id) ? choose({ header: { kind: 'bg', id: b.id } }) : RW() && RW().open(g.id));
+          animTiles.push({ b, t: tileOf(b.name, b.css, pick, b.id) });
+        }
+      }
+    }
     bgSec.append(bgChips.node, grid);
     paneBg.append(headerColors.node, bgSec);
 
@@ -26228,11 +28512,20 @@ details.more > summary { display: none; }
         pic.box.appendChild(no);
       }
       t.append(pic.box, el('span', 'stx-pf-tile-name', name));
-      t.addEventListener('click', () => choose({ frame: f ? f.id : null }));
+      t.addEventListener('click', () => (f && f.reward && !canUse(f.reward) ? RW() && RW().open(f.reward) : choose({ frame: f ? f.id : null })));
       fgrid.appendChild(t);
       return { f, t };
     };
-    const ftiles = [frameTile(null), ...FR.list.map(frameTile)];
+    const fheads = [];
+    const ftiles = [frameTile(null)];
+    for (const f of FR.list) {
+      if (f.reward && RF && !fheads.some((x) => x.group === f.group)) {
+        const h = rewardHead(f.reward);
+        fgrid.appendChild(h.node);
+        fheads.push({ group: f.group, h });
+      }
+      ftiles.push(frameTile(f));
+    }
     frSec.append(frChips.node, fgrid);
     paneFrame.append(frSec);
 
@@ -26252,11 +28545,19 @@ details.more > summary { display: none; }
         sample.classList.add('stx-pf-nt-grad');
       }
       t.append(sample, el('span', 'stx-pf-nt-label', label));
-      t.addEventListener('click', () => choose({ name: g ? { kind: 'grad', id: g.id } : null }));
+      t.addEventListener('click', () => (g && g.reward && !canUse(g.reward) ? RW() && RW().open(g.reward) : choose({ name: g ? { kind: 'grad', id: g.id } : null })));
       ngrid.appendChild(t);
-      return { id: g ? g.id : null, t };
+      return { id: g ? g.id : null, reward: g ? g.reward : null, t };
     };
-    const ntiles = [nameTile(null), ...FR.NAME_GRADS.map(nameTile)];
+    const ntiles = [nameTile(null)];
+    let nhead = null;
+    for (const g of FR.NAME_GRADS) {
+      if (g.reward && RF && !nhead) {
+        nhead = rewardHead(g.reward);
+        ngrid.appendChild(nhead.node);
+      }
+      ntiles.push(nameTile(g));
+    }
     gradSec.appendChild(ngrid);
     const nameColors = colorSection('צבע אחד', NAME_COLORS, (c) => choose({ name: { kind: 'color', color: c } }));
     const badgeSec = el('div', 'stx-pf-sec');
@@ -26273,7 +28574,89 @@ details.more > summary { display: none; }
     badgeInput.addEventListener('change', () => choose({ hideBadge: !badgeInput.checked }));
     paneName.append(gradSec, nameColors.node, badgeSec);
 
-    panes.append(paneBg, paneFrame, paneName);
+    // --- more: a pattern behind the profile, and Spotify players
+    const paneMore = el('div', 'stx-pf-pane');
+    const patSec = section('דוגמה לפרופיל');
+    const patHead = RF ? rewardHead('patterns') : null;
+    if (patHead) patSec.appendChild(patHead.node);
+    patSec.appendChild(el('div', 'stx-pf-note-sm', 'דוגמה עדינה מאחורי השם, הנתונים, והתוכן שמתחת ללשוניות (לא מאחורי הרקע העליון והתיאור).'));
+    const pgrid = el('div', 'stx-pf-pgrid');
+    const darkMenu = () => isDark(box);
+    const patTile = (p) => {
+      const t = el('button', 'stx-pf-ptile');
+      t.type = 'button';
+      const name = p ? p.name : 'בלי דוגמה';
+      t.title = name;
+      t.setAttribute('aria-label', name);
+      if (!p) {
+        const no = el('span', 'stx-pf-ft-none');
+        no.appendChild(icon('none'));
+        t.appendChild(no);
+      }
+      t.appendChild(el('span', 'stx-pf-pt-name', name));
+      t.addEventListener('click', () => {
+        if (p && !canUse('patterns')) return RW() && RW().open('patterns');
+        const cur = draft.pattern || { color: 0, level: 2 };
+        choose({ pattern: p ? { id: p.id, color: cur.color, level: cur.level } : null });
+      });
+      pgrid.appendChild(t);
+      return { p, t, key: '' };
+    };
+    const ptiles = [patTile(null), ...(PT ? PT.list.map(patTile) : [])];
+    patSec.appendChild(pgrid);
+    patSec.appendChild(el('div', 'stx-pf-sub', 'צבע'));
+    const pcolors = el('div', 'stx-pf-pcolors');
+    const pcolorEls = (PT ? PT.COLORS : []).map((c, i) => {
+      const b = el('button', 'stx-pf-pcolor' + (i === 0 ? ' stx-auto' : ''));
+      b.type = 'button';
+      b.title = PT.COLOR_NAMES[i];
+      b.setAttribute('aria-label', PT.COLOR_NAMES[i]);
+      if (c) b.style.background = c;
+      b.addEventListener('click', () => {
+        if (!canUse('patterns')) return RW() && RW().open('patterns');
+        const cur = draft.pattern || { id: PT.list[0].id, level: 2 };
+        choose({ pattern: { id: cur.id, color: i, level: cur.level } });
+      });
+      pcolors.appendChild(b);
+      return b;
+    });
+    patSec.appendChild(pcolors);
+    patSec.appendChild(el('div', 'stx-pf-sub', 'עוצמה'));
+    const plevel = el('div', 'stx-pf-plevel');
+    const plevelEls = ['עדינה', 'בינונית', 'בולטת'].map((name, i) => {
+      const b = el('button', '', name);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        if (!canUse('patterns')) return RW() && RW().open('patterns');
+        const cur = draft.pattern || { id: PT.list[0].id, color: 0 };
+        choose({ pattern: { id: cur.id, color: cur.color, level: i + 1 } });
+      });
+      plevel.appendChild(b);
+      return b;
+    });
+    patSec.appendChild(plevel);
+
+    const spSec = el('div', 'stx-pf-sec');
+    const spHead = RF ? rewardHead('spotify') : null;
+    if (spHead) spSec.appendChild(spHead.node);
+    const spRow = el('label', 'stx-pf-switch');
+    const spInput = document.createElement('input');
+    spInput.type = 'checkbox';
+    spInput.setAttribute('role', 'switch');
+    const spTxt = el('span', 'stx-pf-switch-txt');
+    spTxt.append(el('b', '', 'נגן Spotify בתיאור שלי'), el('span', '', 'קישורים ל-Spotify בתיאור הפרופיל יוצגו כנגן (עד שלושה), בלי ניגון אוטומטי. מי שאין לו סטיפס++ יראה את הקישור הרגיל.'));
+    spRow.append(spTxt, spInput, el('span', 'stx-pf-switch-ui'));
+    spSec.appendChild(spRow);
+    spInput.addEventListener('click', (e) => {
+      if (!canUse('spotify')) {
+        e.preventDefault();
+        if (RW()) RW().open('spotify');
+      }
+    });
+    spInput.addEventListener('change', () => choose({ spotify: spInput.checked }));
+    paneMore.append(patSec, spSec);
+
+    panes.append(paneBg, paneFrame, paneName, paneMore);
 
     // note + actions
     const foot = el('div', 'stx-pf-foot');
@@ -26298,19 +28681,29 @@ details.more > summary { display: none; }
     actions.append(resetBtn, spacer, cancel, ok);
     foot.append(note, err, actions);
 
-    const PANES = { bg: paneBg, frame: paneFrame, name: paneName };
-    box.append(head, pv, tabs, panes, foot);
+    const PANES = { bg: paneBg, frame: paneFrame, name: paneName, more: paneMore };
+    box.append(head, warn, pv, tabs, panes, foot);
 
     function choose(change) {
       if (busy) return;
-      draft = PF.normalize({ ...draft, ...change });
+      const next = PF.normalize({ ...draft, ...change });
+      // a reward you haven't reached or claimed: the path shows how to get it
+      if (RF) {
+        const had = RF.needs(draft);
+        const block = RF.needs(next).find((r) => !had.includes(r) && !canUse(r));
+        if (block) {
+          if (RW()) RW().open(block);
+          return;
+        }
+      }
+      draft = next;
       err.hidden = true;
       render();
     }
 
     function render() {
       // preview card
-      const look = BG.styleOf(draft.header);
+      const look = headerLook(draft.header);
       const css = look ? look.css : '';
       if (pvCss !== css) {
         pvCss = css;
@@ -26318,6 +28711,12 @@ details.more > summary { display: none; }
         pvBg.classList.remove('stx-pf-swap');
         void pvBg.offsetWidth; // restart the fade
         pvBg.classList.add('stx-pf-swap');
+      }
+      setAnim(pvBg, look && look.anim);
+      const pimg = draft.pattern && PT ? PT.imageOf(draft.pattern.id, draft.pattern.color, draft.pattern.level, darkMenu()) : '';
+      if (pv.getAttribute('data-stx-pimg') !== pimg) {
+        pv.setAttribute('data-stx-pimg', pimg);
+        pv.style.backgroundImage = pimg;
       }
       pv.classList.toggle('stx-pf-light', !!(look && look.light));
       const f = draft.frame ? FR.frameById(draft.frame) : null;
@@ -26331,6 +28730,9 @@ details.more > summary { display: none; }
       else if (tab === 'name') {
         const g = draft.name && draft.name.kind === 'grad' ? FR.gradById(draft.name.id) : null;
         label = g ? g.name : draft.name ? draft.name.color.toUpperCase() : 'צבע רגיל';
+      } else if (tab === 'more') {
+        const p = draft.pattern && PT ? PT.byId(draft.pattern.id) : null;
+        label = p ? 'דוגמה: ' + p.name : draft.spotify ? 'נגן Spotify בתיאור' : 'בלי דוגמה';
       } else label = look ? look.name : 'רקע רגיל';
       pvLabel.textContent = label;
       pvLabel.dir = /^#/.test(label) ? 'ltr' : 'rtl';
@@ -26358,6 +28760,17 @@ details.more > summary { display: none; }
         t.classList.toggle('stx-on', on);
         t.setAttribute('aria-pressed', String(on));
       }
+      for (const { b, t } of animTiles) {
+        t.hidden = bgGroup !== 'all' && bgGroup !== 'anim';
+        const on = !!draft.header && draft.header.kind === 'bg' && draft.header.id === b.id;
+        t.classList.toggle('stx-on', on);
+        t.setAttribute('aria-pressed', String(on));
+        lockTile(t, b.group);
+      }
+      for (const { h } of heads) {
+        h.node.hidden = bgGroup !== 'all' && bgGroup !== 'anim';
+        h.update();
+      }
 
       // frames
       frChips.update(frameGroup);
@@ -26367,14 +28780,55 @@ details.more > summary { display: none; }
         const on = (draft.frame || null) === (f ? f.id : null);
         t.classList.toggle('stx-on', on);
         t.setAttribute('aria-pressed', String(on));
+        if (f) lockTile(t, f.reward);
+      }
+      for (const { group, h } of fheads) {
+        h.node.hidden = frameGroup !== 'all' && frameGroup !== group;
+        h.update();
       }
 
       // name
-      for (const { id, t } of ntiles) {
+      for (const { id, reward, t } of ntiles) {
         const on = id === null ? !draft.name : !!draft.name && draft.name.kind === 'grad' && draft.name.id === id;
         t.classList.toggle('stx-on', on);
         t.setAttribute('aria-pressed', String(on));
+        lockTile(t, reward);
       }
+      if (nhead) nhead.update();
+
+      // more: patterns and Spotify
+      const pd = darkMenu();
+      const pcol = draft.pattern ? draft.pattern.color : 0;
+      for (const it of ptiles) {
+        const on = it.p ? !!draft.pattern && draft.pattern.id === it.p.id : !draft.pattern;
+        it.t.classList.toggle('stx-on', on);
+        it.t.setAttribute('aria-pressed', String(on));
+        if (it.p) {
+          const k = it.p.id + '.' + pcol + '.' + pd;
+          if (it.key !== k) {
+            it.key = k;
+            it.t.style.backgroundImage = PT.imageOf(it.p.id, pcol, 3, pd);
+          }
+          lockTile(it.t, 'patterns');
+        }
+      }
+      pcolorEls.forEach((b, i) => b.classList.toggle('stx-on', !!draft.pattern && draft.pattern.color === i));
+      plevelEls.forEach((b, i) => b.classList.toggle('stx-on', !!draft.pattern && draft.pattern.level === i + 1));
+      if (patHead) {
+        patHead.update();
+        patHead.node.hidden = canUse('patterns');
+      }
+      if (spHead) {
+        spHead.update();
+        spHead.node.hidden = canUse('spotify');
+      }
+      spInput.checked = !!draft.spotify;
+      spRow.classList.toggle('stx-pf-locked', !canUse('spotify'));
+
+      // a part of the look your flowers don't reach
+      const miss = RF ? myMissing(draft) : [];
+      warn.hidden = !miss.length;
+      if (miss.length) warnTxt.textContent = 'חלק מהעיצוב (' + miss.map((r) => RF.rewardById(r).title).join(', ') + ') דורש יותר פרחים ממה שיש לך, ואחרים לא יראו אותו.';
       nameColors.update(draft.name && draft.name.kind === 'color' ? draft.name.color : '');
       badgeInput.checked = !draft.hideBadge;
 
@@ -26383,11 +28837,14 @@ details.more > summary { display: none; }
       cancel.disabled = busy;
     }
 
-    resetBtn.addEventListener('click', () => choose({ header: null, frame: null, name: null }));
+    resetBtn.addEventListener('click', () => choose({ header: null, frame: null, name: null, pattern: null, spotify: false }));
+    const unsub = RW() ? RW().onChange(() => render()) : null;
 
     function close() {
       if (busy) return;
       if (io) io.disconnect();
+      if (unsub) unsub();
+      menuApi = null;
       preview = null;
       schedule();
       back.classList.remove('stx-show');
@@ -26431,6 +28888,7 @@ details.more > summary { display: none; }
     }
 
     function onKey(e) {
+      if (document.querySelector('.stx-rw-back')) return; // the flower path is open on top
       if (e.key === 'Escape') {
         e.stopPropagation();
         e.preventDefault();
@@ -26462,12 +28920,46 @@ details.more > summary { display: none; }
 
     document.documentElement.classList.add('stx-pf-lock');
     document.body.appendChild(back);
+    menuApi = {
+      setTab(t) {
+        if (!PANES[t]) return;
+        tab = t;
+        if (t === 'bg') bgGroup = 'anim';
+        render();
+        panes.scrollTop = 0;
+      },
+    };
+    if (tab === 'bg' && startTab === 'bg') bgGroup = 'anim';
     render();
     requestAnimationFrame(() => {
       back.classList.add('stx-show');
-      tabEls[0].b.focus({ preventScroll: true });
+      const first = tabEls.find((x) => x.t.id === tab) || tabEls[0];
+      first.b.focus({ preventScroll: true });
     });
   }
+
+  /** Open the menu from elsewhere (the flower path's "choose it" button). */
+  globalThis.StipsProfileUI = {
+    open(tab) {
+      const me = myId();
+      if (!me) return;
+      const header = [...document.querySelectorAll(HEADER_SEL)].find((h) => headerUser(h) === me);
+      if (header) return openMenu(me, header, null, tab);
+      const area = document.querySelector(MENU_SEL);
+      const img = area && area.querySelector('app-profile-avatar img');
+      const letter = area && area.querySelector('app-profile-avatar .letter');
+      const nick = area && area.querySelector('.nickname');
+      let name = (nick && nick.textContent.trim()) || '';
+      if (!name) {
+        try {
+          name = (JSON.parse(localStorage.getItem(INBOX_KEY) || 'null') || {}).me.name || '';
+        } catch (e) {
+          name = '';
+        }
+      }
+      openMenu(me, null, { src: img && img.getAttribute('src'), name, letter: (letter && letter.textContent) || '' }, tab);
+    },
+  };
 
   // ------------------------------------------------ looks around the site ---
   //
@@ -26510,11 +29002,21 @@ details.more > summary { display: none; }
   /** Someone's look as far as we know it, and whether it needs looking up. */
   function lookOf(uid) {
     if (isMine(uid)) return { fresh: true, style: preview && preview.userid === uid ? preview.style : myStyle() };
-    if (Object.prototype.hasOwnProperty.call(looks, uid)) return { fresh: true, style: looks[uid] };
-    const c = cache[uid];
-    if (!c) return { fresh: false, style: null };
-    const age = Date.now() - c[1];
-    return { fresh: age < (c[0] ? TTL_MEMBER : TTL_NONE), style: c[0] || null };
+    let raw;
+    let fresh;
+    if (Object.prototype.hasOwnProperty.call(looks, uid)) {
+      raw = looks[uid];
+      fresh = true;
+    } else {
+      const c = cache[uid];
+      if (!c) return { fresh: false, style: null };
+      raw = c[0] || null;
+      fresh = Date.now() - c[1] < (c[0] ? TTL_MEMBER : TTL_NONE);
+    }
+    if (!raw) return { fresh, style: null };
+    // rewards are shown only once we know their owner's flowers
+    const v = verified(uid, PF.normalize(raw));
+    return { fresh: fresh && !v.unknown, style: v.style };
   }
 
   const wanted = [];
@@ -26549,8 +29051,9 @@ details.more > summary { display: none; }
     fetching = true;
     recent.push(Date.now());
     fetchLook(uid)
-      .then((style) => {
-        cache[uid] = [style || 0, Date.now()];
+      .then((got) => {
+        if (got.flowers != null) flw[uid] = got.flowers;
+        cache[uid] = [got.style || 0, Date.now(), got.flowers];
         writeCache();
         schedule();
       })
@@ -26568,11 +29071,14 @@ details.more > summary { display: none; }
     const j = await res.json();
     const page = j && j.data && j.data.user_profile_page;
     const d = page && page.data;
+    // their flowers: what the rewards in their look need (Stips's own number)
+    const fv = j && j.data ? j.data.flowers : null;
+    const flowers = fv !== null && fv !== undefined && fv !== '' && Number.isFinite(Number(fv)) ? Number(fv) : null;
     const p = PF.parse(d && typeof d.text_status === 'string' ? d.text_status : '');
-    if (p.status === 'ok' || p.status === 'unsupported') return PF.normalize(p.style);
+    if (p.status === 'ok' || p.status === 'unsupported') return { style: PF.normalize(p.style), flowers };
     // in the app the page's own request hook already took the look out and told us
-    if (Object.prototype.hasOwnProperty.call(looks, uid)) return looks[uid];
-    return null;
+    if (Object.prototype.hasOwnProperty.call(looks, uid)) return { style: looks[uid], flowers: flowers != null ? flowers : flw[uid] != null ? flw[uid] : null };
+    return { style: null, flowers };
   }
 
   const near = (n) => {
@@ -26734,6 +29240,7 @@ details.more > summary { display: none; }
         });
       });
       av.appendChild(b);
+      if (RW()) RW().dot(b);
     }
   }
 
@@ -26829,7 +29336,15 @@ details.more > summary { display: none; }
   // kind: 'switch' (default) | {choices: [[value, label], ...]} | 'themes'
   // need: another key that must be on for this one to mean anything
 
+  // settings that are rewards of the flower path (rewards-format.js)
+  const REWARD_ROWS = { votesShare: 'agree' };
+  const RW = () => globalThis.StipsRewards || null;
+
   const SECTIONS = [
+    {
+      id: 'path', title: 'מסלול הפרחים', path: true,
+      rows: [['flowerPath', 'local_florist', 'מסלול הפרחים', '', 'path']],
+    },
     {
       id: 'look', title: 'מראה',
       rows: [
@@ -26854,6 +29369,7 @@ details.more > summary { display: none; }
         ['liveAnswers', 'forum', 'תשובות חדשות', 'בתוך שאלה פתוחה'],
         ['livePen', 'people', 'מסרים חדשים בחברים לעט', ''],
         ['liveNotifications', 'notifications', 'עדכונים חדשים', 'נכנסים למסך העדכונים בזמן שהוא פתוח'],
+        ['liveSeenRead', 'mark_email_read', 'מה שראית בעדכון חי נחשב כנקרא', 'עדכון על תשובה שכבר ראית בשאלה לא נספר בפעמון ומופיע כנקרא'],
         ['liveCounts', 'update', 'מספרים מתעדכנים', 'תשובות, נעיצות, לייקים, פרחים והזמן שעבר'],
         ['liveMode', 'bolt', 'איך מוצג מה שחדש', '', { choices: [['auto', 'נכנס לבד'], ['button', 'כפתור "חדשות"']] }],
         ['liveEvery', 'speed', 'כל כמה זמן לבדוק', '', { choices: [['fast', 'מהר'], ['normal', 'רגיל'], ['saver', 'חוסך נתונים']] }],
@@ -26871,7 +29387,7 @@ details.more > summary { display: none; }
         ['noAnswersTab', 'mark_chat_unread', 'לשונית "ללא תשובות"', 'בשאלות, ליד "חדשות": שאלות שעוד לא ענו עליהן'],
         ['pinnedMark', 'push_pin', 'הנעיצות שלך בירוק', 'סימן הנעיצה של שאלות שנעצת, בכל הרשימות'],
         ['votesSplit', 'thumbs_up_down', 'לייקים ודיסלייקים בנפרד', 'מספר ליד כל חץ'],
-        ['votesShare', 'percent', 'אחוז הלייקים', 'בתשובות עם הרבה הצבעות'],
+        ['votesShare', 'percent', 'אחוז ההסכמה', 'כמה מהמצביעים הסכימו עם תשובה, בתשובות עם הרבה הצבעות'],
         ['exportButton', 'ios_share', 'ייצוא שאלה', 'שמירה והעתקה של שאלה עם כל התשובות'],
       ],
     },
@@ -26932,6 +29448,14 @@ details.more > summary { display: none; }
         `<div class="stx-s-tg" role="radiogroup" aria-labelledby="${id}">${T.THEMES.map((t) => T.card(t)).join('')}</div>` +
         '<div class="stx-s-credit">ערכות הנושא מבוססות על Stips Themes של <a href="https://gitlab.com/Uribij/stips-theme-selector" target="_blank" rel="noopener">uribij</a>.</div>';
     }
+    if (kind === 'path') {
+      return '<button type="button" class="stx-s-row stx-s-link stx-s-path" data-act="path">' +
+        '<span class="material-icons stx-s-ico" aria-hidden="true">' + icon + '</span>' +
+        '<span class="stx-s-txt"><span class="stx-s-title">' + esc(title) + '</span>' +
+        '<span class="stx-s-hint" data-path-say></span></span>' +
+        '<span class="material-icons stx-s-chev" aria-hidden="true">chevron_left</span>' +
+        '</button>';
+    }
     if (kind === 'updates') {
       return '<div class="stx-s-row stx-s-upd">' +
         '<span class="material-icons stx-s-ico" aria-hidden="true">' + icon + '</span>' +
@@ -26946,7 +29470,8 @@ details.more > summary { display: none; }
         kind.choices.map(([v, label]) => `<button type="button" role="radio" data-v="${esc(v)}">${esc(label)}</button>`).join('') +
         '</div>';
     }
-    return `<label class="stx-s-row" data-key="${key}"${need ? ` data-need="${need}"` : ''}>${head}` +
+    const rw = REWARD_ROWS[key];
+    return `<label class="stx-s-row" data-key="${key}"${need ? ` data-need="${need}"` : ''}${rw ? ` data-reward="${rw}"` : ''}>${head}` +
       `<button type="button" class="stx-switch" role="switch" aria-labelledby="${id}"><span></span></button></label>`;
   }
 
@@ -26989,7 +29514,7 @@ details.more > summary { display: none; }
       '<h2 id="stx-s-heading">הגדרות סטיפס++</h2>' +
       '</div>' +
       '<div class="stx-s-body">' +
-      SECTIONS.filter((sec) => !sec.app || IS_APP()).map(
+      SECTIONS.filter((sec) => (!sec.app || IS_APP()) && (!sec.path || RW())).map(
         (sec) =>
           `<section class="stx-s-sec" data-sec="${sec.id}"><h3>${esc(sec.title)}</h3>` +
           (sec.hint ? `<p class="stx-s-sechint">${esc(sec.hint)}</p>` : '') +
@@ -27022,12 +29547,20 @@ details.more > summary { display: none; }
       const row = e.target.closest('label.stx-s-row');
       if (row) {
         e.preventDefault();
+        if (row.dataset.reward && RW() && !RW().usable(row.dataset.reward)) {
+          RW().open(row.dataset.reward);
+          return;
+        }
         if (row.classList.contains('stx-s-dis')) return;
         const key = row.dataset.key;
         S.set(key, !S.get(key));
         return;
       }
       const act = e.target.closest('[data-act]');
+      if (act && act.dataset.act === 'path') {
+        if (RW()) RW().open();
+        return;
+      }
       if (act && act.dataset.act === 'check-updates') {
         checkUpdates(act);
         return;
@@ -27090,14 +29623,41 @@ details.more > summary { display: none; }
       bar.querySelector('button').addEventListener('click', () => location.reload());
       panel.querySelector('.stx-s').appendChild(bar);
     }
+    const R = RW();
     panel.querySelectorAll('label.stx-s-row').forEach((row) => {
-      const on = !!S.get(row.dataset.key);
+      const rw = row.dataset.reward;
+      const locked = !!(rw && R && !R.usable(rw));
+      const on = !!S.get(row.dataset.key) && !locked;
       row.querySelector('.stx-switch').setAttribute('aria-checked', String(on));
       const need = row.dataset.need;
       const dis = need && !S.get(need);
       row.classList.toggle('stx-s-dis', !!dis);
-      row.querySelector('.stx-switch').disabled = !!dis;
+      row.classList.toggle('stx-s-locked', locked);
+      row.querySelector('.stx-switch').disabled = !!dis || locked;
+      if (rw && R) {
+        let tag = row.querySelector('.stx-s-lock');
+        if (locked && !tag) {
+          tag = document.createElement('span');
+          tag.className = 'stx-s-lock';
+          row.querySelector('.stx-s-title').appendChild(tag);
+        }
+        if (tag && !locked) tag.remove();
+        if (tag) {
+          const r = globalThis.StipsRewardsFormat.rewardById(rw);
+          tag.textContent = R.state(rw) === 'claimable' ? 'לאסוף במסלול' : '🌸 ' + r.at;
+          tag.classList.toggle('stx-s-lock-go', R.state(rw) === 'claimable');
+        }
+      }
     });
+    const say = panel.querySelector('[data-path-say]');
+    if (say && R) {
+      const n = R.count();
+      const f = R.flowers();
+      const RF = globalThis.StipsRewardsFormat;
+      const p = RF.progress(f, R.myId());
+      say.textContent = (f != null ? f + ' פרחים · ' : '') + (n ? (n === 1 ? 'פרס אחד מחכה לאיסוף' : n + ' פרסים מחכים לאיסוף') : p.next ? 'הפרס הבא ב-' + p.next.at + ' פרחים' : 'כל הפרסים נפתחו');
+      R.dot(panel.querySelector('.stx-s-path .stx-s-ico'));
+    }
     panel.querySelectorAll('.stx-s-seg').forEach((seg) => {
       const v = S.get(seg.dataset.key);
       seg.querySelectorAll('button').forEach((b) => {
@@ -27120,7 +29680,12 @@ details.more > summary { display: none; }
     document.body.appendChild(panel);
     document.documentElement.classList.add('stx-s-open');
     update();
-    unwatch = S.watch('*', update);
+    const unS = S.watch('*', update);
+    const unR = RW() ? RW().onChange(() => update()) : null;
+    unwatch = () => {
+      unS();
+      if (unR) unR();
+    };
     requestAnimationFrame(() => {
       panel.classList.add('stx-s-in');
       const target = section && panel.querySelector(`[data-sec="${section}"]`);
@@ -27895,7 +30460,79 @@ details.more > summary { display: none; }
     return picked.map((i) => poll.options[i]).join('\n') + '\n';
   }
 
-  const api = { HEAD, PURPOSE, MAX_PURPOSE, SINGLE_NOTE, MULTI_NOTE, OLD_NOTES, NOTE_START, MIN_OPTIONS, MAX_OPTIONS, MAX_OPTION, MAX_QUESTION, tidyLine, key, clean, build, parse, without, put, choice, tally, answerFor };
+  // ------------------------------------------------- published results ---
+  //
+  // The asker can post the results as an answer. It is plain text, so it reads
+  // well without Stips++; with Stips++ it shows as a results card:
+  //
+  //   תוצאות הסקר
+  //   <the poll's question>
+  //
+  //   <option> – <N> הצבעות (<P>%)
+  //   ...
+  //
+  //   עד עכשיו הצביעו <N> אנשים.
+  //   אפשר היה לבחור כמה אפשרויות, ולכן הסכום יכול לעבור 100%.   (several only)
+  //   הסקר עדיין פתוח, ואפשר להמשיך להצביע בתשובה לשאלה.
+  //
+  // Its first line is no option, so it never counts as a vote.
+
+  const RES_HEAD = 'תוצאות הסקר';
+  const RES_MULTI = 'אפשר היה לבחור כמה אפשרויות, ולכן הסכום יכול לעבור 100%.';
+  const RES_OPEN = 'הסקר עדיין פתוח, ואפשר להמשיך להצביע בתשובה לשאלה.';
+  const RES_ROW_RX = /^(.+?)\s+[–-]\s+(?:(\d+)\s+הצבעות|הצבעה\s+אחת|אין\s+הצבעות)\s+\((\d{1,3})%\)$/;
+  const RES_VOTERS_RX = /^עד\s+עכשיו\s+הצביע(?:ו\s+(\d+)\s+אנשים|\s+אדם\s+אחד)\.?$/;
+
+  const votesWord = (n) => (n === 1 ? 'הצבעה אחת' : n === 0 ? 'אין הצבעות' : n + ' הצבעות');
+  const share = (n, voters) => (voters ? Math.round((n / voters) * 100) : 0);
+
+  /** The answer that publishes the results: res is tally()'s { counts, voters }. */
+  function resultsText(poll, res) {
+    const voters = res.voters || 0;
+    const rows = poll.options.map((o, i) => o + ' – ' + votesWord(res.counts[i] || 0) + ' (' + share(res.counts[i] || 0, voters) + '%)');
+    const out = [RES_HEAD, tidyLine(poll.question), ''].concat(rows, ['', voters === 1 ? 'עד עכשיו הצביע אדם אחד.' : 'עד עכשיו הצביעו ' + voters + ' אנשים.']);
+    if (poll.multi) out.push(RES_MULTI);
+    out.push(RES_OPEN);
+    return out.join('\n');
+  }
+
+  /**
+   * A published results answer, read back: { question, options, counts, voters,
+   * multi, start, end } (lines start..end-1 are the results), or null.
+   */
+  function parseResults(text) {
+    const ls = lines(text).map((l) => tidyLine(l));
+    let i = 0;
+    while (i < ls.length && !ls[i]) i++;
+    if (ls[i] !== RES_HEAD) return null;
+    const start = i++;
+    while (i < ls.length && !ls[i]) i++;
+    const question = ls[i++];
+    if (!question || RES_ROW_RX.test(question)) return null;
+    const options = [];
+    const counts = [];
+    for (; i < ls.length; i++) {
+      if (!ls[i]) continue;
+      const m = RES_ROW_RX.exec(ls[i]);
+      if (!m) break;
+      options.push(m[1]);
+      counts.push(m[2] != null ? Number(m[2]) : /אחת/.test(ls[i]) ? 1 : 0);
+    }
+    if (options.length < MIN_OPTIONS || options.length > MAX_OPTIONS) return null;
+    const v = RES_VOTERS_RX.exec(ls[i] || '');
+    if (!v) return null;
+    const voters = v[1] != null ? Number(v[1]) : 1;
+    let end = ++i;
+    let multi = false;
+    for (let k = 0; k < 2 && i < ls.length; k++, i++) {
+      if (ls[i] === RES_MULTI) multi = true;
+      else if (ls[i] !== RES_OPEN) break;
+      end = i + 1;
+    }
+    return { question, options, counts, voters, multi, start, end };
+  }
+
+  const api = { HEAD, PURPOSE, MAX_PURPOSE, SINGLE_NOTE, MULTI_NOTE, OLD_NOTES, NOTE_START, MIN_OPTIONS, MAX_OPTIONS, MAX_OPTION, MAX_QUESTION, RES_HEAD, tidyLine, key, clean, build, parse, without, put, choice, tally, answerFor, resultsText, parseResults };
   root.StipsPollFormat = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -27919,6 +30556,10 @@ details.more > summary { display: none; }
  * to say more. Several: tick them and press "בחירה". You send the answer
  * yourself. Results count the answers (anyone's, with or without Stips++),
  * one vote per person; anonymous answers can't be told apart, so each counts.
+ *
+ * Publishing: on your own question, a button by the pin and export buttons
+ * writes the results into the answer box as plain text (poll-format.js). You
+ * send it yourself. A results answer shows as a results card with Stips++.
  *
  * Answers come from what Stips already loaded (page-hook.js keeps them for
  * this tab). Only when the question says it has more answers than were loaded
@@ -27951,8 +30592,9 @@ details.more > summary { display: none; }
     add: svg('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z'),
     del: svg('M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5-1-1h-5l-1 1H5v2h14V4z'),
     edit: svg('M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z'),
+    publish: svg('M4 20h16v2H4zM5 9.2h3V18H5zm5.6-4.2h2.8v13h-2.8zm5.6 7H19v6h-2.8z'), // results: bars on a base line
+    info: svg('M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z'),
     poll: svg('M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z'),
-    check: svg('M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'),
   };
 
   function el(tag, cls, text) {
@@ -28173,11 +30815,12 @@ details.more > summary { display: none; }
     }
     box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     const hint = v.querySelector('.stx-poll-hint');
-    hint.innerHTML = I.check;
-    hint.appendChild(el('span', '', chosen.length > 1 ? 'הבחירות נכנסו לתשובה. אפשר להוסיף פירוט ולשלוח' : 'הבחירה נכנסה לתשובה. אפשר להוסיף פירוט ולשלוח'));
+    // not counted yet: only a sent answer counts in the poll
+    hint.innerHTML = I.edit;
+    hint.appendChild(el('span', '', chosen.length > 1 ? 'הבחירות נכתבו בתיבת התשובה. הן ייספרו בסקר רק אחרי שתשלחו את התשובה' : 'הבחירה נכתבה בתיבת התשובה. היא תיספר בסקר רק אחרי שתשלחו את התשובה'));
     hint.classList.add('stx-show');
     clearTimeout(hint.__t);
-    hint.__t = setTimeout(() => hint.classList.remove('stx-show'), 7000);
+    hint.__t = setTimeout(() => hint.classList.remove('stx-show'), 10000);
   }
 
   // ------------------------------------------------------------- results ---
@@ -28374,6 +31017,134 @@ details.more > summary { display: none; }
 
   function questionSections() {
     return Array.from(document.querySelectorAll('app-item-screen .page-item-card .text-content > section')).filter((s) => !s.closest('app-item-list'));
+  }
+
+  // ------------------------------------------------ publishing results ---
+
+  /** Is the question on screen yours? (its asker's profile link is you) */
+  function isMine(card) {
+    const me = myId();
+    if (!me) return false;
+    const a = card.querySelector('.bottom a[href*="/profile/"]');
+    const m = a && /\/profile\/(\d+)/.exec(a.getAttribute('href') || '');
+    return !!m && Number(m[1]) === me;
+  }
+
+  /** The button on your own poll question, by the pin and export buttons. */
+  function syncPublish() {
+    const on = enabled();
+    document.querySelectorAll('app-item-screen .page-item-card').forEach((card) => {
+      if (card.closest('app-item-list')) return;
+      const btn = card.querySelector('.bottom > .stx-poll-pub');
+      const v = card.querySelector('.text-content > section > .stx-poll[role="group"]');
+      const pin = card.querySelector('.bottom > .pin-area');
+      if (!on || !v || !pin || !isMine(card)) {
+        if (btn) btn.remove();
+        return;
+      }
+      if (btn) return;
+      const b = iconButton('stx-poll-pub', I.publish, 'פרסום תוצאות הסקר בתשובה');
+      b.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        publishResults(card, b);
+      });
+      (card.querySelector('.bottom > .stx-ex-btn') || pin).before(b);
+    });
+  }
+
+  async function publishResults(card, btn) {
+    const v = card.querySelector('.text-content > section > .stx-poll[role="group"]');
+    if (!v || !v.__stxPoll) return;
+    const poll = v.__stxPoll;
+    btn.disabled = true;
+    try {
+      await topUp(v.__stxAsk, v); // a long question: count every answer first
+      const r = resultsOf(poll, v.__stxAsk);
+      if (!r.res.voters) {
+        toast('עדיין אין הצבעות בסקר, אז אין תוצאות לפרסם');
+        return;
+      }
+      const where = card.closest('app-full-modal-dialog') || card.closest('app-item-screen') || document;
+      let box = null;
+      if (T && T.openComposer) box = await T.openComposer(where);
+      if (!box) box = where.querySelector('app-add-item-form textarea:not([name="textContent"])');
+      if (!box) {
+        toast('כדי לענות צריך להתחבר לסטיפס');
+        return;
+      }
+      const text = P.resultsText(poll, r.res);
+      const old = box.value.trim() && !P.parseResults(box.value) ? box.value : '';
+      setBox(box, old ? text + '\n\n' + old : text);
+      const rb = box.__stxRb;
+      if (rb && rb.sync) rb.sync(true);
+      if (!(rb && rb.active && rb.active())) box.focus({ preventScroll: true });
+      box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      toast('התוצאות נכתבו בתיבת התשובה. בודקים ושולחים');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  /** A results answer as a card (its text stays in the page, out of sight). */
+  function decorateResults(sec) {
+    const t = textOf(sec);
+    if (t.str.indexOf(P.RES_HEAD) < 0) return;
+    const res = P.parseResults(t.str);
+    if (!res) return;
+    const lineStart = [0];
+    for (let i = 0; i < t.str.length; i++) if (t.str[i] === '\n') lineStart.push(i + 1);
+    const a = lineStart[res.start];
+    let b = res.end < lineStart.length ? lineStart[res.end] : t.str.length;
+    while (b < t.str.length && /\s/.test(t.str[b])) b++;
+    const range = document.createRange();
+    setEnd(range, 'Start', a, t, sec);
+    setEnd(range, 'End', b, t, sec);
+    const src = el('span', 'stx-poll-src');
+    src.hidden = true;
+    src.appendChild(range.extractContents());
+    range.insertNode(src);
+    src.before(resultsCard(res));
+  }
+
+  function resultsCard(res) {
+    const poll = { question: res.question, options: res.options, multi: res.multi };
+    const v = pollView(poll, { mode: 'card', results: { counts: res.counts, voters: res.voters }, mine: [] });
+    v.classList.add('stx-poll-res');
+    v.setAttribute('aria-label', 'תוצאות הסקר: ' + res.question);
+    const badge = v.querySelector('.stx-poll-badge span');
+    if (badge) badge.textContent = 'תוצאות הסקר';
+    const kind = v.querySelector('.stx-poll-kind');
+    if (kind) kind.textContent = res.voters === 1 ? 'הצביע אדם אחד' : 'הצביעו ' + res.voters + ' אנשים';
+    v.querySelectorAll('.stx-poll-opt').forEach((row, i) => {
+      const n = res.counts[i] || 0;
+      row.querySelector('.stx-poll-pct').title = '';
+      const c = el('span', 'stx-poll-n', n === 1 ? 'הצבעה אחת' : n + ' הצבעות');
+      row.querySelector('.stx-poll-text').after(c);
+    });
+    const foot = v.querySelector('.stx-poll-foot');
+    foot.textContent = '';
+    foot.appendChild(el('span', 'stx-poll-count', res.multi ? 'אפשר היה לבחור כמה אפשרויות, ולכן הסכום יכול לעבור 100%' : 'כך נראו התוצאות כשהן פורסמו'));
+    const open = el('div', 'stx-poll-open');
+    open.innerHTML = I.info;
+    open.appendChild(el('span', '', 'הסקר עדיין פתוח. אפשר להמשיך להצביע בשאלה, והתוצאות שם מתעדכנות.'));
+    const go = el('button', 'stx-poll-tovote', 'להצבעה');
+    go.type = 'button';
+    go.addEventListener('click', () => {
+      const live = document.querySelector('app-item-screen .page-item-card .text-content > section > .stx-poll[role="group"]');
+      if (!live) return;
+      live.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      const first = live.querySelector('input');
+      if (first) first.focus({ preventScroll: true });
+    });
+    open.appendChild(go);
+    v.appendChild(open);
+    v.querySelectorAll('input').forEach((x) => x.remove());
+    return v;
+  }
+
+  function answerSections() {
+    return Array.from(document.querySelectorAll('app-item-screen app-item-list app-item .item-card .content > section'));
   }
 
   // -------------------------------------------------- the question form ---
@@ -28964,6 +31735,18 @@ details.more > summary { display: none; }
           decorate(sec);
         }
       }
+      for (const sec of answerSections()) {
+        const has = sec.querySelector(':scope > .stx-poll-res');
+        if (!on) {
+          if (has || sec.querySelector(':scope > .stx-poll-src')) undecorate(sec);
+          continue;
+        }
+        if (!has) {
+          if (sec.querySelector(':scope > .stx-poll-src')) undecorate(sec);
+          decorateResults(sec);
+        }
+      }
+      syncPublish();
       syncForms();
       if (!on && editor) editor.close();
     } finally {
@@ -29047,6 +31830,14 @@ details.more > summary { display: none; }
 
   // The "what's new" for each version, shown once after updating to it.
   const NOTES = {
+    '1.3.0': [
+      ['local_florist', 'מסלול הפרחים', 'פרסים לפי מספר הפרחים שלכם בסטיפס. אוספים אותם בהגדרות או בעיצוב הפרופיל'],
+      ['animation', 'רקעים חיים', 'ארבע קולקציות של רקעים שזזים בראש הפרופיל, ושתי קולקציות מסגרות חדשות'],
+      ['texture', 'דוגמאות ומעברי צבע', 'דוגמה עדינה מאחורי הפרופיל, ומעברי צבע חדשים לשם'],
+      ['music_note', 'נגן Spotify בפרופיל', 'קישור ל-Spotify בתיאור הופך לנגן, בלי ניגון אוטומטי'],
+      ['poll', 'פרסום תוצאות סקר', 'בשאלה שלכם עם סקר: כפתור שכותב את התוצאות בתשובה מעוצבת'],
+      ['mark_email_read', 'עדכונים חיים ותיקונים', 'מה שראיתם בעדכון חי יכול להיחשב כנקרא, ופחות רווח ריק בסוף שאלות בטלפון'],
+    ],
     '1.2.3': [
       ['mark_chat_unread', 'ללא תשובות, טוב יותר', 'נטענות כל השאלות בלי תשובה (גם במחשב), רק כאלה שנשאלו לפני 2 דקות לפחות'],
       ['bookmark', 'שמרתי, מסודר יותר', 'התשובות השמורות מיושרות, ונפתחות גם בטלפון וגוללות אליהן'],

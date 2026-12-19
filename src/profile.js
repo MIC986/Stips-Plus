@@ -14,6 +14,12 @@
  *
  * It's drawn with inline !important styles, which win over any stylesheet,
  * so the site's themes and ours never change another user's profile.
+ *
+ * Some parts of a look are rewards of the flower path (rewards-format.js):
+ * animated backgrounds, new frames and name styles, patterns and Spotify
+ * players. Each one is drawn only if its owner has the flowers for it (or is
+ * the developer's account), which we check here from Stips's own profile
+ * data, so nobody sees a reward someone didn't earn.
  */
 (function () {
   'use strict';
@@ -21,10 +27,15 @@
   const PF = globalThis.StipsProfileFormat;
   const BG = globalThis.StipsProfileBackgrounds;
   const FR = globalThis.StipsProfileFrames;
+  const AN = globalThis.StipsProfileAnim;
+  const PT = globalThis.StipsProfilePatterns;
+  const RF = globalThis.StipsRewardsFormat;
+  const RW = () => globalThis.StipsRewards || null;
   if (!PF || !BG || !FR || globalThis.__stipsPlusProfile) return;
   globalThis.__stipsPlusProfile = true;
 
   const LOOKS_KEY = 'stipsPlusProfileLooks';
+  const FLOWERS_KEY = 'stipsPlusProfileFlowers';
   const INBOX_KEY = 'stipsPlusMentionInbox';
   const MINE_KEY = 'stipsPlusMyProfile';
   const HEADER_SEL = 'app-user-profile .profile-avatar-card > .background';
@@ -43,6 +54,12 @@
     looks = JSON.parse(sessionStorage.getItem(LOOKS_KEY) || '{}') || {};
   } catch (e) {
     looks = {};
+  }
+  let flw = {}; // userid -> flowers (from the profile pages opened in this tab)
+  try {
+    flw = JSON.parse(sessionStorage.getItem(FLOWERS_KEY) || '{}') || {};
+  } catch (e) {
+    flw = {};
   }
   let preview = null; // { userid, style } while the menu is open
 
@@ -76,6 +93,13 @@
     }
     if (!d || !d.userid) return;
     looks[d.userid] = d.style ? PF.normalize(d.style) : null;
+    if (d.flowers != null && Number.isFinite(Number(d.flowers))) flw[d.userid] = Number(d.flowers);
+    // what we learned here saves a request elsewhere on the site
+    if (!isMine(Number(d.userid))) {
+      const old = cache[d.userid];
+      cache[d.userid] = [looks[d.userid] || 0, Date.now(), flw[d.userid] != null ? flw[d.userid] : old && old[2] != null ? old[2] : null];
+      writeCache();
+    }
     schedule();
   });
 
@@ -146,6 +170,57 @@
     return e;
   }
 
+  // ------------------------------------------------------- verification ---
+
+  /** Someone's flowers as far as we know them (null = not known). */
+  function flowersOf(uid) {
+    if (flw[uid] != null) return flw[uid];
+    const c = cache[uid];
+    return c && c[2] != null ? c[2] : null;
+  }
+
+  /**
+   * Someone else's look with only the rewards their flowers allow.
+   * unknown: it has rewards and we don't know their flowers yet (they're
+   * hidden until we do).
+   */
+  function verified(uid, style) {
+    if (!style || !RF) return { style, unknown: false };
+    const need = RF.needs(style);
+    if (!need.length || RF.isDev(uid)) return { style, unknown: false };
+    const f = flowersOf(uid);
+    if (f == null) return { style: RF.sanitize(style, () => false).style, unknown: true };
+    return { style: RF.sanitize(style, (r) => RF.eligible(r, f, uid)).style, unknown: false };
+  }
+
+  /** The rewards in your own look that your flowers don't reach (others don't see them). */
+  function myMissing(style) {
+    const R = RW();
+    if (!RF || !R || !R.known()) return [];
+    return RF.needs(style).filter((r) => !R.eligible(r));
+  }
+
+  /** A header choice as something to draw: { css, light, name, anim (id or 0) }. */
+  function headerLook(header) {
+    if (header && header.kind === 'bg' && AN) {
+      const a = AN.byId(header.id);
+      if (a) return { css: a.css, light: a.light, name: a.name, anim: a.id };
+    }
+    const st = BG.styleOf(header);
+    return st ? { css: st.css, light: st.light, name: st.name, anim: 0 } : null;
+  }
+
+  /** Put an animated background's moving layers in a box (or take them out). */
+  function setAnim(node, id) {
+    const have = node.querySelector(':scope > .stx-anim');
+    if (have && have.getAttribute('data-stx-anim') === String(id || '')) return;
+    if (have) have.remove();
+    node.classList.toggle('stx-has-anim', !!id);
+    if (!id || !AN) return;
+    const L = AN.layersFor(id);
+    if (L) node.prepend(L);
+  }
+
   // ----------------------------------------------------------- drawing ---
 
   const nameKey = (n) => (n ? (n.kind === 'color' ? n.color : 'g' + n.id) : '');
@@ -175,7 +250,7 @@
 
   /** The header: a color or a background (null = leave it to the site). */
   function paintHeader(node, header) {
-    const style = BG.styleOf(header);
+    const style = headerLook(header);
     const key = style ? JSON.stringify(header) : '';
     if ((node.getAttribute('data-stx-look') || '') === key) return;
     if (style) {
@@ -187,6 +262,7 @@
       node.removeAttribute('data-stx-look');
       node.classList.remove('stx-pf-light');
     }
+    setAnim(node, style && style.anim);
     // The site's message button follows the chosen look, not the theme:
     // dark on a light header, white on a dark one.
     for (const n of node.querySelectorAll('.send-message-button a, .send-message-button button')) {
@@ -329,6 +405,70 @@
     if (av) paintFrame(av, card, style && style.frame);
     const nick = card.querySelector('.content .nickname');
     if (nick) paintName(nick, style);
+    const root = card.closest('app-user-profile');
+    paintPattern(card, root, style && style.pattern);
+    paintSpotify(root, !!(style && style.spotify));
+  }
+
+  /** Is the page behind a node dark (the theme)? */
+  function isDark(node) {
+    let n = node;
+    while (n && n.nodeType === 1) {
+      const c = getComputedStyle(n).backgroundColor;
+      const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(c);
+      if (m && (m[4] === undefined || Number(m[4]) > 0.5)) return 0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3] < 128;
+      n = n.parentElement;
+    }
+    return false;
+  }
+
+  /** The pattern behind the name and numbers, and behind what's under the tabs. */
+  function paintPattern(card, root, pattern) {
+    const spots = [card.querySelector(':scope > .content'), root && root.querySelector('mat-tab-group.profile-page-tabs .mat-tab-body-wrapper')].filter(Boolean);
+    for (const n of spots) {
+      const dark = pattern ? isDark(n) : false;
+      const key = pattern && PT ? [pattern.id, pattern.color, pattern.level, dark ? 'd' : 'l'].join('.') : '';
+      if ((n.getAttribute('data-stx-pat') || '') === key) continue;
+      const img = key ? PT.imageOf(pattern.id, pattern.color, pattern.level, dark) : '';
+      if (img) {
+        n.style.setProperty('background-image', img, 'important');
+        n.setAttribute('data-stx-pat', key);
+        n.classList.add('stx-pat');
+      } else {
+        n.style.removeProperty('background-image');
+        n.removeAttribute('data-stx-pat');
+        n.classList.remove('stx-pat');
+      }
+    }
+  }
+
+  /**
+   * Spotify links in the description as Spotify's own players (never playing
+   * by themselves). The text stays as it is; the players come after it.
+   */
+  function paintSpotify(root, on) {
+    if (!root) return;
+    const text = root.querySelector('.profile-text-status .content .text');
+    const have = root.querySelector('.profile-text-status .stx-sp');
+    const links = on && text && RF ? RF.spotifyLinks(text.textContent) : [];
+    const key = links.map((l) => l.type + ':' + l.id).join(',');
+    if (have && have.getAttribute('data-stx-sp') === key && have.previousElementSibling === text) return;
+    if (have) have.remove();
+    if (!links.length) return;
+    const box = el('div', 'stx-sp');
+    box.setAttribute('data-stx-sp', key);
+    for (const l of links) {
+      const w = el('div', l.tall ? 'stx-sp-tall' : 'stx-sp-short');
+      const f = document.createElement('iframe');
+      f.src = l.src;
+      f.loading = 'lazy';
+      f.title = 'נגן Spotify';
+      f.allow = 'clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      w.appendChild(f);
+      box.appendChild(w);
+    }
+    text.after(box);
   }
 
   function headerUser(header) {
@@ -353,15 +493,71 @@
     for (const header of document.querySelectorAll(HEADER_SEL)) {
       const uid = headerUser(header);
       if (!uid) continue;
-      const style = preview && preview.userid === uid ? preview.style : looks[uid];
-      paint(header, style ? PF.normalize(style) : null);
-      if (isMine(uid)) addButton(header);
-      else {
+      const raw = preview && preview.userid === uid ? preview.style : looks[uid];
+      let style = raw ? PF.normalize(raw) : null;
+      if (style && !isMine(uid)) style = verified(uid, style).style;
+      paint(header, style);
+      if (isMine(uid)) {
+        addButton(header);
+        if (style && !preview) checkMine(style);
+      } else {
         const b = header.querySelector('.stx-pf-btn');
         if (b) b.remove();
       }
     }
     fitTextarea();
+  }
+
+  /**
+   * Your own look on your profile: rewards it already uses count as claimed,
+   * and a part your flowers don't reach (any more) gets a note with a fix,
+   * since nobody else sees it.
+   */
+  let warnedFor = '';
+  function checkMine(style) {
+    const R = RW();
+    if (!R) return;
+    R.adopt(style);
+    const miss = myMissing(style);
+    const key = miss.join(',');
+    const old = document.querySelector('.stx-rw-warn-page');
+    if (!miss.length) {
+      if (old) old.remove();
+      return;
+    }
+    if (warnedFor === key) return;
+    warnedFor = key;
+    if (old) old.remove();
+    const w = el('div', 'stx-rw-warn stx-rw-warn-page');
+    w.setAttribute('role', 'status');
+    w.appendChild(icon('info'));
+    const names = miss.map((r) => RF.rewardById(r).title).join(', ');
+    const at = Math.max(...miss.map((r) => RF.rewardById(r).at));
+    w.appendChild(el('span', 'stx-rw-warn-txt', 'חלק מהעיצוב שלך (' + names + ') דורש ' + at + ' פרחים, ולכן אחרים לא רואים אותו. אפשר להוריד אותו ולשמור את כל השאר.'));
+    const fix = el('button', '', 'תיקון אוטומטי');
+    fix.type = 'button';
+    const x = el('button', 'stx-rw-warn-x', '✕');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'סגירה');
+    w.append(fix, x);
+    x.addEventListener('click', () => w.remove());
+    fix.addEventListener('click', async () => {
+      fix.disabled = true;
+      fix.textContent = 'מתקן…';
+      try {
+        const clean = RF.sanitize(style, (r) => R.eligible(r)).style;
+        const saved = await save(clean);
+        looks[myId()] = saved;
+        w.remove();
+        toast('העיצוב תוקן', 'כל השאר נשאר כמו שהיה.');
+        schedule();
+      } catch (e) {
+        fix.disabled = false;
+        fix.textContent = 'תיקון אוטומטי';
+        toast('לא הצלחנו לתקן כרגע', errorText(String((e && e.message) || e)));
+      }
+    });
+    document.body.appendChild(w);
   }
 
   const SETTING = (k) => !globalThis.StipsSettings || globalThis.StipsSettings.on(k);
@@ -403,6 +599,7 @@
       openMenu(headerUser(header), header);
     });
     bar.appendChild(b);
+    if (RW()) RW().dot(b);
   }
 
   // ------------------------------------------------------------- toast ---
@@ -578,11 +775,70 @@
     return { node: sec, update };
   }
 
-  function openMenu(uid, header, whoIn) {
-    if (!uid || document.querySelector('.stx-pf-back')) return;
+  // ---------------------------------------- flower path rewards in the menu ---
+
+  const REWARD_TITLE = (id) => (RF && RF.rewardById(id) ? RF.rewardById(id) : null);
+  const canUse = (id) => !id || (!!RW() && RW().usable(id));
+
+  /** A small chip on a tile: what it needs (or that it waits to be claimed). */
+  function lockTile(t, rewardId) {
+    const R = RW();
+    const st = !rewardId ? 'open' : !R ? 'locked' : R.usable(rewardId) ? 'open' : R.state(rewardId);
+    const key = rewardId ? st : '';
+    if ((t.getAttribute('data-stx-lock') || '') === key) return;
+    t.setAttribute('data-stx-lock', key);
+    t.classList.toggle('stx-pf-locked', st === 'locked' || st === 'claimable');
+    t.classList.toggle('stx-pf-claimable', st === 'claimable');
+    const old = t.querySelector(':scope > .stx-rw-lockchip');
+    if (old) old.remove();
+    if (st !== 'locked' && st !== 'claimable') return;
+    const r = REWARD_TITLE(rewardId);
+    const chip = el('span', 'stx-rw-lockchip');
+    if (R) {
+      chip.appendChild(R.icon(st === 'claimable' ? 'gift' : 'lock'));
+      if (st === 'claimable') chip.appendChild(document.createTextNode('לאסוף'));
+      else {
+        chip.appendChild(R.icon('flower', 'stx-rw-fl'));
+        chip.appendChild(document.createTextNode(String(r.at)));
+      }
+    }
+    t.prepend(chip);
+    t.setAttribute('aria-label', (t.title || '') + (st === 'claimable' ? ' · פרס שמחכה לאיסוף' : ' · נפתח ב-' + r.at + ' פרחים'));
+  }
+
+  /** A collection's title row: what it is, when it opens, and the way to the path. */
+  function rewardHead(rewardId) {
+    const r = REWARD_TITLE(rewardId);
+    const R = RW();
+    const h = el('button', 'stx-pf-rewardhead');
+    h.type = 'button';
+    h.style.setProperty('--c1', r.colors[0]);
+    h.style.setProperty('--c2', r.colors[1]);
+    if (R) h.appendChild(R.icon(rewardId));
+    h.append(el('b', '', r.title), el('span', '', '· ' + r.at + ' פרחים'));
+    const go = el('span', 'stx-rw-go');
+    h.appendChild(go);
+    h.addEventListener('click', () => R && R.open(rewardId));
+    const update = () => {
+      const st = !R ? 'locked' : R.usable(rewardId) ? 'open' : R.state(rewardId);
+      go.textContent = st === 'open' ? 'פתוח לך' : st === 'claimable' ? 'לאסוף במסלול ›' : 'למסלול הפרחים ›';
+    };
+    update();
+    return { node: h, update };
+  }
+
+  let menuApi = null; // the open menu: { setTab }
+
+  function openMenu(uid, header, whoIn, startTab) {
+    if (!uid) return;
+    if (document.querySelector('.stx-pf-back')) {
+      if (menuApi && startTab) menuApi.setTab(startTab);
+      return;
+    }
     const saved = myStyle();
+    if (RW()) RW().adopt(saved);
     let draft = PF.normalize(saved);
-    let tab = 'bg';
+    let tab = startTab || 'bg';
     let bgGroup = 'all';
     let frameGroup = 'all';
     let busy = false;
@@ -604,7 +860,32 @@
     x.title = 'סגירה';
     x.setAttribute('aria-label', 'סגירה');
     x.appendChild(icon('close'));
-    head.append(el('div', 'stx-pf-title', 'עיצוב הפרופיל'), x);
+    head.append(el('div', 'stx-pf-title', 'עיצוב הפרופיל'));
+    if (RW() && RF) {
+      const path = el('button', 'stx-pf-pathbtn');
+      path.type = 'button';
+      path.setAttribute('aria-label', 'מסלול הפרחים');
+      path.append(RW().icon('flower'), el('span', '', 'מסלול הפרחים'));
+      path.addEventListener('click', () => RW().open());
+      head.appendChild(path);
+      RW().dot(path);
+    }
+    head.appendChild(x);
+
+    // a part of your look your flowers don't reach: nobody else sees it
+    const warn = el('div', 'stx-rw-warn');
+    warn.hidden = true;
+    const warnTxt = el('span', 'stx-rw-warn-txt');
+    const warnFix = el('button', '', 'להוריד');
+    warnFix.type = 'button';
+    warn.append(icon('info'), warnTxt, warnFix);
+    warnFix.addEventListener('click', () => {
+      const R = RW();
+      if (!R) return;
+      draft = RF.sanitize(draft, (r) => R.eligible(r)).style;
+      err.hidden = true;
+      render();
+    });
 
     // live preview: a small copy of your profile card
     const pv = el('div', 'stx-pf-preview');
@@ -622,6 +903,7 @@
       { id: 'bg', name: 'רקע' },
       { id: 'frame', name: 'מסגרת' },
       { id: 'name', name: 'שם' },
+      { id: 'more', name: 'עוד' },
     ];
     const tabs = el('div', 'stx-pf-tabs');
     tabs.setAttribute('role', 'tablist');
@@ -639,6 +921,7 @@
       return { t, b };
     });
     tabs.appendChild(ink);
+    ink.style.width = 100 / TABS.length + '%';
     const panes = el('div', 'stx-pf-panes');
     // each tile is drawn when it comes near the view (not all of them when the window opens)
     const seen = new WeakMap();
@@ -666,27 +949,46 @@
     const paneBg = el('div', 'stx-pf-pane');
     const headerColors = colorSection('צבע', BG.COLORS, (c) => choose({ header: { kind: 'color', color: c } }));
     const bgSec = section('רקעים');
-    const bgChips = chipRow([{ id: 'all', name: 'הכל' }, ...BG.GROUPS], (g) => {
+    const bgChips = chipRow([{ id: 'all', name: 'הכל' }, ...(AN && RF ? [{ id: 'anim', name: 'רקעים חיים ✦' }] : []), ...BG.GROUPS], (g) => {
       bgGroup = g;
       render();
     });
     const grid = el('div', 'stx-pf-grid');
-    const tileOf = (name, css, onClick) => {
+    const tileOf = (name, css, onClick, anim) => {
       const t = el('button', 'stx-pf-tile');
       t.type = 'button';
       t.title = name;
       t.setAttribute('aria-label', name);
       const sw = el('span', 'stx-pf-tile-bg');
-      whenSeen(t, () => (sw.style.background = typeof css === 'function' ? css() : css));
+      whenSeen(t, () => {
+        sw.style.background = typeof css === 'function' ? css() : css;
+        if (anim) setAnim(sw, anim);
+      });
       const ck = el('span', 'stx-pf-tile-ck');
       ck.appendChild(icon('check'));
       t.append(sw, ck, el('span', 'stx-pf-tile-name', name));
+      if (anim) t.appendChild(el('span', 'stx-pf-tile-live'));
       t.addEventListener('click', onClick);
       grid.appendChild(t);
       return t;
     };
     const plainTile = tileOf('רגיל', BG.DEFAULT_COLOR, () => choose({ header: null }));
     const tiles = BG.list.map((b) => ({ b, t: tileOf(b.name, () => b.css, () => choose({ header: { kind: 'bg', id: b.id } })) }));
+    // the animated backgrounds: a collection for each step of the flower path
+    const heads = [];
+    const animTiles = [];
+    if (AN && RF) {
+      for (const g of AN.GROUPS) {
+        const h = rewardHead(g.id);
+        h.node.classList.add('stx-pf-anim-head');
+        grid.appendChild(h.node);
+        heads.push({ group: g.id, h });
+        for (const b of AN.list.filter((x) => x.group === g.id)) {
+          const pick = () => (canUse(g.id) ? choose({ header: { kind: 'bg', id: b.id } }) : RW() && RW().open(g.id));
+          animTiles.push({ b, t: tileOf(b.name, b.css, pick, b.id) });
+        }
+      }
+    }
     bgSec.append(bgChips.node, grid);
     paneBg.append(headerColors.node, bgSec);
 
@@ -712,11 +1014,20 @@
         pic.box.appendChild(no);
       }
       t.append(pic.box, el('span', 'stx-pf-tile-name', name));
-      t.addEventListener('click', () => choose({ frame: f ? f.id : null }));
+      t.addEventListener('click', () => (f && f.reward && !canUse(f.reward) ? RW() && RW().open(f.reward) : choose({ frame: f ? f.id : null })));
       fgrid.appendChild(t);
       return { f, t };
     };
-    const ftiles = [frameTile(null), ...FR.list.map(frameTile)];
+    const fheads = [];
+    const ftiles = [frameTile(null)];
+    for (const f of FR.list) {
+      if (f.reward && RF && !fheads.some((x) => x.group === f.group)) {
+        const h = rewardHead(f.reward);
+        fgrid.appendChild(h.node);
+        fheads.push({ group: f.group, h });
+      }
+      ftiles.push(frameTile(f));
+    }
     frSec.append(frChips.node, fgrid);
     paneFrame.append(frSec);
 
@@ -736,11 +1047,19 @@
         sample.classList.add('stx-pf-nt-grad');
       }
       t.append(sample, el('span', 'stx-pf-nt-label', label));
-      t.addEventListener('click', () => choose({ name: g ? { kind: 'grad', id: g.id } : null }));
+      t.addEventListener('click', () => (g && g.reward && !canUse(g.reward) ? RW() && RW().open(g.reward) : choose({ name: g ? { kind: 'grad', id: g.id } : null })));
       ngrid.appendChild(t);
-      return { id: g ? g.id : null, t };
+      return { id: g ? g.id : null, reward: g ? g.reward : null, t };
     };
-    const ntiles = [nameTile(null), ...FR.NAME_GRADS.map(nameTile)];
+    const ntiles = [nameTile(null)];
+    let nhead = null;
+    for (const g of FR.NAME_GRADS) {
+      if (g.reward && RF && !nhead) {
+        nhead = rewardHead(g.reward);
+        ngrid.appendChild(nhead.node);
+      }
+      ntiles.push(nameTile(g));
+    }
     gradSec.appendChild(ngrid);
     const nameColors = colorSection('צבע אחד', NAME_COLORS, (c) => choose({ name: { kind: 'color', color: c } }));
     const badgeSec = el('div', 'stx-pf-sec');
@@ -757,7 +1076,89 @@
     badgeInput.addEventListener('change', () => choose({ hideBadge: !badgeInput.checked }));
     paneName.append(gradSec, nameColors.node, badgeSec);
 
-    panes.append(paneBg, paneFrame, paneName);
+    // --- more: a pattern behind the profile, and Spotify players
+    const paneMore = el('div', 'stx-pf-pane');
+    const patSec = section('דוגמה לפרופיל');
+    const patHead = RF ? rewardHead('patterns') : null;
+    if (patHead) patSec.appendChild(patHead.node);
+    patSec.appendChild(el('div', 'stx-pf-note-sm', 'דוגמה עדינה מאחורי השם, הנתונים, והתוכן שמתחת ללשוניות (לא מאחורי הרקע העליון והתיאור).'));
+    const pgrid = el('div', 'stx-pf-pgrid');
+    const darkMenu = () => isDark(box);
+    const patTile = (p) => {
+      const t = el('button', 'stx-pf-ptile');
+      t.type = 'button';
+      const name = p ? p.name : 'בלי דוגמה';
+      t.title = name;
+      t.setAttribute('aria-label', name);
+      if (!p) {
+        const no = el('span', 'stx-pf-ft-none');
+        no.appendChild(icon('none'));
+        t.appendChild(no);
+      }
+      t.appendChild(el('span', 'stx-pf-pt-name', name));
+      t.addEventListener('click', () => {
+        if (p && !canUse('patterns')) return RW() && RW().open('patterns');
+        const cur = draft.pattern || { color: 0, level: 2 };
+        choose({ pattern: p ? { id: p.id, color: cur.color, level: cur.level } : null });
+      });
+      pgrid.appendChild(t);
+      return { p, t, key: '' };
+    };
+    const ptiles = [patTile(null), ...(PT ? PT.list.map(patTile) : [])];
+    patSec.appendChild(pgrid);
+    patSec.appendChild(el('div', 'stx-pf-sub', 'צבע'));
+    const pcolors = el('div', 'stx-pf-pcolors');
+    const pcolorEls = (PT ? PT.COLORS : []).map((c, i) => {
+      const b = el('button', 'stx-pf-pcolor' + (i === 0 ? ' stx-auto' : ''));
+      b.type = 'button';
+      b.title = PT.COLOR_NAMES[i];
+      b.setAttribute('aria-label', PT.COLOR_NAMES[i]);
+      if (c) b.style.background = c;
+      b.addEventListener('click', () => {
+        if (!canUse('patterns')) return RW() && RW().open('patterns');
+        const cur = draft.pattern || { id: PT.list[0].id, level: 2 };
+        choose({ pattern: { id: cur.id, color: i, level: cur.level } });
+      });
+      pcolors.appendChild(b);
+      return b;
+    });
+    patSec.appendChild(pcolors);
+    patSec.appendChild(el('div', 'stx-pf-sub', 'עוצמה'));
+    const plevel = el('div', 'stx-pf-plevel');
+    const plevelEls = ['עדינה', 'בינונית', 'בולטת'].map((name, i) => {
+      const b = el('button', '', name);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        if (!canUse('patterns')) return RW() && RW().open('patterns');
+        const cur = draft.pattern || { id: PT.list[0].id, color: 0 };
+        choose({ pattern: { id: cur.id, color: cur.color, level: i + 1 } });
+      });
+      plevel.appendChild(b);
+      return b;
+    });
+    patSec.appendChild(plevel);
+
+    const spSec = el('div', 'stx-pf-sec');
+    const spHead = RF ? rewardHead('spotify') : null;
+    if (spHead) spSec.appendChild(spHead.node);
+    const spRow = el('label', 'stx-pf-switch');
+    const spInput = document.createElement('input');
+    spInput.type = 'checkbox';
+    spInput.setAttribute('role', 'switch');
+    const spTxt = el('span', 'stx-pf-switch-txt');
+    spTxt.append(el('b', '', 'נגן Spotify בתיאור שלי'), el('span', '', 'קישורים ל-Spotify בתיאור הפרופיל יוצגו כנגן (עד שלושה), בלי ניגון אוטומטי. מי שאין לו סטיפס++ יראה את הקישור הרגיל.'));
+    spRow.append(spTxt, spInput, el('span', 'stx-pf-switch-ui'));
+    spSec.appendChild(spRow);
+    spInput.addEventListener('click', (e) => {
+      if (!canUse('spotify')) {
+        e.preventDefault();
+        if (RW()) RW().open('spotify');
+      }
+    });
+    spInput.addEventListener('change', () => choose({ spotify: spInput.checked }));
+    paneMore.append(patSec, spSec);
+
+    panes.append(paneBg, paneFrame, paneName, paneMore);
 
     // note + actions
     const foot = el('div', 'stx-pf-foot');
@@ -782,19 +1183,29 @@
     actions.append(resetBtn, spacer, cancel, ok);
     foot.append(note, err, actions);
 
-    const PANES = { bg: paneBg, frame: paneFrame, name: paneName };
-    box.append(head, pv, tabs, panes, foot);
+    const PANES = { bg: paneBg, frame: paneFrame, name: paneName, more: paneMore };
+    box.append(head, warn, pv, tabs, panes, foot);
 
     function choose(change) {
       if (busy) return;
-      draft = PF.normalize({ ...draft, ...change });
+      const next = PF.normalize({ ...draft, ...change });
+      // a reward you haven't reached or claimed: the path shows how to get it
+      if (RF) {
+        const had = RF.needs(draft);
+        const block = RF.needs(next).find((r) => !had.includes(r) && !canUse(r));
+        if (block) {
+          if (RW()) RW().open(block);
+          return;
+        }
+      }
+      draft = next;
       err.hidden = true;
       render();
     }
 
     function render() {
       // preview card
-      const look = BG.styleOf(draft.header);
+      const look = headerLook(draft.header);
       const css = look ? look.css : '';
       if (pvCss !== css) {
         pvCss = css;
@@ -802,6 +1213,12 @@
         pvBg.classList.remove('stx-pf-swap');
         void pvBg.offsetWidth; // restart the fade
         pvBg.classList.add('stx-pf-swap');
+      }
+      setAnim(pvBg, look && look.anim);
+      const pimg = draft.pattern && PT ? PT.imageOf(draft.pattern.id, draft.pattern.color, draft.pattern.level, darkMenu()) : '';
+      if (pv.getAttribute('data-stx-pimg') !== pimg) {
+        pv.setAttribute('data-stx-pimg', pimg);
+        pv.style.backgroundImage = pimg;
       }
       pv.classList.toggle('stx-pf-light', !!(look && look.light));
       const f = draft.frame ? FR.frameById(draft.frame) : null;
@@ -815,6 +1232,9 @@
       else if (tab === 'name') {
         const g = draft.name && draft.name.kind === 'grad' ? FR.gradById(draft.name.id) : null;
         label = g ? g.name : draft.name ? draft.name.color.toUpperCase() : 'צבע רגיל';
+      } else if (tab === 'more') {
+        const p = draft.pattern && PT ? PT.byId(draft.pattern.id) : null;
+        label = p ? 'דוגמה: ' + p.name : draft.spotify ? 'נגן Spotify בתיאור' : 'בלי דוגמה';
       } else label = look ? look.name : 'רקע רגיל';
       pvLabel.textContent = label;
       pvLabel.dir = /^#/.test(label) ? 'ltr' : 'rtl';
@@ -842,6 +1262,17 @@
         t.classList.toggle('stx-on', on);
         t.setAttribute('aria-pressed', String(on));
       }
+      for (const { b, t } of animTiles) {
+        t.hidden = bgGroup !== 'all' && bgGroup !== 'anim';
+        const on = !!draft.header && draft.header.kind === 'bg' && draft.header.id === b.id;
+        t.classList.toggle('stx-on', on);
+        t.setAttribute('aria-pressed', String(on));
+        lockTile(t, b.group);
+      }
+      for (const { h } of heads) {
+        h.node.hidden = bgGroup !== 'all' && bgGroup !== 'anim';
+        h.update();
+      }
 
       // frames
       frChips.update(frameGroup);
@@ -851,14 +1282,55 @@
         const on = (draft.frame || null) === (f ? f.id : null);
         t.classList.toggle('stx-on', on);
         t.setAttribute('aria-pressed', String(on));
+        if (f) lockTile(t, f.reward);
+      }
+      for (const { group, h } of fheads) {
+        h.node.hidden = frameGroup !== 'all' && frameGroup !== group;
+        h.update();
       }
 
       // name
-      for (const { id, t } of ntiles) {
+      for (const { id, reward, t } of ntiles) {
         const on = id === null ? !draft.name : !!draft.name && draft.name.kind === 'grad' && draft.name.id === id;
         t.classList.toggle('stx-on', on);
         t.setAttribute('aria-pressed', String(on));
+        lockTile(t, reward);
       }
+      if (nhead) nhead.update();
+
+      // more: patterns and Spotify
+      const pd = darkMenu();
+      const pcol = draft.pattern ? draft.pattern.color : 0;
+      for (const it of ptiles) {
+        const on = it.p ? !!draft.pattern && draft.pattern.id === it.p.id : !draft.pattern;
+        it.t.classList.toggle('stx-on', on);
+        it.t.setAttribute('aria-pressed', String(on));
+        if (it.p) {
+          const k = it.p.id + '.' + pcol + '.' + pd;
+          if (it.key !== k) {
+            it.key = k;
+            it.t.style.backgroundImage = PT.imageOf(it.p.id, pcol, 3, pd);
+          }
+          lockTile(it.t, 'patterns');
+        }
+      }
+      pcolorEls.forEach((b, i) => b.classList.toggle('stx-on', !!draft.pattern && draft.pattern.color === i));
+      plevelEls.forEach((b, i) => b.classList.toggle('stx-on', !!draft.pattern && draft.pattern.level === i + 1));
+      if (patHead) {
+        patHead.update();
+        patHead.node.hidden = canUse('patterns');
+      }
+      if (spHead) {
+        spHead.update();
+        spHead.node.hidden = canUse('spotify');
+      }
+      spInput.checked = !!draft.spotify;
+      spRow.classList.toggle('stx-pf-locked', !canUse('spotify'));
+
+      // a part of the look your flowers don't reach
+      const miss = RF ? myMissing(draft) : [];
+      warn.hidden = !miss.length;
+      if (miss.length) warnTxt.textContent = 'חלק מהעיצוב (' + miss.map((r) => RF.rewardById(r).title).join(', ') + ') דורש יותר פרחים ממה שיש לך, ואחרים לא יראו אותו.';
       nameColors.update(draft.name && draft.name.kind === 'color' ? draft.name.color : '');
       badgeInput.checked = !draft.hideBadge;
 
@@ -867,11 +1339,14 @@
       cancel.disabled = busy;
     }
 
-    resetBtn.addEventListener('click', () => choose({ header: null, frame: null, name: null }));
+    resetBtn.addEventListener('click', () => choose({ header: null, frame: null, name: null, pattern: null, spotify: false }));
+    const unsub = RW() ? RW().onChange(() => render()) : null;
 
     function close() {
       if (busy) return;
       if (io) io.disconnect();
+      if (unsub) unsub();
+      menuApi = null;
       preview = null;
       schedule();
       back.classList.remove('stx-show');
@@ -915,6 +1390,7 @@
     }
 
     function onKey(e) {
+      if (document.querySelector('.stx-rw-back')) return; // the flower path is open on top
       if (e.key === 'Escape') {
         e.stopPropagation();
         e.preventDefault();
@@ -946,12 +1422,46 @@
 
     document.documentElement.classList.add('stx-pf-lock');
     document.body.appendChild(back);
+    menuApi = {
+      setTab(t) {
+        if (!PANES[t]) return;
+        tab = t;
+        if (t === 'bg') bgGroup = 'anim';
+        render();
+        panes.scrollTop = 0;
+      },
+    };
+    if (tab === 'bg' && startTab === 'bg') bgGroup = 'anim';
     render();
     requestAnimationFrame(() => {
       back.classList.add('stx-show');
-      tabEls[0].b.focus({ preventScroll: true });
+      const first = tabEls.find((x) => x.t.id === tab) || tabEls[0];
+      first.b.focus({ preventScroll: true });
     });
   }
+
+  /** Open the menu from elsewhere (the flower path's "choose it" button). */
+  globalThis.StipsProfileUI = {
+    open(tab) {
+      const me = myId();
+      if (!me) return;
+      const header = [...document.querySelectorAll(HEADER_SEL)].find((h) => headerUser(h) === me);
+      if (header) return openMenu(me, header, null, tab);
+      const area = document.querySelector(MENU_SEL);
+      const img = area && area.querySelector('app-profile-avatar img');
+      const letter = area && area.querySelector('app-profile-avatar .letter');
+      const nick = area && area.querySelector('.nickname');
+      let name = (nick && nick.textContent.trim()) || '';
+      if (!name) {
+        try {
+          name = (JSON.parse(localStorage.getItem(INBOX_KEY) || 'null') || {}).me.name || '';
+        } catch (e) {
+          name = '';
+        }
+      }
+      openMenu(me, null, { src: img && img.getAttribute('src'), name, letter: (letter && letter.textContent) || '' }, tab);
+    },
+  };
 
   // ------------------------------------------------ looks around the site ---
   //
@@ -994,11 +1504,21 @@
   /** Someone's look as far as we know it, and whether it needs looking up. */
   function lookOf(uid) {
     if (isMine(uid)) return { fresh: true, style: preview && preview.userid === uid ? preview.style : myStyle() };
-    if (Object.prototype.hasOwnProperty.call(looks, uid)) return { fresh: true, style: looks[uid] };
-    const c = cache[uid];
-    if (!c) return { fresh: false, style: null };
-    const age = Date.now() - c[1];
-    return { fresh: age < (c[0] ? TTL_MEMBER : TTL_NONE), style: c[0] || null };
+    let raw;
+    let fresh;
+    if (Object.prototype.hasOwnProperty.call(looks, uid)) {
+      raw = looks[uid];
+      fresh = true;
+    } else {
+      const c = cache[uid];
+      if (!c) return { fresh: false, style: null };
+      raw = c[0] || null;
+      fresh = Date.now() - c[1] < (c[0] ? TTL_MEMBER : TTL_NONE);
+    }
+    if (!raw) return { fresh, style: null };
+    // rewards are shown only once we know their owner's flowers
+    const v = verified(uid, PF.normalize(raw));
+    return { fresh: fresh && !v.unknown, style: v.style };
   }
 
   const wanted = [];
@@ -1033,8 +1553,9 @@
     fetching = true;
     recent.push(Date.now());
     fetchLook(uid)
-      .then((style) => {
-        cache[uid] = [style || 0, Date.now()];
+      .then((got) => {
+        if (got.flowers != null) flw[uid] = got.flowers;
+        cache[uid] = [got.style || 0, Date.now(), got.flowers];
         writeCache();
         schedule();
       })
@@ -1052,11 +1573,14 @@
     const j = await res.json();
     const page = j && j.data && j.data.user_profile_page;
     const d = page && page.data;
+    // their flowers: what the rewards in their look need (Stips's own number)
+    const fv = j && j.data ? j.data.flowers : null;
+    const flowers = fv !== null && fv !== undefined && fv !== '' && Number.isFinite(Number(fv)) ? Number(fv) : null;
     const p = PF.parse(d && typeof d.text_status === 'string' ? d.text_status : '');
-    if (p.status === 'ok' || p.status === 'unsupported') return PF.normalize(p.style);
+    if (p.status === 'ok' || p.status === 'unsupported') return { style: PF.normalize(p.style), flowers };
     // in the app the page's own request hook already took the look out and told us
-    if (Object.prototype.hasOwnProperty.call(looks, uid)) return looks[uid];
-    return null;
+    if (Object.prototype.hasOwnProperty.call(looks, uid)) return { style: looks[uid], flowers: flowers != null ? flowers : flw[uid] != null ? flw[uid] : null };
+    return { style: null, flowers };
   }
 
   const near = (n) => {
@@ -1218,6 +1742,7 @@
         });
       });
       av.appendChild(b);
+      if (RW()) RW().dot(b);
     }
   }
 

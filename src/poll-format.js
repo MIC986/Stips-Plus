@@ -227,7 +227,79 @@
     return picked.map((i) => poll.options[i]).join('\n') + '\n';
   }
 
-  const api = { HEAD, PURPOSE, MAX_PURPOSE, SINGLE_NOTE, MULTI_NOTE, OLD_NOTES, NOTE_START, MIN_OPTIONS, MAX_OPTIONS, MAX_OPTION, MAX_QUESTION, tidyLine, key, clean, build, parse, without, put, choice, tally, answerFor };
+  // ------------------------------------------------- published results ---
+  //
+  // The asker can post the results as an answer. It is plain text, so it reads
+  // well without Stips++; with Stips++ it shows as a results card:
+  //
+  //   תוצאות הסקר
+  //   <the poll's question>
+  //
+  //   <option> – <N> הצבעות (<P>%)
+  //   ...
+  //
+  //   עד עכשיו הצביעו <N> אנשים.
+  //   אפשר היה לבחור כמה אפשרויות, ולכן הסכום יכול לעבור 100%.   (several only)
+  //   הסקר עדיין פתוח, ואפשר להמשיך להצביע בתשובה לשאלה.
+  //
+  // Its first line is no option, so it never counts as a vote.
+
+  const RES_HEAD = 'תוצאות הסקר';
+  const RES_MULTI = 'אפשר היה לבחור כמה אפשרויות, ולכן הסכום יכול לעבור 100%.';
+  const RES_OPEN = 'הסקר עדיין פתוח, ואפשר להמשיך להצביע בתשובה לשאלה.';
+  const RES_ROW_RX = /^(.+?)\s+[–-]\s+(?:(\d+)\s+הצבעות|הצבעה\s+אחת|אין\s+הצבעות)\s+\((\d{1,3})%\)$/;
+  const RES_VOTERS_RX = /^עד\s+עכשיו\s+הצביע(?:ו\s+(\d+)\s+אנשים|\s+אדם\s+אחד)\.?$/;
+
+  const votesWord = (n) => (n === 1 ? 'הצבעה אחת' : n === 0 ? 'אין הצבעות' : n + ' הצבעות');
+  const share = (n, voters) => (voters ? Math.round((n / voters) * 100) : 0);
+
+  /** The answer that publishes the results: res is tally()'s { counts, voters }. */
+  function resultsText(poll, res) {
+    const voters = res.voters || 0;
+    const rows = poll.options.map((o, i) => o + ' – ' + votesWord(res.counts[i] || 0) + ' (' + share(res.counts[i] || 0, voters) + '%)');
+    const out = [RES_HEAD, tidyLine(poll.question), ''].concat(rows, ['', voters === 1 ? 'עד עכשיו הצביע אדם אחד.' : 'עד עכשיו הצביעו ' + voters + ' אנשים.']);
+    if (poll.multi) out.push(RES_MULTI);
+    out.push(RES_OPEN);
+    return out.join('\n');
+  }
+
+  /**
+   * A published results answer, read back: { question, options, counts, voters,
+   * multi, start, end } (lines start..end-1 are the results), or null.
+   */
+  function parseResults(text) {
+    const ls = lines(text).map((l) => tidyLine(l));
+    let i = 0;
+    while (i < ls.length && !ls[i]) i++;
+    if (ls[i] !== RES_HEAD) return null;
+    const start = i++;
+    while (i < ls.length && !ls[i]) i++;
+    const question = ls[i++];
+    if (!question || RES_ROW_RX.test(question)) return null;
+    const options = [];
+    const counts = [];
+    for (; i < ls.length; i++) {
+      if (!ls[i]) continue;
+      const m = RES_ROW_RX.exec(ls[i]);
+      if (!m) break;
+      options.push(m[1]);
+      counts.push(m[2] != null ? Number(m[2]) : /אחת/.test(ls[i]) ? 1 : 0);
+    }
+    if (options.length < MIN_OPTIONS || options.length > MAX_OPTIONS) return null;
+    const v = RES_VOTERS_RX.exec(ls[i] || '');
+    if (!v) return null;
+    const voters = v[1] != null ? Number(v[1]) : 1;
+    let end = ++i;
+    let multi = false;
+    for (let k = 0; k < 2 && i < ls.length; k++, i++) {
+      if (ls[i] === RES_MULTI) multi = true;
+      else if (ls[i] !== RES_OPEN) break;
+      end = i + 1;
+    }
+    return { question, options, counts, voters, multi, start, end };
+  }
+
+  const api = { HEAD, PURPOSE, MAX_PURPOSE, SINGLE_NOTE, MULTI_NOTE, OLD_NOTES, NOTE_START, MIN_OPTIONS, MAX_OPTIONS, MAX_OPTION, MAX_QUESTION, RES_HEAD, tidyLine, key, clean, build, parse, without, put, choice, tally, answerFor, resultsText, parseResults };
   root.StipsPollFormat = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

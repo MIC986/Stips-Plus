@@ -99,5 +99,19 @@ eq(P.tally(pm, [{ id: 1, text: 'ים\nהרים', userid: 1 }, { id: 2, text: 'ה
 eq(P.answerFor(p1, [2]), 'אבטיח\n', 'the answer box: the option, then a new line');
 eq(P.answerFor(pm, [0, 2]), 'ים\nמדבר\n', 'several: one a line');
 
+// ---- published results
+const rt = P.resultsText(single, { counts: [3, 2, 1], voters: 6 });
+eq(rt, 'תוצאות הסקר\nאיזה פרי הכי טעים?\n\nתפוח – 3 הצבעות (50%)\nבננה – 2 הצבעות (33%)\nאבטיח – הצבעה אחת (17%)\n\nעד עכשיו הצביעו 6 אנשים.\nהסקר עדיין פתוח, ואפשר להמשיך להצביע בתשובה לשאלה.', 'results: plain text anyone can read');
+const rp = P.parseResults(rt);
+eq(rp && [rp.question, rp.options.join('|'), rp.counts.join('|'), rp.voters, rp.multi, rp.start, rp.end].join(' / '), 'איזה פרי הכי טעים? / תפוח|בננה|אבטיח / 3|2|1 / 6 / false / 0 / 9', 'read back');
+const rm = P.resultsText(multi, { counts: [1, 0, 1], voters: 1 });
+eq(/הצביע אדם אחד/.test(rm) && /אין הצבעות \(0%\)/.test(rm) && /יכול לעבור 100%/.test(rm), true, 'one voter, an option with none, several choices');
+const rmp = P.parseResults(rm + '\nועוד משהו שלי');
+eq(rmp && [rmp.multi, rmp.voters, rmp.counts.join('|'), rmp.start, rmp.end].join(' / '), 'true / 1 / 1|0|1 / 0 / 10', 'several, with more text after it');
+eq(P.choice(single, rt).length, 0, 'a results answer is not a vote');
+eq(P.tally(single, [{ id: 1, text: rt, userid: 9 }]).voters, 0, 'and is not counted');
+eq(P.parseResults('תוצאות הסקר\nבלי שורות'), null, 'not results: null');
+eq(P.parseResults(text1), null, 'a poll is not results');
+
 console.log(bad ? bad + ' of ' + n + ' FAILED' : 'all ' + n + ' passed');
 process.exit(bad ? 1 : 0);

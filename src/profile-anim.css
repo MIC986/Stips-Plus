@@ -1,0 +1,81 @@
+/* Stips++ — the animated profile backgrounds' layers (profile-anim.js). Only transform and opacity move. */
+
+.stx-anim {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: inherit;
+  contain: strict;
+}
+.stx-anim-l {
+  position: absolute;
+  display: block;
+  will-change: transform;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  backface-visibility: hidden;
+}
+/* a tile, one tile larger on every side: moving it by one tile loops without a seam */
+.stx-anim-tile {
+  top: calc(-1 * var(--th));
+  bottom: calc(-1 * var(--th));
+  left: calc(-1 * var(--tw));
+  right: calc(-1 * var(--tw));
+  background-repeat: repeat;
+}
+.stx-anim-big { inset: -30%; background-repeat: no-repeat; }
+.stx-anim-wide { top: 0; bottom: 0; left: 0; width: 300%; background-repeat: no-repeat; }
+.stx-anim-round { left: 50%; top: 50%; width: max(160%, 620px); aspect-ratio: 1; transform: translate(-50%, -50%); background-repeat: no-repeat; }
+.stx-anim-streak { left: -35%; top: 14%; width: 32%; height: 2px; border-radius: 2px; opacity: 0; background-repeat: no-repeat; }
+
+.stx-a-pan { animation-name: stx-a-pan; }
+.stx-a-pan.stx-a-tw { animation-name: stx-a-pan, stx-a-twinkle; animation-timing-function: linear, ease-in-out; animation-direction: normal, alternate; }
+.stx-a-twinkle { animation-name: stx-a-twinkle; animation-timing-function: ease-in-out; animation-direction: alternate; will-change: opacity; }
+.stx-a-drift { animation-name: stx-a-drift; animation-timing-function: ease-in-out; animation-direction: alternate; }
+.stx-a-drift2 { animation-name: stx-a-drift2; animation-timing-function: ease-in-out; animation-direction: alternate; }
+.stx-a-float { animation-name: stx-a-float; animation-timing-function: ease-in-out; animation-direction: alternate; }
+.stx-a-float2 { animation-name: stx-a-float2; animation-timing-function: ease-in-out; animation-direction: alternate; }
+.stx-a-sway { animation-name: stx-a-sway; animation-timing-function: ease-in-out; animation-direction: alternate; }
+.stx-a-slide { animation-name: stx-a-slide; animation-timing-function: ease-in-out; animation-direction: alternate; }
+.stx-a-sheen { animation-name: stx-a-sheen; animation-timing-function: ease-in-out; }
+.stx-a-spin { animation-name: stx-a-spin; }
+.stx-a-breathe { animation-name: stx-a-breathe; animation-timing-function: ease-in-out; animation-direction: alternate; }
+.stx-a-shoot { animation-name: stx-a-shoot; animation-timing-function: ease-in; }
+.stx-a-shoot2 { animation-name: stx-a-shoot2; animation-timing-function: ease-in; }
+
+@keyframes stx-a-pan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--tx), var(--ty), 0); } }
+@keyframes stx-a-twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+@keyframes stx-a-drift { from { transform: translate3d(-9%, 3%, 0) scale(1); } to { transform: translate3d(9%, -4%, 0) scale(1.12); } }
+@keyframes stx-a-drift2 { from { transform: translate3d(8%, -3%, 0) scale(1.1); } to { transform: translate3d(-10%, 5%, 0) scale(0.95); } }
+@keyframes stx-a-float { from { transform: translate3d(-4%, 16%, 0) scale(0.95); } to { transform: translate3d(4%, -16%, 0) scale(1.08); } }
+@keyframes stx-a-float2 { from { transform: translate3d(10%, -12%, 0) scale(1.05); } to { transform: translate3d(-10%, 12%, 0) scale(0.92); } }
+@keyframes stx-a-sway { from { transform: translate3d(-7%, 0, 0) skewX(-4deg); } to { transform: translate3d(7%, 0, 0) skewX(4deg); } }
+@keyframes stx-a-slide { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-62%, 0, 0); } }
+@keyframes stx-a-sheen { 0% { transform: translate3d(-66.6%, 0, 0); } 55%, 100% { transform: translate3d(0, 0, 0); } }
+@keyframes stx-a-spin { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes stx-a-breathe { from { transform: translate(-50%, -50%) scale(0.92); opacity: 0.55; } to { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } }
+@keyframes stx-a-shoot {
+  0% { transform: translate3d(0, 0, 0) rotate(18deg); opacity: 0; }
+  4% { opacity: 1; }
+  22% { transform: translate3d(420%, 90px, 0) rotate(18deg); opacity: 0; }
+  100% { transform: translate3d(420%, 90px, 0) rotate(18deg); opacity: 0; }
+}
+@keyframes stx-a-shoot2 {
+  0% { transform: translate3d(60%, 30px, 0) rotate(14deg); opacity: 0; }
+  5% { opacity: 0.9; }
+  20% { transform: translate3d(400%, 110px, 0) rotate(14deg); opacity: 0; }
+  100% { transform: translate3d(400%, 110px, 0) rotate(14deg); opacity: 0; }
+}
+
+/* in the picker, a background moves only while you point at it or it is chosen */
+.stx-pf-tile .stx-anim-l { animation-play-state: paused; }
+.stx-pf-tile:hover .stx-anim-l,
+.stx-pf-tile:focus-visible .stx-anim-l,
+.stx-pf-tile.stx-on .stx-anim-l { animation-play-state: running; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stx-anim-l { animation: none !important; }
+  .stx-anim-streak { display: none; }
+}

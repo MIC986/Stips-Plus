@@ -418,11 +418,83 @@ const WIN_PASTE = (sel) => `
       const chips = Array.from(dlg.querySelectorAll('.stx-pf-chips')[0].children).map((c) => c.textContent);
       const sw = dlg.querySelectorAll('.stx-pf-grid .stx-pf-tile').length - 1;
       return { chips, sw };`);
-    check(dz.chips.join('|') === 'הכל|' + StipsProfileBackgroundsGroups() && dz.sw >= 90, 'the designer shows all the backgrounds, by group', dz);
+    check(dz.chips.join('|') === 'הכל|רקעים חיים ✦|' + StipsProfileBackgroundsGroups() && dz.sw >= 110, 'the designer shows all the backgrounds, by group, the animated ones too', dz);
     await b.shotOf(path.join(SHOTS, '07d-designer.png'), '.stx-pf-dialog', 0);
     await b.ev(`const t = Array.from(document.querySelectorAll('.stx-pf-dialog .stx-pf-tab')).find((x) => /מסגרת/.test(x.textContent)); if (t) t.click(); await new Promise((r) => setTimeout(r, 300)); return 1`);
     await b.shotOf(path.join(SHOTS, '07e-designer-frames.png'), '.stx-pf-dialog', 0);
     await b.ev(`document.querySelector('.stx-pf-dialog .stx-pf-x').click(); await new Promise((r) => setTimeout(r, 400)); return 1`);
+
+    console.log('— the flower path');
+    const setMe = (me) => b.ev(`localStorage.setItem('stipsPlusMentionInbox', JSON.stringify({ me: ${JSON.stringify(me)} })); localStorage.removeItem('stipsPlusRewards'); window.dispatchEvent(new CustomEvent('stx:me', { detail: '{}' })); await new Promise((r) => setTimeout(r, 200)); return 1`);
+    await setMe({ id: 77, flowers: 230 });
+    const fp = await b.ev(`
+      const R = StipsRewards;
+      const dot = document.querySelector('app-navigation-menu .stx-pf-menu-btn .stx-rw-dot');
+      return { f: R.flowers(), n: R.count(), waiting: R.claimable().map((r) => r.id).join(','), agree: R.usable('agree'), dot: dot && !dot.hidden && dot.textContent };`);
+    check(fp.f === 230 && fp.n === 5 && fp.waiting === 'frames1,anim1,anim2,agree,anim3' && fp.dot === '5', 'your flowers open the rewards up to them, and a red number says how many wait', fp);
+    check(fp.agree === false, 'the agreement percentage waits until it is claimed', fp);
+    const fo = await b.ev(`
+      StipsRewards.open('frames2');
+      await new Promise((r) => setTimeout(r, 600));
+      const d = document.querySelector('.stx-rw');
+      const on = d.querySelector('.stx-rw-node.stx-on');
+      return { nodes: d.querySelectorAll('.stx-rw-node').length, on: on && on.dataset.id, title: d.querySelector('.stx-rw-dtitle').textContent, claim: !!d.querySelector('.stx-rw-claim'), lock: !!d.querySelector('.stx-rw-nope'), num: d.querySelector('.stx-rw-hero-num').textContent };`);
+    check(fo.nodes === 10 && fo.on === 'frames2' && fo.title === 'מסגרות אגדיות' && !fo.claim && fo.lock && /230/.test(fo.num), 'the path opens at a reward: still locked at 230 flowers', fo);
+    const fc = await b.ev(`
+      document.querySelector('.stx-rw-node[data-id="anim1"]').click();
+      await new Promise((r) => setTimeout(r, 300));
+      document.querySelector('.stx-rw-claim').click();
+      await new Promise((r) => setTimeout(r, 400));
+      const n = document.querySelector('.stx-rw-node[data-id="anim1"]');
+      const saved = JSON.parse(localStorage.getItem('stipsPlusRewards') || '{}');
+      const dot = document.querySelector('app-navigation-menu .stx-pf-menu-btn .stx-rw-dot');
+      return { claimed: n.classList.contains('stx-rw-claimed'), got: !!document.querySelector('.stx-rw-got'), n: StipsRewards.count(), dot: dot.textContent, saved: !!(saved[77] && saved[77].claimed.anim1), usable: StipsRewards.usable('anim1') };`);
+    check(fc.claimed && fc.got && fc.n === 4 && fc.dot === '4' && fc.saved && fc.usable, 'claiming a reward: it opens, the number goes down, and it is kept for this account', fc);
+    await b.shotOf(path.join(SHOTS, '07f-flower-path.png'), '.stx-rw', 0);
+    await b.ev(`document.querySelector('.stx-rw-x').click(); await new Promise((r) => setTimeout(r, 300)); return 1`);
+    const fl2 = await b.ev(`
+      document.querySelector('app-navigation-menu .profile-area .stx-pf-menu-btn').click();
+      await new Promise((r) => setTimeout(r, 400));
+      const t = Array.from(document.querySelectorAll('.stx-pf-dialog .stx-pf-tab')).find((x) => /מסגרת/.test(x.textContent));
+      t.click();
+      await new Promise((r) => setTimeout(r, 300));
+      const tiles = [...document.querySelectorAll('.stx-pf-dialog .stx-pf-ftile')];
+      const legend = tiles.filter((x) => x.classList.contains('stx-pf-locked') && !x.classList.contains('stx-pf-claimable'));
+      const prism = tiles.filter((x) => x.classList.contains('stx-pf-claimable'));
+      const free = tiles.filter((x) => !x.classList.contains('stx-pf-locked'));
+      legend[0].click();
+      await new Promise((r) => setTimeout(r, 500));
+      const on = document.querySelector('.stx-rw-node.stx-on');
+      const out = { legend: legend.length, prism: prism.length, free: free.length, path: !!document.querySelector('.stx-rw'), on: on && on.dataset.id, frame: StipsProfileFrames && 1 };
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await new Promise((r) => setTimeout(r, 300));
+      out.pathClosed = !document.querySelector('.stx-rw');
+      out.menuStill = !!document.querySelector('.stx-pf-dialog');
+      document.querySelector('.stx-pf-dialog .stx-pf-x').click();
+      await new Promise((r) => setTimeout(r, 400));
+      return out;`);
+    check(fl2.legend >= 6 && fl2.prism >= 6 && fl2.free >= 50, 'the designer shows the rewards locked, with what they need', fl2);
+    check(fl2.path && fl2.on === 'frames2' && fl2.pathClosed && fl2.menuStill, 'a locked frame opens the path at its reward; Esc closes only the path', fl2);
+    const fv = await b.ev(`
+      const tell = (style, flowers) => window.dispatchEvent(new CustomEvent('stx:profile-look', { detail: JSON.stringify({ userid: 33, style, flowers }) }));
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const ip = () => document.querySelector('#answers a[href="/profile/33"]').closest('.item-profile');
+      const look = { header: null, frame: 121, name: { kind: 'grad', id: 44 }, pattern: null, hideBadge: false, spotify: false };
+      tell(look, 10);
+      await wait(700);
+      const a = { mini: ip().querySelector('.stx-pf-mini') ? ip().querySelector('.stx-pf-mini').getAttribute('data-stx-frame') : null, name: ip().querySelector('.name a').getAttribute('data-stx-name'), badge: !!ip().querySelector('.stx-pf-badge') };
+      tell(look, 300);
+      await wait(700);
+      const c = { mini: ip().querySelector('.stx-pf-mini') ? ip().querySelector('.stx-pf-mini').getAttribute('data-stx-frame') : null, name: ip().querySelector('.name a').getAttribute('data-stx-name') };
+      tell({ header: null, frame: 3, name: { kind: 'color', color: '#d81b60' }, hideBadge: false }, null);
+      await wait(500);
+      return { a, c };`);
+    check(fv.a.mini === null && !fv.a.name && fv.a.badge, "someone's rewards are hidden when their flowers don't reach them (they still have the ++ tag)", fv);
+    check(fv.c.mini === '121' && !fv.c.name, 'and shown once they do, each reward by its own number of flowers', fv);
+    await setMe({ id: 424050, flowers: 0 });
+    const dv = await b.ev(`return { n: StipsRewards.count(), all: ['frames1', 'agree', 'patterns', 'spotify'].every((r) => StipsRewards.eligible(r)) }`);
+    check(dv.n === 10 && dv.all, "the developer's account has every reward", dv);
+    await setMe({ id: 77 });
 
     console.log('— Stips\'s "שלח פרח" on answers to your own question');
     const fl = await b.ev(`
@@ -786,6 +858,31 @@ const WIN_PASTE = (sel) => `
     check(await b.waitFor('!document.querySelector(".stx-poll") && /מהות: סקר/.test(document.querySelector(".page-item-card .text-content > section").textContent) && !document.querySelector(".stx-poll-src")', 3000), 'with polls off, the question is plain text again');
     await b.ev(`StipsSettings.set('polls', true); return 1`);
     check(await b.waitFor('document.querySelector(".page-item-card .stx-poll")', 3000), 'and back on');
+
+    console.log('— polls: publishing the results (your own question)');
+    await sleep(400);
+    check(!(await b.ev(`return !!document.querySelector('.page-item-card .stx-poll-pub')`)), 'someone else\'s question: no button');
+    // the asker's link is you (77); a change in the page so the add-on looks again
+    await b.ev(`document.querySelector('.page-item-card .bottom .item-profile a').setAttribute('href', '/profile/77'); document.querySelector('.page-item-card .bottom').appendChild(document.createElement('i')); return 1`);
+    check(await b.waitFor('document.querySelector(".page-item-card .bottom > .stx-poll-pub")', 3000), 'your question: a "פרסום תוצאות" button in the row with the pin');
+    const pubAt = await b.ev(`const x = document.querySelector('.page-item-card .bottom > .stx-poll-pub'); return { next: x.nextElementSibling && x.nextElementSibling.className, label: x.getAttribute('aria-label') }`);
+    check(/stx-ex-btn|pin-area/.test(pubAt.next) && pubAt.label === 'פרסום תוצאות הסקר בתשובה', 'beside the export and pin buttons', pubAt);
+    const sentPub = (await (await fetch('http://127.0.0.1:' + PORT + '/__sent')).json()).length;
+    await b.ev(`document.querySelector('.stx-poll-pub').click(); return 1`);
+    await b.waitFor(`document.querySelector('#answer-form textarea').value.startsWith('${PF.RES_HEAD}')`, 3000);
+    const pubText = await b.ev(`return document.querySelector('#answer-form textarea').value`);
+    const pubRes = PF.parseResults(pubText);
+    check(pubRes && pubRes.question === 'איזו שפה הכי כדאי ללמוד ראשונה?' && pubRes.counts.join('|') === '3|1|0' && pubRes.voters === 4 && /עד עכשיו הצביעו 4 אנשים/.test(pubText) && /עדיין פתוח/.test(pubText), 'it writes the results into the answer box, as plain text: each option, how many, the share, how many voted, still open', pubText);
+    check((await (await fetch('http://127.0.0.1:' + PORT + '/__sent')).json()).length === sentPub, 'nothing is sent: you send it yourself');
+    // a results answer in the list shows as a card
+    await b.ev(`const a = document.querySelector('#answers app-item').cloneNode(true); a.querySelector('.content > section').textContent = document.querySelector('#answer-form textarea').value; a.id = 'res-ans'; document.getElementById('answers').appendChild(a); return 1`);
+    check(await b.waitFor('document.querySelector("#res-ans .stx-poll-res")', 3000), 'a results answer shows as a results card');
+    const rc = await b.ev(`const c = document.querySelector('#res-ans .stx-poll-res'); return { badge: c.querySelector('.stx-poll-badge').textContent, kind: c.querySelector('.stx-poll-kind').textContent, pct: Array.from(c.querySelectorAll('.stx-poll-pct')).map((p) => p.textContent).join('|'), inputs: c.querySelectorAll('input').length, open: c.querySelector('.stx-poll-open').textContent, src: c.parentNode.querySelector('.stx-poll-src[hidden]') && c.parentNode.querySelector('.stx-poll-src').textContent.startsWith('${PF.RES_HEAD}') }`);
+    check(rc.badge === 'תוצאות הסקר' && rc.kind === 'הצביעו 4 אנשים' && rc.pct === '75%|25%|0%' && !rc.inputs && /עדיין פתוח/.test(rc.open) && /להצבעה/.test(rc.open) && rc.src, 'the card: results, how many voted, that it is still open, and a button to vote', rc);
+    const live0 = await b.ev(`return document.querySelector('.page-item-card .stx-poll-count').textContent`);
+    check(live0 === '4 הצבעות', 'the results answer is not counted as a vote', live0);
+    await b.shotOf(path.join(SHOTS, '10b-poll-results.png'), '#res-ans');
+    await b.ev(`document.getElementById('res-ans').remove(); const t = document.querySelector('#answer-form textarea'); t.value = ''; t.dispatchEvent(new Event('input', { bubbles: true })); return 1`);
 
     console.log('— polls: several answers');
     await b.go('http://stips.co.il:' + PORT + '/ask/911/x');

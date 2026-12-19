@@ -16,6 +16,10 @@
  * yourself. Results count the answers (anyone's, with or without Stips++),
  * one vote per person; anonymous answers can't be told apart, so each counts.
  *
+ * Publishing: on your own question, a button by the pin and export buttons
+ * writes the results into the answer box as plain text (poll-format.js). You
+ * send it yourself. A results answer shows as a results card with Stips++.
+ *
  * Answers come from what Stips already loaded (page-hook.js keeps them for
  * this tab). Only when the question says it has more answers than were loaded
  * are the missing pages asked for, once, slowly, and never while Stips is
@@ -47,8 +51,9 @@
     add: svg('M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z'),
     del: svg('M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5-1-1h-5l-1 1H5v2h14V4z'),
     edit: svg('M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z'),
+    publish: svg('M4 20h16v2H4zM5 9.2h3V18H5zm5.6-4.2h2.8v13h-2.8zm5.6 7H19v6h-2.8z'), // results: bars on a base line
+    info: svg('M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z'),
     poll: svg('M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z'),
-    check: svg('M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'),
   };
 
   function el(tag, cls, text) {
@@ -269,11 +274,12 @@
     }
     box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     const hint = v.querySelector('.stx-poll-hint');
-    hint.innerHTML = I.check;
-    hint.appendChild(el('span', '', chosen.length > 1 ? 'הבחירות נכנסו לתשובה. אפשר להוסיף פירוט ולשלוח' : 'הבחירה נכנסה לתשובה. אפשר להוסיף פירוט ולשלוח'));
+    // not counted yet: only a sent answer counts in the poll
+    hint.innerHTML = I.edit;
+    hint.appendChild(el('span', '', chosen.length > 1 ? 'הבחירות נכתבו בתיבת התשובה. הן ייספרו בסקר רק אחרי שתשלחו את התשובה' : 'הבחירה נכתבה בתיבת התשובה. היא תיספר בסקר רק אחרי שתשלחו את התשובה'));
     hint.classList.add('stx-show');
     clearTimeout(hint.__t);
-    hint.__t = setTimeout(() => hint.classList.remove('stx-show'), 7000);
+    hint.__t = setTimeout(() => hint.classList.remove('stx-show'), 10000);
   }
 
   // ------------------------------------------------------------- results ---
@@ -470,6 +476,134 @@
 
   function questionSections() {
     return Array.from(document.querySelectorAll('app-item-screen .page-item-card .text-content > section')).filter((s) => !s.closest('app-item-list'));
+  }
+
+  // ------------------------------------------------ publishing results ---
+
+  /** Is the question on screen yours? (its asker's profile link is you) */
+  function isMine(card) {
+    const me = myId();
+    if (!me) return false;
+    const a = card.querySelector('.bottom a[href*="/profile/"]');
+    const m = a && /\/profile\/(\d+)/.exec(a.getAttribute('href') || '');
+    return !!m && Number(m[1]) === me;
+  }
+
+  /** The button on your own poll question, by the pin and export buttons. */
+  function syncPublish() {
+    const on = enabled();
+    document.querySelectorAll('app-item-screen .page-item-card').forEach((card) => {
+      if (card.closest('app-item-list')) return;
+      const btn = card.querySelector('.bottom > .stx-poll-pub');
+      const v = card.querySelector('.text-content > section > .stx-poll[role="group"]');
+      const pin = card.querySelector('.bottom > .pin-area');
+      if (!on || !v || !pin || !isMine(card)) {
+        if (btn) btn.remove();
+        return;
+      }
+      if (btn) return;
+      const b = iconButton('stx-poll-pub', I.publish, 'פרסום תוצאות הסקר בתשובה');
+      b.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        publishResults(card, b);
+      });
+      (card.querySelector('.bottom > .stx-ex-btn') || pin).before(b);
+    });
+  }
+
+  async function publishResults(card, btn) {
+    const v = card.querySelector('.text-content > section > .stx-poll[role="group"]');
+    if (!v || !v.__stxPoll) return;
+    const poll = v.__stxPoll;
+    btn.disabled = true;
+    try {
+      await topUp(v.__stxAsk, v); // a long question: count every answer first
+      const r = resultsOf(poll, v.__stxAsk);
+      if (!r.res.voters) {
+        toast('עדיין אין הצבעות בסקר, אז אין תוצאות לפרסם');
+        return;
+      }
+      const where = card.closest('app-full-modal-dialog') || card.closest('app-item-screen') || document;
+      let box = null;
+      if (T && T.openComposer) box = await T.openComposer(where);
+      if (!box) box = where.querySelector('app-add-item-form textarea:not([name="textContent"])');
+      if (!box) {
+        toast('כדי לענות צריך להתחבר לסטיפס');
+        return;
+      }
+      const text = P.resultsText(poll, r.res);
+      const old = box.value.trim() && !P.parseResults(box.value) ? box.value : '';
+      setBox(box, old ? text + '\n\n' + old : text);
+      const rb = box.__stxRb;
+      if (rb && rb.sync) rb.sync(true);
+      if (!(rb && rb.active && rb.active())) box.focus({ preventScroll: true });
+      box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      toast('התוצאות נכתבו בתיבת התשובה. בודקים ושולחים');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  /** A results answer as a card (its text stays in the page, out of sight). */
+  function decorateResults(sec) {
+    const t = textOf(sec);
+    if (t.str.indexOf(P.RES_HEAD) < 0) return;
+    const res = P.parseResults(t.str);
+    if (!res) return;
+    const lineStart = [0];
+    for (let i = 0; i < t.str.length; i++) if (t.str[i] === '\n') lineStart.push(i + 1);
+    const a = lineStart[res.start];
+    let b = res.end < lineStart.length ? lineStart[res.end] : t.str.length;
+    while (b < t.str.length && /\s/.test(t.str[b])) b++;
+    const range = document.createRange();
+    setEnd(range, 'Start', a, t, sec);
+    setEnd(range, 'End', b, t, sec);
+    const src = el('span', 'stx-poll-src');
+    src.hidden = true;
+    src.appendChild(range.extractContents());
+    range.insertNode(src);
+    src.before(resultsCard(res));
+  }
+
+  function resultsCard(res) {
+    const poll = { question: res.question, options: res.options, multi: res.multi };
+    const v = pollView(poll, { mode: 'card', results: { counts: res.counts, voters: res.voters }, mine: [] });
+    v.classList.add('stx-poll-res');
+    v.setAttribute('aria-label', 'תוצאות הסקר: ' + res.question);
+    const badge = v.querySelector('.stx-poll-badge span');
+    if (badge) badge.textContent = 'תוצאות הסקר';
+    const kind = v.querySelector('.stx-poll-kind');
+    if (kind) kind.textContent = res.voters === 1 ? 'הצביע אדם אחד' : 'הצביעו ' + res.voters + ' אנשים';
+    v.querySelectorAll('.stx-poll-opt').forEach((row, i) => {
+      const n = res.counts[i] || 0;
+      row.querySelector('.stx-poll-pct').title = '';
+      const c = el('span', 'stx-poll-n', n === 1 ? 'הצבעה אחת' : n + ' הצבעות');
+      row.querySelector('.stx-poll-text').after(c);
+    });
+    const foot = v.querySelector('.stx-poll-foot');
+    foot.textContent = '';
+    foot.appendChild(el('span', 'stx-poll-count', res.multi ? 'אפשר היה לבחור כמה אפשרויות, ולכן הסכום יכול לעבור 100%' : 'כך נראו התוצאות כשהן פורסמו'));
+    const open = el('div', 'stx-poll-open');
+    open.innerHTML = I.info;
+    open.appendChild(el('span', '', 'הסקר עדיין פתוח. אפשר להמשיך להצביע בשאלה, והתוצאות שם מתעדכנות.'));
+    const go = el('button', 'stx-poll-tovote', 'להצבעה');
+    go.type = 'button';
+    go.addEventListener('click', () => {
+      const live = document.querySelector('app-item-screen .page-item-card .text-content > section > .stx-poll[role="group"]');
+      if (!live) return;
+      live.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      const first = live.querySelector('input');
+      if (first) first.focus({ preventScroll: true });
+    });
+    open.appendChild(go);
+    v.appendChild(open);
+    v.querySelectorAll('input').forEach((x) => x.remove());
+    return v;
+  }
+
+  function answerSections() {
+    return Array.from(document.querySelectorAll('app-item-screen app-item-list app-item .item-card .content > section'));
   }
 
   // -------------------------------------------------- the question form ---
@@ -1060,6 +1194,18 @@
           decorate(sec);
         }
       }
+      for (const sec of answerSections()) {
+        const has = sec.querySelector(':scope > .stx-poll-res');
+        if (!on) {
+          if (has || sec.querySelector(':scope > .stx-poll-src')) undecorate(sec);
+          continue;
+        }
+        if (!has) {
+          if (sec.querySelector(':scope > .stx-poll-src')) undecorate(sec);
+          decorateResults(sec);
+        }
+      }
+      syncPublish();
       syncForms();
       if (!on && editor) editor.close();
     } finally {

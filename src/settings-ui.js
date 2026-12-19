@@ -50,7 +50,15 @@
   // kind: 'switch' (default) | {choices: [[value, label], ...]} | 'themes'
   // need: another key that must be on for this one to mean anything
 
+  // settings that are rewards of the flower path (rewards-format.js)
+  const REWARD_ROWS = { votesShare: 'agree' };
+  const RW = () => globalThis.StipsRewards || null;
+
   const SECTIONS = [
+    {
+      id: 'path', title: 'מסלול הפרחים', path: true,
+      rows: [['flowerPath', 'local_florist', 'מסלול הפרחים', '', 'path']],
+    },
     {
       id: 'look', title: 'מראה',
       rows: [
@@ -75,6 +83,7 @@
         ['liveAnswers', 'forum', 'תשובות חדשות', 'בתוך שאלה פתוחה'],
         ['livePen', 'people', 'מסרים חדשים בחברים לעט', ''],
         ['liveNotifications', 'notifications', 'עדכונים חדשים', 'נכנסים למסך העדכונים בזמן שהוא פתוח'],
+        ['liveSeenRead', 'mark_email_read', 'מה שראית בעדכון חי נחשב כנקרא', 'עדכון על תשובה שכבר ראית בשאלה לא נספר בפעמון ומופיע כנקרא'],
         ['liveCounts', 'update', 'מספרים מתעדכנים', 'תשובות, נעיצות, לייקים, פרחים והזמן שעבר'],
         ['liveMode', 'bolt', 'איך מוצג מה שחדש', '', { choices: [['auto', 'נכנס לבד'], ['button', 'כפתור "חדשות"']] }],
         ['liveEvery', 'speed', 'כל כמה זמן לבדוק', '', { choices: [['fast', 'מהר'], ['normal', 'רגיל'], ['saver', 'חוסך נתונים']] }],
@@ -92,7 +101,7 @@
         ['noAnswersTab', 'mark_chat_unread', 'לשונית "ללא תשובות"', 'בשאלות, ליד "חדשות": שאלות שעוד לא ענו עליהן'],
         ['pinnedMark', 'push_pin', 'הנעיצות שלך בירוק', 'סימן הנעיצה של שאלות שנעצת, בכל הרשימות'],
         ['votesSplit', 'thumbs_up_down', 'לייקים ודיסלייקים בנפרד', 'מספר ליד כל חץ'],
-        ['votesShare', 'percent', 'אחוז הלייקים', 'בתשובות עם הרבה הצבעות'],
+        ['votesShare', 'percent', 'אחוז ההסכמה', 'כמה מהמצביעים הסכימו עם תשובה, בתשובות עם הרבה הצבעות'],
         ['exportButton', 'ios_share', 'ייצוא שאלה', 'שמירה והעתקה של שאלה עם כל התשובות'],
       ],
     },
@@ -153,6 +162,14 @@
         `<div class="stx-s-tg" role="radiogroup" aria-labelledby="${id}">${T.THEMES.map((t) => T.card(t)).join('')}</div>` +
         '<div class="stx-s-credit">ערכות הנושא מבוססות על Stips Themes של <a href="https://gitlab.com/Uribij/stips-theme-selector" target="_blank" rel="noopener">uribij</a>.</div>';
     }
+    if (kind === 'path') {
+      return '<button type="button" class="stx-s-row stx-s-link stx-s-path" data-act="path">' +
+        '<span class="material-icons stx-s-ico" aria-hidden="true">' + icon + '</span>' +
+        '<span class="stx-s-txt"><span class="stx-s-title">' + esc(title) + '</span>' +
+        '<span class="stx-s-hint" data-path-say></span></span>' +
+        '<span class="material-icons stx-s-chev" aria-hidden="true">chevron_left</span>' +
+        '</button>';
+    }
     if (kind === 'updates') {
       return '<div class="stx-s-row stx-s-upd">' +
         '<span class="material-icons stx-s-ico" aria-hidden="true">' + icon + '</span>' +
@@ -167,7 +184,8 @@
         kind.choices.map(([v, label]) => `<button type="button" role="radio" data-v="${esc(v)}">${esc(label)}</button>`).join('') +
         '</div>';
     }
-    return `<label class="stx-s-row" data-key="${key}"${need ? ` data-need="${need}"` : ''}>${head}` +
+    const rw = REWARD_ROWS[key];
+    return `<label class="stx-s-row" data-key="${key}"${need ? ` data-need="${need}"` : ''}${rw ? ` data-reward="${rw}"` : ''}>${head}` +
       `<button type="button" class="stx-switch" role="switch" aria-labelledby="${id}"><span></span></button></label>`;
   }
 
@@ -210,7 +228,7 @@
       '<h2 id="stx-s-heading">הגדרות סטיפס++</h2>' +
       '</div>' +
       '<div class="stx-s-body">' +
-      SECTIONS.filter((sec) => !sec.app || IS_APP()).map(
+      SECTIONS.filter((sec) => (!sec.app || IS_APP()) && (!sec.path || RW())).map(
         (sec) =>
           `<section class="stx-s-sec" data-sec="${sec.id}"><h3>${esc(sec.title)}</h3>` +
           (sec.hint ? `<p class="stx-s-sechint">${esc(sec.hint)}</p>` : '') +
@@ -243,12 +261,20 @@
       const row = e.target.closest('label.stx-s-row');
       if (row) {
         e.preventDefault();
+        if (row.dataset.reward && RW() && !RW().usable(row.dataset.reward)) {
+          RW().open(row.dataset.reward);
+          return;
+        }
         if (row.classList.contains('stx-s-dis')) return;
         const key = row.dataset.key;
         S.set(key, !S.get(key));
         return;
       }
       const act = e.target.closest('[data-act]');
+      if (act && act.dataset.act === 'path') {
+        if (RW()) RW().open();
+        return;
+      }
       if (act && act.dataset.act === 'check-updates') {
         checkUpdates(act);
         return;
@@ -311,14 +337,41 @@
       bar.querySelector('button').addEventListener('click', () => location.reload());
       panel.querySelector('.stx-s').appendChild(bar);
     }
+    const R = RW();
     panel.querySelectorAll('label.stx-s-row').forEach((row) => {
-      const on = !!S.get(row.dataset.key);
+      const rw = row.dataset.reward;
+      const locked = !!(rw && R && !R.usable(rw));
+      const on = !!S.get(row.dataset.key) && !locked;
       row.querySelector('.stx-switch').setAttribute('aria-checked', String(on));
       const need = row.dataset.need;
       const dis = need && !S.get(need);
       row.classList.toggle('stx-s-dis', !!dis);
-      row.querySelector('.stx-switch').disabled = !!dis;
+      row.classList.toggle('stx-s-locked', locked);
+      row.querySelector('.stx-switch').disabled = !!dis || locked;
+      if (rw && R) {
+        let tag = row.querySelector('.stx-s-lock');
+        if (locked && !tag) {
+          tag = document.createElement('span');
+          tag.className = 'stx-s-lock';
+          row.querySelector('.stx-s-title').appendChild(tag);
+        }
+        if (tag && !locked) tag.remove();
+        if (tag) {
+          const r = globalThis.StipsRewardsFormat.rewardById(rw);
+          tag.textContent = R.state(rw) === 'claimable' ? 'לאסוף במסלול' : '🌸 ' + r.at;
+          tag.classList.toggle('stx-s-lock-go', R.state(rw) === 'claimable');
+        }
+      }
     });
+    const say = panel.querySelector('[data-path-say]');
+    if (say && R) {
+      const n = R.count();
+      const f = R.flowers();
+      const RF = globalThis.StipsRewardsFormat;
+      const p = RF.progress(f, R.myId());
+      say.textContent = (f != null ? f + ' פרחים · ' : '') + (n ? (n === 1 ? 'פרס אחד מחכה לאיסוף' : n + ' פרסים מחכים לאיסוף') : p.next ? 'הפרס הבא ב-' + p.next.at + ' פרחים' : 'כל הפרסים נפתחו');
+      R.dot(panel.querySelector('.stx-s-path .stx-s-ico'));
+    }
     panel.querySelectorAll('.stx-s-seg').forEach((seg) => {
       const v = S.get(seg.dataset.key);
       seg.querySelectorAll('button').forEach((b) => {
@@ -341,7 +394,12 @@
     document.body.appendChild(panel);
     document.documentElement.classList.add('stx-s-open');
     update();
-    unwatch = S.watch('*', update);
+    const unS = S.watch('*', update);
+    const unR = RW() ? RW().onChange(() => update()) : null;
+    unwatch = () => {
+      unS();
+      if (unR) unR();
+    };
     requestAnimationFrame(() => {
       panel.classList.add('stx-s-in');
       const target = section && panel.querySelector(`[data-sec="${section}"]`);

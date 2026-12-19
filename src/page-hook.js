@@ -20,6 +20,11 @@
  *    own notification: "X replied to your answer". Opening the notification
  *    list also checks the questions it links to.
  *
+ * 4. Answers you already saw live. Stips marks notifications read only when
+ *    the "עדכונים" screen opens. A new answer that live.js showed you on a
+ *    question you follow is read already, so its notification isn't counted
+ *    on the bell and shows as read in the list (nothing is sent to Stips).
+ *
  * 3. Emoji. Stips drops 4-byte characters (most emoji). Everything the site
  *    sends goes out with those emoji as short codes (see emoji.js), and every
  *    answer from the API comes back with the codes turned into emoji, so the
@@ -142,6 +147,101 @@
     return isNaN(t) ? 0 : t;
   }
 
+  // ------------------------------------------- answers already seen live ---
+  //
+  // live.js writes each new answer it showed on screen to LIVE_READ_KEY:
+  // { ask, ans, t (the answer's time), at (when shown), ring (its question
+  // rings for you and it isn't yours) }. The bell gets one notification per
+  // such answer, a moment before or after we show it, so each answer that
+  // rings is paired with one rise of Stips's count, and the pairs aren't
+  // counted. Stips clears all when the "עדכונים" screen opens.
+  const LIVE_READ_KEY = 'stipsPlusLiveRead';
+  /** The setting (off by default, as in Stips: they stay unread). */
+  function liveSeenReadOn() {
+    try {
+      if (root.StipsSettings && root.StipsSettings.get) return root.StipsSettings.get('liveSeenRead') === true;
+      const s = JSON.parse(localStorage.getItem('stipsPlusSettings') || '{}') || {};
+      return s.liveSeenRead === true;
+    } catch (e) {
+      return false;
+    }
+  }
+  const PAIR_MS = 5 * 60e3; // an answer and its notification come this close together
+  const LIVE_KEEP_MS = 3 * 864e5;
+
+  function liveSeen() {
+    try {
+      const a = JSON.parse(localStorage.getItem(LIVE_READ_KEY) || '[]');
+      return Array.isArray(a) ? a.filter((x) => x && x.ask) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /**
+   * The count as Stips sent it, against what we know (pure, for the tests).
+   * st: { hidden, owed: [at], rises: [at], last } ; prev/cur: Stips's raw
+   * count before and now ; seen: liveSeen() ; now: Date.now().
+   * Returns the new st; st.hidden is how many of cur are already read.
+   */
+  function liveLedger(st, prev, cur, seen, now) {
+    const s = {
+      hidden: Number(st && st.hidden) || 0,
+      owed: ((st && st.owed) || []).slice(),
+      rises: ((st && st.rises) || []).slice(),
+      last: Number(st && st.last) || 0,
+    };
+    for (const x of seen) {
+      if (!(x.at > s.last)) continue;
+      if (x.ring) s.owed.push(x.at);
+      s.last = Math.max(s.last, x.at);
+    }
+    if (prev != null && cur != null) {
+      for (let i = prev; i < cur; i++) s.rises.push(now);
+      // read somewhere else (or the screen opened): fewer to hide
+      if (cur < prev) s.hidden = Math.min(s.hidden, cur);
+    }
+    s.owed = s.owed.filter((t) => now - t < PAIR_MS);
+    s.rises = s.rises.filter((t) => now - t < PAIR_MS);
+    while (s.owed.length && s.rises.length) {
+      s.owed.shift();
+      s.rises.shift();
+      s.hidden++;
+    }
+    if (cur != null) s.hidden = Math.min(s.hidden, cur);
+    return s;
+  }
+
+  /** Notifications in the list for answers already seen live show as read (pure). */
+  function markLiveRead(list, seen) {
+    if (!Array.isArray(list) || !seen.length) return false;
+    let changed = false;
+    for (const x of list) {
+      if (!x || x.viewed || /^stx-/.test(String(x.id)) || x.linkPageName !== 'ask') continue;
+      const at = timeOf(x);
+      if (!at) continue;
+      const hit = seen.some((s) => {
+        if (String(s.ask) !== String(x.linkItemId) || !s.t) return false;
+        const t = timeOf({ time: s.t });
+        return t && Math.abs(t - at) <= 90e3;
+      });
+      if (hit) {
+        x.viewed = true;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  function dropOldLiveSeen() {
+    const keep = liveSeen().filter((x) => Date.now() - (Number(x.at) || 0) < LIVE_KEEP_MS);
+    try {
+      localStorage.setItem(LIVE_READ_KEY, JSON.stringify(keep.slice(-300)));
+    } catch (e) {
+      // they're dropped next time
+    }
+  }
+
   /** Keep the signed-in user (from our own request or the site's). */
   // Each Stips account in this browser has its own inbox: when another
   // account signs in, the current one is put aside and the other's comes back.
@@ -160,8 +260,30 @@
       box = normalize(theirs || {});
     }
     box.me = { id: m.id, name: m.name, at: Date.now() };
+    // your flowers, for the flower path (rewards.js): Stips's own count
+    const fl = flowersIn(j.data.appUser.flowersCount);
+    if (fl != null) box.me.flowers = fl;
+    else if (theirsFlowers(box, m.id) != null) box.me.flowers = theirsFlowers(box, m.id);
     save(box);
+    tell('stx:me', { id: m.id });
     return false; // the site's answer itself is not changed
+  }
+
+  /** A flower count as Stips sends it (a number or a numeric string), or null. */
+  function flowersIn(v) {
+    if (v === null || v === undefined || v === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null;
+  }
+  const theirsFlowers = (box, id) => (box.me && Number(box.me.id) === id && box.me.flowers != null ? box.me.flowers : null);
+
+  /** Your flower count from your own profile page (when the site shows it). */
+  function rememberMyFlowers(n) {
+    const box = load();
+    if (!box.me || !box.me.id || box.me.flowers === n) return;
+    box.me.flowers = n;
+    save(box);
+    tell('stx:me', { id: box.me.id });
   }
 
   // Who am I (to tell mentions I got from ones I sent).
@@ -392,7 +514,15 @@
   function onNotifications(j, params) {
     if (!Array.isArray(j.data)) return false;
     const seenChanged = markSeen(j.data);
-    return onNotificationsInner(j, params) || seenChanged;
+    const liveChanged = liveSeenReadOn() && markLiveRead(j.data, liveSeen());
+    if (Number((params && params.page) || 1) === 1) {
+      // Stips marks them all read now: nothing left to hide
+      const b = load();
+      const st = liveLedger(b.liveRead, null, null, liveSeen(), Date.now());
+      b.liveRead = { hidden: 0, owed: [], rises: [], last: st.last };
+      save(b);
+    }
+    return onNotificationsInner(j, params) || seenChanged || liveChanged;
   }
 
   function onNotificationsInner(j, params) {
@@ -767,6 +897,11 @@
         changed = true;
       }
     }
+    const read = (liveSeenReadOn() && b.liveRead && b.liveRead.hidden) || 0;
+    if (read && typeof d.notificationsCount === 'number') {
+      d.notificationsCount = Math.max(0, d.notificationsCount - read);
+      changed = true;
+    }
     const extra = unseenMentions(b);
     if (extra && typeof d.notificationsCount === 'number') {
       d.notificationsCount += extra;
@@ -854,17 +989,24 @@
     }
   }
 
-  function publishLook(userid, style) {
-    try {
-      const all = JSON.parse(sessionStorage.getItem(LOOKS_KEY) || '{}') || {};
-      all[userid] = style || null;
-      const ids = Object.keys(all);
-      if (ids.length > 200) delete all[ids[0]];
-      sessionStorage.setItem(LOOKS_KEY, JSON.stringify(all));
-    } catch (e) {
-      // ignore
-    }
-    tell('stx:profile-look', { userid, style: style || null });
+  const FLOWERS_KEY = 'stipsPlusProfileFlowers'; // sessionStorage: { userid: flowers }
+
+  /** Tell the page about a profile's look, and its flowers (what the look may use). */
+  function publishLook(userid, style, flowers) {
+    const keep = (key, v) => {
+      try {
+        const all = JSON.parse(sessionStorage.getItem(key) || '{}') || {};
+        all[userid] = v;
+        const ids = Object.keys(all);
+        if (ids.length > 200) delete all[ids[0]];
+        sessionStorage.setItem(key, JSON.stringify(all));
+      } catch (e) {
+        // ignore
+      }
+    };
+    keep(LOOKS_KEY, style || null);
+    if (flowers != null) keep(FLOWERS_KEY, flowers);
+    tell('stx:profile-look', { userid, style: style || null, flowers: flowers == null ? null : flowers });
   }
 
   /**
@@ -899,7 +1041,9 @@
         fixMine(me);
       }
     }
-    if (uid) publishLook(uid, style);
+    const flowers = d ? flowersIn(j.data.flowers) : null;
+    if (uid && me && uid === me && flowers != null) rememberMyFlowers(flowers);
+    if (uid) publishLook(uid, style, flowers);
     if (p.status === 'none') return false;
     if (d) d.text_status = p.clean;
     return true;
@@ -1097,7 +1241,7 @@
       module.exports = {
         onMessagesList, onConversation, onNotifications, onCount, load, save, INBOX_KEY, rememberMe,
         findReplies, rememberReplies, asksToScan, replyNotification, onAnswerList, onOmni, mineToScan,
-        onProfile, withMyBlock, withCredit, keepVotes, VOTES_KEY, pollHead, keepTimes, TIMES_KEY, mineDecision, MINE_KEY,
+        onProfile, withMyBlock, withCredit, keepVotes, VOTES_KEY, liveLedger, markLiveRead, LIVE_READ_KEY, pollHead, keepTimes, TIMES_KEY, mineDecision, MINE_KEY,
       };
     }
     return;
@@ -1473,6 +1617,10 @@
       const b = load();
       const msgGrew = n.msg != null && n.msg > (b.lastRawCount || 0);
       const ntfGrew = n.ntf != null && n.ntf > (b.lastRawNtf || 0);
+      if (n.ntf != null) {
+        b.liveRead = liveLedger(b.liveRead, b.lastRawNtf == null ? null : b.lastRawNtf, n.ntf, liveSeen(), Date.now());
+        if (Math.random() < 0.05) dropOldLiveSeen();
+      }
       if (n.msg != null) b.lastRawCount = n.msg;
       if (n.ntf != null) b.lastRawNtf = n.ntf;
       save(b);

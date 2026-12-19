@@ -403,6 +403,26 @@
 
     renderSummary(list, st, hiddenNew, aid);
     if (nowSeen.length) markSeen(aid, nowSeen);
+    fitLockedHeight(list);
+  }
+
+  /**
+   * On phones Stips fixes the answer list's height when the answers first load
+   * (style.minHeight = its height then), before the replies are folded into
+   * threads. The list then got shorter but kept that height, which left a big
+   * empty space after the last answer. Fit the fixed height to the list as it
+   * is now, the same way Stips sets it.
+   */
+  function fitLockedHeight(list) {
+    const box = list.closest('.item-list');
+    if (!box || !box.style.minHeight) return;
+    const sc = box.closest('.item-screen-scroll-wrapper') || document.scrollingElement;
+    const top = sc ? sc.scrollTop : 0;
+    const was = box.style.minHeight;
+    box.style.minHeight = '';
+    const h = box.clientHeight + 'px';
+    box.style.minHeight = h;
+    if (sc && h !== was) sc.scrollTop = top;
   }
 
   /**

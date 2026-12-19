@@ -15,6 +15,8 @@
  *   1 header color   R G B          4 name color      R G B
  *   2 header bg      catalog number 5 name gradient   its number
  *   3 picture frame  its number     6 flags           bit 0 = hide the Stips++ badge
+ *                                                     bit 1 = Spotify players in the description
+ *   7 pattern        its number, color<<2 | level   (1.3: behind the profile)
  *
  * A block with no fields still says "this user has Stips++" (the badge).
  * Fields this version doesn't know are skipped, so newer looks never break
@@ -28,7 +30,8 @@
  *   { header: null | {kind:'color', color:'#rrggbb'} | {kind:'bg', id},
  *     frame:  null | id,
  *     name:   null | {kind:'color', color:'#rrggbb'} | {kind:'grad', id},
- *     hideBadge: false }
+ *     pattern: null | {id, color: 0-15 (0 = the theme's), level: 1-3},
+ *     hideBadge: false, spotify: false }
  *
  * Shared by the page hook and the content scripts; no DOM, no requests.
  */
@@ -41,7 +44,7 @@
   const EDGE = '﻿';
   const MAGIC = 0xa7;
   const VERSION = 1;
-  const T = { HEADER_COLOR: 1, HEADER_BG: 2, FRAME: 3, NAME_COLOR: 4, NAME_GRAD: 5, FLAGS: 6 };
+  const T = { HEADER_COLOR: 1, HEADER_BG: 2, FRAME: 3, NAME_COLOR: 4, NAME_GRAD: 5, FLAGS: 6, PATTERN: 7 };
   const MAX_TEXT = 1000; // Stips' limit for a description
 
   // A whole block at the start; or what's left of one that lost its end.
@@ -92,7 +95,7 @@
 
   /** A clean look with every part present (unknown parts dropped). */
   function normalize(s) {
-    const out = { header: null, frame: null, name: null, hideBadge: false };
+    const out = { header: null, frame: null, name: null, pattern: null, hideBadge: false, spotify: false };
     if (!s || typeof s !== 'object') return out;
     const h = s.header;
     if (h && h.kind === 'color' && rgbOf(h.color)) out.header = { kind: 'color', color: hexOf(rgbOf(h.color)) };
@@ -101,7 +104,14 @@
     const n = s.name;
     if (n && n.kind === 'color' && rgbOf(n.color)) out.name = { kind: 'color', color: hexOf(rgbOf(n.color)) };
     else if (n && n.kind === 'grad' && okId(n.id)) out.name = { kind: 'grad', id: Number(n.id) };
+    const pt = s.pattern;
+    if (pt && okId(pt.id)) {
+      const color = Number(pt.color) >= 0 && Number(pt.color) < 16 ? Math.floor(Number(pt.color)) : 0;
+      const level = [1, 2, 3].includes(Number(pt.level)) ? Number(pt.level) : 2;
+      out.pattern = { id: Number(pt.id), color, level };
+    }
     out.hideBadge = !!s.hideBadge;
+    out.spotify = !!s.spotify;
     return out;
   }
 
@@ -116,7 +126,8 @@
     if (s.frame) field(T.FRAME, [s.frame]);
     if (s.name && s.name.kind === 'color') field(T.NAME_COLOR, rgbOf(s.name.color));
     if (s.name && s.name.kind === 'grad') field(T.NAME_GRAD, [s.name.id]);
-    if (s.hideBadge) field(T.FLAGS, [1]);
+    if (s.pattern) field(T.PATTERN, [s.pattern.id, (s.pattern.color << 2) | s.pattern.level]);
+    if (s.hideBadge || s.spotify) field(T.FLAGS, [(s.hideBadge ? 1 : 0) | (s.spotify ? 2 : 0)]);
     bytes.push(crc8(bytes));
     return EDGE + toDigits(bytes) + EDGE;
   }
@@ -154,7 +165,10 @@
       else if (tag === T.FRAME && len === 1 && d[0]) s.frame = d[0];
       else if (tag === T.NAME_COLOR && len === 3) s.name = { kind: 'color', color: hexOf(d) };
       else if (tag === T.NAME_GRAD && len === 1 && d[0]) s.name = { kind: 'grad', id: d[0] };
-      else if (tag === T.FLAGS && len >= 1) s.hideBadge = !!(d[0] & 1);
+      else if (tag === T.FLAGS && len >= 1) {
+        s.hideBadge = !!(d[0] & 1);
+        s.spotify = !!(d[0] & 2);
+      } else if (tag === T.PATTERN && len >= 2 && d[0]) s.pattern = { id: d[0], color: (d[1] >> 2) & 15, level: [1, 2, 3].includes(d[1] & 3) ? d[1] & 3 : 2 };
       // anything else: a newer field, skipped
     }
     return { status: 'ok', style: s, block, clean };
@@ -174,7 +188,7 @@
   /** Does the look change anything you can see (besides the badge)? */
   function isPlain(style) {
     const s = normalize(style);
-    return !s.header && !s.frame && !s.name;
+    return !s.header && !s.frame && !s.name && !s.pattern && !s.spotify;
   }
 
   const api = { encode, parse, strip, same, normalize, isPlain, rgbOf, hexOf, crc8, MAX_TEXT, TAGS: T };
