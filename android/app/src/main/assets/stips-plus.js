@@ -1,9 +1,9 @@
-/* Stips++ 1.3.1 for the Stips++ app and the userscript. Made by tools/build.js from src/: don't edit. */
+/* Stips++ 1.3.2 for the Stips++ app and the userscript. Made by tools/build.js from src/: don't edit. */
 (function () {
   'use strict';
   if (window.top !== window || window.__stipsPlusWeb) return;
   if (!/^(?:www\.)?stips\.co\.il$/.test(location.hostname)) return;
-  window.__stipsPlusWeb = "1.3.1";
+  window.__stipsPlusWeb = "1.3.2";
 
   // ------------------------------------------------- the app's part (Android) ---
   // The app gives "StipsPlusNative" to stips.co.il only. Messages are JSON.
@@ -112,7 +112,7 @@
   }
 
   // ------------------------------------------------------------------- CSS ---
-  const CSS = "/* src/threads.css */\n/* Stips++ — threaded replies. Colors and type follow the site (Arial, #09c286). */\n\napp-item-list.stx-threaded {\n  --stx-accent: #09c286;\n  --stx-accent-dark: #07a571;\n  --stx-muted: #5e5e5e;\n  --stx-icon: #b5b5b5; /* between the site's vote arrows (#e5e5e5) and score (#bbb) */\n  --stx-line: #dcdcdc;\n  --stx-indent: 22px;\n  display: flex !important;\n  flex-direction: column !important;\n}\n@media (max-width: 600px) {\n  app-item-list.stx-threaded { --stx-indent: 14px; }\n}\n\n/* Things in the list that aren't answers keep their place. */\napp-item-list.stx-threaded > .response-count-title { order: -2; }\napp-item-list.stx-threaded > .stx-new-summary { order: -1; }\napp-item-list.stx-threaded > :not(app-item):not(.stx-toggle):not(.response-count-title):not(.stx-new-summary) { order: 999999; }\n\n.stx-hidden { display: none !important; }\n\n/* ---- replies: indent + thread line ---- */\n\napp-item.stx-reply {\n  position: relative;\n  margin-right: calc(var(--stx-depth, 1) * var(--stx-indent));\n}\napp-item.stx-reply::before {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: -10px;\n  bottom: 6px;\n  border-right: 2px solid var(--stx-line);\n}\napp-item.stx-reply::after {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: 22px;\n  width: 9px;\n  border-top: 2px solid var(--stx-line);\n}\n@media (max-width: 600px) {\n  app-item.stx-reply::before, app-item.stx-reply::after { right: -9px; }\n  app-item.stx-reply::after { width: 6px; }\n}\napp-item.stx-reply .item-card { margin-bottom: 6px; }\napp-item.stx-reply .item-card .content { padding-top: 10px; padding-bottom: 10px; }\n\n/* \"replying to\" chip at the top of a reply */\n.stx-replyto {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  max-width: 100%;\n  margin: -2px 0 5px;\n  padding: 0;\n  border: 0;\n  background: none;\n  font: 12.5px/16px Arial, sans-serif;\n  color: #8a8a8a;\n  text-align: right;\n  white-space: nowrap;\n  overflow: hidden;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-replyto svg { flex: none; width: 14px; height: 14px; transform: scaleX(-1); color: #c0c0c0; }\n.stx-replyto b { flex: none; color: var(--stx-accent-dark); font-weight: bold; }\n.stx-replyto .stx-snip { overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.stx-replyto .stx-snip::before { content: \"·\"; margin: 0 4px; color: #c4c4c4; }\n.stx-replyto:hover b { text-decoration: underline; }\n\n/* ---- show / hide replies row (TikTok style) ---- */\n\n.stx-toggle {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: -2px calc(var(--stx-depth, 1) * var(--stx-indent)) 10px 0;\n  min-height: 24px;\n  font: bold 13px Arial, sans-serif;\n  color: var(--stx-muted);\n}\n.stx-toggle .stx-dash {\n  flex: none;\n  width: 22px;\n  border-top: 1px solid #c4c4c4;\n}\n.stx-link {\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 2px;\n  border: 0;\n  background: none;\n  font: inherit;\n  color: inherit;\n  cursor: pointer;\n  border-radius: 4px;\n}\n.stx-link svg { width: 18px; height: 18px; }\n.stx-link:hover { color: var(--stx-accent-dark); }\n.stx-link.stx-hide { color: #9a9a9a; font-weight: normal; }\n.stx-link.stx-hide:hover { color: var(--stx-accent-dark); }\n.stx-link + .stx-link { margin-right: 8px; }\n\n/* ---- new since your last visit ---- */\n\n/* badge on a folded thread: \"הצג 7 תגובות (3 חדשות)\" */\n.stx-new-count {\n  display: inline-flex;\n  align-items: center;\n  height: 18px;\n  margin-right: 6px;\n  padding: 0 7px;\n  border-radius: 9px;\n  background: var(--stx-accent);\n  color: #fff;\n  font: bold 11.5px/1 Arial, sans-serif;\n  white-space: nowrap;\n}\n.stx-toggle.stx-has-new { color: var(--stx-accent-dark); }\n.stx-toggle.stx-has-new .stx-dash { border-top-color: var(--stx-accent); }\n.stx-toggle.stx-has-new .stx-link:not(.stx-hide):hover { color: #058a5e; }\n\n/* \"חדש\" next to the time of answers you haven't seen before */\n.stx-new-pill {\n  display: inline-block;\n  margin-right: 6px;\n  padding: 1px 6px;\n  border-radius: 8px;\n  background: #e3f8f0;\n  color: #07a571;\n  font: bold 11px/14px Arial, sans-serif;\n  vertical-align: 1px;\n}\n/* green edge on the right of a new answer's card */\napp-item.stx-new .item-card { box-shadow: inset -3px 0 0 #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\napp-item.stx-new.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\n\n/* bar under \"N תשובות\" when new replies wait inside folded threads */\n.stx-new-summary {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 0 0 10px;\n  padding: 7px 12px;\n  border-radius: 2px;\n  background: #effaf6;\n  box-shadow: inset -3px 0 0 #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #3d3d3d;\n  direction: rtl;\n}\n.stx-new-dot {\n  flex: none;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: #09c286;\n  box-shadow: 0 0 0 3px rgba(9, 194, 134, 0.2);\n}\n.stx-ns-text { flex: 1; min-width: 0; }\n.stx-ns-open {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 6px 3px 2px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  font: bold 13px Arial, sans-serif;\n  color: #07a571;\n  cursor: pointer;\n}\n.stx-ns-open svg { width: 18px; height: 18px; }\n.stx-ns-open:hover { background: rgba(9, 194, 134, 0.1); }\n.stx-ns-open:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- reply button: sits right after the votes, on their center line ---- */\n\n.item-card .bottom > .stx-reply-btn {\n  position: absolute;\n  left: calc(12px + var(--stx-votes-w, 92px)); /* the votes start 6px in (votes.js measures them) */\n  top: 50%;\n  transform: translateY(-50%);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 30px;\n  margin: 0;\n  padding: 0 9px 0 11px;\n  border: 0;\n  border-radius: 15px;\n  background: transparent;\n  font: 13px/1 Arial, sans-serif;\n  color: var(--stx-icon, #b5b5b5);\n  white-space: nowrap;\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n  transition: color 0.15s, background-color 0.15s;\n}\n/* hairline between the votes and the button */\n.item-card .bottom > .stx-reply-btn::before {\n  content: \"\";\n  position: absolute;\n  left: -3px;\n  top: 8px;\n  bottom: 8px;\n  border-left: 1px solid #e4e4e4;\n}\n.item-card .bottom > .stx-reply-btn svg {\n  width: 19px;\n  height: 19px;\n  transform: scaleX(-1); /* points back, right-to-left */\n}\n.item-card .bottom > .stx-reply-btn:hover,\n.item-card .bottom > .stx-reply-btn:focus-visible {\n  color: var(--stx-accent-dark, #07a571);\n  background: rgba(9, 194, 134, 0.09);\n  outline: none;\n}\n.item-card .bottom > .stx-reply-btn:active { background: rgba(9, 194, 134, 0.16); }\n/* a finger is wider than a mouse: more room between the minus and \"הגב\",\n   so a tap on the minus doesn't land on \"הגב\" (the gap itself does nothing) */\n@media (pointer: coarse) {\n  .item-card .bottom > .stx-reply-btn { left: calc(26px + var(--stx-votes-w, 92px)); }\n  .item-card .bottom > .stx-reply-btn::before { left: -10px; }\n}\n/* answers without votes (e.g. your own): start at the edge */\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn { left: 6px; }\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn::before { display: none; }\n/* the answer being replied to */\napp-item.stx-target .item-card .bottom > .stx-reply-btn { color: var(--stx-accent-dark, #07a571); }\n\n/* keyboard focus for our other buttons */\n.stx-link:focus-visible, .stx-replyto:focus-visible, .stx-cb-close:focus-visible {\n  outline: 2px solid rgba(9, 194, 134, 0.5);\n  outline-offset: 1px;\n}\n\n/* ---- highlights ---- */\n\napp-item.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\napp-item.stx-flash .item-card { animation: stx-flash 1.6s ease-out; }\n@keyframes stx-flash {\n  0%, 30% { box-shadow: 0 0 0 2px #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); background: #f0fbf7; }\n  100% { box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\n}\n\n/* ---- composer banner ---- */\n\n.stx-compose-banner {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #effaf6;\n  border-right: 3px solid #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #444;\n  direction: rtl;\n}\n.stx-compose-banner > svg { flex: none; width: 16px; height: 16px; transform: scaleX(-1); color: #09c286; }\n.stx-cb-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-cb-text b { color: #07a571; }\n.stx-cb-text .stx-snip { color: #888; }\n.stx-cb-text .stx-snip::before { content: \"·\"; margin: 0 5px; color: #c4c4c4; }\n/* Shown the way the site's right-to-left text shows it (\"^34\" reads as \"34^\"). */\n.stx-marker {\n  flex: none;\n  direction: rtl;\n  unicode-bidi: isolate;\n  padding: 1px 6px;\n  border: 1px solid #cdeee2;\n  border-radius: 4px;\n  background: #fff;\n  font: bold 12px/16px Consolas, monospace;\n  color: #07a571;\n}\n.stx-marker:empty { display: none; }\n.stx-cb-close {\n  flex: none;\n  display: inline-flex;\n  padding: 3px;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: #888;\n  cursor: pointer;\n}\n.stx-cb-close svg { width: 16px; height: 16px; }\n.stx-cb-close:hover { background: rgba(0, 0, 0, 0.06); color: #333; }\n\n/* ---- toast ---- */\n\n/* like Stips's own messages (Material's snack bar): a dark bar at the bottom */\n.stx-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 2147483647;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(288px, calc(100vw - 24px));\n  max-width: min(568px, calc(100vw - 24px));\n  min-height: 48px;\n  transform: translate(-50%, 16px);\n  padding: 8px 16px;\n  border-radius: 4px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font: 14px/1.4 Arial, sans-serif;\n  direction: rtl;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.2s, transform 0.2s;\n}\n.stx-toast.stx-show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }\n.stx-toast-text { flex: 1; }\n.stx-toast-act {\n  flex: none;\n  margin: -4px 0 -4px -8px;\n  padding: 8px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-toast-act:hover { background: rgba(255, 255, 255, 0.08); }\n@media (max-width: 599px) { .stx-toast { bottom: 12px; } }\n\n/* src/mentions.css */\n/* Stips++ — @mentions. Same type and greens as the rest of Stips++ (Arial, #09c286). */\n\n/* ---- \"@name\" in an answer ---- */\na.stx-mention {\n  color: #07a571;\n  font-weight: bold;\n  text-decoration: none;\n  border-radius: 3px;\n  cursor: pointer;\n  unicode-bidi: isolate;\n}\na.stx-mention:hover { text-decoration: underline; }\na.stx-mention:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- autocomplete list (looks like the site's material menus) ---- */\n.stx-mention-menu {\n  position: fixed;\n  z-index: 2147483000;\n  max-height: 290px;\n  overflow-y: auto;\n  padding: 6px 0;\n  border-radius: 4px;\n  background: #fff;\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);\n  direction: rtl;\n  font: 14px Arial, sans-serif;\n  animation: stx-mm-in 0.12s ease-out;\n}\n@keyframes stx-mm-in {\n  from { opacity: 0; transform: translateY(4px); }\n  to { opacity: 1; transform: none; }\n}\n.stx-mm-item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 44px;\n  padding: 5px 14px;\n  box-sizing: border-box;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-mm-item.stx-active { background: rgba(9, 194, 134, 0.09); }\n.stx-mm-avatar {\n  position: relative;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 50%;\n  overflow: hidden;\n  color: #fff;\n  font: bold 15px Arial, sans-serif;\n}\n.stx-mm-avatar img {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mm-text { display: flex; flex-direction: column; min-width: 0; }\n.stx-mm-name {\n  font-weight: bold;\n  color: #333;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-mm-item.stx-active .stx-mm-name { color: #07a571; }\n.stx-mm-src { font-size: 12px; color: #8a8a8a; line-height: 15px; }\n.stx-mm-empty { padding: 10px 14px; font-size: 13px; color: #8a8a8a; }\n\n/* ---- \"they will get an update\" bar above the answer box ---- */\n.stx-mention-bar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #fafafa;\n  border-right: 3px solid #dcdcdc;\n  font: 13px/17px Arial, sans-serif;\n  color: #555;\n  direction: rtl;\n}\n.stx-mention-bar.stx-on { background: #effaf6; border-right-color: #09c286; }\n.stx-mention-bar > svg { flex: none; width: 16px; height: 16px; color: #b5b5b5; }\n.stx-mention-bar.stx-on > svg { color: #09c286; }\n.stx-mb-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }\n.stx-mb-main { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-mb-help { font-size: 12px; line-height: 15px; color: #8a8a8a; }\n\n/* material-like slide toggle */\n.stx-switch {\n  position: relative;\n  flex: none;\n  width: 36px;\n  height: 20px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  cursor: pointer;\n}\n.stx-switch::before {\n  content: \"\";\n  position: absolute;\n  top: 3px;\n  right: 0;\n  left: 0;\n  height: 14px;\n  border-radius: 7px;\n  background: rgba(0, 0, 0, 0.38);\n  transition: background-color 0.15s;\n}\n.stx-switch > span {\n  position: absolute;\n  top: 0;\n  right: 0;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fafafa;\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\n  transition: transform 0.15s, background-color 0.15s;\n}\n.stx-switch[aria-checked=\"true\"]::before { background: rgba(9, 194, 134, 0.5); }\n.stx-switch[aria-checked=\"true\"] > span { background: #09c286; transform: translateX(-16px); }\n/* anonymous answer: locked off */\n.stx-mention-bar.stx-anon { background: #f6f6f6; border-right-color: #d0d0d0; }\n.stx-mention-bar.stx-anon .stx-mb-main { color: #888; }\n.stx-switch:disabled { cursor: not-allowed; opacity: 0.45; }\n.stx-switch:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 2px; border-radius: 10px; }\n\n/* ---- mention in Stips' notifications screen ---- */\n.stx-ntf-at {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  font: bold 12px/1 Arial, sans-serif;\n  vertical-align: 1px;\n}\n\n/* ---- \"X replied to your answer\" notification ---- */\n.stx-ntf-re {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  vertical-align: -4px;\n}\n.stx-ntf-re svg { width: 13px; height: 13px; }\n.stx-ntf-quote {\n  display: block;\n  margin-top: 3px;\n  color: #777;\n  font-size: 13px;\n  font-style: normal;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.stx-ntf-quote::before { content: '\"'; }\n.stx-ntf-quote::after { content: '\"'; }\n\n/* src/media.css */\n/* Stips++ — pictures and videos inside posts. Site look: Arial, #09c286, soft cards.\n   Colors read the theme variables (--st-*) when a theme is on. */\n\na.stx-mlink {\n  color: var(--st-link, #07a571);\n  text-decoration: none;\n  word-break: break-all;\n  unicode-bidi: isolate;\n}\na.stx-mlink:hover { text-decoration: underline; }\n\n.stx-media-box {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 10px 0 4px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-mi {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  max-width: min(100%, 520px);\n  border-radius: 10px;\n  overflow: hidden;\n  background: var(--st-surface-2, #f6f6f6);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-media-box.stx-multi {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  max-width: 520px;\n  gap: 8px;\n}\n.stx-multi .stx-mi { max-width: none; }\n.stx-multi .stx-mi-img .stx-mi-frame { height: 190px; aspect-ratio: auto !important; }\n.stx-multi .stx-mi-img .stx-mi-frame img { width: 100%; height: 100%; max-height: none; object-fit: cover; }\n.stx-compact.stx-multi .stx-mi-img .stx-mi-frame { height: 120px; }\n.stx-multi .stx-mi-video { grid-column: 1 / -1; width: auto; }\n.stx-mi.stx-failed { display: none; }\n\n/* the picture / poster area */\n.stx-mi-frame {\n  position: relative;\n  display: block;\n  width: 100%;\n  min-width: 160px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: var(--st-surface-3, #ececec);\n  cursor: zoom-in;\n  overflow: hidden;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-mi-img .stx-mi-frame img {\n  display: block;\n  max-width: 100%;\n  max-height: 420px;\n  width: auto;\n  height: auto;\n  margin: 0 auto;\n  object-fit: contain;\n  transition: opacity 0.25s;\n}\n.stx-compact .stx-mi-img .stx-mi-frame img { max-height: 260px; }\n.stx-mi-img.stx-loading .stx-mi-frame { min-height: 150px; }\n.stx-mi-img.stx-loading .stx-mi-frame img { opacity: 0; }\n.stx-mi-img.stx-loading .stx-mi-frame::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);\n  background-size: 200% 100%;\n  animation: stx-shimmer 1.2s linear infinite;\n}\n@keyframes stx-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }\n\n.stx-mi-zoom {\n  position: absolute;\n  top: 8px;\n  left: 8px;\n  display: flex;\n  width: 30px;\n  height: 30px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.45);\n  color: #fff;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-mi-zoom svg { width: 18px; height: 18px; }\n.stx-mi-frame:hover .stx-mi-zoom, .stx-mi-frame:focus-visible .stx-mi-zoom { opacity: 1; }\n.stx-mi-frame:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n\n/* video */\n.stx-mi-video { width: min(100%, 520px); }\n.stx-compact .stx-mi-video { width: min(100%, 280px); }\n.stx-mi-play { cursor: pointer; background: #111; }\n.stx-mi-poster {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mi-playbtn {\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  display: flex;\n  width: 62px;\n  height: 62px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  background: rgba(255, 255, 255, 0.95);\n  color: var(--st-accent, #09c286);\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);\n  transition: transform 0.15s;\n}\n.stx-mi-playbtn svg { width: 34px; height: 34px; margin-left: 4px; }\n.stx-mi-play:hover .stx-mi-playbtn { transform: translate(-50%, -50%) scale(1.08); }\n.stx-compact .stx-mi-playbtn { width: 48px; height: 48px; }\n.stx-compact .stx-mi-playbtn svg { width: 26px; height: 26px; }\n.stx-mi-player { cursor: default; background: #000; }\n.stx-mi-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }\n\n/* source line under the picture / video */\n.stx-mi-cap {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  padding: 7px 10px;\n  color: var(--st-text-dim, #8a8a8a) !important;\n  text-decoration: none !important;\n  font-size: 12.5px;\n}\n.stx-mi-cap:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-cap:hover .stx-mi-label { text-decoration: underline; }\n.stx-mi-cap svg { flex: none; width: 14px; height: 14px; margin-right: auto; opacity: 0.7; }\n.stx-mi-host {\n  flex: none;\n  padding: 2px 7px;\n  border-radius: 9px;\n  font-weight: bold;\n  font-size: 11px;\n  line-height: 14px;\n  color: #fff;\n  direction: ltr;\n}\n.stx-h-imgbb { background: #2a7ae2; }\n.stx-h-postimages { background: #6d4ad8; }\n.stx-h-streamable { background: #0f90fa; }\n.stx-mi-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n\n/* enlarged picture */\n.stx-lightbox {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 48px 16px 64px;\n  box-sizing: border-box;\n  background: rgba(10, 10, 10, 0.9);\n  opacity: 0;\n  transition: opacity 0.18s;\n  cursor: zoom-out;\n}\n.stx-lightbox.stx-show { opacity: 1; }\n.stx-lightbox img {\n  max-width: 100%;\n  max-height: 100%;\n  border-radius: 6px;\n  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);\n  cursor: default;\n}\n.stx-lb-close {\n  position: absolute;\n  top: 12px;\n  left: 12px;\n  display: flex;\n  width: 40px;\n  height: 40px;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff;\n  cursor: pointer;\n}\n.stx-lb-close:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-close svg { width: 24px; height: 24px; }\n.stx-lb-open {\n  position: absolute;\n  bottom: 18px;\n  left: 50%;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 16px;\n  border-radius: 20px;\n  transform: translateX(-50%);\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff !important;\n  font: bold 13px Arial, sans-serif;\n  text-decoration: none !important;\n  direction: rtl;\n  white-space: nowrap;\n}\n.stx-lb-open:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-open svg { width: 15px; height: 15px; }\n\n/* ---- more sites ---- */\n.stx-h-imgur { background: #1bb76e; }\n.stx-h-reddit { background: #ff4500; }\n.stx-h-x { background: #0f1419; }\n.stx-h-discord { background: #5865f2; }\n.stx-h-wikimedia { background: #36c; }\n.stx-h-pinterest { background: #e60023; }\n.stx-h-tumblr { background: #001935; }\n.stx-h-imgbox { background: #2b6cb0; }\n.stx-h-gyazo { background: #1e88e5; }\n.stx-h-googlephotos { background: #4285f4; }\n.stx-h-unsplash { background: #111; }\n.stx-h-youtube { background: #f00; }\n.stx-h-vimeo { background: #1ab7ea; }\n.stx-h-tiktok { background: #111; }\n.stx-h-instagram { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }\n.stx-h-twitch { background: #9146ff; }\n.stx-h-dailymotion { background: #0d0d0d; }\n.stx-h-spotify { background: #1db954; }\n.stx-h-soundcloud { background: #ff5500; }\n\n/* tall videos (Shorts, TikTok, Instagram): not wider than a phone screen */\n.stx-mi-video.stx-mi-tall { width: min(100%, 300px); }\n.stx-compact .stx-mi-video.stx-mi-tall { width: min(100%, 210px); }\n@media only screen and (max-width: 899px) {\n  /* on a phone a tall video would fill the whole screen: like a phone held in the hand */\n  .stx-mi-video.stx-mi-tall { width: min(62%, 240px); }\n}\n/* a video site with no preview picture: its name on a soft dark backdrop */\n.stx-mi-sitemark {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  align-items: flex-end;\n  padding: 12px 14px;\n  color: rgba(255, 255, 255, 0.78);\n  font: bold 15px/1 system-ui, sans-serif;\n  direction: ltr;\n  background: radial-gradient(circle at 50% 45%, #3a3a3a, #121212 70%);\n}\n/* once the site's picture came: just the picture */\n.stx-mi-has-poster .stx-mi-sitemark { display: none; }\n.stx-mi-poster { z-index: 1; }\n.stx-mi-poster:not([src]) { display: none; }\n.stx-mi-playbtn { z-index: 2; }\n.stx-mi-site-twitch .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #6b3fd6, #1d1035 75%); }\n.stx-mi-site-tiktok .stx-mi-sitemark {\n  background: radial-gradient(circle at 30% 25%, rgba(37, 244, 238, 0.45), transparent 45%), radial-gradient(circle at 75% 80%, rgba(254, 44, 85, 0.5), transparent 50%), #111;\n  justify-content: center;\n  align-items: flex-end;\n  padding-bottom: 22px;\n  font-size: 18px;\n}\n.stx-mi-site-instagram .stx-mi-sitemark { background: linear-gradient(160deg, #833ab4, #c13584 45%, #e1306c 70%, #fd8d32); }\n.stx-mi-site-vimeo .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #1f6f8f, #0b2833 75%); }\n\n/* short clips play like a GIF */\n.stx-mi-clip .stx-mi-frame { background: #000; }\n.stx-mi-clip video { display: block; width: 100%; max-height: 420px; }\n.stx-compact .stx-mi-clip video { max-height: 260px; }\n\n/* music: the cover, the name and the artist (a card like the pictures), then the site's own player */\n.stx-mi-audio { width: min(100%, 440px); }\n.stx-mi-audiobar {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  padding: 10px;\n  border: 0;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: inherit;\n  text-align: start;\n  cursor: pointer;\n}\n.stx-mi-audiobar:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-audiobar:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-mi-cover {\n  position: relative;\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 64px;\n  height: 64px;\n  border-radius: 8px;\n  overflow: hidden;\n  background: #1db954;\n  color: rgba(255, 255, 255, 0.9);\n}\n.stx-mi-site-soundcloud .stx-mi-cover { background: linear-gradient(135deg, #ff7700, #ff3300); }\n.stx-mi-cover svg { width: 30px; height: 30px; }\n.stx-mi-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }\n.stx-mi-cover:not(.stx-mi-has-cover) img { display: none; }\n.stx-mi-audiowords { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }\n.stx-mi-audiotxt {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font: bold 15px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n}\n.stx-mi-audioby {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.55));\n}\n.stx-mi-audioplay {\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 42px;\n  height: 42px;\n  border-radius: 50%;\n  color: #fff;\n  background: var(--st-accent, #09c286);\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);\n  transition: transform 0.15s;\n}\n.stx-mi-audiobar:hover .stx-mi-audioplay { transform: scale(1.06); }\n.stx-mi-audioplay svg { width: 24px; height: 24px; margin-left: 3px; }\n.stx-mi-audioplayer { position: relative; background: var(--st-surface-2, #f4f4f4); }\n.stx-mi-audioplayer iframe { display: block; width: 100%; height: 100%; border: 0; }\n\n/* src/gifs.css */\n/* Stips++ — GIFs and stickers: the button by each text box, the previews of what\n   was added, and the place a GIF or sticker takes in a post (its look is drawn\n   inside it, see gifs.js). Colors read the theme variables (--st-*). */\n\n/* ---------------------------------------------------------- in posts --- */\n\n/* Until it is drawn, the label and link inside it don't show. */\nstx-gif {\n  display: block;\n  max-width: 100%;\n  margin: 6px 0;\n  font-size: 0 !important;\n  line-height: 0 !important;\n  color: transparent !important;\n  white-space: normal;\n}\nstx-gif[data-kind=\"sticker\"] { width: 124px; height: 124px; }\n.chat-message-area stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\nstx-gif[data-kind=\"gif\"] { min-height: 60px; }\n@media (max-width: 599px) {\n  stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\n}\n/* in the middle of a sentence: a big emoji in the line */\nstx-gif[data-kind=\"sticker\"][data-inline] { display: inline-block; vertical-align: middle; width: 64px; height: 64px; margin: 0 2px; }\n\n/* ------------------------------------------------- the answer / question box --- */\n\n.stx-gf-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin: 4px 0 2px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-gf-row[hidden] { display: none; }\n.stx-gf-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 32px;\n  padding: 0 10px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-text-dim, #757575);\n  font: 500 14px Arial, sans-serif;\n  cursor: pointer;\n  transition: background 0.15s, color 0.15s, border-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-chip svg { width: 18px; height: 18px; flex: none; }\n.stx-gf-chip:hover,\n.stx-gf-chip[aria-expanded=\"true\"] {\n  color: var(--st-accent, #09c286);\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n}\n.stx-gf-chip:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n.stx-gf-strip { display: flex; flex-wrap: wrap; gap: 6px; }\n.stx-gf-strip:empty { display: none; }\n.stx-gf-att {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 46px;\n  height: 46px;\n  border-radius: 9px;\n  background: var(--st-surface-2, #f3f3f3);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n  overflow: visible;\n  animation: stx-gf-in 0.18s ease-out;\n}\n.stx-gf-att img { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; }\n.stx-gf-att-sticker img { width: 82%; height: 82%; object-fit: contain; }\n.stx-gf-att-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  width: 20px;\n  height: 20px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: var(--st-text, #3d3d3d);\n  color: var(--st-surface, #fff);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n}\n.stx-gf-att-x svg { width: 13px; height: 13px; }\n@keyframes stx-gf-in { from { transform: scale(0.85); opacity: 0; } }\n\n/* ---------------------------------------------------- the chat bar --- */\n\n.stx-gf-chatbar .message-input { padding-right: 94px !important; }\n.stx-gf-btn-chat {\n  position: absolute;\n  top: 14px;\n  right: 52px;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #aaa);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  z-index: 2;\n  transition: color 0.15s, background 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-btn-chat[hidden],\n.stx-gf-row[hidden] { display: none !important; }\n.stx-gf-btn-chat svg { width: 25px; height: 25px; }\n.stx-gf-btn-chat:hover,\n.stx-gf-btn-chat[aria-expanded=\"true\"] { color: var(--st-accent, #09c286); background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-gf-btn-chat:focus-visible { outline: 2px solid var(--st-accent, #09c286); }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-gf-att { animation: none; }\n  .stx-gf-chip, .stx-gf-btn-chat { transition: none; }\n}\n\n/* The \"סטיפס++\" link Stips++ adds under an answer with a GIF or sticker is for\n   people without Stips++: with Stips++ the GIF itself shows, so the link is\n   hidden (but not while the answer is being edited). */\n.item-links:not(.in-edit-view) li:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"]) { display: none; }\n.item-links:not(.in-edit-view):not(:has(li:not(:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"])))) { display: none; }\n\n/* src/rich-box.css */\n/* Stips++ — GIFs and stickers as pictures in the box (rich-box.js). The editor\n   takes the look of Stips's own box (its font, padding, border are copied). */\n\n/* out of sight, but as wide as before: Stips's autosize measures it on each\n   input, and at 1px wide it would make it thousands of pixels tall */\ntextarea.stx-rb-hidden {\n  position: absolute !important;\n  height: 1px !important;\n  clip-path: inset(50%) !important;\n  min-height: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n  overflow: hidden !important;\n}\n\n.stx-rb {\n  display: block;\n  width: 100%;\n  max-height: 60vh;\n  overflow-y: auto;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  outline: none;\n  cursor: text;\n}\n.stx-rb[data-placeholder]:empty::before { content: attr(data-placeholder); color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }\n\n.stx-rb-chip {\n  position: relative;\n  /* on a line of its own, as it will be in the post */\n  display: table;\n  margin: 6px 0;\n  line-height: 0;\n  border-radius: 8px;\n  cursor: grab;\n  user-select: none;\n  -webkit-user-select: none;\n  transition: opacity 0.15s, box-shadow 0.15s;\n}\n.stx-rb-chip img { display: block; border-radius: 8px; pointer-events: none; }\n.stx-rb-gif img { height: 96px; max-width: 200px; object-fit: cover; background: var(--st-surface-2, #f3f3f3); }\n.stx-rb-sticker img { width: 64px; height: 64px; }\n.stx-rb-chip:hover, .stx-rb-chip:focus-within { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\n.stx-rb-dragging { opacity: 0.35; }\n.stx-rb-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  display: grid;\n  place-items: center;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  border: 2px solid var(--st-surface, #fff);\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.72);\n  color: #fff;\n  cursor: pointer;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-rb-x svg { width: 14px; height: 14px; fill: currentColor; }\n.stx-rb-chip:hover .stx-rb-x, .stx-rb-focus .stx-rb-chip .stx-rb-x { opacity: 1; }\n@media (hover: none) { .stx-rb-x { opacity: 1; } }\n\n/* the small previews under the box aren't needed while the box shows the pictures */\n.stx-gf-row.stx-rb-on .stx-gf-strip { display: none; }\n\n/* src/export.css */\n/* Stips++ — the question's export button. The window itself is styled inside its own shadow root (export.js). */\n\n/* beside the pin button, drawn like it */\n.page-item-card .bottom > .stx-ex-btn {\n  flex: none;\n  align-self: center;\n  width: 40px;\n  height: 40px;\n  margin: 0 2px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #999);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.page-item-card .bottom > .stx-ex-btn svg {\n  width: 22px;\n  height: 22px;\n  display: block;\n}\n.page-item-card .bottom > .stx-ex-btn:hover {\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-accent, #09c286);\n}\n.page-item-card .bottom > .stx-ex-btn:focus-visible {\n  outline: 2px solid var(--st-accent, #09c286);\n  outline-offset: 1px;\n}\n\n/* where the question has no such row: a small chip under it */\n.stx-ex-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  margin: 2px 16px 12px;\n  height: 36px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-text-dim, #757575);\n  font: 500 14px/1 Arial, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n}\n.stx-ex-chip svg {\n  width: 17px;\n  height: 17px;\n}\n.stx-ex-chip:hover {\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-accent, #09c286);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ex-btn,\n  .stx-ex-chip {\n    transition: none;\n  }\n}\n\n/* src/votes.css */\n/* Stips++ — answer votes (see votes.js). Stips's own pieces are left as they\n   are; the numbers we add sit in the same row, in the same gray as Stips's\n   number, and take the theme's colors. */\n\napp-item-votes .votesArea > .stx-vc { display: none; }\n\n/* likes and dislikes, each next to its arrow */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .score { display: none !important; }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 7px;\n  min-width: 10px;\n  margin: 0 9px 0 3px; /* Stips's arrow reaches 10px past its own box */\n  font-size: 17px;\n  line-height: 22px;\n  color: var(--st-text-dim, #bbb);\n  text-align: center;\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  transition: color .15s;\n}\n/* the number of the arrow you chose takes its color */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-up[data-selected] { color: var(--st-accent, rgba(9, 194, 134, 0.85)); }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-down[data-selected] { color: #e2537a; }\n\n/* the share of likes */\napp-item-votes .votesArea > .stx-vpct {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 11px;\n  margin-right: 8px;\n  font-size: 12px;\n  line-height: 16px;\n  color: var(--st-text-faint, #c4c4c4);\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  white-space: nowrap;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  app-item-votes .votesArea > .stx-vc { transition: none; }\n}\n\n/* a long name stops (with \"…\") before the votes, which can be wider now */\n/* (!important: Stips's own width rule for this area is more specific) */\n.item-card .bottom[data-stx-fit] .profile-area { width: calc(100% - var(--stx-side-w) - 6px) !important; min-width: 0; flex-wrap: nowrap !important; }\n.item-card .bottom[data-stx-fit] .profile-area > *,\n.item-card .bottom[data-stx-fit] .profile-area .item-profile,\n.item-card .bottom[data-stx-fit] .profile-area .name-area { min-width: 0; max-width: 100%; }\n\n/* Stips's \"שלח פרח\" in a full row: its own pill with only the flower (votes.js decides) */\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button { width: 38px; padding: 2px 0; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .send-text { display: none; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .answer-flower { right: 7px; }\n/* the flower keeps its size; the name and the time give way */\n.item-card .bottom[data-stx-fit] .profile-area > app-item-flower { flex: none; min-width: auto; }\n.item-card .bottom[data-stx-fit] .profile-area > app-item-profile { flex: 0 1 auto; overflow: hidden; }\n\n/* narrow screens: the reply button keeps only its arrow */\n.item-card .bottom[data-stx-tight] > .stx-reply-btn { padding: 0 8px; }\n.item-card .bottom[data-stx-tight] > .stx-reply-btn > span {\n  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;\n}\n.item-card .bottom[data-stx-tight] app-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc { margin: 0 8px 0 1px; }\n.item-card .bottom[data-stx-tight] app-item-votes .votesArea > .stx-vpct { margin-right: 5px; }\n\n/* src/times.css */\n/* Stips++ — exact times and the daily question limit (see times.js). */\r\n\r\n/* the exact time: part of Stips's own time text, in its font and color (\"9 דקות · 21:05\") */\r\n.stx-time {\r\n  display: inline;\r\n  margin: 0;\r\n  padding: 0;\r\n  background: none;\r\n  color: inherit;\r\n  font: inherit;\r\n  white-space: nowrap;\r\n  font-variant-numeric: tabular-nums;\r\n  cursor: default;\r\n}\r\n.stx-time::before {\r\n  content: '·';\r\n  margin: 0 0.35em;\r\n  opacity: 0.7;\r\n}\r\n.stx-time svg { display: none; }\r\n\r\n/* how many questions are left today: a line under your name in the question form */\r\n.add-item-profile > .stx-limit,\r\n.form-user-profile > .stx-limit {\r\n  --used: 0;\r\n  --c: var(--st-accent, #09c286);\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  width: max-content;\r\n  max-width: 100%;\r\n  box-sizing: border-box;\r\n  margin: -6px 0 6px;\r\n  padding: 0 9px 0 7px;\r\n  height: 22px;\r\n  border-radius: 11px;\r\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\r\n  color: var(--st-text-dim, #777);\r\n  font-size: 12.5px;\r\n  white-space: nowrap;\r\n  cursor: default;\r\n  clear: none;\r\n}\r\n.add-item-profile > .stx-limit[data-avatar] {\r\n  margin-right: 51px; /* lined up with the name, after Stips's picture */\r\n}\r\n.add-item-profile > .stx-limit[data-level='low'],\r\n.form-user-profile > .stx-limit[data-level='low'] {\r\n  --c: #f29b1d;\r\n  color: #b86e00;\r\n}\r\n.add-item-profile > .stx-limit[data-level='none'],\r\n.form-user-profile > .stx-limit[data-level='none'] {\r\n  --c: #e2537a;\r\n  color: #c43562;\r\n  font-weight: bold;\r\n}\r\n.stx-limit-ring {\r\n  width: 13px;\r\n  height: 13px;\r\n  flex: none;\r\n  border-radius: 50%;\r\n  background: conic-gradient(var(--c) calc(var(--used) * 360deg), var(--st-border, rgba(0, 0, 0, 0.14)) 0);\r\n  -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px);\r\n  mask: radial-gradient(circle, transparent 3.5px, #000 4px);\r\n}\r\n\r\n/* no name row in the form: the counter gets a line of its own under the box */\r\n.item-card > .content > .stx-limit[data-own] { margin: 4px 12px 10px; }\r\n\r\n/* Stips's new-question screen: on the left of the name row, level with the name */\r\n.form-user-profile > .stx-limit { position: absolute; left: 12px; top: 17px; margin: 0; }\r\n.form-user-profile:has(> .stx-limit) .user-nickname { width: auto; max-width: calc(100% - 230px); }\r\n\n/* src/thanks.css */\n/* Stips++ — \"delete all\" bar on your own wall of thanks. Same card look as the notes under it. */\n\n.stx-tw-bar {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 50px;\n  margin: 14px 0 10px;\n  padding: 7px 14px 7px 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: var(--st-shadow, 0 1px 1px 0 rgba(0, 0, 0, 0.23));\n  font: 14px/1.35 Arial, sans-serif;\n  color: var(--st-text-dim, #5e5e5e);\n  direction: rtl;\n  overflow: hidden;\n  box-sizing: border-box;\n}\n.stx-tw-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }\n.stx-tw-lines { min-width: 0; display: flex; flex-direction: column; }\n.stx-tw-sub { display: none; font-size: 12px; opacity: 0.8; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-sub { display: block; }\n.stx-tw-info svg { flex: none; width: 19px; height: 19px; color: var(--st-accent, #09c286); }\n.stx-tw-bar[data-state=\"done\"] .stx-tw-info { color: var(--st-accent, #07a571); font-weight: bold; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-text { font-variant-numeric: tabular-nums; }\n\n.stx-tw-btn {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  margin: 0;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  font: 14px/1 Arial, sans-serif;\n  color: var(--st-error, #d93a3a);\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-tw-btn[hidden] { display: none; }\n.stx-tw-btn svg { width: 19px; height: 19px; }\n.stx-tw-btn:hover { background: rgba(217, 58, 58, 0.09); }\n.stx-tw-btn:active { background: rgba(217, 58, 58, 0.16); }\n.stx-tw-btn.stx-neutral { color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-btn.stx-neutral:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-btn:disabled { opacity: 0.6; cursor: default; background: transparent; }\n.stx-tw-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n.stx-tw-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(127, 127, 127, 0.15); }\n.stx-tw-progress[hidden] { display: none; }\n.stx-tw-progress i { position: absolute; right: 0; top: 0; bottom: 0; width: 0; background: var(--st-error, #d93a3a); transition: width 0.2s ease-out; }\n\n.stx-tw-spin {\n  width: 14px;\n  height: 14px;\n  border: 2px solid currentColor;\n  border-left-color: transparent;\n  border-radius: 50%;\n  animation: stx-tw-spin 0.7s linear infinite;\n}\n@keyframes stx-tw-spin { to { transform: rotate(360deg); } }\n\n/* a deleted note folds away */\n.item-wrapper.stx-tw-gone {\n  overflow: hidden;\n  max-height: 0 !important;\n  opacity: 0;\n  transition: max-height 0.3s ease, opacity 0.2s ease;\n}\n\n/* ---- confirmation (looks like the site's material dialogs) ---- */\n.stx-tw-back {\n  position: fixed;\n  inset: 0;\n  z-index: 3000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  background: rgba(0, 0, 0, 0.32);\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-tw-back.stx-show { opacity: 1; }\n.stx-tw-dialog {\n  width: min(430px, 100%);\n  box-sizing: border-box;\n  padding: 22px 24px 14px;\n  border-radius: 6px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, #3d3d3d);\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  font: 15px/1.5 Arial, sans-serif;\n  direction: rtl;\n  text-align: right;\n  transform: scale(0.96);\n  transition: transform 0.15s;\n}\n.stx-tw-back.stx-show .stx-tw-dialog { transform: none; }\n.stx-tw-dhead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }\n.stx-tw-dicon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(217, 58, 58, 0.1); color: var(--st-error, #d93a3a); }\n.stx-tw-dicon svg { width: 22px; height: 22px; }\n.stx-tw-dtitle { font-size: 19px; font-weight: bold; color: var(--st-text, #222); }\n.stx-tw-dbody { margin-bottom: 8px; }\n.stx-tw-dlist { margin: 0 0 6px; padding: 0 18px 0 0; color: var(--st-text-dim, #5e5e5e); font-size: 14px; }\n.stx-tw-dlist li { margin: 3px 0; }\n.stx-tw-dlist b { color: var(--st-text, #222); }\n.stx-tw-dtime {\n  display: flex;\n  gap: 10px;\n  margin: 12px 0 2px;\n  padding: 10px 12px;\n  border-radius: 6px;\n  background: rgba(9, 194, 134, 0.09);\n  color: var(--st-text-dim, #5e5e5e);\n  font-size: 13.5px;\n  line-height: 1.45;\n}\n.stx-tw-dtime > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--st-accent, #09c286); }\n.stx-tw-dtime b { display: block; margin-bottom: 2px; font-size: 14.5px; color: var(--st-text, #222); }\n.stx-tw-dactions { display: flex; justify-content: flex-start; flex-direction: row-reverse; gap: 8px; margin-top: 16px; }\n.stx-tw-dactions button {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 4px;\n  font: bold 14px/1 Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-tw-dactions button svg { width: 18px; height: 18px; }\n.stx-tw-dno { background: transparent; color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-dno:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-dyes { background: var(--st-error, #d93a3a); color: #fff; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2); }\n.stx-tw-dyes:hover { filter: brightness(0.94); }\n.stx-tw-dactions button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* src/brand.css */\n/* Stips++ — a small \"++\" chip after the Stips logo in the top bar (on its left,\n   since Hebrew reads right to left): yellow, like a sticker on the logo. */\n\n.logo-image > a[href=\"/\"] {\n  position: relative;\n  display: inline-block;\n  vertical-align: middle;\n}\n.logo-image > a[href=\"/\"]::after {\n  content: '';\n  position: absolute;\n  left: -21px;\n  top: -3px;\n  width: 21px;\n  height: 13px;\n  background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Crect x='.5' y='.5' width='25' height='15' rx='7.5' fill='%23ffd23f'/%3E%3Cpath d='M8.6 4.9v6.2M5.5 8h6.2M17.4 4.9v6.2M14.3 8h6.2' stroke='%23077a55' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E\") center / contain no-repeat;\n  transform: rotate(-8deg);\n  filter: drop-shadow(0 1px 1.5px rgba(0, 60, 40, 0.3));\n  pointer-events: none;\n}\n\n/* src/emoji.css */\n/* Stips++ — emoji in a question title over a photo: a light shadow instead of the title's heavy black glow. */\n.item-image .title .stx-emo {\n  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);\n}\n\n/* src/profile.css */\n/*\r\n * Stips++ — profile looks (header, picture frame, name, badge) and their menu.\r\n * The menu is built like the site's own panels: flat white cards on the\r\n * light gray page color, Arial, green tabs and buttons.\r\n */\r\n\r\napp-user-profile .profile-avatar-card > .background { position: relative; }\r\napp-user-profile .profile-avatar-card > .background[data-stx-look] { animation: stx-pf-in 0.35s ease-out; }\r\n@keyframes stx-pf-in { from { filter: saturate(0.6) brightness(1.08); } to { filter: none; } }\r\n\r\n/* the frame around the picture: placed and sized by profile.js from the picture itself */\r\napp-user-profile .stx-pf-frame {\r\n  position: absolute;\r\n  z-index: 1;\r\n  background: center / 100% 100% no-repeat;\r\n  pointer-events: none;\r\n}\r\napp-user-profile .stx-pf-framed .content .nickname { margin-top: 8px !important; }\r\n\r\n/* a Stips++ user's name: sized to the text (the gradient fits it) */\r\napp-user-profile .content .nickname.stx-pf-member {\r\n  width: fit-content !important;\r\n  max-width: calc(100% - 64px);\r\n  box-sizing: content-box !important;\r\n  margin-left: auto !important;\r\n  margin-right: auto !important;\r\n}\r\n/* room for the badge on the other side too, so the name stays centered */\r\napp-user-profile .content .nickname.stx-pf-badged { padding-inline-start: calc(12px + 1.6em) !important; }\r\n.stx-pf-grad { animation: stx-pf-shine 6s linear infinite; }\r\n@keyframes stx-pf-shine { to { background-position: 200% 0; } }\r\n\r\n/* the Stips++ tag: a small green \"++\" chip right after the name */\r\n.stx-pf-badge {\r\n  display: inline-block;\r\n  width: 1.3em;\r\n  height: 0.8em;\r\n  margin-inline-start: 0.3em;\r\n  vertical-align: 0.02em;\r\n  line-height: 0;\r\n  cursor: default;\r\n  -webkit-text-fill-color: initial;\r\n  filter: drop-shadow(0 1px 1px rgba(0, 70, 45, 0.18));\r\n  transition: filter 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-pf-badge svg { display: block; width: 100%; height: 100%; overflow: visible; }\r\n/* Only a mouse gets a hover effect, and it never moves the badge: on phones a\r\n   tap leaves \"hover\" stuck, and Firefox stops drawing a moved badge inside a\r\n   gradient name until the page scrolls. */\r\n@media (hover: hover) and (pointer: fine) {\r\n  .stx-pf-badge:hover { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)) brightness(1.1) saturate(1.15); }\r\n}\r\n.stx-pf-badge[hidden] { display: none; }\r\n\r\n/* the palette button on your own header (same size and feel as the message button) */\r\n.stx-pf-btn {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0;\r\n  z-index: 2;\r\n  width: 40px;\r\n  height: 40px;\r\n  margin: 8px;\r\n  padding: 8px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: rgba(255, 255, 255, 0.85);\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s, transform 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-pf-btn svg { display: block; width: 24px; height: 24px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)); }\r\n.stx-pf-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }\r\n.stx-pf-btn:active { transform: scale(0.94); }\r\n.stx-pf-btn:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.9); outline-offset: -2px; }\r\n.stx-pf-light .stx-pf-btn { color: rgba(0, 0, 0, 0.62); }\r\n.stx-pf-light .stx-pf-btn svg { filter: none; }\r\n.stx-pf-light .stx-pf-btn:hover { background: rgba(0, 0, 0, 0.07); color: rgba(0, 0, 0, 0.8); }\r\n/* phones: Stips's back arrow (.elastic-layer-toolbar, 58px, fixed on the right)\r\n   sits over the top-right corner of the header, so the button goes beside it */\r\n@media only screen and (max-width: 899px) {\r\n  .user-profile-toolbar > .stx-pf-btn, .profile-avatar-card > .background > .stx-pf-btn { right: 50px; }\r\n}\r\n\r\n/* --------------------------------------------------------------- the panel --- */\r\n\r\nhtml.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }\r\n\r\n.stx-pf-back {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 3000;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  padding: 24px;\r\n  background: rgba(0, 0, 0, 0.6);\r\n  opacity: 0;\r\n  transition: opacity 0.2s;\r\n}\r\n.stx-pf-back.stx-show { opacity: 1; }\r\n.stx-pf-dialog {\r\n  display: flex;\r\n  flex-direction: column;\r\n  width: 520px;\r\n  max-width: 100%;\r\n  height: min(780px, calc(100vh - 48px));\r\n  height: min(780px, calc(100dvh - 48px)); /* phones: not under the address bar */\r\n  box-sizing: border-box;\r\n  background: var(--st-bg, #f6f6f6);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  box-shadow: rgba(0, 0, 0, 0.57) 0 2px 10px 0, rgba(0, 0, 0, 0.44) 0 0 15px 0;\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  text-align: right;\r\n  overflow: hidden;\r\n  transform: translateY(10px);\r\n  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-pf-back.stx-show .stx-pf-dialog { transform: none; }\r\n.stx-pf-dialog button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }\r\n.stx-pf-dialog [hidden] { display: none !important; }\r\n\r\n/* title bar */\r\n.stx-pf-head {\r\n  flex: none;\r\n  display: flex;\r\n  align-items: center;\r\n  height: 56px;\r\n  padding: 0 16px 0 6px;\r\n  background: var(--st-surface, #fff);\r\n}\r\n.stx-pf-title { flex: 1; font-size: 20px; font-weight: 500; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-pf-x {\r\n  flex: none;\r\n  width: 40px;\r\n  height: 40px;\r\n  padding: 8px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  cursor: pointer;\r\n}\r\n.stx-pf-x svg { width: 24px; height: 24px; display: block; }\r\n.stx-pf-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n\r\n/* live preview: the top of your profile, smaller */\r\n.stx-pf-preview {\r\n  position: relative;\r\n  flex: none;\r\n  height: 170px;\r\n  background: var(--st-surface, #fff);\r\n  overflow: hidden;\r\n}\r\n.stx-pf-pv-bg { height: 80px; background-color: rgb(89, 107, 208); }\r\n.stx-pf-pv-bg.stx-pf-swap { animation: stx-pf-swap 0.25s ease-out; }\r\n@keyframes stx-pf-swap { from { opacity: 0.55; } to { opacity: 1; } }\r\n.stx-pf-preview .stx-pf-pv-pic { position: absolute; top: 80px; left: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; }\r\n.stx-pf-pv-pic .stx-pf-pic-img { box-shadow: 0 0 0 3px var(--st-surface, #fff); }\r\n.stx-pf-has-frame .stx-pf-pv-pic .stx-pf-pic-img { box-shadow: none; }\r\n.stx-pf-pv-name {\r\n  position: absolute;\r\n  bottom: 10px;\r\n  left: 0;\r\n  right: 0;\r\n  text-align: center;\r\n  font-size: 18px;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\r\n  white-space: nowrap;\r\n}\r\n.stx-pf-pv-nm { display: inline-block; max-width: 70%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; line-height: 1.3; }\r\n.stx-pf-pv-label {\r\n  position: absolute;\r\n  top: 8px;\r\n  right: 8px;\r\n  max-width: 60%;\r\n  padding: 2px 10px;\r\n  border-radius: 12px;\r\n  background: rgba(0, 0, 0, 0.35);\r\n  color: #fff;\r\n  font-size: 12px;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.stx-pf-preview.stx-pf-light .stx-pf-pv-label { background: rgba(255, 255, 255, 0.7); color: rgba(0, 0, 0, 0.75); }\r\n\r\n/* a picture with room for its frame: picture = the middle 70% */\r\n.stx-pf-pic { position: relative; display: block; }\r\n.stx-pf-pic-img {\r\n  position: absolute;\r\n  inset: 15%;\r\n  border-radius: 50%;\r\n  overflow: hidden;\r\n  background: #ffc107;\r\n  color: #fff;\r\n  font: bold 20px/1 Arial, sans-serif;\r\n  display: grid;\r\n  place-items: center;\r\n}\r\n.stx-pf-pic-img img { width: 100%; height: 100%; object-fit: cover; display: block; }\r\n.stx-pf-pic-frame { position: absolute; inset: 0; background: center / 100% 100% no-repeat; pointer-events: none; }\r\n\r\n/* tabs, exactly like the profile's own tabs */\r\n.stx-pf-tabs {\r\n  position: relative;\r\n  flex: none;\r\n  display: flex;\r\n  background: var(--st-surface, #fff);\r\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\r\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);\r\n  z-index: 1;\r\n}\r\n.stx-pf-tab {\r\n  flex: 1;\r\n  height: 48px;\r\n  border: 0;\r\n  background: transparent;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-size: 14px;\r\n  font-weight: 500;\r\n  opacity: 0.6;\r\n  cursor: pointer;\r\n  transition: opacity 0.15s, background-color 0.15s;\r\n}\r\n.stx-pf-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\r\n.stx-pf-tab.stx-on { opacity: 1; }\r\n.stx-pf-ink {\r\n  position: absolute;\r\n  right: 0;\r\n  bottom: 0;\r\n  width: calc(100% / 3);\r\n  height: 2px;\r\n  background: var(--st-accent, #09c286);\r\n  transition: transform 0.5s cubic-bezier(0.35, 0, 0.25, 1);\r\n}\r\n\r\n/* the scrolling area under the tabs: white sections on the page gray */\r\n.stx-pf-panes { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 8px 0; }\r\n.stx-pf-sec { background: var(--st-surface, #fff); padding: 12px 16px 14px; }\r\n.stx-pf-sec + .stx-pf-sec { margin-top: 8px; }\r\n.stx-pf-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin-bottom: 10px; }\r\n.stx-pf-sec-t { font-size: 14px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.75)); }\r\n\r\n/* choice chips */\r\n.stx-pf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }\r\n.stx-pf-chip {\r\n  height: 30px;\r\n  padding: 0 12px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: var(--st-surface-2, #ededed);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\r\n  font-size: 13px;\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s;\r\n}\r\n.stx-pf-chip:hover { filter: brightness(0.96); }\r\n.stx-pf-chip.stx-on { background: var(--st-accent, #09c286); color: #fff; font-weight: bold; }\r\n\r\n/* backgrounds */\r\n.stx-pf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }\r\n.stx-pf-tile {\r\n  position: relative;\r\n  display: block;\r\n  min-width: 0;\r\n  padding: 0;\r\n  border: 0;\r\n  background: transparent;\r\n  cursor: pointer;\r\n  text-align: center;\r\n}\r\n.stx-pf-tile-bg {\r\n  display: block;\r\n  aspect-ratio: 2.4;\r\n  border-radius: 4px;\r\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\r\n  transition: transform 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-pf-tile:hover .stx-pf-tile-bg { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18); }\r\n.stx-pf-tile.stx-on .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\r\n.stx-pf-tile-name {\r\n  display: block;\r\n  margin-top: 5px;\r\n  font-size: 12px;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.stx-pf-tile.stx-on .stx-pf-tile-name, .stx-pf-ftile.stx-on .stx-pf-tile-name { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\r\n.stx-pf-tile-ck {\r\n  position: absolute;\r\n  top: 5px;\r\n  right: 5px;\r\n  width: 20px;\r\n  height: 20px;\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: var(--st-accent, #09c286);\r\n  color: #fff;\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\r\n  opacity: 0;\r\n  transform: scale(0.5);\r\n  transition: opacity 0.15s, transform 0.15s;\r\n}\r\n.stx-pf-tile-ck svg { width: 14px; height: 14px; }\r\n.stx-pf-tile.stx-on .stx-pf-tile-ck { opacity: 1; transform: none; }\r\n.stx-pf-tile:focus-visible { outline: none; }\r\n.stx-pf-tile:focus-visible .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\r\n\r\n/* colors */\r\n.stx-pf-swatches { display: grid; grid-template-columns: repeat(var(--stx-cols, 12), 1fr); gap: 8px; }\r\n.stx-pf-swatch {\r\n  position: relative;\r\n  aspect-ratio: 1;\r\n  min-width: 0;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  cursor: pointer;\r\n  color: #fff;\r\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\r\n  transition: transform 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-pf-swatch.stx-pf-light { color: rgba(0, 0, 0, 0.7); }\r\n.stx-pf-swatch svg { width: 62%; height: 62%; opacity: 0; transform: scale(0.5); transition: opacity 0.15s, transform 0.15s; }\r\n.stx-pf-swatch:hover { transform: scale(1.1); }\r\n.stx-pf-swatch.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\r\n.stx-pf-swatch.stx-on svg { opacity: 1; transform: none; }\r\n.stx-pf-swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\r\n\r\n/* \"your own color\": a small button that opens the color picker */\r\n.stx-pf-own {\r\n  position: relative;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 30px;\r\n  padding: 0 6px 0 12px;\r\n  border-radius: 15px;\r\n  background: var(--st-surface-2, #ededed);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\r\n  font-size: 13px;\r\n  cursor: pointer;\r\n  transition: box-shadow 0.15s, filter 0.15s;\r\n}\r\n.stx-pf-own:hover { filter: brightness(0.96); }\r\n.stx-pf-own-dot {\r\n  width: 22px;\r\n  height: 22px;\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: conic-gradient(#f44336, #ffeb3b, #4caf50, #00bcd4, #3f51b5, #e91e63, #f44336);\r\n  color: #444;\r\n}\r\n.stx-pf-own-dot svg { width: 13px; height: 13px; padding: 2px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); }\r\n.stx-pf-own.stx-on { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\r\n.stx-pf-own.stx-on .stx-pf-own-dot { background: var(--stx-own); }\r\n.stx-pf-own-txt[dir='ltr'] { font-family: monospace; font-size: 13px; }\r\n.stx-pf-own input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }\r\n.stx-pf-own:focus-within { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n/* frames */\r\n.stx-pf-fgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }\r\n.stx-pf-ftile {\r\n  position: relative;\r\n  display: block;\r\n  min-width: 0;\r\n  padding: 4px 2px 6px;\r\n  border: 0;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  cursor: pointer;\r\n  text-align: center;\r\n  transition: background-color 0.15s;\r\n}\r\n.stx-pf-ftile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\r\n.stx-pf-ftile.stx-on { background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\r\n.stx-pf-ftile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\r\n.stx-pf-ftile .stx-pf-pic { width: 86%; margin: 0 auto; aspect-ratio: 1; }\r\n.stx-pf-ft-none {\r\n  position: absolute;\r\n  top: 4%;\r\n  left: 4%;\r\n  width: 26%;\r\n  height: 26%;\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, #9e9e9e);\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n}\r\n.stx-pf-ft-none svg { width: 80%; height: 80%; }\r\n\r\n/* name */\r\n.stx-pf-ngrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }\r\n.stx-pf-ntile {\r\n  min-width: 0;\r\n  padding: 9px 6px 7px;\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.1));\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  cursor: pointer;\r\n  text-align: center;\r\n  transition: background-color 0.15s, border-color 0.15s;\r\n}\r\n.stx-pf-ntile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\r\n.stx-pf-ntile.stx-on { border-color: transparent; background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\r\n.stx-pf-ntile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n.stx-pf-nt-sample {\r\n  display: inline-block;\r\n  max-width: 100%;\r\n  vertical-align: top;\r\n  font: bold 16px/1.35 Arial, sans-serif;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.stx-pf-nt-grad {\r\n  background-size: 200% 100%;\r\n  -webkit-background-clip: text;\r\n  background-clip: text;\r\n  color: transparent;\r\n  -webkit-text-fill-color: transparent;\r\n  animation: stx-pf-shine 6s linear infinite;\r\n}\r\n.stx-pf-nt-label { display: block; margin-top: 2px; font-size: 11.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\r\n.stx-pf-ntile.stx-on .stx-pf-nt-label { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\r\n\r\n/* a switch, like the site's slide toggles */\r\n.stx-pf-switch { display: flex; align-items: center; gap: 14px; cursor: pointer; }\r\n.stx-pf-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }\r\n.stx-pf-switch-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }\r\n.stx-pf-switch-txt b { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-size: 14px; }\r\n.stx-pf-switch-txt b .stx-pf-badge { margin: 0 2px; }\r\n.stx-pf-switch-txt span { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); font-size: 12.5px; }\r\n.stx-pf-switch-ui {\r\n  position: relative;\r\n  flex: none;\r\n  width: 36px;\r\n  height: 14px;\r\n  margin: 0 4px;\r\n  border-radius: 7px;\r\n  background: rgba(0, 0, 0, 0.38);\r\n  transition: background-color 0.15s;\r\n}\r\n.stx-pf-switch-ui::after {\r\n  content: '';\r\n  position: absolute;\r\n  top: -3px;\r\n  right: -2px;\r\n  width: 20px;\r\n  height: 20px;\r\n  border-radius: 50%;\r\n  background: #fafafa;\r\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\r\n  transition: transform 0.15s, background-color 0.15s;\r\n}\r\n.stx-pf-switch input:checked + .stx-pf-switch-ui { background: rgba(9, 194, 134, 0.54); }\r\n.stx-pf-switch input:checked + .stx-pf-switch-ui::after { transform: translateX(-20px); background: var(--st-accent, #09c286); }\r\n.stx-pf-switch input:focus-visible + .stx-pf-switch-ui { outline: 2px solid var(--st-accent, #09c286); outline-offset: 5px; }\r\n\r\n/* bottom: note, error, buttons */\r\n.stx-pf-foot { flex: none; background: var(--st-surface, #fff); box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.08); z-index: 1; }\r\n.stx-pf-note {\r\n  display: flex;\r\n  gap: 8px;\r\n  padding: 10px 16px 0;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font-size: 12.5px;\r\n  line-height: 1.45;\r\n}\r\n.stx-pf-note svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--st-accent, #09c286); }\r\n.stx-pf-err {\r\n  margin: 10px 16px 0;\r\n  padding: 8px 12px;\r\n  border-radius: 4px;\r\n  background: rgba(217, 58, 58, 0.09);\r\n  color: var(--st-error, #c62828);\r\n  font-size: 13px;\r\n}\r\n.stx-pf-actions { display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; }\r\n.stx-pf-spacer { flex: 1; }\r\n.stx-pf-actions button {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 36px;\r\n  min-width: 64px;\r\n  justify-content: center;\r\n  padding: 0 16px;\r\n  border: 0;\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  font: 500 14px/1 Arial, sans-serif;\r\n  cursor: pointer;\r\n  white-space: nowrap;\r\n  transition: background-color 0.15s, opacity 0.15s, filter 0.15s;\r\n}\r\n.stx-pf-actions button:disabled { cursor: default; opacity: 0.4; }\r\n.stx-pf-reset { padding: 0 8px !important; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\r\n.stx-pf-reset svg { width: 18px; height: 18px; }\r\n.stx-pf-short { display: none; }\r\n.stx-pf-reset:not(:disabled):hover, .stx-pf-cancel:not(:disabled):hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n.stx-pf-cancel { color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-pf-save { background: var(--st-accent, #09c286) !important; color: #fff; }\r\n.stx-pf-save:not(:disabled):hover { filter: brightness(0.94); }\r\n.stx-pf-actions button:focus-visible, .stx-pf-chip:focus-visible, .stx-pf-tab:focus-visible, .stx-pf-x:focus-visible {\r\n  outline: 2px solid var(--st-accent, #09c286);\r\n  outline-offset: 1px;\r\n}\r\n.stx-pf-busy .stx-pf-panes, .stx-pf-busy .stx-pf-tabs, .stx-pf-busy .stx-pf-reset { pointer-events: none; }\r\n.stx-pf-spin {\r\n  width: 14px;\r\n  height: 14px;\r\n  border: 2px solid currentColor;\r\n  border-left-color: transparent;\r\n  border-radius: 50%;\r\n  animation: stx-pf-spin 0.7s linear infinite;\r\n}\r\n@keyframes stx-pf-spin { to { transform: rotate(360deg); } }\r\n\r\n/* toast, like the site's snack bar */\r\n.stx-pf-toast {\r\n  position: fixed;\r\n  left: 50%;\r\n  bottom: 24px;\r\n  z-index: 3100;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n  max-width: min(420px, calc(100vw - 32px));\r\n  padding: 11px 16px;\r\n  border-radius: 4px;\r\n  background: #323232;\r\n  color: #fff;\r\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  opacity: 0;\r\n  transform: translate(-50%, 16px);\r\n  transition: opacity 0.2s, transform 0.2s;\r\n  pointer-events: none;\r\n}\r\n.stx-pf-toast.stx-show { opacity: 1; transform: translate(-50%, 0); }\r\n.stx-pf-toast-ic { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #09c286; }\r\n.stx-pf-toast-ic svg { width: 15px; height: 15px; }\r\n.stx-pf-toast-txt { display: flex; flex-direction: column; }\r\n.stx-pf-toast-txt span { font-size: 12.5px; opacity: 0.8; }\r\n\r\n/* phones: full screen like the site's own pages there, and quieter: less\r\n   height up top, one swipeable row for chips and colors instead of walls of\r\n   choices, smaller tiles, and the name samples stand still */\r\n@media (max-width: 600px) {\r\n  .stx-pf-back { padding: 0; }\r\n  .stx-pf-dialog { width: 100%; height: 100%; box-shadow: none; transform: translateY(24px); }\r\n  .stx-pf-head { height: 48px; padding: 0 14px 0 4px; }\r\n  .stx-pf-title { font-size: 17px; }\r\n  .stx-pf-preview { height: 128px; }\r\n  .stx-pf-pv-bg { height: 60px; }\r\n  .stx-pf-preview .stx-pf-pv-pic { top: 60px; width: 74px; height: 74px; margin: -37px 0 0 -37px; }\r\n  .stx-pf-pv-name { bottom: 6px; font-size: 16px; }\r\n  .stx-pf-pv-label { top: 6px; right: 6px; font-size: 11px; }\r\n  .stx-pf-tab { height: 42px; font-size: 13.5px; }\r\n  .stx-pf-panes { padding: 6px 0; }\r\n  .stx-pf-sec { padding: 10px 12px 12px; }\r\n  .stx-pf-sec + .stx-pf-sec { margin-top: 6px; }\r\n  .stx-pf-sec-h { margin-bottom: 8px; }\r\n  .stx-pf-chips, .stx-pf-swatches {\r\n    display: flex;\r\n    flex-wrap: nowrap;\r\n    overflow-x: auto;\r\n    overscroll-behavior-x: contain;\r\n    scrollbar-width: none;\r\n    margin-inline: -12px;\r\n    padding-inline: 12px;\r\n  }\r\n  .stx-pf-chips::-webkit-scrollbar, .stx-pf-swatches::-webkit-scrollbar { display: none; }\r\n  .stx-pf-chips { margin-bottom: 10px; }\r\n  .stx-pf-chip { flex: none; }\r\n  .stx-pf-swatches { gap: 10px; padding-top: 4px; padding-bottom: 4px; }\r\n  .stx-pf-swatch { flex: none; width: 32px; height: 32px; }\r\n  .stx-pf-grid { gap: 8px 6px; }\r\n  .stx-pf-tile-name { font-size: 11px; margin-top: 3px; }\r\n  .stx-pf-ngrid { gap: 6px; }\r\n  .stx-pf-ntile { padding: 7px 4px 6px; }\r\n  .stx-pf-nt-sample { font-size: 14px; }\r\n  .stx-pf-nt-grad { animation: none; }\r\n  .stx-pf-note { display: none; }\r\n  .stx-pf-actions { padding: 8px 10px 10px; }\r\n  .stx-pf-long { display: none; }\r\n  .stx-pf-short { display: inline; }\r\n}\r\n@media (max-width: 340px) {\r\n  .stx-pf-fgrid { grid-template-columns: repeat(3, 1fr); }\r\n  .stx-pf-grid { grid-template-columns: repeat(2, 1fr); }\r\n}\r\n/* touch screens: a tap leaves \"hover\" stuck, so no hover looks there */\r\n@media (hover: none) {\r\n  .stx-pf-swatch:hover { transform: none; }\r\n  .stx-pf-tile:not(.stx-on):hover .stx-pf-tile-bg { transform: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }\r\n  .stx-pf-tile.stx-on:hover .stx-pf-tile-bg { transform: none; }\r\n  .stx-pf-ftile:not(.stx-on):hover, .stx-pf-ntile:not(.stx-on):hover, .stx-pf-tab:hover, .stx-pf-x:hover { background: transparent; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-pf-back, .stx-pf-dialog, .stx-pf-toast, .stx-pf-ink, .stx-pf-tile-bg, .stx-pf-swatch, .stx-pf-badge { transition: none; }\r\n  .stx-pf-grad, .stx-pf-nt-grad { animation: none; }\r\n  app-user-profile .profile-avatar-card > .background[data-stx-look] { animation: none; }\r\n}\r\n\r\n/* ---- looks around the site: posts and the side menu (profile.js) ---- */\r\n\r\n/* the ++ tag after a name in a post or the menu: small, like Stips's own labels */\r\n.stx-pf-small .stx-pf-badge {\r\n  width: max(1.3em, 18px);\r\n  height: max(0.8em, 11px);\r\n  margin-inline-start: 0.3em;\r\n  vertical-align: -0.05em;\r\n}\r\n.stx-pf-small.stx-pf-grad { display: inline-block; }\r\n\r\n/* a small frame drawn around a small picture */\r\napp-profile-avatar.stx-pf-has-mini { position: relative; display: inline-block; }\r\n.stx-pf-mini {\r\n  position: absolute;\r\n  z-index: 1;\r\n  pointer-events: none;\r\n  background: center / contain no-repeat;\r\n}\r\n\r\n/* the side menu: a small round palette button on your picture */\r\napp-profile-avatar.stx-pf-menu-av { position: relative; }\r\n.stx-pf-menu-btn {\r\n  position: absolute !important;\r\n  top: auto !important;\r\n  right: auto !important;\r\n  bottom: 2px !important;\r\n  left: 2px !important;\r\n  margin: 0 !important;\r\n  z-index: 2;\r\n  width: 30px !important;\r\n  height: 30px !important;\r\n  padding: 0 !important;\r\n  display: grid !important;\r\n  place-items: center;\r\n  border: 2px solid #fff !important;\r\n  border-radius: 50% !important;\r\n  background: var(--st-accent, #09c286) !important;\r\n  color: #fff !important;\r\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);\r\n  cursor: pointer;\r\n  transition: transform 0.15s;\r\n}\r\n.stx-pf-menu-btn:hover, .stx-pf-menu-btn:focus-visible { transform: scale(1.08); outline: none; background: var(--st-accent, #09c286) !important; }\r\n.stx-pf-menu-btn svg { width: 17px; height: 17px; filter: none; }\r\n\r\n/* אנשי קשר: the name under the picture keeps its own line */\r\napp-contacts a.list-contact .nickname.stx-pf-small { display: block; }\r\napp-contacts a.list-contact .nickname.stx-pf-small.stx-pf-grad { display: inline-block; }\r\n/* the bar on top of a chat: only the tag, in the bar's own colors */\r\n.stx-pf-tagonly .stx-pf-badge { vertical-align: -2px; }\r\n\n/* src/profile-anim.css */\n/* Stips++ — the live profile backgrounds' layers (profile-anim.js). Only transform and opacity move. */\n\n.stx-anim {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n  pointer-events: none;\n  z-index: -1;\n  border-radius: inherit;\n  contain: strict;\n  /* bands and things are sized by the header's height (cqh), so a small tile looks like the header */\n  container-type: size;\n}\n.stx-anim-l {\n  position: absolute;\n  display: block;\n  will-change: transform;\n  animation-timing-function: linear;\n  animation-iteration-count: infinite;\n  backface-visibility: hidden;\n}\n/* a tile, one tile larger on every side: moving it by one tile loops without a seam */\n.stx-anim-tile {\n  top: calc(-1 * var(--th));\n  bottom: calc(-1 * var(--th));\n  left: calc(-1 * var(--tw));\n  right: calc(-1 * var(--tw));\n  background-repeat: repeat;\n}\n/* a floor running toward you */\n.stx-anim-persp {\n  position: absolute;\n  top: 62.5%;\n  bottom: -40%;\n  left: -60%;\n  right: -60%;\n  overflow: hidden;\n  transform: perspective(40cqh) rotateX(62deg);\n  transform-origin: 50% 0;\n  -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%);\n  mask-image: linear-gradient(180deg, transparent, #000 22%);\n}\n/* a strip of scenery: as tall as --bh % of the header, one picture is --ar times as wide */\n.stx-anim-band {\n  --bw: calc(var(--bh) * var(--ar) * 1cqh);\n  --tx: calc(var(--bw) * var(--dir));\n  --ty: 0px;\n  left: calc(-1 * var(--bw));\n  width: calc(100% + 2 * var(--bw));\n  height: calc(var(--bh) * 1cqh);\n  background-repeat: repeat-x;\n  background-size: var(--bw) 100%;\n  background-position: 0 100%;\n}\n.stx-anim-items { inset: 0; will-change: auto; }\n.stx-anim-big { inset: -30%; background-repeat: no-repeat; background-position: center; background-size: cover; }\n.stx-anim-wide { top: 0; bottom: 0; left: 0; width: 300%; background-repeat: no-repeat; }\n.stx-anim-wide.stx-anim-fix-bottom { top: 62.5%; width: 100%; background-size: 100% 100%; }\n.stx-anim-round { left: 50%; top: 50%; width: max(160%, 620px); aspect-ratio: 1; transform: translate(-50%, -50%); background-repeat: no-repeat; background-size: 100% 100%; border-radius: 50%; }\n.stx-anim-tilt { position: absolute; width: 0; height: 0; }\n.stx-anim-streak { left: -35%; top: 14%; width: 32%; height: 2px; border-radius: 2px; opacity: 0; background-repeat: no-repeat; }\n\n.stx-a-none { animation: none; }\n.stx-a-pan { animation-name: stx-a-pan; }\n.stx-a-pan.stx-a-tw, .stx-a-pan.stx-a2-twinkle { animation-name: stx-a-pan, stx-a-twinkle; animation-timing-function: linear, ease-in-out; animation-direction: normal, alternate; }\n.stx-a-twinkle { animation-name: stx-a-twinkle; animation-timing-function: ease-in-out; animation-direction: alternate; will-change: opacity; }\n.stx-a-drift { animation-name: stx-a-drift; animation-timing-function: ease-in-out; animation-direction: alternate; }\n.stx-a-sway { animation-name: stx-a-sway; animation-timing-function: ease-in-out; animation-direction: alternate; }\n.stx-a-swayb { animation-name: stx-a-swayb; animation-timing-function: ease-in-out; animation-direction: alternate; transform-origin: 50% 100%; }\n.stx-a-slide { animation-name: stx-a-slide; animation-timing-function: ease-in-out; animation-direction: alternate; }\n.stx-a-sheen { animation-name: stx-a-sheen; animation-timing-function: ease-in-out; }\n.stx-a-spin { animation-name: stx-a-spin; }\n.stx-a-shoot { animation-name: stx-a-shoot; animation-timing-function: ease-in; }\n.stx-a-shoot2 { animation-name: stx-a-shoot2; animation-timing-function: ease-in; }\n.stx-a-dash { animation-name: stx-a-dash; }\n\n@keyframes stx-a-pan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--tx), var(--ty), 0); } }\n@keyframes stx-a-twinkle { from { opacity: 0.35; } to { opacity: 1; } }\n@keyframes stx-a-drift { from { transform: translate3d(-4%, 2%, 0); } to { transform: translate3d(4%, -2%, 0); } }\n@keyframes stx-a-sway { from { transform: translate3d(-4%, 0, 0) skewX(-3deg); } to { transform: translate3d(4%, 0, 0) skewX(3deg); } }\n@keyframes stx-a-swayb { from { transform: skewX(-4deg); } to { transform: skewX(4deg); } }\n@keyframes stx-a-slide { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-62%, 0, 0); } }\n@keyframes stx-a-sheen { 0% { transform: translate3d(-66.6%, 0, 0); } 55%, 100% { transform: translate3d(0, 0, 0); } }\n@keyframes stx-a-spin { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }\n@keyframes stx-a-shoot {\n  0% { transform: translate3d(0, 0, 0) rotate(18deg); opacity: 0; }\n  4% { opacity: 1; }\n  22% { transform: translate3d(420%, 90px, 0) rotate(18deg); opacity: 0; }\n  100% { transform: translate3d(420%, 90px, 0) rotate(18deg); opacity: 0; }\n}\n@keyframes stx-a-shoot2 {\n  0% { transform: translate3d(60%, 30px, 0) rotate(14deg); opacity: 0; }\n  5% { opacity: 0.9; }\n  20% { transform: translate3d(400%, 110px, 0) rotate(14deg); opacity: 0; }\n  100% { transform: translate3d(400%, 110px, 0) rotate(14deg); opacity: 0; }\n}\n@keyframes stx-a-dash { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate3d(450%, 0, 0); opacity: 0; } }\n\n/* things: a holder that travels (as tall or as wide as the box, so % is the box), the thing inside */\n.stx-anim-sp { position: absolute; display: block; animation-timing-function: linear; animation-iteration-count: infinite; }\n.stx-anim-sp > b {\n  position: absolute;\n  display: block;\n  background: no-repeat center / 100% 100%;\n  animation-iteration-count: infinite;\n  animation-timing-function: ease-in-out;\n  animation-direction: alternate;\n}\n.stx-mv-stay { width: 0; height: 0; }\n.stx-mv-rise, .stx-mv-fall, .stx-mv-lava, .stx-mv-bar { top: 0; height: 100%; width: 0; }\n.stx-mv-rise { animation-name: stx-mv-rise; }\n.stx-mv-rise > b { top: 100%; }\n.stx-mv-fall { animation-name: stx-mv-fall; }\n.stx-mv-fall > b { bottom: 100%; }\n.stx-mv-lava { animation-name: stx-mv-lava; animation-timing-function: ease-in-out; animation-direction: alternate; }\n.stx-mv-lava > b { top: var(--y0); border-radius: 50%; }\n.stx-mv-bar > b { bottom: 0; }\n.stx-mv-cross, .stx-mv-crossr { left: 0 !important; width: 100%; height: 0; }\n.stx-mv-cross { animation-name: stx-mv-cross; }\n.stx-mv-cross > b { left: 100%; }\n.stx-mv-crossr { animation-name: stx-mv-crossr; }\n.stx-mv-crossr > b { right: 100%; }\n@keyframes stx-mv-rise { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(-100% - 50cqh), 0); } }\n@keyframes stx-mv-fall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(100% + 50cqh), 0); } }\n@keyframes stx-mv-lava { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -48%, 0); } }\n@keyframes stx-mv-cross { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(-100% - 60cqh), 0, 0); } }\n@keyframes stx-mv-crossr { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(100% + 60cqh), 0, 0); } }\n\n.stx-ch-sway { animation-name: stx-ch-sway; }\n.stx-ch-flutter { animation-name: stx-ch-flutter; }\n.stx-ch-flap { animation-name: stx-ch-flap; }\n.stx-ch-bob { animation-name: stx-ch-bob; }\n.stx-ch-wander { animation-name: stx-ch-wander; }\n.stx-ch-tw { animation-name: stx-ch-tw; }\n.stx-ch-pulse { animation-name: stx-ch-pulse; }\n.stx-ch-sink { animation-name: stx-ch-sink; }\n.stx-ch-rise2 { animation-name: stx-ch-rise2; }\n.stx-ch-eq { animation-name: stx-ch-eq; transform-origin: 50% 100%; }\n.stx-ch-ripple { animation-name: stx-ch-ripple; animation-direction: normal; animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }\n.stx-ch-burst { animation-name: stx-ch-burst; animation-direction: normal; animation-timing-function: ease-out; }\n.stx-ch-blip { animation-name: stx-ch-blip; animation-direction: normal; animation-timing-function: linear; }\n@keyframes stx-ch-sway { from { transform: translateX(-3cqh) rotate(-10deg); } to { transform: translateX(3cqh) rotate(10deg); } }\n@keyframes stx-ch-flutter { from { transform: translateX(-6cqh) rotate(-30deg) scaleX(1); } to { transform: translateX(6cqh) rotate(40deg) scaleX(0.55); } }\n@keyframes stx-ch-flap { from { transform: scaleY(1); } to { transform: scaleY(0.25); } }\n@keyframes stx-ch-bob { from { transform: translateY(-3cqh); } to { transform: translateY(3cqh); } }\n@keyframes stx-ch-wander {\n  0% { transform: translate(0, 0); opacity: 0.35; }\n  30% { opacity: 1; }\n  50% { transform: translate(9cqh, -7cqh); opacity: 0.6; }\n  75% { opacity: 1; }\n  100% { transform: translate(-8cqh, 5cqh); opacity: 0.4; }\n}\n@keyframes stx-ch-tw { 0%, 20% { opacity: 0; transform: scale(0.3) rotate(0deg); } 100% { opacity: 1; transform: scale(1) rotate(45deg); } }\n@keyframes stx-ch-pulse { from { transform: scale(0.94); opacity: 0.85; } to { transform: scale(1.06); opacity: 1; } }\n@keyframes stx-ch-sink { from { transform: translateY(-6cqh); } to { transform: translateY(16cqh); } }\n@keyframes stx-ch-rise2 { from { transform: translateY(10cqh); } to { transform: translateY(-8cqh); } }\n@keyframes stx-ch-eq { from { transform: scaleY(0.12); } to { transform: scaleY(1); } }\n@keyframes stx-ch-ripple { from { transform: scale(0.04); opacity: 1; } to { transform: scale(1); opacity: 0; } }\n@keyframes stx-ch-burst { 0% { transform: scale(0.1); opacity: 0; } 8% { opacity: 1; } 55% { transform: scale(1); opacity: 0.9; } 80%, 100% { transform: scale(1.1); opacity: 0; } }\n@keyframes stx-ch-blip { 0% { opacity: 0; transform: scale(0.6); } 6% { opacity: 1; transform: scale(1.4); } 45% { opacity: 0.25; transform: scale(1); } 100% { opacity: 0; } }\n\n/* in the picker, a background moves only while you point at it or it is chosen */\n.stx-pf-tile .stx-anim * { animation-play-state: paused; }\n.stx-pf-tile:hover .stx-anim *,\n.stx-pf-tile:focus-visible .stx-anim *,\n.stx-pf-tile.stx-on .stx-anim * { animation-play-state: running; }\n\n/* without size units (old browsers) only the still picture shows */\n@supports not (height: 1cqh) {\n  .stx-anim-band, .stx-anim-items, .stx-anim-tilt, .stx-anim-persp { display: none; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-anim * { animation: none !important; }\n  .stx-anim-streak, .stx-mv-rise, .stx-mv-fall, .stx-mv-cross, .stx-mv-crossr { display: none; }\n}\n\n/* src/rewards.css */\n/*\n * Stips++ — the flower path (rewards.js): the path window, locked items in\n * the menus, the red \"waiting to claim\" number, profile patterns and the\n * Spotify players in descriptions.\n */\n\nhtml.stx-rw-lock, html.stx-rw-lock body { overflow: hidden !important; }\n\n/* ------------------------------------------------------------ red number --- */\n\n.stx-rw-dot {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  min-width: 17px;\n  height: 17px;\n  padding: 0 4px;\n  box-sizing: border-box;\n  border-radius: 9px;\n  background: #f0373b;\n  color: #fff;\n  font: bold 11px/17px Arial, sans-serif;\n  text-align: center;\n  box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 1px 3px rgba(0, 0, 0, 0.3);\n  pointer-events: none;\n  animation: stx-rw-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);\n  z-index: 3;\n}\n.stx-rw-dot[hidden] { display: none; }\n@keyframes stx-rw-pop { from { transform: scale(0.3); } to { transform: none; } }\n\n/* ---------------------------------------------------------------- window --- */\n/* Stips's own look: a green bar on top, gray page, white cards, the theme's colors in every theme. */\n\n.stx-rw-back {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483100; /* over everything of ours, the settings panel too */\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  background: rgba(0, 0, 0, 0.5);\n  opacity: 0;\n  transition: opacity 0.2s;\n}\n.stx-rw-back.stx-show { opacity: 1; }\n.stx-rw {\n  --rw-accent: var(--st-accent, #09c286);\n  --rw-bar: var(--st-header-bg, #09c286);\n  --rw-bar-ink: var(--st-header-text, #fff);\n  display: flex;\n  flex-direction: column;\n  width: 700px;\n  max-width: 100%;\n  max-height: min(860px, calc(100vh - 48px));\n  max-height: min(860px, calc(100dvh - 48px));\n  box-sizing: border-box;\n  background: var(--st-bg, #f5f5f5);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  border-radius: 8px;\n  overflow: hidden;\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  font: 14px/1.45 Arial, Helvetica, sans-serif;\n  text-align: right;\n  transform: translateY(18px);\n  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);\n}\n.stx-rw-back.stx-show .stx-rw { transform: none; }\n.stx-rw button { font-family: Arial, Helvetica, sans-serif; -webkit-tap-highlight-color: transparent; }\n.stx-rw svg { flex: none; }\n\n.stx-rw-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  height: 56px;\n  padding: 0 16px 0 4px;\n  background: var(--rw-bar);\n  color: var(--rw-bar-ink);\n}\n.stx-rw-title { flex: 1; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; font-weight: bold; color: inherit; }\n.stx-rw-title-ic { width: 26px; height: 26px; color: #ff8fb4; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)); }\n.stx-rw-x {\n  width: 48px;\n  height: 48px;\n  display: grid;\n  place-items: center;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-rw-x:hover { background: rgba(255, 255, 255, 0.16); }\n.stx-rw-x svg { width: 24px; height: 24px; }\n.stx-rw-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 6px; }\n\n/* you: the green carries on from the bar, then a card of numbers like a profile's */\n.stx-rw-top { position: relative; padding: 0 16px; }\n.stx-rw-top::before {\n  content: '';\n  position: absolute;\n  inset: 0 0 46px;\n  background:\n    url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='%23fff' fill-opacity='.09'%3E%3Ccircle cx='12' cy='12' r='2.4'/%3E%3Ccircle cx='12' cy='7.6' r='2'/%3E%3Ccircle cx='16.2' cy='10.6' r='2'/%3E%3Ccircle cx='14.6' cy='15.6' r='2'/%3E%3Ccircle cx='9.4' cy='15.6' r='2'/%3E%3Ccircle cx='7.8' cy='10.6' r='2'/%3E%3Ccircle cx='44' cy='44' r='1.8'/%3E%3Ccircle cx='44' cy='40.6' r='1.5'/%3E%3Ccircle cx='47.2' cy='42.9' r='1.5'/%3E%3Ccircle cx='46' cy='46.7' r='1.5'/%3E%3Ccircle cx='42' cy='46.7' r='1.5'/%3E%3Ccircle cx='40.8' cy='42.9' r='1.5'/%3E%3C/g%3E%3C/svg%3E\"),\n    var(--rw-bar);\n}\n.stx-rw-hero {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 18px;\n  padding: 10px 6px 20px;\n  color: var(--rw-bar-ink);\n}\n.stx-rw-ring { position: relative; flex: none; width: 104px; height: 104px; }\n.stx-rw-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg) scaleY(-1); }\n.stx-rw-ring circle { fill: none; stroke-width: 9; }\n.stx-rw-ring-bg { stroke: rgba(255, 255, 255, 0.22); }\n.stx-rw-ring-fg {\n  stroke: #fff;\n  stroke-linecap: round;\n  stroke-dasharray: var(--ring, 0) 100;\n  transition: stroke-dasharray 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);\n  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.5));\n}\n.stx-rw-ring-in {\n  position: absolute;\n  inset: 15px;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: linear-gradient(145deg, var(--c1, #09c286), var(--c2, #078f63));\n  color: #fff;\n  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.35), 0 6px 16px rgba(0, 0, 0, 0.22);\n}\n.stx-rw-ring-in svg { width: 34px; height: 34px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25)); animation: stx-rw-sway 5s ease-in-out infinite; }\n@keyframes stx-rw-sway { 50% { transform: rotate(-8deg) scale(1.06); } }\n.stx-rw-hero-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }\n.stx-rw-hero-num { font-size: 40px; line-height: 1; font-weight: bold; letter-spacing: -0.5px; }\n.stx-rw-hero-lbl { font-size: 15px; font-weight: bold; opacity: 0.95; margin-top: 2px; }\n.stx-rw-hero-sub { font-size: 13.5px; opacity: 0.92; margin-top: 6px; }\n.stx-rw-claimall {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  margin-top: 10px;\n  height: 34px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 17px;\n  background: #fff;\n  color: #0a8f63;\n  font-size: 13.5px;\n  font-weight: bold;\n  cursor: pointer;\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);\n  animation: stx-rw-nudge 2.6s ease-in-out infinite;\n}\n.stx-rw-claimall[hidden] { display: none; }\n.stx-rw-claimall svg { width: 18px; height: 18px; color: #f0373b; }\n@keyframes stx-rw-nudge { 0%, 70%, 100% { transform: none; } 78% { transform: rotate(-3deg) scale(1.04); } 86% { transform: rotate(3deg) scale(1.04); } }\n.stx-rw-stats {\n  position: relative;\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  background: var(--st-surface, #fff);\n  border-radius: 6px;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);\n}\n.stx-rw-stat { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; }\n.stx-rw-stat + .stx-rw-stat { border-inline-start: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\n.stx-rw-stat b { font-size: 20px; line-height: 1.2; color: var(--st-text, rgba(0, 0, 0, 0.8)); }\n.stx-rw-stat span { font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.5)); }\n.stx-rw-stat-hot b { color: #f0373b; }\n\n/* a section title, like Stips's \"שאלות חמות\" */\n.stx-rw-sec { display: flex; align-items: center; gap: 4px; margin: 18px 16px 8px; }\n.stx-rw-sec-t { flex: 1; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.62)); }\n.stx-rw-sec-t::after { content: ''; flex: 1; height: 1px; background: var(--st-border, rgba(0, 0, 0, 0.1)); }\n.stx-rw-nav {\n  width: 32px;\n  height: 32px;\n  display: none;\n  place-items: center;\n  border: 0;\n  border-radius: 50%;\n  background: var(--st-surface, #fff);\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);\n  cursor: pointer;\n}\n.stx-rw-nav svg { width: 22px; height: 22px; }\n.stx-rw-nav:disabled { opacity: 0.35; cursor: default; box-shadow: none; }\n.stx-rw-nav:not(:disabled):hover { color: var(--rw-accent); }\n@media (hover: hover) { .stx-rw-nav { display: grid; } }\n\n/* the line of rewards */\n.stx-rw-trackcard {\n  position: relative;\n  margin: 0 16px;\n  background: var(--st-surface, #fff);\n  border-radius: 6px;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);\n  overflow: hidden;\n}\n/* the edges fade where there is more to scroll */\n.stx-rw-trackcard::before, .stx-rw-trackcard::after {\n  content: '';\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  width: 36px;\n  z-index: 2;\n  pointer-events: none;\n  opacity: 0;\n  transition: opacity 0.2s;\n}\n.stx-rw-trackcard::before { right: 0; background: linear-gradient(270deg, var(--st-surface, #fff), transparent); }\n.stx-rw-trackcard::after { left: 0; background: linear-gradient(90deg, var(--st-surface, #fff), transparent); }\n.stx-rw-trackcard.stx-rw-more-r::before, .stx-rw-trackcard.stx-rw-more-l::after { opacity: 1; }\n.stx-rw-trackwrap {\n  overflow-x: auto;\n  overflow-y: hidden;\n  scrollbar-width: none;\n  overscroll-behavior-x: contain;\n  cursor: grab;\n}\n.stx-rw-trackwrap::-webkit-scrollbar { display: none; }\n.stx-rw-dragging { cursor: grabbing; user-select: none; }\n.stx-rw-dragging .stx-rw-node { pointer-events: none; }\n.stx-rw-track {\n  position: relative;\n  display: flex;\n  gap: 6px;\n  width: max-content;\n  padding: 44px 22px 16px;\n}\n.stx-rw-line {\n  position: absolute;\n  top: 76px;\n  right: 62px;\n  left: 62px;\n  height: 6px;\n  border-radius: 3px;\n  background: var(--st-surface-2, #e8eaed);\n}\n/* fills from the first reward (right) to where you are */\n.stx-rw-line-fill {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  right: 0;\n  width: calc(var(--pos, 0) * 100%);\n  border-radius: inherit;\n  background: linear-gradient(270deg, #09c286, #2fd3a0 60%, #ffb3cc);\n  transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);\n}\n/* you are here */\n.stx-rw-here {\n  position: absolute;\n  bottom: 12px;\n  right: calc(var(--pos, 0) * 100%);\n  transform: translateX(50%);\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  height: 22px;\n  padding: 0 8px 0 7px;\n  border-radius: 11px;\n  background: #f0477e;\n  color: #fff;\n  font-size: 12px;\n  font-weight: bold;\n  white-space: nowrap;\n  box-shadow: 0 2px 6px rgba(240, 71, 126, 0.45);\n  transition: right 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);\n  z-index: 1;\n}\n.stx-rw-here[hidden] { display: none; }\n.stx-rw-here::after {\n  content: '';\n  position: absolute;\n  top: 100%;\n  left: 50%;\n  margin-left: -5px;\n  border: 5px solid transparent;\n  border-top-color: #f0477e;\n}\n.stx-rw-here-ic { width: 14px; height: 14px; color: #fff; }\n.stx-rw-node {\n  position: relative;\n  flex: none;\n  width: 92px;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 3px;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-rw-orb {\n  position: relative;\n  width: 64px;\n  height: 64px;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: linear-gradient(145deg, var(--c1), var(--c2));\n  color: #fff;\n  box-shadow: 0 0 0 4px var(--st-surface, #fff), 0 3px 8px rgba(0, 0, 0, 0.2);\n  transition: transform 0.25s cubic-bezier(0.2, 1.3, 0.4, 1), box-shadow 0.25s;\n}\n.stx-rw-orb::before {\n  content: '';\n  position: absolute;\n  inset: 4px;\n  border-radius: 50%;\n  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), transparent 55%);\n  pointer-events: none;\n}\n.stx-rw-orb-ic { width: 30px; height: 30px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25)); }\n.stx-rw-orb-badge {\n  position: absolute;\n  bottom: -3px;\n  left: -3px;\n  width: 22px;\n  height: 22px;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: #9aa0a6;\n  color: #fff;\n  box-shadow: 0 0 0 2.5px var(--st-surface, #fff);\n}\n.stx-rw-orb-badge svg { width: 13px; height: 13px; }\n.stx-rw-locked .stx-rw-orb { background: var(--st-surface-2, #eceef1); color: var(--st-text-faint, #a3a8ae); box-shadow: 0 0 0 4px var(--st-surface, #fff), inset 0 0 0 2px var(--st-border, rgba(0, 0, 0, 0.06)); }\n.stx-rw-locked .stx-rw-orb::before { display: none; }\n.stx-rw-locked .stx-rw-orb-ic { filter: none; opacity: 0.8; }\n.stx-rw-claimed .stx-rw-orb-badge { background: #09c286; }\n.stx-rw-claimable .stx-rw-orb-badge { background: #f0373b; animation: stx-rw-bob 1.4s ease-in-out infinite; }\n@keyframes stx-rw-bob { 50% { transform: translateY(-3px); } }\n.stx-rw-claimable .stx-rw-orb { animation: stx-rw-glow 2.2s ease-in-out infinite; }\n@keyframes stx-rw-glow {\n  0%, 100% { box-shadow: 0 0 0 4px var(--st-surface, #fff), 0 0 0 4px var(--c1), 0 3px 10px rgba(0, 0, 0, 0.2); }\n  50% { box-shadow: 0 0 0 4px var(--st-surface, #fff), 0 0 0 10px color-mix(in srgb, var(--c1) 28%, transparent), 0 6px 20px color-mix(in srgb, var(--c1) 50%, transparent); }\n}\n.stx-rw-node:hover .stx-rw-orb { transform: translateY(-3px); }\n.stx-rw-node.stx-on .stx-rw-orb { transform: translateY(-3px) scale(1.08); box-shadow: 0 0 0 4px var(--st-surface, #fff), 0 0 0 7px var(--c1), 0 8px 18px rgba(0, 0, 0, 0.22); }\n.stx-rw-node.stx-rw-locked.stx-on .stx-rw-orb { box-shadow: 0 0 0 4px var(--st-surface, #fff), 0 0 0 7px var(--st-text-faint, #a3a8ae), 0 6px 14px rgba(0, 0, 0, 0.14); }\n.stx-rw-node:focus-visible { outline: none; }\n.stx-rw-node:focus-visible .stx-rw-orb { outline: 3px solid color-mix(in srgb, var(--rw-accent) 60%, transparent); outline-offset: 7px; }\n.stx-rw-at { display: inline-flex; align-items: center; gap: 3px; margin-top: 7px; font-weight: bold; font-size: 14px; color: var(--st-text, rgba(0, 0, 0, 0.82)); }\n.stx-rw-at-ic { width: 14px; height: 14px; color: #ff6f9c; }\n.stx-rw-locked .stx-rw-at { color: var(--st-text-dim, rgba(0, 0, 0, 0.5)); }\n.stx-rw-nm { max-width: 100%; font-size: 11.5px; line-height: 1.25; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); text-align: center; white-space: normal; }\n.stx-rw-claimable .stx-rw-nm { color: #d9262b; font-weight: bold; }\n.stx-rw-flash .stx-rw-orb { animation: stx-rw-flash 1.6s ease-out; }\n@keyframes stx-rw-flash { 0%, 40% { transform: scale(1.18); } 20%, 60% { transform: scale(1); } 100% { transform: none; } }\n.stx-rw-burst .stx-rw-orb { animation: stx-rw-unlock 0.7s cubic-bezier(0.2, 1.4, 0.4, 1); }\n@keyframes stx-rw-unlock { 0% { transform: scale(1); filter: brightness(1); } 35% { transform: scale(1.34) rotate(-8deg); filter: brightness(1.5); } 100% { transform: scale(1.08); filter: none; } }\n.stx-rw-burst-fx { position: absolute; inset: 50% auto auto 50%; pointer-events: none; }\n.stx-rw-burst-fx i {\n  position: absolute;\n  width: 9px;\n  height: 9px;\n  margin: -4.5px;\n  border-radius: 50% 0;\n  animation: stx-rw-petal 0.9s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;\n}\n@keyframes stx-rw-petal {\n  0% { opacity: 1; transform: translate(0, 0) scale(0.4) rotate(0); }\n  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(200deg); }\n}\n.stx-rw-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }\n.stx-rw-confetti i {\n  position: absolute;\n  top: -10px;\n  width: 7px;\n  height: 11px;\n  border-radius: 2px;\n  animation: stx-rw-fall 1.2s cubic-bezier(0.3, 0.6, 0.5, 1) forwards;\n}\n@keyframes stx-rw-fall {\n  0% { opacity: 1; transform: translate(0, 0) rotate(var(--r)); }\n  100% { opacity: 0; transform: translate(var(--x), 260px) rotate(calc(var(--r) + 540deg)); }\n}\n\n/* one reward: a card with its live preview on top */\n.stx-rw-detail {\n  position: relative;\n  margin: 12px 16px 0;\n  display: grid;\n  grid-template-columns: minmax(0, 250px) minmax(0, 1fr);\n  gap: 18px;\n  padding: 16px;\n  background: var(--st-surface, #fff);\n  border-radius: 6px;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);\n}\n.stx-rw-in { animation: stx-rw-in 0.28s ease-out; }\n@keyframes stx-rw-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }\n.stx-rw-won .stx-rw-pv { animation: stx-rw-won 0.8s ease-out; }\n@keyframes stx-rw-won { 30% { transform: scale(1.04); filter: brightness(1.12) saturate(1.2); } }\n.stx-rw-stage {\n  position: relative;\n  min-height: 170px;\n  display: grid;\n  place-items: center;\n  padding: 14px;\n  border-radius: 6px;\n  overflow: hidden;\n  background:\n    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c1) 22%, transparent), transparent 70%),\n    var(--st-surface-2, #f1f3f5);\n}\n.stx-rw-veil {\n  position: absolute;\n  top: 10px;\n  left: 10px;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 24px;\n  padding: 0 9px;\n  border-radius: 12px;\n  background: rgba(30, 32, 36, 0.78);\n  color: #fff;\n  font-size: 12px;\n  font-weight: bold;\n}\n.stx-rw-veil svg { width: 13px; height: 13px; }\n.stx-rw-d-locked .stx-rw-pv > :not(.stx-rw-pv-cap) { filter: saturate(0.8); }\n.stx-rw-info { min-width: 0; display: flex; flex-direction: column; gap: 6px; }\n.stx-rw-tagrow { display: flex; align-items: center; gap: 8px; }\n.stx-rw-dic {\n  width: 30px;\n  height: 30px;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: linear-gradient(145deg, var(--c1), var(--c2));\n  color: #fff;\n}\n.stx-rw-d-locked .stx-rw-dic { background: var(--st-surface-2, #eceef1); color: var(--st-text-faint, #a3a8ae); }\n.stx-rw-dic svg { width: 17px; height: 17px; }\n.stx-rw-tag { font-size: 12.5px; font-weight: bold; color: color-mix(in srgb, var(--c1) 70%, var(--st-text, #000)); }\n.stx-rw-dtitle { margin: 2px 0 0; font-size: 20px; line-height: 1.25; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-rw-desc { margin: 0; font-size: 14px; color: var(--st-text-dim, rgba(0, 0, 0, 0.62)); }\n.stx-rw-need { margin-top: 6px; display: flex; flex-direction: column; gap: 7px; }\n.stx-rw-need-txt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13.5px; }\n.stx-rw-need-ic { width: 17px; height: 17px; color: #ff6f9c; }\n.stx-rw-need-have { color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); margin-inline-start: auto; }\n.stx-rw-meter { position: relative; height: 6px; border-radius: 3px; overflow: hidden; background: var(--st-surface-2, #e8eaed); }\n.stx-rw-meter-fill {\n  position: absolute;\n  inset: 0 0 0 auto;\n  border-radius: inherit;\n  background: linear-gradient(270deg, var(--c1), var(--c2));\n  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);\n}\n.stx-rw-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }\n.stx-rw-claim {\n  position: relative;\n  overflow: hidden;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  height: 42px;\n  padding: 0 22px;\n  border: 0;\n  border-radius: 21px;\n  background: #09c286;\n  color: #fff;\n  font-size: 15px;\n  font-weight: bold;\n  cursor: pointer;\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px rgba(0, 0, 0, 0.14), 0 1px 5px rgba(0, 0, 0, 0.12);\n  transition: transform 0.15s, box-shadow 0.15s;\n}\n.stx-rw-claim::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);\n  transform: translateX(-120%);\n  animation: stx-rw-sheen 2.8s ease-in-out infinite;\n}\n@keyframes stx-rw-sheen { 55%, 100% { transform: translateX(120%); } }\n.stx-rw-claim:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px rgba(0, 0, 0, 0.14), 0 1px 10px rgba(0, 0, 0, 0.12); }\n.stx-rw-claim:active { transform: scale(0.97); }\n.stx-rw-claim:disabled { opacity: 0.7; cursor: default; }\n.stx-rw-claim svg { width: 20px; height: 20px; }\n.stx-rw-got, .stx-rw-nope {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 14px;\n  border-radius: 17px;\n  font-size: 13.5px;\n  font-weight: bold;\n}\n.stx-rw-got { background: rgba(9, 194, 134, 0.13); color: #08a271; }\n.stx-rw-nope { background: var(--st-surface-2, #eef0f2); color: var(--st-text-dim, rgba(0, 0, 0, 0.58)); }\n.stx-rw-got svg, .stx-rw-nope svg { width: 17px; height: 17px; }\n.stx-rw-use {\n  height: 34px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 4px;\n  background: transparent;\n  color: var(--rw-accent);\n  font-size: 14px;\n  font-weight: bold;\n  cursor: pointer;\n}\n.stx-rw-use:hover:not(:disabled) { background: color-mix(in srgb, var(--rw-accent) 10%, transparent); }\n.stx-rw-use:disabled { opacity: 0.6; cursor: default; }\n\n/* the developer's switch */\n.stx-rw-dev {\n  margin: 12px 16px 0;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 12px 16px;\n  background: var(--st-surface, #fff);\n  border-radius: 6px;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);\n  cursor: pointer;\n}\n.stx-rw-dev-ic { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #263238; color: #fff; flex: none; }\n.stx-rw-dev-ic svg { width: 20px; height: 20px; }\n.stx-rw-dev-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-rw-dev-txt b { font-size: 14.5px; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-rw-dev input { position: absolute; opacity: 0; pointer-events: none; }\n.stx-rw-switch { position: relative; flex: none; width: 36px; height: 14px; border-radius: 7px; background: rgba(0, 0, 0, 0.26); transition: background 0.2s; }\n.stx-rw-switch::after {\n  content: '';\n  position: absolute;\n  top: -3px;\n  right: -2px;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fafafa;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);\n  transition: transform 0.2s, background 0.2s;\n}\n.stx-rw-dev input:checked + .stx-rw-switch { background: color-mix(in srgb, #09c286 50%, transparent); }\n.stx-rw-dev input:checked + .stx-rw-switch::after { transform: translateX(-20px); background: #09c286; }\n.stx-rw-dev input:focus-visible + .stx-rw-switch { outline: 2px solid #09c286; outline-offset: 4px; }\n.stx-rw-foot { padding: 14px 18px 12px; font-size: 12px; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n\n/* previews */\n.stx-rw-pv {\n  width: 100%;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n}\n.stx-rw-pv-swap > :first-child { animation: stx-rw-in 0.35s ease-out; }\n.stx-rw-pv-cap { font-size: 12px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); text-align: center; }\n.stx-rw-av {\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: #0d47a1;\n  color: #fff;\n  font-weight: bold;\n}\n.stx-rw-pv-pic { position: relative; width: 120px; height: 120px; }\n.stx-rw-pv-pic .stx-rw-av { position: absolute; inset: 15%; font-size: 34px; }\n.stx-rw-pv-fr { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }\n.stx-rw-pv-card { position: relative; width: 100%; border-radius: 6px; overflow: hidden; background: var(--st-surface, #fff); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14); }\n.stx-rw-pv-head { position: relative; height: 80px; isolation: isolate; overflow: hidden; }\n.stx-rw-pv-body { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 10px; margin-top: -16px; }\n.stx-rw-av-sm { width: 40px; height: 40px; font-size: 16px; box-shadow: 0 0 0 3px var(--st-surface, #fff); flex: none; }\n.stx-rw-pv-name { margin-top: 14px; font-weight: bold; font-size: 13px; }\n.stx-rw-pv-body .stx-pf-badge { margin-top: 14px; }\n.stx-rw-pv-card > .stx-rw-pv-lines { padding: 8px 10px 10px; }\n.stx-rw-pv-pat {\n  width: 100%;\n  min-height: 110px;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 16px;\n  box-sizing: border-box;\n  border-radius: 6px;\n  background-color: var(--st-surface, #fff);\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);\n}\n.stx-rw-pv-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; }\n.stx-rw-pv-lines span { display: block; height: 8px; border-radius: 4px; background: var(--st-text, #000); opacity: 0.16; }\n.stx-rw-pv-lines span:nth-child(2) { width: 75%; }\n.stx-rw-pv-lines span:nth-child(3) { width: 50%; }\n.stx-rw-pv-themed .stx-rw-pv-lines span { opacity: 0.5; }\n.stx-rw-pv-themed, .stx-rw-pv-themed .stx-rw-pv-head { transition: background 0.4s, color 0.4s; }\n.stx-rw-pv-goldcard { background-color: var(--st-surface, #fff); }\n.stx-rw-pv-grad {\n  font-size: 30px;\n  font-weight: bold;\n  background-size: 200% 100%;\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent;\n  -webkit-text-fill-color: transparent;\n  animation: stx-rw-shimmer 4s linear infinite;\n  padding: 6px 4px;\n}\n@keyframes stx-rw-shimmer { to { background-position: -200% 0; } }\n.stx-rw-pv-votes {\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  padding: 10px 16px;\n  border-radius: 22px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);\n  font-size: 16px;\n  font-weight: bold;\n}\n.stx-rw-pv-up { color: #09a674; }\n.stx-rw-pv-down { color: #e0484d; }\n.stx-rw-pv-pct {\n  padding: 2px 9px;\n  border-radius: 11px;\n  background: rgba(9, 194, 134, 0.14);\n  color: #08a271;\n  animation: stx-rw-pulse 2s ease-in-out infinite;\n}\n@keyframes stx-rw-pulse { 50% { transform: scale(1.08); } }\n.stx-rw-pv-sp {\n  width: 100%;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px;\n  box-sizing: border-box;\n  border-radius: 10px;\n  background: #1f3b2b;\n  color: #fff;\n  direction: ltr;\n}\n.stx-rw-pv-art { width: 50px; height: 50px; flex: none; display: grid; place-items: center; border-radius: 6px; background: linear-gradient(135deg, #1ed760, #0c8a3e); }\n.stx-rw-pv-art svg { width: 28px; height: 28px; }\n.stx-rw-pv-sptxt { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: right; direction: rtl; font-size: 12px; }\n.stx-rw-pv-sptxt b { font-size: 13.5px; }\n.stx-rw-pv-sptxt span { opacity: 0.7; }\n.stx-rw-pv-eq { display: flex; align-items: flex-end; gap: 2px; height: 18px; }\n.stx-rw-pv-eq i { width: 3px; height: 100%; border-radius: 2px; background: #1ed760; transform-origin: bottom; animation: stx-rw-eq 0.9s ease-in-out infinite alternate; }\n.stx-rw-pv-eq i:nth-child(2) { animation-delay: -0.3s; }\n.stx-rw-pv-eq i:nth-child(3) { animation-delay: -0.6s; }\n.stx-rw-pv-eq i:nth-child(4) { animation-delay: -0.15s; }\n@keyframes stx-rw-eq { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }\n.stx-rw-pv-play { width: 30px; height: 30px; flex: none; border-radius: 50%; background: #fff; position: relative; }\n.stx-rw-pv-play::after { content: ''; position: absolute; left: 11px; top: 9px; border-left: 10px solid #121212; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }\n\n/* phones: the whole screen, like one of Stips's pages */\n@media (max-width: 600px) {\n  .stx-rw-back { padding: 0; align-items: stretch; }\n  .stx-rw { width: 100%; max-height: none; height: 100%; border-radius: 0; transform: translateY(40px); }\n  .stx-rw-hero { gap: 14px; padding: 6px 2px 18px; }\n  .stx-rw-ring { width: 88px; height: 88px; }\n  .stx-rw-ring-in { inset: 13px; }\n  .stx-rw-ring-in svg { width: 28px; height: 28px; }\n  .stx-rw-hero-num { font-size: 34px; }\n  .stx-rw-top, .stx-rw-sec { padding: 0 12px; margin-left: 0; margin-right: 0; }\n  .stx-rw-top { padding: 0 12px; }\n  .stx-rw-trackcard, .stx-rw-detail, .stx-rw-dev { margin-left: 12px; margin-right: 12px; }\n  .stx-rw-detail { grid-template-columns: 1fr; gap: 14px; padding: 14px; }\n  .stx-rw-node { width: 84px; }\n  .stx-rw-claim { width: 100%; justify-content: center; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-rw *, .stx-rw *::before, .stx-rw *::after { animation: none !important; transition: none !important; }\n  .stx-rw-burst-fx, .stx-rw-confetti { display: none; }\n}\n\n/* ------------------------------------------- locked items in the menus --- */\n\n.stx-pf-locked { position: relative; }\n.stx-pf-locked .stx-pf-tile-bg, .stx-pf-locked .stx-pf-pic, .stx-pf-locked .stx-pf-nt-sample { filter: saturate(0.55) brightness(0.97); opacity: 0.72; }\n.stx-rw-lockchip {\n  position: absolute;\n  top: 5px;\n  left: 5px;\n  z-index: 2;\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  height: 20px;\n  padding: 0 6px 0 5px;\n  border-radius: 10px;\n  background: rgba(20, 22, 28, 0.78);\n  color: #fff;\n  font: bold 11px/1 Arial, sans-serif;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n  pointer-events: none;\n  direction: rtl;\n}\n.stx-rw-lockchip svg { width: 12px; height: 12px; }\n.stx-rw-lockchip .stx-rw-fl { color: #ff8fb4; }\n.stx-pf-claimable .stx-rw-lockchip { background: #f0373b; }\n.stx-pf-ftile .stx-rw-lockchip { top: 2px; left: 50%; transform: translateX(-50%); }\n.stx-pf-ntile .stx-rw-lockchip { top: 6px; left: 6px; }\n\n/* a warning in the menu, and on your profile: a part of your look others can't see */\n.stx-rw-warn {\n  display: flex;\n  align-items: flex-start;\n  gap: 10px;\n  padding: 10px 14px;\n  background: #fff4e0;\n  color: #6b4500;\n  font-size: 13px;\n  line-height: 1.45;\n}\n.stx-rw-warn svg { width: 20px; height: 20px; flex: none; margin-top: 1px; color: #d98a00; }\n.stx-rw-warn button {\n  flex: none;\n  height: 30px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 15px;\n  background: #d98a00;\n  color: #fff;\n  font: bold 12.5px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-rw-warn-txt { flex: 1; }\n.stx-rw-warn-page { position: fixed; z-index: 3050; inset: auto 12px 12px; max-width: 560px; margin: 0 auto; border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }\n.stx-rw-warn-x { background: transparent !important; color: #6b4500 !important; padding: 0 6px !important; }\n\n/* ---------------------------------------------------- profile patterns --- */\n\napp-user-profile .profile-avatar-card > .content.stx-pat,\napp-user-profile .mat-tab-body-wrapper.stx-pat {\n  background-repeat: repeat !important;\n  background-position: center top !important;\n}\n\n/* --------------------------------------------- Spotify in descriptions --- */\n/* Stips's own text stays (hidden); a copy with players where the links were is shown */\n\n.stx-sp-src { display: none !important; }\n.stx-sp-item { position: relative; display: block; width: 100%; max-width: 560px; margin: 8px auto; border-radius: 12px; overflow: hidden; background: rgba(127, 127, 127, 0.14); }\n.stx-sp-item iframe { display: block; width: 100%; border: 0; border-radius: 12px; color-scheme: normal; opacity: 0; transition: opacity 0.3s; }\n.stx-sp-item.stx-sp-ready iframe { opacity: 1; }\n.stx-sp-short, .stx-sp-short iframe { height: 152px; }\n.stx-sp-tall, .stx-sp-tall iframe { height: 352px; }\n@media (max-width: 600px) { .stx-sp-tall, .stx-sp-tall iframe { height: 232px; } }\n.stx-sp-item:not(.stx-sp-ready)::before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.25) 50%, transparent 70%);\n  animation: stx-sp-wait 1.4s linear infinite;\n}\n@keyframes stx-sp-wait { from { transform: translateX(-100%); } to { transform: translateX(100%); } }\n.stx-sp-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; background: #1f2a24; z-index: 1; }\n.stx-sp-fallback a, .stx-sp-fallback button { height: 32px; padding: 0 14px; border: 0; border-radius: 16px; font: bold 13px/32px Arial, sans-serif; cursor: pointer; text-decoration: none; }\n.stx-sp-fallback a { background: #1ed760; color: #062b14; }\n.stx-sp-fallback button { background: rgba(255, 255, 255, 0.15); color: #fff; }\n\n/* ------------------------------------------- the menu's \"more\" tab bits --- */\n\n.stx-pf-pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\n.stx-pf-ptile {\n  position: relative;\n  aspect-ratio: 1.3;\n  border: 0;\n  border-radius: 6px;\n  background-color: var(--st-bg, #f6f6f6);\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\n  cursor: pointer;\n  padding: 0;\n  overflow: hidden;\n}\n.stx-pf-ptile span.stx-pf-pt-name {\n  position: absolute;\n  inset: auto 0 0;\n  padding: 2px 4px;\n  background: color-mix(in srgb, var(--st-surface, #fff) 85%, transparent);\n  font-size: 11px;\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n}\n.stx-pf-ptile.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-ptile .stx-pf-ft-none { position: absolute; inset: 0; display: grid; place-items: center; color: var(--st-text-dim, rgba(0, 0, 0, 0.4)); }\n.stx-pf-ptile .stx-pf-ft-none svg { width: 26px; height: 26px; }\n.stx-pf-pcolors { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }\n.stx-pf-pcolor {\n  width: 26px;\n  height: 26px;\n  border: 0;\n  border-radius: 50%;\n  cursor: pointer;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);\n}\n.stx-pf-pcolor.stx-auto { background: conic-gradient(#222 0 50%, #eee 50% 100%); }\n.stx-pf-pcolor.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-plevel { display: flex; gap: 6px; margin-top: 12px; }\n.stx-pf-plevel button {\n  flex: 1;\n  height: 32px;\n  border: 0;\n  border-radius: 16px;\n  background: var(--st-surface-2, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font-size: 13px;\n  cursor: pointer;\n}\n.stx-pf-plevel button.stx-on { background: var(--st-accent, #09c286); color: #fff; font-weight: bold; }\n.stx-pf-sub { font-size: 12.5px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); margin-top: 14px; }\n\n/* the path button in the menu's title bar */\n.stx-pf-pathbtn {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 12px;\n  margin-inline-end: 4px;\n  border: 0;\n  border-radius: 17px;\n  background: linear-gradient(135deg, rgba(9, 194, 134, 0.14), rgba(255, 111, 156, 0.14));\n  color: var(--st-text, rgba(0, 0, 0, 0.82));\n  font: bold 13px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-pf-pathbtn svg { width: 18px; height: 18px; color: #ff6f9c; }\n.stx-pf-pathbtn .stx-rw-dot { top: -4px; left: -4px; }\n.stx-pf-pathbtn:hover { filter: brightness(0.97); }\n\n/* the header's animated background sits under the header's own buttons */\napp-user-profile .profile-avatar-card > .background.stx-has-anim { isolation: isolate; overflow: hidden; }\n.stx-pf-pv-bg, .stx-pf-tile-bg { position: relative; isolation: isolate; overflow: hidden; }\n.stx-pf-tile-live {\n  position: absolute;\n  top: 5px;\n  left: 5px;\n  z-index: 1;\n  width: 18px;\n  height: 18px;\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.45);\n  display: grid;\n  place-items: center;\n}\n.stx-pf-tile-live::after { content: ''; margin-left: 2px; border-left: 7px solid #fff; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }\n.stx-pf-locked .stx-pf-tile-live { display: none; }\n\n.stx-pf-ftile, .stx-pf-ntile { position: relative; }\n.stx-pf-note-sm { margin: 0 0 10px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-pf-switch.stx-pf-locked { opacity: 0.6; }\n.stx-pf-preview { background-repeat: repeat; }\n\n/* the settings panel: the path's row, and a setting that is a reward */\n.stx-s-path .stx-s-ico { position: relative; color: #ff6f9c !important; }\n.stx-s-path .stx-rw-dot { top: -6px; left: -8px; }\n.stx-s-path { width: 100%; border: 0; background: transparent; font: inherit; color: inherit; text-align: right; cursor: pointer; }\n.stx-s-chev { margin-inline-start: auto; color: var(--st-text-dim, rgba(0, 0, 0, 0.4)); }\n.stx-s-lock {\n  display: inline-block;\n  margin-inline-start: 8px;\n  padding: 1px 8px;\n  border-radius: 10px;\n  background: var(--st-surface-2, #eceef1);\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font-size: 11.5px;\n  font-weight: bold;\n  vertical-align: 1px;\n}\n.stx-s-lock-go { background: #f0373b; color: #fff; }\nlabel.stx-s-row.stx-s-locked { cursor: pointer; }\nlabel.stx-s-row.stx-s-locked .stx-switch { opacity: 0.45; }\n\n/* the menu covers the page's note about your look (the menu has its own) */\nhtml.stx-pf-lock .stx-rw-warn-page { display: none; }\n\n/* ------------------------------------------------- live wallpapers (1,000) --- */\n/* a brighter copy of the wallpaper shows around the mouse (profile.js sets --stx-px/py and the small shift --stx-dx/dy) */\n\n.stx-pat-live { isolation: isolate; }\napp-user-profile .profile-avatar-card > .content.stx-pat-live, app-user-profile .mat-tab-body-wrapper.stx-pat-live { position: relative; }\n.stx-pat-live::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  z-index: -1;\n  pointer-events: none;\n  background-image: var(--stx-pat-glow);\n  background-repeat: repeat;\n  background-position: calc(50% + var(--stx-dx, 0px)) var(--stx-dy, 0px);\n  -webkit-mask-image: radial-gradient(circle 170px at var(--stx-px, 50%) var(--stx-py, 40%), #000 0, rgba(0, 0, 0, 0.55) 45%, transparent 100%);\n  mask-image: radial-gradient(circle 170px at var(--stx-px, 50%) var(--stx-py, 40%), #000 0, rgba(0, 0, 0, 0.55) 45%, transparent 100%);\n  transition: background-position 0.25s ease-out;\n}\n/* in tiles and previews: the light roams by itself */\n.stx-pat-auto::after {\n  background-position: 0 0;\n  -webkit-mask-image: radial-gradient(circle closest-side, #000, transparent);\n  mask-image: radial-gradient(circle closest-side, #000, transparent);\n  -webkit-mask-size: 70% 110%;\n  mask-size: 70% 110%;\n  -webkit-mask-repeat: no-repeat;\n  mask-repeat: no-repeat;\n  animation: stx-pat-roam 5.5s ease-in-out infinite alternate;\n}\n.stx-pf-ptile.stx-pat-auto::after, .stx-rw-pv-pat.stx-pat-auto::after { z-index: 0; }\n@keyframes stx-pat-roam {\n  0% { -webkit-mask-position: 0% 20%; mask-position: 0% 20%; }\n  50% { -webkit-mask-position: 70% 90%; mask-position: 70% 90%; }\n  100% { -webkit-mask-position: 100% 10%; mask-position: 100% 10%; }\n}\n.stx-pf-ptile.stx-pat-live:not(:hover):not(.stx-on)::after { animation-play-state: paused; }\n.stx-rw-pv-pat, .stx-rw-pv-goldcard { position: relative; isolation: isolate; }\n.stx-rw-pv-goldcard.stx-pat-live > * { position: relative; }\n\n/* ---------------------------------------------------- sparkles (1,000) --- */\n\n.stx-spk { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }\n/* over the whole profile page: as wide and tall as the profile, and the\n   sparkles themselves stay on screen while it scrolls (sticky inside a box that\n   clips without becoming a scroll box, so sticky still works) */\napp-user-profile.stx-spk-host { position: relative; }\n.stx-spk-page { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; overflow: clip; }\n.stx-spk-page > .stx-spk { position: sticky; inset: auto; top: 0; display: block; width: 100%; height: 100vh; max-height: 100%; }\n.stx-spk-page > .stx-spk > i > b { opacity: 0.9; }\n.stx-pf-preview > .stx-spk { z-index: 3; }\n/* on a light page white pieces get a soft shadow so they still show */\n/* (shadows go on the column: a shape mask would cut them off the piece itself) */\n.stx-spk.stx-spk-onlight > i { filter: drop-shadow(0 0 1px rgba(25, 35, 55, 0.8)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25)); }\n.stx-spk.stx-spk-onlight > i > b { opacity: 1; }\n.stx-spk.stx-spk-onlight.stx-spk-wander > i > b { mix-blend-mode: normal; }\n.stx-spk > i { position: absolute; top: 0; height: 100%; width: 0; animation: var(--d) linear var(--w) infinite; will-change: transform; }\n.stx-spk > i > b { position: absolute; left: 0; display: block; transform: translateX(-50%); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }\n/* twinkle: in place, grows and fades */\n.stx-spk-twinkle > i { animation: none; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.75)); }\n.stx-spk-twinkle > i > b { top: var(--y); animation: stx-spk-tw var(--d) ease-in-out var(--w) infinite; }\n@keyframes stx-spk-tw { 0%, 100% { opacity: 0; transform: translateX(-50%) scale(0.2) rotate(0deg); } 45% { opacity: 1; transform: translateX(-50%) scale(1) rotate(45deg); } 60% { opacity: 0.9; } }\n/* rise: from below the header to above it */\n.stx-spk-rise > i { animation-name: stx-spk-rise; }\n.stx-spk-rise > i > b { top: 0; animation: stx-spk-sway calc(var(--d) / 2.5) ease-in-out var(--w) infinite alternate; }\n@keyframes stx-spk-rise { 0% { transform: translateY(105%); opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(-12%); opacity: 0; } }\n@keyframes stx-spk-sway { from { margin-left: calc(var(--x) * -0.5); } to { margin-left: calc(var(--x) * 0.5); } }\n/* fall: snow */\n.stx-spk-fall > i { animation-name: stx-spk-fall; }\n.stx-spk-fall > i > b { top: 0; animation: stx-spk-sway calc(var(--d) / 3) ease-in-out var(--w) infinite alternate; opacity: 0.92; }\n@keyframes stx-spk-fall { 0% { transform: translateY(-12%); } 100% { transform: translateY(105%); } }\n/* flutter: falls while turning (confetti, petals) */\n.stx-spk-flutter > i { animation-name: stx-spk-fall; }\n.stx-spk-flutter > i > b { top: 0; animation: stx-spk-flip calc(var(--d) / 3) ease-in-out var(--w) infinite alternate; }\n@keyframes stx-spk-flip { from { transform: translateX(-50%) rotate(var(--r)) rotateY(0deg); margin-left: calc(var(--x) * -0.5); } to { transform: translateX(-50%) rotate(calc(var(--r) + 160deg)) rotateY(160deg); margin-left: calc(var(--x) * 0.5); } }\n/* wander: fireflies drift and glow */\n.stx-spk-wander > i { animation: none; }\n.stx-spk-wander > i > b { top: var(--y); animation: stx-spk-wander var(--d) ease-in-out var(--w) infinite alternate; mix-blend-mode: screen; }\n@keyframes stx-spk-wander {\n  0% { transform: translate(-50%, 0); opacity: 0.2; }\n  30% { opacity: 1; }\n  50% { transform: translate(calc(-50% + var(--x)), -14px); opacity: 0.5; }\n  75% { opacity: 1; }\n  100% { transform: translate(calc(-50% - var(--x)), 10px); opacity: 0.3; }\n}\n.stx-pf-tile:not(:hover):not(.stx-on) .stx-spk > i, .stx-pf-tile:not(:hover):not(.stx-on) .stx-spk > i > b,\n.stx-pf-stile:not(:hover):not(.stx-on) .stx-spk > i, .stx-pf-stile:not(:hover):not(.stx-on) .stx-spk > i > b { animation-play-state: paused; }\napp-user-profile .profile-avatar-card > .background { isolation: isolate; }\n\n/* ------------------------------------------------------- the golden tag --- */\n\n.stx-pf-gold { position: relative; overflow: hidden; border-radius: 999px; filter: drop-shadow(0 1px 1.5px rgba(150, 95, 0, 0.35)); }\n.stx-pf-gold-shine {\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.85) 50%, transparent 65%);\n  transform: translateX(-130%);\n  animation: stx-pf-goldshine 3.6s ease-in-out infinite;\n  pointer-events: none;\n}\n@keyframes stx-pf-goldshine { 0%, 55% { transform: translateX(-130%); } 85%, 100% { transform: translateX(130%); } }\n\n/* ------------------------------------------- the menu: sparkles, themes --- */\n\n.stx-pf-sgrid, .stx-pf-tgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\n.stx-pf-stile, .stx-pf-ttile {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  align-items: stretch;\n  gap: 4px;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n  font: inherit;\n}\n.stx-pf-stile-bg, .stx-pf-ttile-sw {\n  position: relative;\n  display: block;\n  aspect-ratio: 1.5;\n  border-radius: 6px;\n  overflow: hidden;\n  isolation: isolate;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\n}\n.stx-pf-stile-bg { background: linear-gradient(160deg, #2c3550, #141a2b); }\n.stx-pf-stile .stx-pf-ft-none, .stx-pf-ttile .stx-pf-ft-none { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, 0.6); }\n.stx-pf-ttile .stx-pf-ft-none { color: var(--st-text-dim, rgba(0, 0, 0, 0.4)); background: var(--st-bg, #f5f5f5); }\n.stx-pf-stile .stx-pf-ft-none svg, .stx-pf-ttile .stx-pf-ft-none svg { width: 24px; height: 24px; }\n.stx-pf-stile.stx-on .stx-pf-stile-bg, .stx-pf-ttile.stx-on .stx-pf-ttile-sw { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-stile .stx-pf-tile-name, .stx-pf-ttile .stx-pf-tile-name { text-align: center; }\n.stx-pf-tt-bar { position: absolute; inset: 0 0 auto; height: 24%; }\n.stx-pf-tt-card { position: absolute; inset: 36% 12% 12%; border-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }\n.stx-pf-tt-line { position: absolute; top: 28%; right: 12%; width: 55%; height: 14%; border-radius: 3px; opacity: 0.55; }\n.stx-pf-tt-dot { position: absolute; bottom: 18%; left: 12%; width: 22%; height: 22%; border-radius: 50%; }\n.stx-pf-goldrow { margin-top: 10px; }\n.stx-pf-switch.stx-pf-locked { position: relative; padding-top: 26px; }\n.stx-pf-switch.stx-pf-locked > .stx-rw-lockchip { top: 2px; right: 0; left: auto; }\n\n@media (max-width: 600px) {\n  .stx-pf-sgrid, .stx-pf-tgrid, .stx-pf-pgrid { grid-template-columns: repeat(3, 1fr); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-spk, .stx-pf-gold-shine { display: none; }\n  .stx-pat-live::after { animation: none !important; transition: none; }\n}\n.stx-pf-locked .stx-pf-stile-bg, .stx-pf-locked .stx-pf-ttile-sw { filter: saturate(0.55) brightness(0.97); opacity: 0.72; }\n\n/* src/settings.css */\n/* Stips++ — the settings screen (settings-ui.js), drawn like Stips's settings page:\n   the green bar, rows 46px high with a grey icon on the right, a thin line\n   between rows, Stips's green switches. Theme colors when a theme is on. */\n\nhtml.stx-s-open, html.stx-s-open body { overflow: hidden !important; }\n\n.stx-s-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.18s;\n  font-family: Arial, Helvetica, sans-serif;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-s-scrim.stx-s-in { background: rgba(0, 0, 0, 0.32); }\n\n.stx-s {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  width: min(560px, calc(100vw - 32px));\n  max-height: min(820px, calc(100vh - 48px));\n  border-radius: 2px;\n  overflow: hidden;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-s-in .stx-s { opacity: 1; transform: none; }\n\n/* phones: a full screen, like Stips's own pages */\n@media only screen and (max-width: 899px) {\n  .stx-s-scrim { align-items: stretch; }\n  .stx-s { width: 100%; max-height: none; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-s-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  height: 56px;\n  padding: 0 8px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-s-bar h2 {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: 0;\n  font: 500 20px/1 Arial, Helvetica, sans-serif;\n  color: inherit;\n}\n.stx-s-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-s-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-s-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n\n.stx-s-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding-bottom: env(safe-area-inset-bottom, 0);\n}\n\n.stx-s-sec { padding: 0; }\n.stx-s-sec + .stx-s-sec { border-top: 8px solid var(--st-bg, #ededed); }\n.stx-s-sec h3 {\n  margin: 0;\n  padding: 16px 16px 6px;\n  font: bold 13px/1.2 Arial, Helvetica, sans-serif;\n  color: var(--st-accent, #09c286);\n}\n.stx-s-sechint { margin: -2px 16px 6px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n\n.stx-s-row {\n  display: flex;\n  align-items: center;\n  gap: 0;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 48px;\n  margin: 0;\n  padding: 8px 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 15px/1.3 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  user-select: none;\n}\nlabel.stx-s-row:hover, .stx-s-link:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-s-row:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-s-themes, .stx-s-choice { border-bottom: 0; cursor: default; padding-bottom: 2px; }\n.stx-s-ico {\n  flex: none;\n  width: 24px;\n  margin-left: 24px;\n  font-size: 24px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n}\n.stx-s-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 2px; }\n.stx-s-title { color: var(--st-text, rgba(0, 0, 0, 0.6)); }\n.stx-s-hint { font-size: 12.5px; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n.stx-s-row .stx-switch { margin-right: 12px; }\n.stx-s-row.stx-s-dis { cursor: default; }\n.stx-s-row.stx-s-dis .stx-s-txt, .stx-s-row.stx-s-dis .stx-s-ico { opacity: 0.45; }\n\n/* a choice of two or three (Stips has none; drawn like its tabs: green underline) */\n.stx-s-seg {\n  display: flex;\n  gap: 8px;\n  padding: 4px 64px 12px 16px;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-seg button {\n  flex: 0 1 auto;\n  height: 32px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 16px;\n  background: var(--st-hover, rgba(0, 0, 0, 0.07));\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font: 14px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;\n}\n.stx-s-seg button:hover { background: var(--st-border, rgba(0, 0, 0, 0.12)); }\n.stx-s-seg button[aria-checked=\"true\"] {\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);\n}\n.stx-s-seg button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n/* themes: small previews of each */\n.stx-s-tg {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));\n  gap: 12px 10px;\n  padding: 6px 64px 4px 16px;\n}\n@media only screen and (max-width: 420px) { .stx-s-tg { padding-left: 16px; padding-right: 16px; grid-template-columns: repeat(3, 1fr); } }\n.stx-s-credit {\n  padding: 8px 16px 12px 16px;\n  font-size: 11.5px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.4));\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-credit a { color: inherit !important; text-decoration: underline; }\n\n.stx-s-link { border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\n.stx-s-ver { margin: 0; padding: 14px 16px 22px; font-size: 12px; color: var(--st-text-faint, rgba(0, 0, 0, 0.4)); }\n\n.stx-s-reload {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 48px;\n  padding: 6px 16px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font-size: 14px;\n  animation: stx-s-up 0.2s ease-out;\n}\n.stx-s-reload span { flex: 1; }\n.stx-s-reload button {\n  padding: 8px 10px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-s-reload button:hover { background: rgba(255, 255, 255, 0.08); }\n@keyframes stx-s-up { from { transform: translateY(100%); } }\n\n/* our row in Stips's settings page and side menu */\n.stx-s-entry { cursor: pointer; }\n\n/* the parts that are off (settings.js) */\nhtml[data-stx-off~=\"logoMark\"] .logo-image > a[href=\"/\"]::after { display: none !important; }\nhtml[data-stx-off~=\"times\"] .stx-time { display: none !important; }\nhtml[data-stx-off~=\"limit\"] .stx-limit { display: none !important; }\nhtml[data-stx-off~=\"exportButton\"] .stx-ex-btn { display: none !important; }\nhtml[data-stx-off~=\"thanksTools\"] .stx-tw-bar { display: none !important; }\nhtml[data-stx-off~=\"gifButton\"] .stx-gf-btn, html[data-stx-off~=\"gifButton\"] .stx-gf-chip { display: none !important; }\nhtml[data-stx-off~=\"votesShare\"] .stx-vpct { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] .stx-new-pill, html[data-stx-off~=\"newMarks\"] .stx-new-count,\nhtml[data-stx-off~=\"newMarks\"] .stx-new-dot, html[data-stx-off~=\"newMarks\"] .stx-new-summary { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] app-item.stx-new .item-card { box-shadow: var(--st-shadow, 0 1px 2px rgba(0, 0, 0, 0.1)) !important; }\n\n/* \"גרסה · לבדוק עכשיו\": a Material text button at the end of the row */\n.stx-s-upd { cursor: default; }\n.stx-s-btn {\n  flex: none;\n  height: 36px;\n  min-width: 64px;\n  margin-inline-start: 8px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-accent, #09c286);\n  font: 500 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-s-btn:hover { background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); }\n.stx-s-btn:disabled { color: var(--st-text-dim, rgba(0, 0, 0, 0.38)); cursor: default; background: transparent; }\n.stx-s-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* src/live.css */\n/* Stips++ — live updates (live.js): the \"new\" button and the soft flash on new items. */\n\n.stx-live-pill {\n  position: fixed;\n  top: 72px;\n  left: 50%;\n  z-index: 1001;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px 0 14px;\n  border: 0;\n  border-radius: 18px;\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-accent, #fff);\n  font: bold 14px/1 Arial, Helvetica, sans-serif;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  cursor: pointer;\n  opacity: 0;\n  transform: translate(-50%, -12px);\n  transition: opacity 0.2s, transform 0.2s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-live-pill.stx-show { opacity: 1; transform: translate(-50%, 0); }\n/* the ☰ menu, search or a window is open: out of the way until it closes */\n.stx-live-pill.stx-live-covered { opacity: 0 !important; pointer-events: none; visibility: hidden; }\n.stx-live-pill:hover { filter: brightness(1.06); }\n.stx-live-pill:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }\n.stx-live-pill svg { width: 18px; height: 18px; flex: none; }\n/* new answers are below you: the button sits at the bottom */\n.stx-live-pill.stx-live-down { top: auto; bottom: 84px; transform: translate(-50%, 12px); }\n.stx-live-pill.stx-live-down.stx-show { transform: translate(-50%, 0); }\n@media (min-width: 900px) { .stx-live-pill { top: 80px; } }\n\n/* a new item fades in with a soft tint */\napp-item.stx-live-new { animation: stx-live-in 2.6s ease-out; }\n@keyframes stx-live-in {\n  0% { opacity: 0; transform: translateY(-6px); background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  12% { opacity: 1; transform: none; }\n  40% { background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  100% { background-color: transparent; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-live-pill { transition: none; }\n  app-item.stx-live-new { animation: none; }\n}\n\n/* a number that changed by itself (answers, pins, likes): the new one fades in\n   softly, in Stips's own colors (no flash, nothing that moves) */\n.stx-live-bump { animation: stx-live-bump 0.5s ease-out; }\n@keyframes stx-live-bump { from { opacity: 0.25; } to { opacity: 1; } }\n@media (prefers-reduced-motion: reduce) { .stx-live-bump { animation: none; } }\n\n/* src/pen-history.css */\n/* Stips++ — \"המסרים שלי\" (pen-history.js): Stips's own pieces, in the theme's colors */\n\n/* ---- the bar on top of חברים לעט: a card like the posts under it ---- */\n.stx-ph-entry {\n  /* above the phone's pull-to-refresh strip (an invisible layer at z-index 2 that took the tap) */\n  position: relative;\n  z-index: 3;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 52px;\n  margin: 0 0 10px;\n  padding: 0 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: 16px/1 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23);\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ph-entry:hover { background: var(--st-surface-2, #f8f8f8); }\n.stx-ph-entry:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-ph-entry-icon { width: 24px; height: 24px; flex: none; margin-left: 14px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-ph-entry-text { flex: 1; }\n.stx-ph-entry-count {\n  min-width: 22px;\n  height: 22px;\n  padding: 0 7px;\n  box-sizing: border-box;\n  border-radius: 11px;\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  font: bold 12.5px/22px Arial, Helvetica, sans-serif;\n  text-align: center;\n}\n.stx-ph-entry-count[hidden] { display: none; }\n.stx-ph-entry-chev { width: 22px; height: 22px; flex: none; color: var(--st-text-faint, rgba(0, 0, 0, 0.35)); }\n\n/* ---- the page: a dialog on a computer, the whole screen on a phone ---- */\nhtml.stx-ph-open { overflow: hidden; }\n.stx-ph-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n}\n.stx-ph-scrim.stx-ph-in { background: rgba(0, 0, 0, 0.32); }\n.stx-ph {\n  display: flex;\n  flex-direction: column;\n  width: min(600px, calc(100vw - 32px));\n  height: min(820px, calc(100vh - 48px));\n  border-radius: 4px;\n  overflow: hidden;\n  background: var(--st-bg, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-ph-in .stx-ph { opacity: 1; transform: none; }\n@media only screen and (max-width: 899px) {\n  .stx-ph-scrim { align-items: stretch; }\n  .stx-ph { width: 100%; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-ph-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 56px;\n  padding: 0 8px 0 16px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-ph-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-ph-back svg { width: 24px; height: 24px; transform: scaleX(-1); }\n.stx-ph-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-ph-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n.stx-ph-head h2 { margin: 0; font: 400 20px/1.1 Arial, Helvetica, sans-serif; color: inherit; }\n.stx-ph-sub { margin-top: 2px; font-size: 12.5px; opacity: 0.85; }\n.stx-ph-sub:empty { display: none; }\n\n.stx-ph-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px));\n}\n\n/* the filters: Stips's tabs (a line under the chosen one) */\n.stx-ph-tabs {\n  position: sticky;\n  top: 0;\n  z-index: 1;\n  display: flex;\n  margin-bottom: 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.stx-ph-tabs[hidden] { display: none; }\n.stx-ph-tab {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  flex: 1 0 auto;\n  min-width: 72px;\n  height: 48px;\n  padding: 0 16px;\n  border: 0;\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 500 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: color 0.15s, background-color 0.15s;\n}\n.stx-ph-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-ph-tab::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  height: 2px;\n  background: var(--st-accent, #09c286);\n  transform: scaleX(0);\n  transition: transform 0.2s;\n}\n.stx-ph-tab-n { font-size: 12.5px; opacity: 0.7; }\n.stx-ph-tab[aria-selected=\"true\"] { color: var(--st-accent, #09c286); }\n.stx-ph-tab[aria-selected=\"true\"]::after { transform: none; }\n.stx-ph-tab:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n\n.stx-ph-note {\n  margin: 10px 16px 8px;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n}\n.stx-ph-note[hidden] { display: none; }\n.stx-ph-note::before {\n  content: \"\";\n  display: inline-block;\n  width: 10px;\n  height: 10px;\n  margin-left: 7px;\n  border: 2px solid var(--st-accent, #09c286);\n  border-left-color: transparent;\n  border-radius: 50%;\n  vertical-align: -1px;\n  animation: stx-ph-spin 0.8s linear infinite;\n}\n@keyframes stx-ph-spin { to { transform: rotate(360deg); } }\n\n/* ---- a post: like Stips's own card (text on white, a grey strip under it) ---- */\n.stx-ph-card {\n  margin: 0 0 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);\n}\n.stx-ph-text {\n  padding: 16px 16px 14px;\n  font: 18px/1.45 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.stx-ph-foot {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px 16px;\n  background: var(--st-surface-2, #f8f8f8);\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\n}\n.stx-ph-when { flex: 1; min-width: 0; }\n.stx-ph-date {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  font: bold 14px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n}\n.stx-ph-date svg { width: 15px; height: 15px; flex: none; opacity: 0.75; }\n.stx-ph-meta {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 2px 12px;\n  margin-top: 3px;\n  font-size: 13px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.45));\n}\n.stx-ph-jumps { display: inline-flex; align-items: center; gap: 3px; }\n.stx-ph-jumps svg { width: 13px; height: 13px; color: var(--st-accent, #09c286); }\n\n.stx-ph-side { display: flex; align-items: center; gap: 6px; flex: none; }\n.stx-ph-badge {\n  padding: 3px 8px;\n  border-radius: 2px;\n  font: bold 12px/1.3 Arial, Helvetica, sans-serif;\n  white-space: nowrap;\n}\n.stx-ph-badge-board { background: var(--st-accent-tint, rgba(9, 194, 134, 0.12)); color: var(--st-accent, #09c286); }\n.stx-ph-badge-off { background: rgba(127, 127, 127, 0.12); color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-badge-deleted { background: rgba(229, 57, 53, 0.1); color: #d32f2f; }\n.stx-ph-deleted .stx-ph-text { color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n\n.stx-ph-copy {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 34px;\n  height: 34px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: var(--st-icon, #b5b5b5);\n  cursor: pointer;\n  transition: color 0.15s, background-color 0.15s;\n}\n.stx-ph-copy svg { width: 18px; height: 18px; }\n.stx-ph-copy:hover,\n.stx-ph-copy:focus-visible { color: var(--st-accent, #09c286); background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); outline: none; }\n.stx-ph-copy.stx-ph-copied { color: var(--st-accent, #09c286); }\n\n/* nothing yet */\n.stx-ph-empty { padding: 56px 32px; text-align: center; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-empty-icon { width: 56px; height: 56px; color: var(--st-accent, #09c286); opacity: 0.5; }\n.stx-ph-empty-title { margin-top: 12px; font: bold 18px/1.3 Arial, Helvetica, sans-serif; color: var(--st-text, rgba(0, 0, 0, 0.8)); }\n.stx-ph-empty-text { max-width: 320px; margin: 8px auto 0; font-size: 14.5px; line-height: 1.5; }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ph, .stx-ph-scrim { transition: none; }\n  .stx-ph-note::before { animation: none; }\n}\n\n/* src/poll.css */\n/* Stips++ — polls (poll.js). Colors come from the theme (theme-base.js), with Stips's own as the fallback. */\r\n\r\nhtml[data-stx-off~=\"polls\"] .stx-poll,\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-att,\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-mi { display: none !important; }\r\n\r\n.stx-poll-src[hidden] { display: none !important; }\r\n\r\n/* ---------------------------------------------------------- the poll --- */\r\n\r\n.stx-poll {\r\n  --stx-pa: var(--st-accent, #09c286);\r\n  display: block;\r\n  box-sizing: border-box;\r\n  max-width: 560px;\r\n  margin: 4px 0 12px;\r\n  padding: 14px 14px 12px;\r\n  border-radius: 12px;\r\n  background: var(--st-surface-2, #f5f6f7);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.07));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font: 14px/1.45 Arial, sans-serif;\r\n  white-space: normal;\r\n  text-align: right;\r\n  direction: rtl;\r\n}\r\n.stx-poll-head { display: flex; align-items: center; gap: 8px; }\r\n.stx-poll-badge {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  color: var(--stx-pa);\r\n  font-size: 12px;\r\n  font-weight: bold;\r\n  letter-spacing: 0.2px;\r\n}\r\n.stx-poll-badge svg { width: 16px; height: 16px; }\r\n.stx-poll-kind { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-kind::before { content: '·'; margin-left: 8px; }\r\n.stx-poll-q { margin: 6px 0 10px; font-size: 15.5px; font-weight: bold; line-height: 1.4; overflow-wrap: anywhere; }\r\n\r\n.stx-poll-opts { display: flex; flex-direction: column; gap: 6px; }\r\n.stx-poll-opt {\r\n  --stx-p: 0%;\r\n  position: relative;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n  min-height: 44px;\r\n  box-sizing: border-box;\r\n  padding: 9px 12px;\r\n  border-radius: 9px;\r\n  background: var(--st-surface, #fff);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.09));\r\n  cursor: pointer;\r\n  overflow: hidden;\r\n  isolation: isolate;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-poll-still .stx-poll-opt { cursor: default; }\r\n.stx-poll:not(.stx-poll-still) .stx-poll-opt:hover { border-color: color-mix(in srgb, var(--stx-pa) 55%, transparent); }\r\n.stx-poll-opt:has(input:checked) { border-color: var(--stx-pa); box-shadow: 0 0 0 1px var(--stx-pa) inset; }\r\n.stx-poll-opt:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--stx-pa); }\r\n\r\n/* the result: a quiet bar behind the option, from the right */\r\n.stx-poll-bar {\r\n  position: absolute;\r\n  top: 0;\r\n  bottom: 0;\r\n  right: 0;\r\n  width: 0;\r\n  z-index: -1;\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.13));\r\n  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-poll-has .stx-poll-bar { width: var(--stx-p); }\r\n.stx-poll-top .stx-poll-bar { background: color-mix(in srgb, var(--stx-pa) 22%, transparent); }\r\n\r\n.stx-poll-opt input {\r\n  appearance: none;\r\n  -webkit-appearance: none;\r\n  flex: none;\r\n  width: 20px;\r\n  height: 20px;\r\n  margin: 0;\r\n  border: 2px solid var(--st-text-faint, rgba(0, 0, 0, 0.38));\r\n  border-radius: 50%;\r\n  background: var(--st-surface, #fff);\r\n  cursor: inherit;\r\n  outline: none;\r\n  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-multi .stx-poll-opt input { border-radius: 5px; }\r\n.stx-poll-opt input:checked { border-color: var(--stx-pa); background: var(--stx-pa); box-shadow: inset 0 0 0 3px var(--st-surface, #fff); }\r\n.stx-poll-multi .stx-poll-opt input:checked {\r\n  box-shadow: none;\r\n  background: var(--stx-pa) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E\") center / 16px no-repeat;\r\n}\r\n.stx-poll-opt input:disabled { opacity: 0.75; }\r\n.stx-poll-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }\r\n/* each option and question reads in its own direction (\"C++\"), still on the right like the rest */\r\n.stx-poll-text, .stx-poll-q, .stx-poll-att-q, .stx-poll-att-opts span { text-align: right; }\r\n.stx-poll-pct { flex: none; min-width: 32px; text-align: left; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 13px; font-weight: bold; font-variant-numeric: tabular-nums; }\r\n.stx-poll-top .stx-poll-pct { color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-poll-mine .stx-poll-text::after {\r\n  content: 'הבחירה שלך';\r\n  display: inline-block;\r\n  margin-right: 8px;\r\n  padding: 1px 7px;\r\n  border-radius: 10px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font-size: 11px;\r\n  font-weight: bold;\r\n  vertical-align: 1px;\r\n}\r\n\r\n.stx-poll-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 22px; margin-top: 10px; }\r\n.stx-poll-count { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12.5px; }\r\n.stx-poll-go {\r\n  flex: none;\r\n  min-width: 88px;\r\n  height: 34px;\r\n  padding: 0 18px;\r\n  border: 0;\r\n  border-radius: 17px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n  transition: opacity 0.15s, filter 0.15s;\r\n}\r\n.stx-poll-go:hover:not(:disabled) { filter: brightness(1.06); }\r\n.stx-poll-go:disabled { opacity: 0.4; cursor: default; }\r\n.stx-poll-still .stx-poll-go { pointer-events: none; }\r\n.stx-poll-hint {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  max-height: 0;\r\n  overflow: hidden;\r\n  color: var(--stx-pa);\r\n  font-size: 12.5px;\r\n  font-weight: bold;\r\n  opacity: 0;\r\n  transition: max-height 0.25s, opacity 0.25s, margin 0.25s;\r\n}\r\n.stx-poll-hint svg { flex: none; width: 16px; height: 16px; }\r\n.stx-poll-hint.stx-show { max-height: 64px; margin-top: 8px; opacity: 1; }\r\n\r\n/* ------------------------------------------------- published results --- */\r\n\r\n/* the button on your own poll question: beside the export button, drawn like it */\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-pub { display: none !important; }\r\n.page-item-card .bottom > .stx-poll-pub {\r\n  flex: none;\r\n  align-self: center;\r\n  width: 40px;\r\n  height: 40px;\r\n  margin: 0 2px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-faint, #999);\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.page-item-card .bottom > .stx-poll-pub svg { width: 22px; height: 22px; display: block; }\r\n.page-item-card .bottom > .stx-poll-pub:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); color: var(--st-accent, #09c286); }\r\n.page-item-card .bottom > .stx-poll-pub:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n.page-item-card .bottom > .stx-poll-pub:disabled { opacity: 0.5; cursor: progress; }\r\n\r\n/* a results answer */\r\n.stx-poll-res {\r\n  border-color: color-mix(in srgb, var(--stx-pa) 35%, transparent);\r\n  background:\r\n    linear-gradient(to bottom, color-mix(in srgb, var(--stx-pa) 8%, transparent), transparent 70px),\r\n    var(--st-surface-2, #f5f6f7);\r\n}\r\n.stx-poll-res .stx-poll-opt { gap: 8px; }\r\n.stx-poll-n { flex: none; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-res .stx-poll-top .stx-poll-text { font-weight: bold; }\r\n.stx-poll-open {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  margin-top: 10px;\r\n  padding: 9px 10px;\r\n  border-radius: 9px;\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.13));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-size: 13px;\r\n  line-height: 1.4;\r\n}\r\n.stx-poll-open > svg { flex: none; width: 18px; height: 18px; color: var(--stx-pa); }\r\n.stx-poll-open > span { flex: 1; min-width: 0; }\r\n.stx-poll-tovote {\r\n  flex: none;\r\n  height: 30px;\r\n  padding: 0 14px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font: bold 13px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-tovote:hover { filter: brightness(1.06); }\r\n.stx-poll-tovote:focus-visible { outline: 2px solid var(--stx-pa); outline-offset: 2px; }\r\n\r\n/* ------------------------------------- the card above the details box --- */\r\n\r\n.stx-poll-att {\r\n  box-sizing: border-box;\r\n  margin: 8px 12px 4px;\r\n  padding: 10px 12px 10px;\r\n  border-radius: 10px;\r\n  background: var(--st-surface-2, #f5f6f7);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.07));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  text-align: right;\r\n  direction: rtl;\r\n  cursor: pointer;\r\n  animation: stx-poll-in 0.18s ease-out;\r\n}\r\n.stx-poll-att:hover { border-color: color-mix(in srgb, var(--st-accent, #09c286) 45%, transparent); }\r\n.stx-poll-att-head { display: flex; align-items: center; gap: 8px; }\r\n.stx-poll-att-head .stx-poll-kind { flex: 1; }\r\n.stx-poll-att .stx-poll-badge { color: var(--st-accent, #09c286); }\r\n.stx-poll-att-edit, .stx-poll-att-del {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  height: 30px;\r\n  padding: 0 8px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 13px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-att-del { width: 30px; padding: 0; justify-content: center; }\r\n.stx-poll-att-edit svg, .stx-poll-att-del svg { width: 17px; height: 17px; }\r\n.stx-poll-att-edit:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); color: var(--st-accent, #09c286); }\r\n.stx-poll-att-del:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); color: var(--st-error, #d32f2f); }\r\n.stx-poll-att-q { margin: 4px 0 6px; font-weight: bold; overflow-wrap: anywhere; }\r\n.stx-poll-att-opts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }\r\n.stx-poll-att-opts li { display: flex; align-items: center; gap: 8px; color: var(--st-text-dim, rgba(0, 0, 0, 0.7)); overflow-wrap: anywhere; }\r\n.stx-poll-att-mark { flex: none; width: 12px; height: 12px; box-sizing: border-box; border: 1.5px solid var(--st-text-faint, rgba(0, 0, 0, 0.38)); border-radius: 50%; }\r\n.stx-poll-att-mark.stx-sq { border-radius: 3px; }\r\n@keyframes stx-poll-in { from { opacity: 0; transform: translateY(-4px); } }\r\n\r\n/* ------------------------------------------------------------ the editor --- */\r\n\r\nhtml.stx-poll-lock, html.stx-poll-lock body { overflow: hidden !important; }\r\n\r\n.stx-poll-back {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 3000;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  padding: 24px;\r\n  background: rgba(0, 0, 0, 0.55);\r\n  opacity: 0;\r\n  transition: opacity 0.18s;\r\n}\r\n.stx-poll-back.stx-show { opacity: 1; }\r\n.stx-poll-dialog {\r\n  display: flex;\r\n  flex-direction: column;\r\n  width: 480px;\r\n  max-width: 100%;\r\n  max-height: calc(100vh - 48px);\r\n  max-height: calc(100dvh - 48px);\r\n  box-sizing: border-box;\r\n  border-radius: 4px;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  text-align: right;\r\n  overflow: hidden;\r\n  transform: translateY(10px) scale(0.98);\r\n  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-poll-back.stx-show .stx-poll-dialog { transform: none; }\r\n.stx-poll-dialog button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }\r\n.stx-poll-dialog [hidden] { display: none !important; }\r\n\r\n.stx-poll-dhead { flex: none; display: flex; align-items: center; height: 56px; padding: 0 20px 0 8px; }\r\n.stx-poll-dtitle { flex: 1; margin: 0; font-size: 20px; font-weight: 500; }\r\n.stx-poll-x {\r\n  width: 40px;\r\n  height: 40px;\r\n  padding: 8px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  cursor: pointer;\r\n}\r\n.stx-poll-x svg { display: block; width: 24px; height: 24px; }\r\n.stx-poll-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n\r\n.stx-poll-dbody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 12px; }\r\n.stx-poll-field { display: block; }\r\n.stx-poll-label { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); font-size: 12.5px; font-weight: bold; }\r\n.stx-poll-sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 0 6px; }\r\n.stx-poll-counter { color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); font-size: 12px; font-variant-numeric: tabular-nums; }\r\n.stx-poll-input {\r\n  display: block;\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n  height: 40px;\r\n  padding: 0 2px;\r\n  border: 0;\r\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.2));\r\n  border-radius: 0;\r\n  background: transparent;\r\n  color: inherit;\r\n  font: 15px Arial, sans-serif;\r\n  outline: none;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-input::placeholder { color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n.stx-poll-input:focus { border-bottom-color: var(--st-accent, #09c286); box-shadow: 0 1px 0 var(--st-accent, #09c286); }\r\n.stx-poll-qin { margin-top: 2px; font-size: 16px; }\r\n\r\n.stx-poll-olist { margin: 0; padding: 0; list-style: none; }\r\n.stx-poll-orow { position: relative; display: flex; align-items: center; gap: 4px; background: var(--st-surface, #fff); }\r\n.stx-poll-orow + .stx-poll-orow { margin-top: 2px; }\r\n.stx-poll-orow .stx-poll-input { flex: 1; min-width: 0; }\r\n.stx-poll-grip, .stx-poll-orm {\r\n  flex: none;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  width: 32px;\r\n  height: 36px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.38));\r\n  cursor: pointer;\r\n}\r\n.stx-poll-grip { cursor: grab; touch-action: none; }\r\n.stx-poll-grip svg, .stx-poll-orm svg { width: 20px; height: 20px; }\r\n.stx-poll-orm svg { width: 18px; height: 18px; }\r\n.stx-poll-grip:hover, .stx-poll-grip:focus-visible { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); background: var(--st-hover, rgba(0, 0, 0, 0.05)); outline: none; }\r\n.stx-poll-orm:hover:not(:disabled) { color: var(--st-error, #d32f2f); background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-orm:disabled { visibility: hidden; }\r\n.stx-poll-sorting .stx-poll-orow { transition: none; }\r\n.stx-poll-dragging {\r\n  z-index: 2;\r\n  border-radius: 6px;\r\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);\r\n}\r\n.stx-poll-dragging .stx-poll-grip { cursor: grabbing; color: var(--st-accent, #09c286); }\r\n\r\n.stx-poll-add {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 36px;\r\n  margin-top: 6px;\r\n  padding: 0 10px 0 14px;\r\n  border: 0;\r\n  border-radius: 18px;\r\n  background: transparent;\r\n  color: var(--st-accent, #09c286);\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-add svg { width: 20px; height: 20px; }\r\n.stx-poll-add:hover:not(:disabled) { background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); }\r\n.stx-poll-add:disabled { opacity: 0.4; cursor: default; }\r\n\r\n.stx-poll-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\r\n.stx-poll-segb {\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: flex-start;\r\n  gap: 2px;\r\n  padding: 10px 12px;\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.14));\r\n  border-radius: 8px;\r\n  background: transparent;\r\n  color: inherit;\r\n  text-align: right;\r\n  cursor: pointer;\r\n  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-segl { font-size: 14px; font-weight: bold; }\r\n.stx-poll-segs { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-segb:hover { border-color: color-mix(in srgb, var(--st-accent, #09c286) 50%, transparent); }\r\n.stx-poll-segb[aria-checked='true'] {\r\n  border-color: var(--st-accent, #09c286);\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.08));\r\n  box-shadow: 0 0 0 1px var(--st-accent, #09c286) inset;\r\n}\r\n.stx-poll-segb[aria-checked='true'] .stx-poll-segl { color: var(--st-accent, #09c286); }\r\n.stx-poll-segb:focus-visible, .stx-poll-ptab:focus-visible, .stx-poll-btn:focus-visible, .stx-poll-add:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n.stx-poll-ptabs { display: inline-flex; padding: 2px; border-radius: 16px; background: var(--st-surface-2, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-ptab {\r\n  height: 26px;\r\n  padding: 0 12px;\r\n  border: 0;\r\n  border-radius: 13px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 12px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-ptab[aria-selected='true'] { background: var(--st-surface, #fff); color: var(--st-text, rgba(0, 0, 0, 0.87)); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }\r\n.stx-poll-prev { padding: 12px; border-radius: 8px; background: var(--st-bg, #ededed); }\r\n.stx-poll-prev .stx-poll { margin: 0; max-width: none; background: var(--st-surface, #fff); }\r\n.stx-poll-prev .stx-poll-opt { background: var(--st-surface-2, #f7f7f7); }\r\n.stx-poll-plain {\r\n  padding: 12px 14px;\r\n  border-radius: 2px;\r\n  background: var(--st-surface, #fff);\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);\r\n  white-space: pre-wrap;\r\n  font-size: 13.5px;\r\n  line-height: 1.5;\r\n  overflow-wrap: anywhere;\r\n}\r\n.stx-poll-empty { padding: 18px 0; text-align: center; color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n\r\n.stx-poll-err { flex: none; padding: 0 20px; color: var(--st-error, #d32f2f); font-size: 13px; font-weight: bold; }\r\n.stx-poll-err:not(:empty) { padding-top: 8px; }\r\n.stx-poll-dfoot { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\r\n.stx-poll-grow { flex: 1; }\r\n.stx-poll-btn {\r\n  min-width: 64px;\r\n  height: 36px;\r\n  padding: 0 14px;\r\n  border: 0;\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-btn:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-del { color: var(--st-error, #d32f2f); }\r\n.stx-poll-save { background: var(--st-accent, #09c286); color: var(--st-on-accent, #fff); padding: 0 18px; }\r\n.stx-poll-save:hover { background: var(--st-accent, #09c286); filter: brightness(1.06); }\r\n.stx-poll-save:disabled { opacity: 0.6; cursor: default; }\r\n\r\n/* phones: the editor fills the screen */\r\n@media (max-width: 600px) {\r\n  .stx-poll-back { padding: 0; align-items: stretch; }\r\n  .stx-poll-dialog { width: 100%; max-height: none; height: 100%; border-radius: 0; transform: translateY(24px); }\r\n  .stx-poll-dbody { padding: 4px 16px 12px; }\r\n  .stx-poll-seg { grid-template-columns: 1fr; }\r\n  .stx-poll-dfoot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }\r\n  .stx-poll { padding: 12px 12px 10px; }\r\n  .stx-poll-opt { min-height: 46px; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-poll-back, .stx-poll-dialog, .stx-poll-bar, .stx-poll-hint, .stx-poll-opt, .stx-poll-att { transition: none; animation: none; }\r\n}\r\n\r\n/* ------------------------------------------- Stips's own dialog look ------ */\r\n/* like Stips's \"צירוף קישור\" window: Material dialog, bold title, underlined\r\n   fields, round radio buttons, \"ביטול\" and a raised green \"אישור\" on the left */\r\n.stx-poll-back { background: rgba(0, 0, 0, 0.32); }\r\n.stx-poll-dialog { width: 440px; }\r\n.stx-poll-dhead { height: auto; padding: 24px 24px 6px; }\r\n.stx-poll-dtitle { font-size: 16px; font-weight: bold; }\r\n.stx-poll-x { display: none; }\r\n.stx-poll-dbody { padding: 4px 24px 8px; }\r\n.stx-poll-label { font-size: 12px; font-weight: normal; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\r\n.stx-poll-sec { margin: 20px 0 4px; }\r\n.stx-poll-input { border-bottom-color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }\r\n.stx-poll-input:focus { box-shadow: 0 1px 0 var(--st-accent, #09c286); }\r\n.stx-poll-grip, .stx-poll-orm { border-radius: 50%; width: 32px; height: 32px; }\r\n.stx-poll-add { border-radius: 4px; padding: 0 8px; font-weight: bold; }\r\n\r\n.stx-poll-seg { display: flex; flex-direction: column; gap: 0; }\r\n.stx-poll-segb {\r\n  position: relative;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  align-items: baseline;\r\n  gap: 0 8px;\r\n  padding: 8px 32px 8px 0;\r\n  border: 0;\r\n  border-radius: 0;\r\n  background: none;\r\n  box-shadow: none !important;\r\n}\r\n.stx-poll-segb::before {\r\n  content: '';\r\n  position: absolute;\r\n  right: 2px;\r\n  top: 9px;\r\n  width: 16px;\r\n  height: 16px;\r\n  box-sizing: border-box;\r\n  border: 2px solid var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  border-radius: 50%;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-segb[aria-checked='true']::before { border-color: var(--st-accent, #09c286); box-shadow: inset 0 0 0 3px var(--st-surface, #fff), inset 0 0 0 8px var(--st-accent, #09c286); }\r\n.stx-poll-segb:hover, .stx-poll-segb[aria-checked='true'] { background: none; }\r\n.stx-poll-segl { font-weight: normal; font-size: 14px; }\r\n.stx-poll-segb[aria-checked='true'] .stx-poll-segl { color: inherit; }\r\n\r\n.stx-poll-ptabs { padding: 0; border-radius: 0; background: none; gap: 4px; }\r\n.stx-poll-ptab { height: 30px; border-radius: 0; padding: 0 8px; border-bottom: 2px solid transparent; font-weight: bold; }\r\n.stx-poll-ptab[aria-selected='true'] { background: none; box-shadow: none; color: var(--st-accent, #09c286); border-bottom-color: var(--st-accent, #09c286); }\r\n.stx-poll-prev { border-radius: 4px; }\r\n\r\n.stx-poll-err { padding: 0 24px; }\r\n.stx-poll-dfoot { border-top: 0; padding: 8px 16px 16px; gap: 4px; }\r\n.stx-poll-btn { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; padding: 0 16px; }\r\n.stx-poll-del { color: var(--st-error, #d32f2f); }\r\n.stx-poll-save {\r\n  color: var(--st-on-accent, #fff);\r\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\r\n}\r\n.stx-poll-save:active { box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12); }\r\n\r\n/* phones: a dialog too, with a margin, like Stips's */\r\n@media (max-width: 600px) {\r\n  .stx-poll-back { padding: 16px; align-items: center; }\r\n  .stx-poll-dialog { width: 100%; height: auto; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); border-radius: 4px; transform: translateY(10px) scale(0.98); }\r\n  .stx-poll-dhead { padding: 20px 20px 4px; }\r\n  .stx-poll-dbody { padding: 4px 20px 8px; }\r\n  .stx-poll-dfoot { padding: 8px 12px 12px; }\r\n}\r\n\r\n/* the poll's purpose (optional) */\r\n.stx-poll-why { margin: -6px 0 10px; font-size: 13px; line-height: 1.45; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); overflow-wrap: anywhere; text-align: right; }\r\n.stx-poll-att-why { margin: -2px 0 6px; font-size: 12.5px; line-height: 1.45; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); overflow-wrap: anywhere; text-align: right; }\r\n.stx-poll-wfield { margin-top: 16px; }\r\n.stx-poll-input.stx-poll-win { height: auto; min-height: 44px; padding: 8px 2px 6px; resize: vertical; font-size: 14.5px; line-height: 1.4; }\r\n.stx-poll-whint { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.4; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\r\n\n/* src/updates.css */\n/* Stips++ — \"what's new\" and the new-version bar (updates.js).\n   Drawn with Stips's own parts: a dialog with its green bar and 2px corners,\n   and Material's snackbar (dark, one line, a text button) for the new version. */\n\n.stx-up-scrim,\n.stx-up-bar {\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-up-scrim .material-icons,\n.stx-up-bar .material-icons {\n  font-family: 'Material Icons';\n  font-weight: normal;\n  font-style: normal;\n  line-height: 1;\n  letter-spacing: normal;\n  text-transform: none;\n  white-space: nowrap;\n  direction: ltr;\n  -webkit-font-smoothing: antialiased;\n  overflow: hidden;\n  max-width: 1em;\n}\n\n/* ---- what's new: a dialog ---- */\n.stx-up-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100001;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px 16px;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n}\n.stx-up-scrim.stx-up-in { background: rgba(0, 0, 0, 0.32); }\n.stx-up-card {\n  display: flex;\n  flex-direction: column;\n  width: min(420px, 100%);\n  max-height: calc(100vh - 48px);\n  overflow: hidden;\n  box-sizing: border-box;\n  border-radius: 2px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  transform: scale(0.96);\n  opacity: 0;\n  transition: transform 0.2s cubic-bezier(0, 0, 0.2, 1), opacity 0.2s;\n}\n.stx-up-in .stx-up-card { transform: none; opacity: 1; }\n.stx-up-head {\n  flex: none;\n  padding: 18px 24px 16px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n}\n.stx-up-title { font: 500 20px/1.2 Arial, Helvetica, sans-serif; }\n.stx-up-sub { margin-top: 4px; font-size: 14px; opacity: 0.85; }\n.stx-up-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 8px 0; list-style: none; }\n.stx-up-list li { display: flex; align-items: flex-start; padding: 10px 24px; }\n.stx-up-list li .material-icons { flex: none; width: 24px; margin: 1px 0 0 24px; font-size: 24px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-up-list b { display: block; font-size: 16px; font-weight: normal; line-height: 1.3; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-up-list span:not(.material-icons) { display: block; margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-up-actions {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 8px;\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n}\n.stx-up-more,\n.stx-up-ok {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  height: 36px;\n  min-width: 64px;\n  box-sizing: border-box;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 2px;\n  font: 500 15px/1 Arial, Helvetica, sans-serif;\n  text-decoration: none;\n  cursor: pointer;\n  transition: background-color 0.15s, box-shadow 0.15s;\n}\n.stx-up-more { background: transparent; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-up-more:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\n.stx-up-ok {\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\n}\n.stx-up-ok:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12); }\n.stx-up-ok:focus-visible,\n.stx-up-more:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* ---- a new version: Material's snackbar ---- */\n.stx-up-bar {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 99990;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: max-content;\n  min-width: 288px;\n  max-width: min(568px, calc(100vw - 24px));\n  min-height: 48px;\n  box-sizing: border-box;\n  padding: 6px 8px 6px 4px;\n  padding-inline-start: 24px;\n  border-radius: 2px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  transform: translate(-50%, calc(100% + 32px));\n  transition: transform 0.25s cubic-bezier(0, 0, 0.2, 1);\n}\n.stx-up-bar.stx-up-in { transform: translate(-50%, 0); }\n.stx-up-bar-text { flex: 1; min-width: 0; padding: 6px 0; }\n.stx-up-bar-text b { display: block; font-size: 14px; font-weight: normal; line-height: 1.35; }\n.stx-up-bar-text span { display: block; margin-top: 2px; font-size: 12.5px; color: rgba(255, 255, 255, 0.6); }\n.stx-up-go {\n  flex: none;\n  height: 36px;\n  min-width: 64px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: #4ee6b0;\n  font: bold 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-up-go:hover { background: rgba(255, 255, 255, 0.08); }\n.stx-up-go:disabled { opacity: 0.5; cursor: default; }\n.stx-up-later {\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: rgba(255, 255, 255, 0.6);\n  cursor: pointer;\n}\n.stx-up-later:hover { background: rgba(255, 255, 255, 0.08); }\n.stx-up-later .material-icons { font-size: 20px; }\n.stx-up-bar button:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n/* phones: the whole width, above Stips's bottom bar, like Stips's own snackbars */\n@media (max-width: 599px) {\n  .stx-up-bar {\n    left: 8px;\n    right: 8px;\n    width: auto;\n    min-width: 0;\n    max-width: none;\n    bottom: calc(72px + env(safe-area-inset-bottom, 0px));\n    transform: translateY(calc(100% + 80px));\n  }\n  .stx-up-bar.stx-up-in { transform: none; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-up-card, .stx-up-bar { transition: none; }\n}\n\n/* ---- installing from the app: one window until Android's question ---- */\n.stx-up-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 24px 8px; font-size: 15px; line-height: 1.5; }\n.stx-up-body p { margin: 0 0 12px; }\n.stx-up-body b { font-weight: bold; }\n.stx-up-path { padding: 8px 12px; border-radius: 2px; background: var(--st-hover, rgba(0, 0, 0, 0.05)); font-size: 14px; }\n.stx-up-note { font-size: 13px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-up-wait { display: flex; align-items: flex-start; gap: 16px; }\n.stx-up-wait p { flex: 1; }\n.stx-up-spin {\n  flex: none;\n  width: 28px;\n  height: 28px;\n  box-sizing: border-box;\n  border: 3px solid var(--st-accent, #09c286);\n  border-top-color: transparent;\n  border-radius: 50%;\n  animation: stx-up-spin 0.9s linear infinite;\n}\n@keyframes stx-up-spin { to { transform: rotate(360deg); } }\n.stx-up-actions[hidden] { display: none; }\n.stx-up-body bdi { white-space: nowrap; }\n\n/* src/onboarding.css */\n/* Stips++ — the app's welcome (onboarding.js).\n * Built from Stips's own parts: its green bar (56px, white 20px title), flat\n * white cards with its one-pixel shadow on its light grey, two-line rows with a\n * grey 24px icon, Material buttons (2px corners) and Arial; the big title in\n * Varela Round, the font Stips uses for its titles. Theme colors throughout. */\n\n.stx-ob {\n  --ob-bg: var(--st-bg, #f6f6f6);\n  --ob-card: var(--st-surface, #fff);\n  --ob-text: var(--st-text, rgba(0, 0, 0, 0.87));\n  --ob-dim: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n  --ob-faint: var(--st-text-faint, rgba(0, 0, 0, 0.38));\n  --ob-line: var(--st-border, rgba(0, 0, 0, 0.12));\n  --ob-accent: var(--st-accent, #09c286);\n  --ob-tint: var(--st-accent-tint, rgba(9, 194, 134, 0.12));\n  --ob-on: var(--st-on-primary, #fff);\n  --ob-head: var(--st-header-bg, #09c286);\n  --ob-head-text: var(--st-header-text, #fff);\n  --ob-ease: cubic-bezier(0.4, 0, 0.2, 1);\n\n  position: fixed;\n  inset: 0;\n  z-index: 2147483100;\n  display: flex;\n  flex-direction: column;\n  background: var(--ob-bg);\n  color: var(--ob-text);\n  font: 16px/1.4 Arial, Helvetica, sans-serif;\n  opacity: 0;\n  transition: opacity 0.22s var(--ob-ease), background-color 0.3s, color 0.3s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ob.stx-ob-in { opacity: 1; }\n.stx-ob * { box-sizing: border-box; }\nhtml.stx-ob-open, html.stx-ob-open body { overflow: hidden !important; }\nhtml.stx-ob-open .stx-up-bar, html.stx-ob-open .stx-live-pill { visibility: hidden !important; }\n.stx-ob .material-icons { font-family: 'Material Icons'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-smoothing: antialiased; }\n\n/* ------------------------------------------------------------ the bar --- */\n\n.stx-ob-bar {\n  flex: none;\n  position: relative;\n  z-index: 2;\n  padding-top: env(safe-area-inset-top);\n  background: var(--ob-head);\n  color: var(--ob-head-text);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);\n  transition: background-color 0.3s;\n}\n.stx-ob-bar-in {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  height: 56px;\n  padding: 0 16px 0 8px;\n}\n.stx-ob-title { margin: 0; font: 500 20px/1 Arial, Helvetica, sans-serif; color: inherit; }\n.stx-ob-skip {\n  height: 36px;\n  min-width: 64px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: none;\n  color: inherit;\n  font: 500 15px Arial, Helvetica, sans-serif;\n  opacity: 0.9;\n  cursor: pointer;\n  transition: background-color 0.15s, opacity 0.2s;\n}\n.stx-ob-skip:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-ob-skip.stx-ob-hide { opacity: 0; pointer-events: none; }\n\n/* ------------------------------------------------------------ the pages --- */\n\n.stx-ob-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }\n.stx-ob-page {\n  position: absolute;\n  inset: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 16px 0 24px;\n  outline: none;\n  transition: transform 0.24s var(--ob-ease), opacity 0.2s var(--ob-ease);\n}\n/* right to left: the next page comes in from the left */\n.stx-ob-page.stx-ob-from-next { transform: translateX(-24px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-from-back { transform: translateX(24px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-leave { pointer-events: none; opacity: 0; }\n.stx-ob-page.stx-ob-to-back { transform: translateX(24px); }\n.stx-ob-page.stx-ob-to-next { transform: translateX(-24px); }\n.stx-ob-inner { max-width: 600px; margin: 0 auto; }\n\n/* Stips's card: white, square, one pixel of shadow */\n.stx-ob-card {\n  margin: 0 0 8px;\n  overflow: hidden;\n  border-radius: 2px;\n  background: var(--ob-card);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23);\n  transition: background-color 0.3s;\n}\n.stx-ob-label { margin: 0; padding: 16px 16px 8px; font: 500 14px/1.2 Arial, Helvetica, sans-serif; color: var(--ob-accent); }\n.stx-ob-intro { margin: 0; padding: 4px 16px 16px; font-size: 15px; line-height: 1.5; color: var(--ob-dim); }\n\n/* two-line rows, as in Stips's lists */\n.stx-ob-row {\n  display: flex;\n  align-items: center;\n  min-height: 64px;\n  padding: 10px 16px;\n  border-bottom: 1px solid var(--ob-line);\n  animation: stx-ob-in 0.3s var(--ob-ease) both;\n  animation-delay: calc(var(--i, 0) * 40ms + 60ms);\n}\n.stx-ob-row:last-child { border-bottom: 0; }\n.stx-ob-ico { flex: none; width: 24px; margin-left: 32px; font-size: 24px !important; color: var(--ob-dim); }\n.stx-ob-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }\n.stx-ob-t { font-size: 16px; color: var(--ob-text); }\n.stx-ob-s { font-size: 14px; line-height: 1.35; color: var(--ob-dim); }\n.stx-ob-inl { font-size: 16px !important; vertical-align: -3px; }\n\n/* --- hello --- */\n.stx-ob-hero { display: flex; flex-direction: column; align-items: center; padding: 28px 24px 24px; text-align: center; }\n.stx-ob-icon { width: 76px; height: 76px; margin-bottom: 14px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18)); }\n.stx-ob-name { margin: 0 0 6px; font: 400 30px/1.15 'Varela Round', Arial, sans-serif; color: var(--ob-text); }\n.stx-ob-name-sm { font-size: 24px; }\n.stx-ob-tag { max-width: 380px; margin: 0; font-size: 15px; line-height: 1.5; color: var(--ob-dim); }\n.stx-ob-tag b { color: var(--ob-text); font-weight: bold; }\n.stx-ob-note { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 16px 16px 0; font-size: 13px; line-height: 1.45; color: var(--ob-faint); }\n.stx-ob-note .material-icons { flex: none; font-size: 16px; margin-top: 1px; }\n\n/* --- theme: the settings screen's own cards --- */\n.stx-ob-tg { padding: 16px !important; }\n\n/* --- settings: the settings screen's own rows --- */\n.stx-ob-set .stx-s-row:last-child, .stx-ob-set .stx-s-seg:last-child { border-bottom: 0; }\n\n/* --- account --- */\n.stx-ob-av {\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 88px;\n  height: 88px;\n  margin-bottom: 14px;\n  border-radius: 50%;\n  background: var(--ob-tint);\n  color: var(--ob-accent);\n}\n.stx-ob-av > .material-icons { font-size: 52px; }\n.stx-ob-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }\n.stx-ob-ok {\n  position: absolute;\n  bottom: -2px;\n  left: -2px;\n  display: grid;\n  place-items: center;\n  width: 30px;\n  height: 30px;\n  border: 3px solid var(--ob-card);\n  border-radius: 50%;\n  background: var(--ob-accent);\n  color: var(--ob-on);\n}\n.stx-ob-ok .material-icons { font-size: 17px; }\n.stx-ob-auth { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 300px; margin-top: 20px; }\n.stx-ob-auth .stx-ob-btn { height: 44px; font-size: 16px; }\n.stx-ob-lock { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 16px 14px; border-top: 1px solid var(--ob-line); font-size: 13px; line-height: 1.45; color: var(--ob-dim); }\n.stx-ob-lock .material-icons { flex: none; font-size: 18px; }\n.stx-ob-path { min-height: 56px; animation: none; }\n\n/* ------------------------------------------------- buttons (Material) --- */\n\n.stx-ob-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  height: 36px;\n  min-width: 88px;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 2px;\n  font: 500 15px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.2s, box-shadow 0.2s, color 0.2s, opacity 0.2s;\n}\n.stx-ob-raised {\n  background: var(--ob-accent);\n  color: var(--ob-on);\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\n}\n.stx-ob-raised:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12); }\n.stx-ob-raised:active { box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12); }\n.stx-ob-flat { background: transparent; color: var(--ob-accent); box-shadow: none; }\n.stx-ob-flat:hover { background: var(--ob-tint); }\n\n/* ------------------------------------------------------------ the foot --- */\n\n.stx-ob-foot {\n  flex: none;\n  position: relative;\n  z-index: 2;\n  padding-bottom: env(safe-area-inset-bottom);\n  background: var(--ob-card);\n  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.1);\n  transition: background-color 0.3s;\n}\n.stx-ob-foot-in { position: relative; display: flex; align-items: center; justify-content: space-between; height: 60px; max-width: 600px; margin: 0 auto; padding: 0 8px; }\n.stx-ob-back.stx-ob-hide { visibility: hidden; }\n.stx-ob-next { min-width: 104px; }\n.stx-ob-dots { position: absolute; left: 50%; display: flex; gap: 8px; transform: translateX(-50%); }\n.stx-ob-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--ob-line); transition: background-color 0.2s, transform 0.2s; }\n.stx-ob-dots i.stx-on { background: var(--ob-accent); transform: scale(1.15); }\n\n.stx-ob button:focus-visible { outline: 2px solid var(--ob-accent); outline-offset: 2px; }\n.stx-ob-bar button:focus-visible { outline-color: var(--ob-head-text); outline-offset: -2px; }\n\n/* ------------------------------------------------------------ motion --- */\n\n@keyframes stx-ob-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }\n\n@media (min-width: 900px) {\n  .stx-ob-bar-in { height: 64px; padding: 0 24px 0 16px; }\n  .stx-ob-page { padding-top: 24px; }\n}\n@media (max-height: 620px) {\n  .stx-ob-hero { padding: 18px 20px 16px; }\n  .stx-ob-icon { width: 60px; height: 60px; margin-bottom: 10px; }\n  .stx-ob-row { min-height: 56px; padding: 8px 16px; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-ob, .stx-ob-page, .stx-ob-btn, .stx-ob-dots i { transition: none; }\n  .stx-ob * { animation: none !important; }\n}\n\n/* src/lists.css */\n/* Stips++ — saved items, your pins, quick gestures and chat replies (lists.js, quick.js, chat-reply.js).\r\n   Colors come from the theme (theme-base.js), with Stips's own as the fallback. */\r\n\r\nhtml[data-stx-off~=\"savedItems\"] .stx-saved-tabs,\r\nhtml[data-stx-off~=\"savedItems\"] .stx-saved-q,\r\nhtml[data-stx-off~=\"chatReply\"] .stx-cr-btn,\r\nhtml[data-stx-off~=\"chatReply\"] .stx-cr-bar { display: none !important; }\r\n\r\n/* ------------------------------------------------------------ your pins --- */\r\n\r\n/* only the pin turns green; the count next to it stays as it was */\r\nhtml:not([data-stx-off~=\"pinnedMark\"]) i.app-icon-pin.pinned,\r\nhtml:not([data-stx-off~=\"pinnedMark\"]) i.app-icon-pin.stx-pinned {\r\n  color: var(--st-accent, #09c286) !important;\r\n}\r\n\r\n/* ------------------------------------------- \"שמרתי\": שאלות / תשובות --- */\r\n\r\n.stx-saved-tabs {\r\n  display: flex;\r\n  justify-content: center;\r\n  gap: 8px;\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n  padding: 2px 12px 12px;\r\n  direction: rtl;\r\n  font-family: Roboto, Arial, sans-serif;\r\n}\r\n.stx-st {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 32px;\r\n  padding: 0 16px;\r\n  border: 0;\r\n  border-radius: 16px;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), inset 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.06));\r\n  font: inherit;\r\n  font-size: 14px;\r\n  cursor: pointer;\r\n  transition: background 0.15s, color 0.15s;\r\n}\r\n.stx-st:hover { background: var(--st-hover, #f3f3f3); }\r\n.stx-st.stx-on {\r\n  background: var(--st-accent, #09c286);\r\n  color: var(--st-on-accent, #fff);\r\n  box-shadow: none;\r\n  font-weight: 500;\r\n}\r\n.stx-st-n:empty { display: none; }\r\n.stx-st-n { font-size: 12px; opacity: 0.75; }\r\n.stx-st:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n/* a saved answer: which question it answers */\r\n/* the answer's question, on top of the card: the height of Stips's arrow (40px), so\r\n   the arrow sits in this row; the text starts where the answer's text starts (16px\r\n   from the side, 38px clear of the arrow) */\r\n.stx-saved-q {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  box-sizing: border-box;\r\n  min-height: 40px;\r\n  margin: 0;\r\n  padding: 8px 16px 8px 38px;\r\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54)) !important;\r\n  font-size: 13px;\r\n  line-height: 1.35;\r\n  text-decoration: none !important;\r\n  direction: rtl;\r\n  min-width: 0;\r\n}\r\n.stx-saved-q .material-icons { font-size: 18px; line-height: 1; color: var(--st-accent, #09c286); flex: none; }\r\n.stx-saved-ql { flex: none; }\r\n.stx-saved-qt {\r\n  flex: 1 1 auto;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-weight: bold;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  white-space: nowrap;\r\n  min-width: 0;\r\n}\r\n.stx-saved-q:hover .stx-saved-qt { text-decoration: underline; }\r\n/* the answer under it: a little less air on top, the header already gives it */\r\napp-item.stx-saved-ans .stx-saved-q + .content { padding-top: 10px; }\r\napp-item.stx-saved-ans .item-card { cursor: pointer; }\r\n\r\n/* --------------------------------------------------------- swipe to reply --- */\r\n\r\n.stx-sw-moving { transition: none !important; will-change: transform; position: relative; z-index: 2; }\r\n.stx-sw-back { transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) !important; }\r\n.stx-sw-ico {\r\n  position: fixed;\r\n  z-index: 2147483000;\r\n  width: 36px;\r\n  height: 36px;\r\n  border-radius: 50%;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  background: var(--st-surface-3, #e9ecef);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n  opacity: var(--p, 0);\r\n  transform: scale(calc(0.5 + var(--p, 0) * 0.5));\r\n  pointer-events: none;\r\n  transition: background 0.12s, color 0.12s;\r\n}\r\n.stx-sw-ico svg { width: 20px; height: 20px; }\r\n.stx-sw-ico.stx-ready { background: var(--st-accent, #09c286); color: var(--st-on-accent, #fff); }\r\n\r\n/* ------------------------------------------------- double tap: the pin --- */\r\n\r\n.stx-qp {\r\n  position: fixed;\r\n  z-index: 2147483000;\r\n  width: 0;\r\n  height: 0;\r\n  pointer-events: none;\r\n  --pc: var(--st-accent, #09c286);\r\n}\r\n.stx-qp i.app-icon-pin {\r\n  position: absolute;\r\n  left: -40px;\r\n  top: -40px;\r\n  width: 80px;\r\n  height: 80px;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  font-size: 64px;\r\n  line-height: 1;\r\n  color: var(--pc);\r\n  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));\r\n  animation: stx-qp-pop 0.95s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;\r\n}\r\n.stx-qp-ring {\r\n  position: absolute;\r\n  left: -34px;\r\n  top: -34px;\r\n  width: 68px;\r\n  height: 68px;\r\n  border-radius: 50%;\r\n  border: 3px solid var(--pc);\r\n  opacity: 0;\r\n  animation: stx-qp-ring 0.6s ease-out 0.05s forwards;\r\n}\r\n.stx-qp-ring2 { animation-delay: 0.16s; border-width: 2px; }\r\n.stx-qp-dot {\r\n  position: absolute;\r\n  left: -4px;\r\n  top: -4px;\r\n  width: 8px;\r\n  height: 8px;\r\n  border-radius: 50%;\r\n  background: var(--pc);\r\n  opacity: 0;\r\n  transform: rotate(var(--a)) translateY(0);\r\n  animation: stx-qp-dot 0.55s ease-out 0.08s forwards;\r\n}\r\n@keyframes stx-qp-pop {\r\n  0% { transform: scale(0) rotate(calc(var(--tilt) - 25deg)); opacity: 0; }\r\n  16% { transform: scale(1.3) rotate(calc(var(--tilt) + 8deg)); opacity: 1; }\r\n  30% { transform: scale(0.92) rotate(calc(var(--tilt) - 3deg)); }\r\n  44% { transform: scale(1.06) rotate(var(--tilt)); }\r\n  70% { transform: translateY(-8px) scale(1) rotate(var(--tilt)); opacity: 1; }\r\n  100% { transform: translateY(-110px) scale(0.55) rotate(var(--tilt)); opacity: 0; }\r\n}\r\n@keyframes stx-qp-ring {\r\n  0% { transform: scale(0.3); opacity: 0.9; }\r\n  100% { transform: scale(1.9); opacity: 0; }\r\n}\r\n@keyframes stx-qp-dot {\r\n  0% { transform: rotate(var(--a)) translateY(-10px) scale(1); opacity: 1; }\r\n  100% { transform: rotate(var(--a)) translateY(-58px) scale(0.2); opacity: 0; }\r\n}\r\n.stx-qp-calm i.app-icon-pin { animation: stx-qp-calm 0.9s ease forwards; }\r\n.stx-qp-calm .stx-qp-ring, .stx-qp-calm .stx-qp-dot { display: none; }\r\n@keyframes stx-qp-calm {\r\n  0% { opacity: 0; }\r\n  20%, 70% { opacity: 1; }\r\n  100% { opacity: 0; }\r\n}\r\n\r\n/* ----------------------------------------------------------- chat replies --- */\r\n\r\n/* the reply arrow next to a message (on hover, on a computer) */\r\napp-messages .chat-message { position: relative; }\r\n.stx-cr-btn {\r\n  position: absolute;\r\n  top: 50%;\r\n  margin-top: -15px;\r\n  width: 30px;\r\n  height: 30px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n  cursor: pointer;\r\n  opacity: 0;\r\n  pointer-events: none;\r\n  transition: opacity 0.15s;\r\n  z-index: 1;\r\n}\r\n.stx-cr-btn svg { width: 18px; height: 18px; }\r\n/* beside the bubble, on the side toward the middle of the chat */\r\napp-messages .chat-message-area:not(.user-msg) .stx-cr-btn { left: -38px; }\r\napp-messages .chat-message-area.user-msg .stx-cr-btn { right: -38px; }\r\n@media (hover: hover) {\r\n  app-messages .msg:hover .stx-cr-btn,\r\n  .stx-cr-btn:focus-visible { opacity: 1; pointer-events: auto; }\r\n}\r\n.stx-cr-btn:hover { color: var(--st-accent, #09c286); }\r\n\r\n/* a quote: in a message and in the bar above the box */\r\n.stx-cq {\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 1px;\r\n  margin: 0 0 6px;\r\n  padding: 5px 10px 6px;\r\n  border-radius: 8px;\r\n  border-inline-start: 4px solid var(--st-accent, #09c286);\r\n  background: rgba(0, 0, 0, 0.06);\r\n  background: color-mix(in srgb, currentColor 9%, transparent);\r\n  cursor: pointer;\r\n  text-align: right;\r\n  direction: rtl;\r\n  min-width: 120px;\r\n  max-width: 100%;\r\n  box-sizing: border-box;\r\n  white-space: normal;\r\n  line-height: 1.35;\r\n}\r\n.stx-cq.stx-cq-mine { border-inline-start-color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n.stx-cq-who {\r\n  font-size: 12.5px;\r\n  font-weight: bold;\r\n  color: var(--st-accent, #09c286);\r\n}\r\n.stx-cq.stx-cq-mine .stx-cq-who { color: inherit; opacity: 0.75; }\r\n.stx-cq-who:empty { display: none; }\r\n.stx-cq-text {\r\n  font-size: 13px;\r\n  opacity: 0.8;\r\n  overflow: hidden;\r\n  display: -webkit-box;\r\n  -webkit-line-clamp: 2;\r\n  -webkit-box-orient: vertical;\r\n  overflow-wrap: anywhere;\r\n}\r\n.stx-cq:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n\r\n.stx-cr-bar {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  padding: 8px 10px 4px;\r\n  direction: rtl;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\r\n  animation: stx-cr-in 0.16s ease-out;\r\n}\r\n.stx-cr-bar .stx-cq { flex: 1; margin: 0; cursor: default; min-width: 0; }\r\n.stx-cr-ico { display: flex; color: var(--st-accent, #09c286); flex: none; }\r\n.stx-cr-ico svg { width: 20px; height: 20px; }\r\n.stx-cr-x {\r\n  flex: none;\r\n  width: 32px;\r\n  height: 32px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  cursor: pointer;\r\n}\r\n.stx-cr-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n.stx-cr-x svg { width: 20px; height: 20px; }\r\n@keyframes stx-cr-in {\r\n  from { transform: translateY(8px); opacity: 0; }\r\n  to { transform: none; opacity: 1; }\r\n}\r\n\r\n/* the quoted message, when its quote is tapped */\r\n.stx-cq-flash { animation: stx-cq-flash 1.5s ease; }\r\n@keyframes stx-cq-flash {\r\n  0%, 30% { box-shadow: 0 0 0 3px var(--st-accent, #09c286); }\r\n  100% { box-shadow: 0 0 0 3px transparent; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-cr-bar, .stx-cq-flash { animation: none; }\r\n  .stx-sw-back { transition: none !important; }\r\n}\r\n";
+  const CSS = "/* src/threads.css */\n/* Stips++ — threaded replies. Colors and type follow the site (Arial, #09c286). */\n\napp-item-list.stx-threaded {\n  --stx-accent: #09c286;\n  --stx-accent-dark: #07a571;\n  --stx-muted: #5e5e5e;\n  --stx-icon: #b5b5b5; /* between the site's vote arrows (#e5e5e5) and score (#bbb) */\n  --stx-line: #dcdcdc;\n  --stx-indent: 22px;\n  display: flex !important;\n  flex-direction: column !important;\n}\n@media (max-width: 600px) {\n  app-item-list.stx-threaded { --stx-indent: 14px; }\n}\n\n/* Things in the list that aren't answers keep their place. */\napp-item-list.stx-threaded > .response-count-title { order: -2; }\napp-item-list.stx-threaded > .stx-new-summary { order: -1; }\napp-item-list.stx-threaded > :not(app-item):not(.stx-toggle):not(.response-count-title):not(.stx-new-summary) { order: 999999; }\n\n.stx-hidden { display: none !important; }\n\n/* ---- replies: indent + thread line ---- */\n\napp-item.stx-reply {\n  position: relative;\n  margin-right: calc(var(--stx-depth, 1) * var(--stx-indent));\n}\napp-item.stx-reply::before {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: -10px;\n  bottom: 6px;\n  border-right: 2px solid var(--stx-line);\n}\napp-item.stx-reply::after {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: 22px;\n  width: 9px;\n  border-top: 2px solid var(--stx-line);\n}\n@media (max-width: 600px) {\n  app-item.stx-reply::before, app-item.stx-reply::after { right: -9px; }\n  app-item.stx-reply::after { width: 6px; }\n}\napp-item.stx-reply .item-card { margin-bottom: 6px; }\napp-item.stx-reply .item-card .content { padding-top: 10px; padding-bottom: 10px; }\n\n/* \"replying to\" chip at the top of a reply */\n.stx-replyto {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  max-width: 100%;\n  margin: -2px 0 5px;\n  padding: 0;\n  border: 0;\n  background: none;\n  font: 12.5px/16px Arial, sans-serif;\n  color: #8a8a8a;\n  text-align: right;\n  white-space: nowrap;\n  overflow: hidden;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-replyto svg { flex: none; width: 14px; height: 14px; transform: scaleX(-1); color: #c0c0c0; }\n.stx-replyto b { flex: none; color: var(--stx-accent-dark); font-weight: bold; }\n.stx-replyto .stx-snip { overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.stx-replyto .stx-snip::before { content: \"·\"; margin: 0 4px; color: #c4c4c4; }\n.stx-replyto:hover b { text-decoration: underline; }\n\n/* ---- show / hide replies row (TikTok style) ---- */\n\n.stx-toggle {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: -2px calc(var(--stx-depth, 1) * var(--stx-indent)) 10px 0;\n  min-height: 24px;\n  font: bold 13px Arial, sans-serif;\n  color: var(--stx-muted);\n}\n.stx-toggle .stx-dash {\n  flex: none;\n  width: 22px;\n  border-top: 1px solid #c4c4c4;\n}\n.stx-link {\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 2px;\n  border: 0;\n  background: none;\n  font: inherit;\n  color: inherit;\n  cursor: pointer;\n  border-radius: 4px;\n}\n.stx-link svg { width: 18px; height: 18px; }\n.stx-link:hover { color: var(--stx-accent-dark); }\n.stx-link.stx-hide { color: #9a9a9a; font-weight: normal; }\n.stx-link.stx-hide:hover { color: var(--stx-accent-dark); }\n.stx-link + .stx-link { margin-right: 8px; }\n\n/* ---- new since your last visit ---- */\n\n/* badge on a folded thread: \"הצג 7 תגובות (3 חדשות)\" */\n.stx-new-count {\n  display: inline-flex;\n  align-items: center;\n  height: 18px;\n  margin-right: 6px;\n  padding: 0 7px;\n  border-radius: 9px;\n  background: var(--stx-accent);\n  color: #fff;\n  font: bold 11.5px/1 Arial, sans-serif;\n  white-space: nowrap;\n}\n.stx-toggle.stx-has-new { color: var(--stx-accent-dark); }\n.stx-toggle.stx-has-new .stx-dash { border-top-color: var(--stx-accent); }\n.stx-toggle.stx-has-new .stx-link:not(.stx-hide):hover { color: #058a5e; }\n\n/* \"חדש\" next to the time of answers you haven't seen before */\n.stx-new-pill {\n  display: inline-block;\n  margin-right: 6px;\n  padding: 1px 6px;\n  border-radius: 8px;\n  background: #e3f8f0;\n  color: #07a571;\n  font: bold 11px/14px Arial, sans-serif;\n  vertical-align: 1px;\n}\n/* green edge on the right of a new answer's card */\napp-item.stx-new .item-card { box-shadow: inset -3px 0 0 #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\napp-item.stx-new.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\n\n/* bar under \"N תשובות\" when new replies wait inside folded threads */\n.stx-new-summary {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 0 0 10px;\n  padding: 7px 12px;\n  border-radius: 2px;\n  background: #effaf6;\n  box-shadow: inset -3px 0 0 #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #3d3d3d;\n  direction: rtl;\n}\n.stx-new-dot {\n  flex: none;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: #09c286;\n  box-shadow: 0 0 0 3px rgba(9, 194, 134, 0.2);\n}\n.stx-ns-text { flex: 1; min-width: 0; }\n.stx-ns-open {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 6px 3px 2px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  font: bold 13px Arial, sans-serif;\n  color: #07a571;\n  cursor: pointer;\n}\n.stx-ns-open svg { width: 18px; height: 18px; }\n.stx-ns-open:hover { background: rgba(9, 194, 134, 0.1); }\n.stx-ns-open:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- reply button: sits right after the votes, on their center line ---- */\n\n.item-card .bottom > .stx-reply-btn {\n  position: absolute;\n  left: calc(12px + var(--stx-votes-w, 92px)); /* the votes start 6px in (votes.js measures them) */\n  top: 50%;\n  transform: translateY(-50%);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 30px;\n  margin: 0;\n  padding: 0 9px 0 11px;\n  border: 0;\n  border-radius: 15px;\n  background: transparent;\n  font: 13px/1 Arial, sans-serif;\n  color: var(--stx-icon, #b5b5b5);\n  white-space: nowrap;\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n  transition: color 0.15s, background-color 0.15s;\n}\n/* hairline between the votes and the button */\n.item-card .bottom > .stx-reply-btn::before {\n  content: \"\";\n  position: absolute;\n  left: -3px;\n  top: 8px;\n  bottom: 8px;\n  border-left: 1px solid #e4e4e4;\n}\n.item-card .bottom > .stx-reply-btn svg {\n  width: 19px;\n  height: 19px;\n  transform: scaleX(-1); /* points back, right-to-left */\n}\n.item-card .bottom > .stx-reply-btn:hover,\n.item-card .bottom > .stx-reply-btn:focus-visible {\n  color: var(--stx-accent-dark, #07a571);\n  background: rgba(9, 194, 134, 0.09);\n  outline: none;\n}\n.item-card .bottom > .stx-reply-btn:active { background: rgba(9, 194, 134, 0.16); }\n/* a finger is wider than a mouse: more room between the minus and \"הגב\",\n   so a tap on the minus doesn't land on \"הגב\" (the gap itself does nothing) */\n@media (pointer: coarse) {\n  .item-card .bottom > .stx-reply-btn { left: calc(26px + var(--stx-votes-w, 92px)); }\n  .item-card .bottom > .stx-reply-btn::before { left: -10px; }\n}\n/* answers without votes (e.g. your own): start at the edge */\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn { left: 6px; }\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn::before { display: none; }\n/* the answer being replied to */\napp-item.stx-target .item-card .bottom > .stx-reply-btn { color: var(--stx-accent-dark, #07a571); }\n\n/* keyboard focus for our other buttons */\n.stx-link:focus-visible, .stx-replyto:focus-visible, .stx-cb-close:focus-visible {\n  outline: 2px solid rgba(9, 194, 134, 0.5);\n  outline-offset: 1px;\n}\n\n/* ---- highlights ---- */\n\napp-item.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\napp-item.stx-flash .item-card { animation: stx-flash 1.6s ease-out; }\n@keyframes stx-flash {\n  0%, 30% { box-shadow: 0 0 0 2px #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); background: #f0fbf7; }\n  100% { box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\n}\n\n/* ---- composer banner ---- */\n\n.stx-compose-banner {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #effaf6;\n  border-right: 3px solid #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #444;\n  direction: rtl;\n}\n.stx-compose-banner > svg { flex: none; width: 16px; height: 16px; transform: scaleX(-1); color: #09c286; }\n.stx-cb-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-cb-text b { color: #07a571; }\n.stx-cb-text .stx-snip { color: #888; }\n.stx-cb-text .stx-snip::before { content: \"·\"; margin: 0 5px; color: #c4c4c4; }\n/* Shown the way the site's right-to-left text shows it (\"^34\" reads as \"34^\"). */\n.stx-marker {\n  flex: none;\n  direction: rtl;\n  unicode-bidi: isolate;\n  padding: 1px 6px;\n  border: 1px solid #cdeee2;\n  border-radius: 4px;\n  background: #fff;\n  font: bold 12px/16px Consolas, monospace;\n  color: #07a571;\n}\n.stx-marker:empty { display: none; }\n.stx-cb-close {\n  flex: none;\n  display: inline-flex;\n  padding: 3px;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: #888;\n  cursor: pointer;\n}\n.stx-cb-close svg { width: 16px; height: 16px; }\n.stx-cb-close:hover { background: rgba(0, 0, 0, 0.06); color: #333; }\n\n/* ---- toast ---- */\n\n/* like Stips's own messages (Material's snack bar): a dark bar at the bottom */\n.stx-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 2147483647;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(288px, calc(100vw - 24px));\n  max-width: min(568px, calc(100vw - 24px));\n  min-height: 48px;\n  transform: translate(-50%, 16px);\n  padding: 8px 16px;\n  border-radius: 4px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font: 14px/1.4 Arial, sans-serif;\n  direction: rtl;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.2s, transform 0.2s;\n}\n.stx-toast.stx-show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }\n.stx-toast-text { flex: 1; }\n.stx-toast-act {\n  flex: none;\n  margin: -4px 0 -4px -8px;\n  padding: 8px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-toast-act:hover { background: rgba(255, 255, 255, 0.08); }\n@media (max-width: 599px) { .stx-toast { bottom: 12px; } }\n\n/* src/mentions.css */\n/* Stips++ — @mentions. Same type and greens as the rest of Stips++ (Arial, #09c286). */\n\n/* ---- \"@name\" in an answer ---- */\na.stx-mention {\n  color: #07a571;\n  font-weight: bold;\n  text-decoration: none;\n  border-radius: 3px;\n  cursor: pointer;\n  unicode-bidi: isolate;\n}\na.stx-mention:hover { text-decoration: underline; }\na.stx-mention:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- autocomplete list (looks like the site's material menus) ---- */\n.stx-mention-menu {\n  position: fixed;\n  z-index: 2147483000;\n  max-height: 290px;\n  overflow-y: auto;\n  padding: 6px 0;\n  border-radius: 4px;\n  background: #fff;\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);\n  direction: rtl;\n  font: 14px Arial, sans-serif;\n  animation: stx-mm-in 0.12s ease-out;\n}\n@keyframes stx-mm-in {\n  from { opacity: 0; transform: translateY(4px); }\n  to { opacity: 1; transform: none; }\n}\n.stx-mm-item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 44px;\n  padding: 5px 14px;\n  box-sizing: border-box;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-mm-item.stx-active { background: rgba(9, 194, 134, 0.09); }\n.stx-mm-avatar {\n  position: relative;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 50%;\n  overflow: hidden;\n  color: #fff;\n  font: bold 15px Arial, sans-serif;\n}\n.stx-mm-avatar img {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mm-text { display: flex; flex-direction: column; min-width: 0; }\n.stx-mm-name {\n  font-weight: bold;\n  color: #333;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-mm-item.stx-active .stx-mm-name { color: #07a571; }\n.stx-mm-src { font-size: 12px; color: #8a8a8a; line-height: 15px; }\n.stx-mm-empty { padding: 10px 14px; font-size: 13px; color: #8a8a8a; }\n\n/* ---- \"they will get an update\" bar above the answer box ---- */\n.stx-mention-bar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #fafafa;\n  border-right: 3px solid #dcdcdc;\n  font: 13px/17px Arial, sans-serif;\n  color: #555;\n  direction: rtl;\n}\n.stx-mention-bar.stx-on { background: #effaf6; border-right-color: #09c286; }\n.stx-mention-bar > svg { flex: none; width: 16px; height: 16px; color: #b5b5b5; }\n.stx-mention-bar.stx-on > svg { color: #09c286; }\n.stx-mb-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }\n.stx-mb-main { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-mb-help { font-size: 12px; line-height: 15px; color: #8a8a8a; }\n\n/* material-like slide toggle */\n.stx-switch {\n  position: relative;\n  flex: none;\n  width: 36px;\n  height: 20px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  cursor: pointer;\n}\n.stx-switch::before {\n  content: \"\";\n  position: absolute;\n  top: 3px;\n  right: 0;\n  left: 0;\n  height: 14px;\n  border-radius: 7px;\n  background: rgba(0, 0, 0, 0.38);\n  transition: background-color 0.15s;\n}\n.stx-switch > span {\n  position: absolute;\n  top: 0;\n  right: 0;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fafafa;\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\n  transition: transform 0.15s, background-color 0.15s;\n}\n.stx-switch[aria-checked=\"true\"]::before { background: rgba(9, 194, 134, 0.5); }\n.stx-switch[aria-checked=\"true\"] > span { background: #09c286; transform: translateX(-16px); }\n/* anonymous answer: locked off */\n.stx-mention-bar.stx-anon { background: #f6f6f6; border-right-color: #d0d0d0; }\n.stx-mention-bar.stx-anon .stx-mb-main { color: #888; }\n.stx-switch:disabled { cursor: not-allowed; opacity: 0.45; }\n.stx-switch:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 2px; border-radius: 10px; }\n\n/* ---- mention in Stips' notifications screen ---- */\n.stx-ntf-at {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  font: bold 12px/1 Arial, sans-serif;\n  vertical-align: 1px;\n}\n\n/* ---- \"X replied to your answer\" notification ---- */\n.stx-ntf-re {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  vertical-align: -4px;\n}\n.stx-ntf-re svg { width: 13px; height: 13px; }\n.stx-ntf-quote {\n  display: block;\n  margin-top: 3px;\n  color: #777;\n  font-size: 13px;\n  font-style: normal;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.stx-ntf-quote::before { content: '\"'; }\n.stx-ntf-quote::after { content: '\"'; }\n\n/* src/media.css */\n/* Stips++ — pictures and videos inside posts. Site look: Arial, #09c286, soft cards.\n   Colors read the theme variables (--st-*) when a theme is on. */\n\na.stx-mlink {\n  color: var(--st-link, #07a571);\n  text-decoration: none;\n  word-break: break-all;\n  unicode-bidi: isolate;\n}\na.stx-mlink:hover { text-decoration: underline; }\n\n.stx-media-box {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 10px 0 4px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-mi {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  max-width: min(100%, 520px);\n  border-radius: 10px;\n  overflow: hidden;\n  background: var(--st-surface-2, #f6f6f6);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-media-box.stx-multi {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  max-width: 520px;\n  gap: 8px;\n}\n.stx-multi .stx-mi { max-width: none; }\n.stx-multi .stx-mi-img .stx-mi-frame { height: 190px; aspect-ratio: auto !important; }\n.stx-multi .stx-mi-img .stx-mi-frame img { width: 100%; height: 100%; max-height: none; object-fit: cover; }\n.stx-compact.stx-multi .stx-mi-img .stx-mi-frame { height: 120px; }\n.stx-multi .stx-mi-video { grid-column: 1 / -1; width: auto; }\n.stx-mi.stx-failed { display: none; }\n\n/* the picture / poster area */\n.stx-mi-frame {\n  position: relative;\n  display: block;\n  width: 100%;\n  min-width: 160px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: var(--st-surface-3, #ececec);\n  cursor: zoom-in;\n  overflow: hidden;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-mi-img .stx-mi-frame img {\n  display: block;\n  max-width: 100%;\n  max-height: 420px;\n  width: auto;\n  height: auto;\n  margin: 0 auto;\n  object-fit: contain;\n  transition: opacity 0.25s;\n}\n.stx-compact .stx-mi-img .stx-mi-frame img { max-height: 260px; }\n.stx-mi-img.stx-loading .stx-mi-frame { min-height: 150px; }\n.stx-mi-img.stx-loading .stx-mi-frame img { opacity: 0; }\n.stx-mi-img.stx-loading .stx-mi-frame::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);\n  background-size: 200% 100%;\n  animation: stx-shimmer 1.2s linear infinite;\n}\n@keyframes stx-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }\n\n.stx-mi-zoom {\n  position: absolute;\n  top: 8px;\n  left: 8px;\n  display: flex;\n  width: 30px;\n  height: 30px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.45);\n  color: #fff;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-mi-zoom svg { width: 18px; height: 18px; }\n.stx-mi-frame:hover .stx-mi-zoom, .stx-mi-frame:focus-visible .stx-mi-zoom { opacity: 1; }\n.stx-mi-frame:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n\n/* video */\n.stx-mi-video { width: min(100%, 520px); }\n.stx-compact .stx-mi-video { width: min(100%, 280px); }\n.stx-mi-play { cursor: pointer; background: #111; }\n.stx-mi-poster {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mi-playbtn {\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  display: flex;\n  width: 62px;\n  height: 62px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  background: rgba(255, 255, 255, 0.95);\n  color: var(--st-accent, #09c286);\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);\n  transition: transform 0.15s;\n}\n.stx-mi-playbtn svg { width: 34px; height: 34px; margin-left: 4px; }\n.stx-mi-play:hover .stx-mi-playbtn { transform: translate(-50%, -50%) scale(1.08); }\n.stx-compact .stx-mi-playbtn { width: 48px; height: 48px; }\n.stx-compact .stx-mi-playbtn svg { width: 26px; height: 26px; }\n.stx-mi-player { cursor: default; background: #000; }\n.stx-mi-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }\n\n/* source line under the picture / video */\n.stx-mi-cap {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  padding: 7px 10px;\n  color: var(--st-text-dim, #8a8a8a) !important;\n  text-decoration: none !important;\n  font-size: 12.5px;\n}\n.stx-mi-cap:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-cap:hover .stx-mi-label { text-decoration: underline; }\n.stx-mi-cap svg { flex: none; width: 14px; height: 14px; margin-right: auto; opacity: 0.7; }\n.stx-mi-host {\n  flex: none;\n  padding: 2px 7px;\n  border-radius: 9px;\n  font-weight: bold;\n  font-size: 11px;\n  line-height: 14px;\n  color: #fff;\n  direction: ltr;\n}\n.stx-h-imgbb { background: #2a7ae2; }\n.stx-h-postimages { background: #6d4ad8; }\n.stx-h-streamable { background: #0f90fa; }\n.stx-mi-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n\n/* enlarged picture */\n.stx-lightbox {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 48px 16px 64px;\n  box-sizing: border-box;\n  background: rgba(10, 10, 10, 0.9);\n  opacity: 0;\n  transition: opacity 0.18s;\n  cursor: zoom-out;\n}\n.stx-lightbox.stx-show { opacity: 1; }\n.stx-lightbox img {\n  max-width: 100%;\n  max-height: 100%;\n  border-radius: 6px;\n  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);\n  cursor: default;\n}\n.stx-lb-close {\n  position: absolute;\n  top: 12px;\n  left: 12px;\n  display: flex;\n  width: 40px;\n  height: 40px;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff;\n  cursor: pointer;\n}\n.stx-lb-close:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-close svg { width: 24px; height: 24px; }\n.stx-lb-open {\n  position: absolute;\n  bottom: 18px;\n  left: 50%;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 16px;\n  border-radius: 20px;\n  transform: translateX(-50%);\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff !important;\n  font: bold 13px Arial, sans-serif;\n  text-decoration: none !important;\n  direction: rtl;\n  white-space: nowrap;\n}\n.stx-lb-open:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-open svg { width: 15px; height: 15px; }\n\n/* ---- more sites ---- */\n.stx-h-imgur { background: #1bb76e; }\n.stx-h-reddit { background: #ff4500; }\n.stx-h-x { background: #0f1419; }\n.stx-h-discord { background: #5865f2; }\n.stx-h-wikimedia { background: #36c; }\n.stx-h-pinterest { background: #e60023; }\n.stx-h-tumblr { background: #001935; }\n.stx-h-imgbox { background: #2b6cb0; }\n.stx-h-gyazo { background: #1e88e5; }\n.stx-h-googlephotos { background: #4285f4; }\n.stx-h-unsplash { background: #111; }\n.stx-h-youtube { background: #f00; }\n.stx-h-vimeo { background: #1ab7ea; }\n.stx-h-tiktok { background: #111; }\n.stx-h-instagram { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }\n.stx-h-twitch { background: #9146ff; }\n.stx-h-dailymotion { background: #0d0d0d; }\n.stx-h-spotify { background: #1db954; }\n.stx-h-soundcloud { background: #ff5500; }\n\n/* tall videos (Shorts, TikTok, Instagram): not wider than a phone screen */\n.stx-mi-video.stx-mi-tall { width: min(100%, 300px); }\n.stx-compact .stx-mi-video.stx-mi-tall { width: min(100%, 210px); }\n@media only screen and (max-width: 899px) {\n  /* on a phone a tall video would fill the whole screen: like a phone held in the hand */\n  .stx-mi-video.stx-mi-tall { width: min(62%, 240px); }\n}\n/* a video site with no preview picture: its name on a soft dark backdrop */\n.stx-mi-sitemark {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  align-items: flex-end;\n  padding: 12px 14px;\n  color: rgba(255, 255, 255, 0.78);\n  font: bold 15px/1 system-ui, sans-serif;\n  direction: ltr;\n  background: radial-gradient(circle at 50% 45%, #3a3a3a, #121212 70%);\n}\n/* once the site's picture came: just the picture */\n.stx-mi-has-poster .stx-mi-sitemark { display: none; }\n.stx-mi-poster { z-index: 1; }\n.stx-mi-poster:not([src]) { display: none; }\n.stx-mi-playbtn { z-index: 2; }\n.stx-mi-site-twitch .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #6b3fd6, #1d1035 75%); }\n.stx-mi-site-tiktok .stx-mi-sitemark {\n  background: radial-gradient(circle at 30% 25%, rgba(37, 244, 238, 0.45), transparent 45%), radial-gradient(circle at 75% 80%, rgba(254, 44, 85, 0.5), transparent 50%), #111;\n  justify-content: center;\n  align-items: flex-end;\n  padding-bottom: 22px;\n  font-size: 18px;\n}\n.stx-mi-site-instagram .stx-mi-sitemark { background: linear-gradient(160deg, #833ab4, #c13584 45%, #e1306c 70%, #fd8d32); }\n.stx-mi-site-vimeo .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #1f6f8f, #0b2833 75%); }\n\n/* short clips play like a GIF */\n.stx-mi-clip .stx-mi-frame { background: #000; }\n.stx-mi-clip video { display: block; width: 100%; max-height: 420px; }\n.stx-compact .stx-mi-clip video { max-height: 260px; }\n\n/* music: the cover, the name and the artist (a card like the pictures), then the site's own player */\n.stx-mi-audio { width: min(100%, 440px); }\n.stx-mi-audiobar {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  padding: 10px;\n  border: 0;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: inherit;\n  text-align: start;\n  cursor: pointer;\n}\n.stx-mi-audiobar:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-audiobar:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-mi-cover {\n  position: relative;\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 64px;\n  height: 64px;\n  border-radius: 8px;\n  overflow: hidden;\n  background: #1db954;\n  color: rgba(255, 255, 255, 0.9);\n}\n.stx-mi-site-soundcloud .stx-mi-cover { background: linear-gradient(135deg, #ff7700, #ff3300); }\n.stx-mi-cover svg { width: 30px; height: 30px; }\n.stx-mi-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }\n.stx-mi-cover:not(.stx-mi-has-cover) img { display: none; }\n.stx-mi-audiowords { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }\n.stx-mi-audiotxt {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font: bold 15px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n}\n.stx-mi-audioby {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.55));\n}\n.stx-mi-audioplay {\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 42px;\n  height: 42px;\n  border-radius: 50%;\n  color: #fff;\n  background: var(--st-accent, #09c286);\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);\n  transition: transform 0.15s;\n}\n.stx-mi-audiobar:hover .stx-mi-audioplay { transform: scale(1.06); }\n.stx-mi-audioplay svg { width: 24px; height: 24px; margin-left: 3px; }\n.stx-mi-audioplayer { position: relative; background: var(--st-surface-2, #f4f4f4); }\n.stx-mi-audioplayer iframe { display: block; width: 100%; height: 100%; border: 0; }\n\n/* src/gifs.css */\n/* Stips++ — GIFs and stickers: the button by each text box, the previews of what\n   was added, and the place a GIF or sticker takes in a post (its look is drawn\n   inside it, see gifs.js). Colors read the theme variables (--st-*). */\n\n/* ---------------------------------------------------------- in posts --- */\n\n/* Until it is drawn, the label and link inside it don't show. */\nstx-gif {\n  display: block;\n  max-width: 100%;\n  margin: 6px 0;\n  font-size: 0 !important;\n  line-height: 0 !important;\n  color: transparent !important;\n  white-space: normal;\n}\nstx-gif[data-kind=\"sticker\"] { width: 124px; height: 124px; }\n.chat-message-area stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\nstx-gif[data-kind=\"gif\"] { min-height: 60px; }\n@media (max-width: 599px) {\n  stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\n}\n/* in the middle of a sentence: a big emoji in the line */\nstx-gif[data-kind=\"sticker\"][data-inline] { display: inline-block; vertical-align: middle; width: 64px; height: 64px; margin: 0 2px; }\n\n/* ------------------------------------------------- the answer / question box --- */\n\n.stx-gf-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin: 4px 0 2px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-gf-row[hidden] { display: none; }\n.stx-gf-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 32px;\n  padding: 0 10px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-text-dim, #757575);\n  font: 500 14px Arial, sans-serif;\n  cursor: pointer;\n  transition: background 0.15s, color 0.15s, border-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-chip svg { width: 18px; height: 18px; flex: none; }\n.stx-gf-chip:hover,\n.stx-gf-chip[aria-expanded=\"true\"] {\n  color: var(--st-accent, #09c286);\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n}\n.stx-gf-chip:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n.stx-gf-strip { display: flex; flex-wrap: wrap; gap: 6px; }\n.stx-gf-strip:empty { display: none; }\n.stx-gf-att {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 46px;\n  height: 46px;\n  border-radius: 9px;\n  background: var(--st-surface-2, #f3f3f3);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n  overflow: visible;\n  animation: stx-gf-in 0.18s ease-out;\n}\n.stx-gf-att img { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; }\n.stx-gf-att-sticker img { width: 82%; height: 82%; object-fit: contain; }\n.stx-gf-att-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  width: 20px;\n  height: 20px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: var(--st-text, #3d3d3d);\n  color: var(--st-surface, #fff);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n}\n.stx-gf-att-x svg { width: 13px; height: 13px; }\n@keyframes stx-gf-in { from { transform: scale(0.85); opacity: 0; } }\n\n/* ---------------------------------------------------- the chat bar --- */\n\n.stx-gf-chatbar .message-input { padding-right: 94px !important; }\n.stx-gf-btn-chat {\n  position: absolute;\n  top: 14px;\n  right: 52px;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #aaa);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  z-index: 2;\n  transition: color 0.15s, background 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-btn-chat[hidden],\n.stx-gf-row[hidden] { display: none !important; }\n.stx-gf-btn-chat svg { width: 25px; height: 25px; }\n.stx-gf-btn-chat:hover,\n.stx-gf-btn-chat[aria-expanded=\"true\"] { color: var(--st-accent, #09c286); background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-gf-btn-chat:focus-visible { outline: 2px solid var(--st-accent, #09c286); }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-gf-att { animation: none; }\n  .stx-gf-chip, .stx-gf-btn-chat { transition: none; }\n}\n\n/* The \"סטיפס++\" link Stips++ adds under an answer with a GIF or sticker is for\n   people without Stips++: with Stips++ the GIF itself shows, so the link is\n   hidden (but not while the answer is being edited). */\n.item-links:not(.in-edit-view) li:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"]) { display: none; }\n.item-links:not(.in-edit-view):not(:has(li:not(:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"])))) { display: none; }\n\n/* src/rich-box.css */\n/* Stips++ — GIFs and stickers as pictures in the box (rich-box.js). The editor\n   takes the look of Stips's own box (its font, padding, border are copied). */\n\n/* out of sight, but as wide as before: Stips's autosize measures it on each\n   input, and at 1px wide it would make it thousands of pixels tall */\ntextarea.stx-rb-hidden {\n  position: absolute !important;\n  height: 1px !important;\n  clip-path: inset(50%) !important;\n  min-height: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n  overflow: hidden !important;\n}\n\n.stx-rb {\n  display: block;\n  width: 100%;\n  max-height: 60vh;\n  overflow-y: auto;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  outline: none;\n  cursor: text;\n}\n.stx-rb[data-placeholder]:empty::before { content: attr(data-placeholder); color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }\n\n.stx-rb-chip {\n  position: relative;\n  /* on a line of its own, as it will be in the post */\n  display: table;\n  margin: 6px 0;\n  line-height: 0;\n  border-radius: 8px;\n  cursor: grab;\n  user-select: none;\n  -webkit-user-select: none;\n  transition: opacity 0.15s, box-shadow 0.15s;\n}\n.stx-rb-chip img { display: block; border-radius: 8px; pointer-events: none; }\n.stx-rb-gif img { height: 96px; max-width: 200px; object-fit: cover; background: var(--st-surface-2, #f3f3f3); }\n.stx-rb-sticker img { width: 64px; height: 64px; }\n.stx-rb-chip:hover, .stx-rb-chip:focus-within { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\n.stx-rb-dragging { opacity: 0.35; }\n.stx-rb-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  display: grid;\n  place-items: center;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  border: 2px solid var(--st-surface, #fff);\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.72);\n  color: #fff;\n  cursor: pointer;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-rb-x svg { width: 14px; height: 14px; fill: currentColor; }\n.stx-rb-chip:hover .stx-rb-x, .stx-rb-focus .stx-rb-chip .stx-rb-x { opacity: 1; }\n@media (hover: none) { .stx-rb-x { opacity: 1; } }\n\n/* the small previews under the box aren't needed while the box shows the pictures */\n.stx-gf-row.stx-rb-on .stx-gf-strip { display: none; }\n\n/* src/export.css */\n/* Stips++ — the question's export button. The window itself is styled inside its own shadow root (export.js). */\n\n/* beside the pin button, drawn like it */\n.page-item-card .bottom > .stx-ex-btn {\n  flex: none;\n  align-self: center;\n  width: 40px;\n  height: 40px;\n  margin: 0 2px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #999);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.page-item-card .bottom > .stx-ex-btn svg {\n  width: 22px;\n  height: 22px;\n  display: block;\n}\n.page-item-card .bottom > .stx-ex-btn:hover {\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-accent, #09c286);\n}\n.page-item-card .bottom > .stx-ex-btn:focus-visible {\n  outline: 2px solid var(--st-accent, #09c286);\n  outline-offset: 1px;\n}\n\n/* where the question has no such row: a small chip under it */\n.stx-ex-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  margin: 2px 16px 12px;\n  height: 36px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-text-dim, #757575);\n  font: 500 14px/1 Arial, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n}\n.stx-ex-chip svg {\n  width: 17px;\n  height: 17px;\n}\n.stx-ex-chip:hover {\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-accent, #09c286);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ex-btn,\n  .stx-ex-chip {\n    transition: none;\n  }\n}\n\n/* src/votes.css */\n/* Stips++ — answer votes (see votes.js). Stips's own pieces are left as they\n   are; the numbers we add sit in the same row, in the same gray as Stips's\n   number, and take the theme's colors. */\n\napp-item-votes .votesArea > .stx-vc { display: none; }\n\n/* likes and dislikes, each next to its arrow */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .score { display: none !important; }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 7px;\n  min-width: 10px;\n  margin: 0 9px 0 3px; /* Stips's arrow reaches 10px past its own box */\n  font-size: 17px;\n  line-height: 22px;\n  color: var(--st-text-dim, #bbb);\n  text-align: center;\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  transition: color .15s;\n}\n/* the number of the arrow you chose takes its color */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-up[data-selected] { color: var(--st-accent, rgba(9, 194, 134, 0.85)); }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-down[data-selected] { color: #e2537a; }\n\n/* the share of likes */\napp-item-votes .votesArea > .stx-vpct {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 11px;\n  margin-right: 8px;\n  font-size: 12px;\n  line-height: 16px;\n  color: var(--st-text-faint, #c4c4c4);\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  white-space: nowrap;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  app-item-votes .votesArea > .stx-vc { transition: none; }\n}\n\n/* a long name stops (with \"…\") before the votes, which can be wider now */\n/* (!important: Stips's own width rule for this area is more specific) */\n.item-card .bottom[data-stx-fit] .profile-area { width: calc(100% - var(--stx-side-w) - 6px) !important; min-width: 0; flex-wrap: nowrap !important; }\n.item-card .bottom[data-stx-fit] .profile-area > *,\n.item-card .bottom[data-stx-fit] .profile-area .item-profile,\n.item-card .bottom[data-stx-fit] .profile-area .name-area { min-width: 0; max-width: 100%; }\n\n/* Stips's \"שלח פרח\" in a full row: its own pill with only the flower (votes.js decides) */\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button { width: 38px; padding: 2px 0; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .send-text { display: none; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .answer-flower { right: 7px; }\n/* the flower keeps its size; the name and the time give way */\n.item-card .bottom[data-stx-fit] .profile-area > app-item-flower { flex: none; min-width: auto; }\n.item-card .bottom[data-stx-fit] .profile-area > app-item-profile { flex: 0 1 auto; overflow: hidden; }\n\n/* narrow screens: the reply button keeps only its arrow */\n.item-card .bottom[data-stx-tight] > .stx-reply-btn { padding: 0 8px; }\n.item-card .bottom[data-stx-tight] > .stx-reply-btn > span {\n  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;\n}\n.item-card .bottom[data-stx-tight] app-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc { margin: 0 8px 0 1px; }\n.item-card .bottom[data-stx-tight] app-item-votes .votesArea > .stx-vpct { margin-right: 5px; }\n\n/* src/times.css */\n/* Stips++ — exact times and the daily question limit (see times.js). */\r\n\r\n/* the exact time: part of Stips's own time text, in its font and color (\"9 דקות · 21:05\") */\r\n.stx-time {\r\n  display: inline;\r\n  margin: 0;\r\n  padding: 0;\r\n  background: none;\r\n  color: inherit;\r\n  font: inherit;\r\n  white-space: nowrap;\r\n  font-variant-numeric: tabular-nums;\r\n  cursor: default;\r\n}\r\n.stx-time::before {\r\n  content: '·';\r\n  margin: 0 0.35em;\r\n  opacity: 0.7;\r\n}\r\n.stx-time svg { display: none; }\r\n\r\n/* how many questions are left today: a line under your name in the question form */\r\n.add-item-profile > .stx-limit,\r\n.form-user-profile > .stx-limit {\r\n  --used: 0;\r\n  --c: var(--st-accent, #09c286);\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  width: max-content;\r\n  max-width: 100%;\r\n  box-sizing: border-box;\r\n  margin: -6px 0 6px;\r\n  padding: 0 9px 0 7px;\r\n  height: 22px;\r\n  border-radius: 11px;\r\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\r\n  color: var(--st-text-dim, #777);\r\n  font-size: 12.5px;\r\n  white-space: nowrap;\r\n  cursor: default;\r\n  clear: none;\r\n}\r\n.add-item-profile > .stx-limit[data-avatar] {\r\n  margin-right: 51px; /* lined up with the name, after Stips's picture */\r\n}\r\n.add-item-profile > .stx-limit[data-level='low'],\r\n.form-user-profile > .stx-limit[data-level='low'] {\r\n  --c: #f29b1d;\r\n  color: #b86e00;\r\n}\r\n.add-item-profile > .stx-limit[data-level='none'],\r\n.form-user-profile > .stx-limit[data-level='none'] {\r\n  --c: #e2537a;\r\n  color: #c43562;\r\n  font-weight: bold;\r\n}\r\n.stx-limit-ring {\r\n  width: 13px;\r\n  height: 13px;\r\n  flex: none;\r\n  border-radius: 50%;\r\n  background: conic-gradient(var(--c) calc(var(--used) * 360deg), var(--st-border, rgba(0, 0, 0, 0.14)) 0);\r\n  -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px);\r\n  mask: radial-gradient(circle, transparent 3.5px, #000 4px);\r\n}\r\n\r\n/* no name row in the form: the counter gets a line of its own under the box */\r\n.item-card > .content > .stx-limit[data-own] { margin: 4px 12px 10px; }\r\n\r\n/* Stips's new-question screen: on the left of the name row, level with the name */\r\n.form-user-profile > .stx-limit { position: absolute; left: 12px; top: 17px; margin: 0; }\r\n.form-user-profile:has(> .stx-limit) .user-nickname { width: auto; max-width: calc(100% - 230px); }\r\n\n/* src/thanks.css */\n/* Stips++ — \"delete all\" bar on your own wall of thanks. Same card look as the notes under it. */\n\n.stx-tw-bar {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 50px;\n  margin: 14px 0 10px;\n  padding: 7px 14px 7px 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: var(--st-shadow, 0 1px 1px 0 rgba(0, 0, 0, 0.23));\n  font: 14px/1.35 Arial, sans-serif;\n  color: var(--st-text-dim, #5e5e5e);\n  direction: rtl;\n  overflow: hidden;\n  box-sizing: border-box;\n}\n.stx-tw-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }\n.stx-tw-lines { min-width: 0; display: flex; flex-direction: column; }\n.stx-tw-sub { display: none; font-size: 12px; opacity: 0.8; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-sub { display: block; }\n.stx-tw-info svg { flex: none; width: 19px; height: 19px; color: var(--st-accent, #09c286); }\n.stx-tw-bar[data-state=\"done\"] .stx-tw-info { color: var(--st-accent, #07a571); font-weight: bold; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-text { font-variant-numeric: tabular-nums; }\n\n.stx-tw-btn {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  margin: 0;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  font: 14px/1 Arial, sans-serif;\n  color: var(--st-error, #d93a3a);\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-tw-btn[hidden] { display: none; }\n.stx-tw-btn svg { width: 19px; height: 19px; }\n.stx-tw-btn:hover { background: rgba(217, 58, 58, 0.09); }\n.stx-tw-btn:active { background: rgba(217, 58, 58, 0.16); }\n.stx-tw-btn.stx-neutral { color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-btn.stx-neutral:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-btn:disabled { opacity: 0.6; cursor: default; background: transparent; }\n.stx-tw-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n.stx-tw-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(127, 127, 127, 0.15); }\n.stx-tw-progress[hidden] { display: none; }\n.stx-tw-progress i { position: absolute; right: 0; top: 0; bottom: 0; width: 0; background: var(--st-error, #d93a3a); transition: width 0.2s ease-out; }\n\n.stx-tw-spin {\n  width: 14px;\n  height: 14px;\n  border: 2px solid currentColor;\n  border-left-color: transparent;\n  border-radius: 50%;\n  animation: stx-tw-spin 0.7s linear infinite;\n}\n@keyframes stx-tw-spin { to { transform: rotate(360deg); } }\n\n/* a deleted note folds away */\n.item-wrapper.stx-tw-gone {\n  overflow: hidden;\n  max-height: 0 !important;\n  opacity: 0;\n  transition: max-height 0.3s ease, opacity 0.2s ease;\n}\n\n/* ---- confirmation (looks like the site's material dialogs) ---- */\n.stx-tw-back {\n  position: fixed;\n  inset: 0;\n  z-index: 3000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  background: rgba(0, 0, 0, 0.32);\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-tw-back.stx-show { opacity: 1; }\n.stx-tw-dialog {\n  width: min(430px, 100%);\n  box-sizing: border-box;\n  padding: 22px 24px 14px;\n  border-radius: 6px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, #3d3d3d);\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  font: 15px/1.5 Arial, sans-serif;\n  direction: rtl;\n  text-align: right;\n  transform: scale(0.96);\n  transition: transform 0.15s;\n}\n.stx-tw-back.stx-show .stx-tw-dialog { transform: none; }\n.stx-tw-dhead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }\n.stx-tw-dicon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(217, 58, 58, 0.1); color: var(--st-error, #d93a3a); }\n.stx-tw-dicon svg { width: 22px; height: 22px; }\n.stx-tw-dtitle { font-size: 19px; font-weight: bold; color: var(--st-text, #222); }\n.stx-tw-dbody { margin-bottom: 8px; }\n.stx-tw-dlist { margin: 0 0 6px; padding: 0 18px 0 0; color: var(--st-text-dim, #5e5e5e); font-size: 14px; }\n.stx-tw-dlist li { margin: 3px 0; }\n.stx-tw-dlist b { color: var(--st-text, #222); }\n.stx-tw-dtime {\n  display: flex;\n  gap: 10px;\n  margin: 12px 0 2px;\n  padding: 10px 12px;\n  border-radius: 6px;\n  background: rgba(9, 194, 134, 0.09);\n  color: var(--st-text-dim, #5e5e5e);\n  font-size: 13.5px;\n  line-height: 1.45;\n}\n.stx-tw-dtime > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--st-accent, #09c286); }\n.stx-tw-dtime b { display: block; margin-bottom: 2px; font-size: 14.5px; color: var(--st-text, #222); }\n.stx-tw-dactions { display: flex; justify-content: flex-start; flex-direction: row-reverse; gap: 8px; margin-top: 16px; }\n.stx-tw-dactions button {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 4px;\n  font: bold 14px/1 Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-tw-dactions button svg { width: 18px; height: 18px; }\n.stx-tw-dno { background: transparent; color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-dno:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-dyes { background: var(--st-error, #d93a3a); color: #fff; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2); }\n.stx-tw-dyes:hover { filter: brightness(0.94); }\n.stx-tw-dactions button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* src/brand.css */\n/* Stips++ — a small \"++\" chip after the Stips logo in the top bar (on its left,\n   since Hebrew reads right to left): yellow, like a sticker on the logo. */\n\n.logo-image > a[href=\"/\"] {\n  position: relative;\n  display: inline-block;\n  vertical-align: middle;\n}\n.logo-image > a[href=\"/\"]::after {\n  content: '';\n  position: absolute;\n  left: -21px;\n  top: -3px;\n  width: 21px;\n  height: 13px;\n  background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Crect x='.5' y='.5' width='25' height='15' rx='7.5' fill='%23ffd23f'/%3E%3Cpath d='M8.6 4.9v6.2M5.5 8h6.2M17.4 4.9v6.2M14.3 8h6.2' stroke='%23077a55' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E\") center / contain no-repeat;\n  transform: rotate(-8deg);\n  filter: drop-shadow(0 1px 1.5px rgba(0, 60, 40, 0.3));\n  pointer-events: none;\n}\n\n/* src/emoji.css */\n/* Stips++ — emoji in a question title over a photo: a light shadow instead of the title's heavy black glow. */\n.item-image .title .stx-emo {\n  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);\n}\n\n/* src/profile.css */\n/*\r\n * Stips++ — profile looks (header, picture frame, name, badge) and their menu.\r\n * The menu is built like the site's own panels: flat white cards on the\r\n * light gray page color, Arial, green tabs and buttons.\r\n */\r\n\r\napp-user-profile .profile-avatar-card > .background { position: relative; }\r\napp-user-profile .profile-avatar-card > .background[data-stx-look] { animation: stx-pf-in 0.35s ease-out; }\r\n@keyframes stx-pf-in { from { filter: saturate(0.6) brightness(1.08); } to { filter: none; } }\r\n\r\n/* the frame around the picture: placed and sized by profile.js from the picture itself */\r\napp-user-profile .stx-pf-frame {\r\n  position: absolute;\r\n  z-index: 1;\r\n  background: center / 100% 100% no-repeat;\r\n  pointer-events: none;\r\n}\r\napp-user-profile .stx-pf-framed .content .nickname { margin-top: 8px !important; }\r\n\r\n/* a Stips++ user's name: sized to the text (the gradient fits it) */\r\napp-user-profile .content .nickname.stx-pf-member {\r\n  width: fit-content !important;\r\n  max-width: calc(100% - 64px);\r\n  box-sizing: content-box !important;\r\n  margin-left: auto !important;\r\n  margin-right: auto !important;\r\n}\r\n/* room for the badge on the other side too, so the name stays centered */\r\napp-user-profile .content .nickname.stx-pf-badged { padding-inline-start: calc(12px + 1.6em) !important; }\r\n.stx-pf-grad { animation: stx-pf-shine 6s linear infinite; }\r\n@keyframes stx-pf-shine { to { background-position: 200% 0; } }\r\n\r\n/* the Stips++ tag: a small green \"++\" chip right after the name */\r\n.stx-pf-badge {\r\n  display: inline-block;\r\n  width: 1.3em;\r\n  height: 0.8em;\r\n  margin-inline-start: 0.3em;\r\n  vertical-align: 0.02em;\r\n  line-height: 0;\r\n  cursor: default;\r\n  -webkit-text-fill-color: initial;\r\n  filter: drop-shadow(0 1px 1px rgba(0, 70, 45, 0.18));\r\n  transition: filter 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-pf-badge svg { display: block; width: 100%; height: 100%; overflow: visible; }\r\n/* Only a mouse gets a hover effect, and it never moves the badge: on phones a\r\n   tap leaves \"hover\" stuck, and Firefox stops drawing a moved badge inside a\r\n   gradient name until the page scrolls. */\r\n@media (hover: hover) and (pointer: fine) {\r\n  .stx-pf-badge:hover { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)) brightness(1.1) saturate(1.15); }\r\n}\r\n.stx-pf-badge[hidden] { display: none; }\r\n\r\n/* the palette button on your own header: a round chip of its own, so it shows\r\n   on any cover and in any theme (a dark glass chip; a light one on light covers) */\r\n.stx-pf-btn {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0;\r\n  z-index: 2;\r\n  width: 38px;\r\n  height: 38px;\r\n  margin: 9px;\r\n  padding: 7px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: rgba(16, 18, 22, 0.5);\r\n  -webkit-backdrop-filter: blur(6px);\r\n  backdrop-filter: blur(6px);\r\n  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 2px 6px rgba(0, 0, 0, 0.28);\r\n  color: #fff;\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s, transform 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-pf-btn svg { display: block; width: 24px; height: 24px; }\r\n.stx-pf-btn:hover { background: rgba(16, 18, 22, 0.66); }\r\n.stx-pf-btn:active { transform: scale(0.94); }\r\n.stx-pf-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }\r\n.stx-pf-light .stx-pf-btn { background: rgba(255, 255, 255, 0.82); color: rgba(0, 0, 0, 0.74); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.2); }\r\n.stx-pf-light .stx-pf-btn:hover { background: #fff; color: rgba(0, 0, 0, 0.88); }\r\n.stx-pf-light .stx-pf-btn:focus-visible { outline-color: rgba(0, 0, 0, 0.7); }\r\n.stx-pf-btn:not(.stx-pf-menu-btn) > .stx-rw-dot { top: -5px; left: -5px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }\r\n/* phones: Stips's back arrow (.elastic-layer-toolbar, 58px, fixed on the right)\r\n   sits over the top-right corner of the header, so the button goes beside it */\r\n@media only screen and (max-width: 899px) {\r\n  .user-profile-toolbar > .stx-pf-btn, .profile-avatar-card > .background > .stx-pf-btn { right: 50px; }\r\n}\r\n\r\n/* --------------------------------------------------------------- the panel --- */\r\n\r\nhtml.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }\r\n\r\n.stx-pf-back {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 3000;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  padding: 24px;\r\n  background: rgba(0, 0, 0, 0.6);\r\n  opacity: 0;\r\n  transition: opacity 0.2s;\r\n}\r\n.stx-pf-back.stx-show { opacity: 1; }\r\n.stx-pf-dialog {\r\n  display: flex;\r\n  flex-direction: column;\r\n  width: 520px;\r\n  max-width: 100%;\r\n  height: min(780px, calc(100vh - 48px));\r\n  height: min(780px, calc(100dvh - 48px)); /* phones: not under the address bar */\r\n  box-sizing: border-box;\r\n  background: var(--st-bg, #f6f6f6);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  box-shadow: rgba(0, 0, 0, 0.57) 0 2px 10px 0, rgba(0, 0, 0, 0.44) 0 0 15px 0;\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  text-align: right;\r\n  overflow: hidden;\r\n  transform: translateY(10px);\r\n  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-pf-back.stx-show .stx-pf-dialog { transform: none; }\r\n.stx-pf-dialog button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }\r\n.stx-pf-dialog [hidden] { display: none !important; }\r\n\r\n/* title bar */\r\n.stx-pf-head {\r\n  flex: none;\r\n  display: flex;\r\n  align-items: center;\r\n  height: 56px;\r\n  padding: 0 16px 0 6px;\r\n  background: var(--st-surface, #fff);\r\n}\r\n.stx-pf-title { flex: 1; font-size: 20px; font-weight: 500; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-pf-x {\r\n  flex: none;\r\n  width: 40px;\r\n  height: 40px;\r\n  padding: 8px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  cursor: pointer;\r\n}\r\n.stx-pf-x svg { width: 24px; height: 24px; display: block; }\r\n.stx-pf-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n\r\n/* live preview: the top of your profile, smaller */\r\n.stx-pf-preview {\r\n  position: relative;\r\n  flex: none;\r\n  height: 170px;\r\n  background: var(--st-surface, #fff);\r\n  overflow: hidden;\r\n}\r\n.stx-pf-pv-bg { height: 80px; background-color: rgb(89, 107, 208); }\r\n.stx-pf-pv-bg.stx-pf-swap { animation: stx-pf-swap 0.25s ease-out; }\r\n@keyframes stx-pf-swap { from { opacity: 0.55; } to { opacity: 1; } }\r\n.stx-pf-preview .stx-pf-pv-pic { position: absolute; top: 80px; left: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; }\r\n.stx-pf-pv-pic .stx-pf-pic-img { box-shadow: 0 0 0 3px var(--st-surface, #fff); }\r\n.stx-pf-has-frame .stx-pf-pv-pic .stx-pf-pic-img { box-shadow: none; }\r\n.stx-pf-pv-name {\r\n  position: absolute;\r\n  bottom: 10px;\r\n  left: 0;\r\n  right: 0;\r\n  text-align: center;\r\n  font-size: 18px;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\r\n  white-space: nowrap;\r\n}\r\n.stx-pf-pv-nm { display: inline-block; max-width: 70%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; line-height: 1.3; }\r\n.stx-pf-pv-label {\r\n  position: absolute;\r\n  top: 8px;\r\n  right: 8px;\r\n  max-width: 60%;\r\n  padding: 2px 10px;\r\n  border-radius: 12px;\r\n  background: rgba(0, 0, 0, 0.35);\r\n  color: #fff;\r\n  font-size: 12px;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.stx-pf-preview.stx-pf-light .stx-pf-pv-label { background: rgba(255, 255, 255, 0.7); color: rgba(0, 0, 0, 0.75); }\r\n\r\n/* a picture with room for its frame: picture = the middle 70% */\r\n.stx-pf-pic { position: relative; display: block; }\r\n.stx-pf-pic-img {\r\n  position: absolute;\r\n  inset: 15%;\r\n  border-radius: 50%;\r\n  overflow: hidden;\r\n  background: #ffc107;\r\n  color: #fff;\r\n  font: bold 20px/1 Arial, sans-serif;\r\n  display: grid;\r\n  place-items: center;\r\n}\r\n.stx-pf-pic-img img { width: 100%; height: 100%; object-fit: cover; display: block; }\r\n.stx-pf-pic-frame { position: absolute; inset: 0; background: center / 100% 100% no-repeat; pointer-events: none; }\r\n\r\n/* tabs, exactly like the profile's own tabs */\r\n.stx-pf-tabs {\r\n  position: relative;\r\n  flex: none;\r\n  display: flex;\r\n  background: var(--st-surface, #fff);\r\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\r\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);\r\n  z-index: 1;\r\n}\r\n.stx-pf-tab {\r\n  flex: 1;\r\n  height: 48px;\r\n  border: 0;\r\n  background: transparent;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-size: 14px;\r\n  font-weight: 500;\r\n  opacity: 0.6;\r\n  cursor: pointer;\r\n  transition: opacity 0.15s, background-color 0.15s;\r\n}\r\n.stx-pf-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\r\n.stx-pf-tab.stx-on { opacity: 1; }\r\n.stx-pf-ink {\r\n  position: absolute;\r\n  right: 0;\r\n  bottom: 0;\r\n  width: calc(100% / 3);\r\n  height: 2px;\r\n  background: var(--st-accent, #09c286);\r\n  transition: transform 0.5s cubic-bezier(0.35, 0, 0.25, 1);\r\n}\r\n\r\n/* the scrolling area under the tabs: white sections on the page gray */\r\n.stx-pf-panes { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 8px 0; }\r\n.stx-pf-sec { background: var(--st-surface, #fff); padding: 12px 16px 14px; }\r\n.stx-pf-sec + .stx-pf-sec { margin-top: 8px; }\r\n.stx-pf-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin-bottom: 10px; }\r\n.stx-pf-sec-t { font-size: 14px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.75)); }\r\n\r\n/* choice chips */\r\n.stx-pf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }\r\n.stx-pf-chip {\r\n  height: 30px;\r\n  padding: 0 12px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: var(--st-surface-2, #ededed);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\r\n  font-size: 13px;\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s;\r\n}\r\n.stx-pf-chip:hover { filter: brightness(0.96); }\r\n.stx-pf-chip.stx-on { background: var(--st-accent, #09c286); color: #fff; font-weight: bold; }\r\n\r\n/* backgrounds */\r\n.stx-pf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }\r\n.stx-pf-tile {\r\n  position: relative;\r\n  display: block;\r\n  min-width: 0;\r\n  padding: 0;\r\n  border: 0;\r\n  background: transparent;\r\n  cursor: pointer;\r\n  text-align: center;\r\n}\r\n.stx-pf-tile-bg {\r\n  display: block;\r\n  aspect-ratio: 2.4;\r\n  border-radius: 4px;\r\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\r\n  transition: transform 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-pf-tile:hover .stx-pf-tile-bg { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18); }\r\n.stx-pf-tile.stx-on .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\r\n.stx-pf-tile-name {\r\n  display: block;\r\n  margin-top: 5px;\r\n  font-size: 12px;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.stx-pf-tile.stx-on .stx-pf-tile-name, .stx-pf-ftile.stx-on .stx-pf-tile-name { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\r\n.stx-pf-tile-ck {\r\n  position: absolute;\r\n  top: 5px;\r\n  right: 5px;\r\n  width: 20px;\r\n  height: 20px;\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: var(--st-accent, #09c286);\r\n  color: #fff;\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\r\n  opacity: 0;\r\n  transform: scale(0.5);\r\n  transition: opacity 0.15s, transform 0.15s;\r\n}\r\n.stx-pf-tile-ck svg { width: 14px; height: 14px; }\r\n.stx-pf-tile.stx-on .stx-pf-tile-ck { opacity: 1; transform: none; }\r\n.stx-pf-tile:focus-visible { outline: none; }\r\n.stx-pf-tile:focus-visible .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\r\n\r\n/* colors */\r\n.stx-pf-swatches { display: grid; grid-template-columns: repeat(var(--stx-cols, 12), 1fr); gap: 8px; }\r\n.stx-pf-swatch {\r\n  position: relative;\r\n  aspect-ratio: 1;\r\n  min-width: 0;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  cursor: pointer;\r\n  color: #fff;\r\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\r\n  transition: transform 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-pf-swatch.stx-pf-light { color: rgba(0, 0, 0, 0.7); }\r\n.stx-pf-swatch svg { width: 62%; height: 62%; opacity: 0; transform: scale(0.5); transition: opacity 0.15s, transform 0.15s; }\r\n.stx-pf-swatch:hover { transform: scale(1.1); }\r\n.stx-pf-swatch.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\r\n.stx-pf-swatch.stx-on svg { opacity: 1; transform: none; }\r\n.stx-pf-swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\r\n\r\n/* \"your own color\": a small button that opens the color picker */\r\n.stx-pf-own {\r\n  position: relative;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 30px;\r\n  padding: 0 6px 0 12px;\r\n  border-radius: 15px;\r\n  background: var(--st-surface-2, #ededed);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\r\n  font-size: 13px;\r\n  cursor: pointer;\r\n  transition: box-shadow 0.15s, filter 0.15s;\r\n}\r\n.stx-pf-own:hover { filter: brightness(0.96); }\r\n.stx-pf-own-dot {\r\n  width: 22px;\r\n  height: 22px;\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: conic-gradient(#f44336, #ffeb3b, #4caf50, #00bcd4, #3f51b5, #e91e63, #f44336);\r\n  color: #444;\r\n}\r\n.stx-pf-own-dot svg { width: 13px; height: 13px; padding: 2px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); }\r\n.stx-pf-own.stx-on { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\r\n.stx-pf-own.stx-on .stx-pf-own-dot { background: var(--stx-own); }\r\n.stx-pf-own-txt[dir='ltr'] { font-family: monospace; font-size: 13px; }\r\n.stx-pf-own input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }\r\n.stx-pf-own:focus-within { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n/* frames */\r\n.stx-pf-fgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }\r\n.stx-pf-ftile {\r\n  position: relative;\r\n  display: block;\r\n  min-width: 0;\r\n  padding: 4px 2px 6px;\r\n  border: 0;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  cursor: pointer;\r\n  text-align: center;\r\n  transition: background-color 0.15s;\r\n}\r\n.stx-pf-ftile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\r\n.stx-pf-ftile.stx-on { background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\r\n.stx-pf-ftile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\r\n.stx-pf-ftile .stx-pf-pic { width: 86%; margin: 0 auto; aspect-ratio: 1; }\r\n.stx-pf-ft-none {\r\n  position: absolute;\r\n  top: 4%;\r\n  left: 4%;\r\n  width: 26%;\r\n  height: 26%;\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, #9e9e9e);\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n}\r\n.stx-pf-ft-none svg { width: 80%; height: 80%; }\r\n\r\n/* name */\r\n.stx-pf-ngrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }\r\n.stx-pf-ntile {\r\n  min-width: 0;\r\n  padding: 9px 6px 7px;\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.1));\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  cursor: pointer;\r\n  text-align: center;\r\n  transition: background-color 0.15s, border-color 0.15s;\r\n}\r\n.stx-pf-ntile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\r\n.stx-pf-ntile.stx-on { border-color: transparent; background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\r\n.stx-pf-ntile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n.stx-pf-nt-sample {\r\n  display: inline-block;\r\n  max-width: 100%;\r\n  vertical-align: top;\r\n  font: bold 16px/1.35 Arial, sans-serif;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.stx-pf-nt-grad {\r\n  background-size: 200% 100%;\r\n  -webkit-background-clip: text;\r\n  background-clip: text;\r\n  color: transparent;\r\n  -webkit-text-fill-color: transparent;\r\n  animation: stx-pf-shine 6s linear infinite;\r\n}\r\n.stx-pf-nt-label { display: block; margin-top: 2px; font-size: 11.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\r\n.stx-pf-ntile.stx-on .stx-pf-nt-label { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\r\n\r\n/* a switch, like the site's slide toggles */\r\n.stx-pf-switch { display: flex; align-items: center; gap: 14px; cursor: pointer; }\r\n.stx-pf-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }\r\n.stx-pf-switch-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }\r\n.stx-pf-switch-txt b { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-size: 14px; }\r\n.stx-pf-switch-txt b .stx-pf-badge { margin: 0 2px; }\r\n.stx-pf-switch-txt span { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); font-size: 12.5px; }\r\n.stx-pf-switch-ui {\r\n  position: relative;\r\n  flex: none;\r\n  width: 36px;\r\n  height: 14px;\r\n  margin: 0 4px;\r\n  border-radius: 7px;\r\n  background: rgba(0, 0, 0, 0.38);\r\n  transition: background-color 0.15s;\r\n}\r\n.stx-pf-switch-ui::after {\r\n  content: '';\r\n  position: absolute;\r\n  top: -3px;\r\n  right: -2px;\r\n  width: 20px;\r\n  height: 20px;\r\n  border-radius: 50%;\r\n  background: #fafafa;\r\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\r\n  transition: transform 0.15s, background-color 0.15s;\r\n}\r\n.stx-pf-switch input:checked + .stx-pf-switch-ui { background: rgba(9, 194, 134, 0.54); }\r\n.stx-pf-switch input:checked + .stx-pf-switch-ui::after { transform: translateX(-20px); background: var(--st-accent, #09c286); }\r\n.stx-pf-switch input:focus-visible + .stx-pf-switch-ui { outline: 2px solid var(--st-accent, #09c286); outline-offset: 5px; }\r\n\r\n/* bottom: note, error, buttons */\r\n.stx-pf-foot { flex: none; background: var(--st-surface, #fff); box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.08); z-index: 1; }\r\n.stx-pf-note {\r\n  display: flex;\r\n  gap: 8px;\r\n  padding: 10px 16px 0;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font-size: 12.5px;\r\n  line-height: 1.45;\r\n}\r\n.stx-pf-note svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--st-accent, #09c286); }\r\n.stx-pf-err {\r\n  margin: 10px 16px 0;\r\n  padding: 8px 12px;\r\n  border-radius: 4px;\r\n  background: rgba(217, 58, 58, 0.09);\r\n  color: var(--st-error, #c62828);\r\n  font-size: 13px;\r\n}\r\n.stx-pf-actions { display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; }\r\n.stx-pf-spacer { flex: 1; }\r\n.stx-pf-actions button {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 36px;\r\n  min-width: 64px;\r\n  justify-content: center;\r\n  padding: 0 16px;\r\n  border: 0;\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  font: 500 14px/1 Arial, sans-serif;\r\n  cursor: pointer;\r\n  white-space: nowrap;\r\n  transition: background-color 0.15s, opacity 0.15s, filter 0.15s;\r\n}\r\n.stx-pf-actions button:disabled { cursor: default; opacity: 0.4; }\r\n.stx-pf-reset { padding: 0 8px !important; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\r\n.stx-pf-reset svg { width: 18px; height: 18px; }\r\n.stx-pf-short { display: none; }\r\n.stx-pf-reset:not(:disabled):hover, .stx-pf-cancel:not(:disabled):hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n.stx-pf-cancel { color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-pf-save { background: var(--st-accent, #09c286) !important; color: #fff; }\r\n.stx-pf-save:not(:disabled):hover { filter: brightness(0.94); }\r\n.stx-pf-actions button:focus-visible, .stx-pf-chip:focus-visible, .stx-pf-tab:focus-visible, .stx-pf-x:focus-visible {\r\n  outline: 2px solid var(--st-accent, #09c286);\r\n  outline-offset: 1px;\r\n}\r\n.stx-pf-busy .stx-pf-panes, .stx-pf-busy .stx-pf-tabs, .stx-pf-busy .stx-pf-reset { pointer-events: none; }\r\n.stx-pf-spin {\r\n  width: 14px;\r\n  height: 14px;\r\n  border: 2px solid currentColor;\r\n  border-left-color: transparent;\r\n  border-radius: 50%;\r\n  animation: stx-pf-spin 0.7s linear infinite;\r\n}\r\n@keyframes stx-pf-spin { to { transform: rotate(360deg); } }\r\n\r\n/* toast, like the site's snack bar */\r\n.stx-pf-toast {\r\n  position: fixed;\r\n  left: 50%;\r\n  bottom: 24px;\r\n  z-index: 3100;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n  max-width: min(420px, calc(100vw - 32px));\r\n  padding: 11px 16px;\r\n  border-radius: 4px;\r\n  background: #323232;\r\n  color: #fff;\r\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  opacity: 0;\r\n  transform: translate(-50%, 16px);\r\n  transition: opacity 0.2s, transform 0.2s;\r\n  pointer-events: none;\r\n}\r\n.stx-pf-toast.stx-show { opacity: 1; transform: translate(-50%, 0); }\r\n.stx-pf-toast-ic { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #09c286; }\r\n.stx-pf-toast-ic svg { width: 15px; height: 15px; }\r\n.stx-pf-toast-txt { display: flex; flex-direction: column; }\r\n.stx-pf-toast-txt span { font-size: 12.5px; opacity: 0.8; }\r\n\r\n/* phones: full screen like the site's own pages there, and quieter: less\r\n   height up top, one swipeable row for chips and colors instead of walls of\r\n   choices, smaller tiles, and the name samples stand still */\r\n@media (max-width: 600px) {\r\n  .stx-pf-back { padding: 0; }\r\n  .stx-pf-dialog { width: 100%; height: 100%; box-shadow: none; transform: translateY(24px); }\r\n  .stx-pf-head { height: 48px; padding: 0 14px 0 4px; }\r\n  .stx-pf-title { font-size: 17px; }\r\n  .stx-pf-preview { height: 128px; }\r\n  .stx-pf-pv-bg { height: 60px; }\r\n  .stx-pf-preview .stx-pf-pv-pic { top: 60px; width: 74px; height: 74px; margin: -37px 0 0 -37px; }\r\n  .stx-pf-pv-name { bottom: 6px; font-size: 16px; }\r\n  .stx-pf-pv-label { top: 6px; right: 6px; font-size: 11px; }\r\n  .stx-pf-tab { height: 42px; font-size: 13.5px; }\r\n  .stx-pf-panes { padding: 6px 0; }\r\n  .stx-pf-sec { padding: 10px 12px 12px; }\r\n  .stx-pf-sec + .stx-pf-sec { margin-top: 6px; }\r\n  .stx-pf-sec-h { margin-bottom: 8px; }\r\n  .stx-pf-chips, .stx-pf-swatches {\r\n    display: flex;\r\n    flex-wrap: nowrap;\r\n    overflow-x: auto;\r\n    overscroll-behavior-x: contain;\r\n    scrollbar-width: none;\r\n    margin-inline: -12px;\r\n    padding-inline: 12px;\r\n  }\r\n  .stx-pf-chips::-webkit-scrollbar, .stx-pf-swatches::-webkit-scrollbar { display: none; }\r\n  .stx-pf-chips { margin-bottom: 10px; }\r\n  .stx-pf-chip { flex: none; }\r\n  .stx-pf-swatches { gap: 10px; padding-top: 4px; padding-bottom: 4px; }\r\n  .stx-pf-swatch { flex: none; width: 32px; height: 32px; }\r\n  .stx-pf-grid { gap: 8px 6px; }\r\n  .stx-pf-tile-name { font-size: 11px; margin-top: 3px; }\r\n  .stx-pf-ngrid { gap: 6px; }\r\n  .stx-pf-ntile { padding: 7px 4px 6px; }\r\n  .stx-pf-nt-sample { font-size: 14px; }\r\n  .stx-pf-nt-grad { animation: none; }\r\n  .stx-pf-note { display: none; }\r\n  .stx-pf-actions { padding: 8px 10px 10px; }\r\n  .stx-pf-long { display: none; }\r\n  .stx-pf-short { display: inline; }\r\n}\r\n@media (max-width: 340px) {\r\n  .stx-pf-fgrid { grid-template-columns: repeat(3, 1fr); }\r\n  .stx-pf-grid { grid-template-columns: repeat(2, 1fr); }\r\n}\r\n/* touch screens: a tap leaves \"hover\" stuck, so no hover looks there */\r\n@media (hover: none) {\r\n  .stx-pf-swatch:hover { transform: none; }\r\n  .stx-pf-tile:not(.stx-on):hover .stx-pf-tile-bg { transform: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }\r\n  .stx-pf-tile.stx-on:hover .stx-pf-tile-bg { transform: none; }\r\n  .stx-pf-ftile:not(.stx-on):hover, .stx-pf-ntile:not(.stx-on):hover, .stx-pf-tab:hover, .stx-pf-x:hover { background: transparent; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-pf-back, .stx-pf-dialog, .stx-pf-toast, .stx-pf-ink, .stx-pf-tile-bg, .stx-pf-swatch, .stx-pf-badge { transition: none; }\r\n  .stx-pf-grad, .stx-pf-nt-grad { animation: none; }\r\n  app-user-profile .profile-avatar-card > .background[data-stx-look] { animation: none; }\r\n}\r\n\r\n/* ---- looks around the site: posts and the side menu (profile.js) ---- */\r\n\r\n/* the ++ tag after a name in a post or the menu: small, like Stips's own labels */\r\n.stx-pf-small .stx-pf-badge {\r\n  width: max(1.3em, 18px);\r\n  height: max(0.8em, 11px);\r\n  margin-inline-start: 0.3em;\r\n  vertical-align: -0.05em;\r\n}\r\n.stx-pf-small.stx-pf-grad { display: inline-block; }\r\n\r\n/* a small frame drawn around a small picture */\r\napp-profile-avatar.stx-pf-has-mini { position: relative; display: inline-block; }\r\n.stx-pf-mini {\r\n  position: absolute;\r\n  z-index: 1;\r\n  pointer-events: none;\r\n  background: center / contain no-repeat;\r\n}\r\n\r\n/* the side menu: a small round palette button on your picture */\r\napp-profile-avatar.stx-pf-menu-av { position: relative; }\r\n.stx-pf-menu-btn {\r\n  position: absolute !important;\r\n  top: auto !important;\r\n  right: auto !important;\r\n  bottom: 2px !important;\r\n  left: 2px !important;\r\n  margin: 0 !important;\r\n  z-index: 2;\r\n  width: 30px !important;\r\n  height: 30px !important;\r\n  padding: 0 !important;\r\n  display: grid !important;\r\n  place-items: center;\r\n  border: 2px solid #fff !important;\r\n  border-radius: 50% !important;\r\n  background: var(--st-accent, #09c286) !important;\r\n  color: #fff !important;\r\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);\r\n  cursor: pointer;\r\n  transition: transform 0.15s;\r\n}\r\n.stx-pf-menu-btn:hover, .stx-pf-menu-btn:focus-visible { transform: scale(1.08); outline: none; background: var(--st-accent, #09c286) !important; }\r\n.stx-pf-menu-btn svg { width: 17px; height: 17px; filter: none; }\r\n\r\n/* אנשי קשר: the name under the picture keeps its own line */\r\napp-contacts a.list-contact .nickname.stx-pf-small { display: block; }\r\napp-contacts a.list-contact .nickname.stx-pf-small.stx-pf-grad { display: inline-block; }\r\n/* the bar on top of a chat: only the tag, in the bar's own colors */\r\n.stx-pf-tagonly .stx-pf-badge { vertical-align: -2px; }\r\n\n/* src/profile-anim.css */\n/* Stips++ — the live profile backgrounds' layers (profile-anim.js). Only transform and opacity move. */\r\n\r\n.stx-anim {\r\n  position: absolute;\r\n  inset: 0;\r\n  overflow: hidden;\r\n  pointer-events: none;\r\n  z-index: -1;\r\n  border-radius: inherit;\r\n  contain: strict;\r\n  /* bands and things are sized by the header's height (cqh), so a small tile looks like the header */\r\n  container-type: size;\r\n}\r\n.stx-anim-l {\r\n  position: absolute;\r\n  display: block;\r\n  will-change: transform;\r\n  animation-timing-function: linear;\r\n  animation-iteration-count: infinite;\r\n  backface-visibility: hidden;\r\n}\r\n/* a tile, one tile larger on every side: moving it by one tile loops without a seam */\r\n.stx-anim-tile {\r\n  top: calc(-1 * var(--th));\r\n  bottom: calc(-1 * var(--th));\r\n  left: calc(-1 * var(--tw));\r\n  right: calc(-1 * var(--tw));\r\n  background-repeat: repeat;\r\n}\r\n/* a floor running toward you */\r\n.stx-anim-persp {\r\n  position: absolute;\r\n  top: 62.5%;\r\n  bottom: -40%;\r\n  left: -60%;\r\n  right: -60%;\r\n  overflow: hidden;\r\n  transform: perspective(40cqh) rotateX(62deg);\r\n  transform-origin: 50% 0;\r\n  -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%);\r\n  mask-image: linear-gradient(180deg, transparent, #000 22%);\r\n}\r\n/* a strip of scenery: as tall as --bh % of the header, one picture is --ar times as wide */\r\n.stx-anim-band {\r\n  --bw: calc(var(--bh) * var(--ar) * 1cqh);\r\n  --tx: calc(var(--bw) * var(--dir));\r\n  --ty: 0px;\r\n  left: calc(-1 * var(--bw));\r\n  width: calc(100% + 2 * var(--bw));\r\n  height: calc(var(--bh) * 1cqh);\r\n  background-repeat: repeat-x;\r\n  background-size: var(--bw) 100%;\r\n  background-position: 0 100%;\r\n}\r\n.stx-anim-items { inset: 0; will-change: auto; }\r\n.stx-anim-big { inset: -30%; background-repeat: no-repeat; background-position: center; background-size: cover; }\r\n.stx-anim-full { inset: 0; background-repeat: no-repeat; background-size: 100% 100%; will-change: auto; }\r\n.stx-anim-wide { top: 0; bottom: 0; left: 0; width: 300%; background-repeat: no-repeat; }\r\n.stx-anim-wide.stx-anim-fix-bottom { top: 62.5%; width: 100%; background-size: 100% 100%; }\r\n.stx-anim-round { left: 50%; top: 50%; width: max(160%, 620px); aspect-ratio: 1; transform: translate(-50%, -50%); background-repeat: no-repeat; background-size: 100% 100%; border-radius: 50%; }\r\n.stx-anim-tilt { position: absolute; width: 0; height: 0; }\r\n.stx-anim-streak { left: -35%; top: 14%; width: 32%; height: 2px; border-radius: 2px; opacity: 0; background-repeat: no-repeat; }\r\n\r\n.stx-a-none { animation: none; }\r\n.stx-a-pan { animation-name: stx-a-pan; }\r\n.stx-a-pan.stx-a-tw, .stx-a-pan.stx-a2-twinkle { animation-name: stx-a-pan, stx-a-twinkle; animation-timing-function: linear, ease-in-out; animation-direction: normal, alternate; }\r\n.stx-a-twinkle { animation-name: stx-a-twinkle; animation-timing-function: ease-in-out; animation-direction: alternate; will-change: opacity; }\r\n.stx-a-drift { animation-name: stx-a-drift; animation-timing-function: ease-in-out; animation-direction: alternate; }\r\n.stx-a-sway { animation-name: stx-a-sway; animation-timing-function: ease-in-out; animation-direction: alternate; }\r\n.stx-a-swayb { animation-name: stx-a-swayb; animation-timing-function: ease-in-out; animation-direction: alternate; transform-origin: 50% 100%; }\r\n.stx-a-slide { animation-name: stx-a-slide; animation-timing-function: ease-in-out; animation-direction: alternate; }\r\n.stx-a-sheen { animation-name: stx-a-sheen; animation-timing-function: ease-in-out; }\r\n.stx-a-spin { animation-name: stx-a-spin; }\r\n.stx-a-shoot { animation-name: stx-a-shoot; animation-timing-function: ease-in; }\r\n.stx-a-shoot2 { animation-name: stx-a-shoot2; animation-timing-function: ease-in; }\r\n.stx-a-dash { animation-name: stx-a-dash; }\r\n.stx-a-drift2 { animation-name: stx-a-drift2; animation-timing-function: ease-in-out; animation-direction: alternate; }\r\n\r\n@keyframes stx-a-pan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--tx), var(--ty), 0); } }\r\n@keyframes stx-a-twinkle { from { opacity: 0.35; } to { opacity: 1; } }\r\n@keyframes stx-a-drift { from { transform: translate3d(-4%, 2%, 0); } to { transform: translate3d(4%, -2%, 0); } }\r\n@keyframes stx-a-sway { from { transform: translate3d(-4%, 0, 0) skewX(-3deg); } to { transform: translate3d(4%, 0, 0) skewX(3deg); } }\r\n@keyframes stx-a-swayb { from { transform: skewX(-4deg); } to { transform: skewX(4deg); } }\r\n@keyframes stx-a-slide { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-62%, 0, 0); } }\r\n@keyframes stx-a-sheen { 0% { transform: translate3d(-66.6%, 0, 0); } 55%, 100% { transform: translate3d(0, 0, 0); } }\r\n@keyframes stx-a-spin { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }\r\n@keyframes stx-a-shoot {\r\n  0% { transform: translate3d(0, 0, 0) rotate(18deg); opacity: 0; }\r\n  4% { opacity: 1; }\r\n  22% { transform: translate3d(420%, 90px, 0) rotate(18deg); opacity: 0; }\r\n  100% { transform: translate3d(420%, 90px, 0) rotate(18deg); opacity: 0; }\r\n}\r\n@keyframes stx-a-shoot2 {\r\n  0% { transform: translate3d(60%, 30px, 0) rotate(14deg); opacity: 0; }\r\n  5% { opacity: 0.9; }\r\n  20% { transform: translate3d(400%, 110px, 0) rotate(14deg); opacity: 0; }\r\n  100% { transform: translate3d(400%, 110px, 0) rotate(14deg); opacity: 0; }\r\n}\r\n@keyframes stx-a-drift2 { from { transform: translate3d(-14%, 8%, 0) scale(1); } to { transform: translate3d(12%, -8%, 0) scale(1.15); } }\r\n@keyframes stx-a-dash { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate3d(450%, 0, 0); opacity: 0; } }\r\n\r\n/* things: a holder that travels (as tall or as wide as the box, so % is the box), the thing inside */\r\n.stx-anim-sp { position: absolute; display: block; animation-timing-function: linear; animation-iteration-count: infinite; }\r\n.stx-anim-sp > b {\r\n  position: absolute;\r\n  display: block;\r\n  background: no-repeat center / 100% 100%;\r\n  animation-iteration-count: infinite;\r\n  animation-timing-function: ease-in-out;\r\n  animation-direction: alternate;\r\n}\r\n.stx-mv-stay { width: 0; height: 0; }\r\n.stx-mv-rise, .stx-mv-fall, .stx-mv-lava, .stx-mv-bar { top: 0; height: 100%; width: 0; }\r\n.stx-mv-rise { animation-name: stx-mv-rise; }\r\n.stx-mv-rise > b { top: 100%; }\r\n.stx-mv-fall { animation-name: stx-mv-fall; }\r\n.stx-mv-fall > b { bottom: 100%; }\r\n.stx-mv-lava { animation-name: stx-mv-lava; animation-timing-function: ease-in-out; animation-direction: alternate; }\r\n.stx-mv-lava > b { top: var(--y0); border-radius: 50%; }\r\n.stx-mv-bar > b { bottom: 0; }\r\n.stx-mv-cross, .stx-mv-crossr { left: 0 !important; width: 100%; height: 0; }\r\n.stx-mv-cross { animation-name: stx-mv-cross; }\r\n.stx-mv-cross > b { left: 100%; }\r\n.stx-mv-crossr { animation-name: stx-mv-crossr; }\r\n.stx-mv-crossr > b { right: 100%; }\r\n@keyframes stx-mv-rise { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(-100% - 50cqh), 0); } }\r\n@keyframes stx-mv-fall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(100% + 50cqh), 0); } }\r\n@keyframes stx-mv-lava { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -48%, 0); } }\r\n@keyframes stx-mv-cross { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(-100% - 60cqh), 0, 0); } }\r\n@keyframes stx-mv-crossr { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(100% + 60cqh), 0, 0); } }\r\n\r\n.stx-ch-sway { animation-name: stx-ch-sway; }\r\n.stx-ch-flutter { animation-name: stx-ch-flutter; }\r\n.stx-ch-flap { animation-name: stx-ch-flap; }\r\n.stx-ch-bob { animation-name: stx-ch-bob; }\r\n.stx-ch-wander { animation-name: stx-ch-wander; }\r\n.stx-ch-tw { animation-name: stx-ch-tw; }\r\n.stx-ch-pulse { animation-name: stx-ch-pulse; }\r\n.stx-ch-sink { animation-name: stx-ch-sink; }\r\n.stx-ch-rise2 { animation-name: stx-ch-rise2; }\r\n.stx-ch-eq { animation-name: stx-ch-eq; transform-origin: 50% 100%; }\r\n.stx-ch-ripple { animation-name: stx-ch-ripple; animation-direction: normal; animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }\r\n.stx-ch-burst { animation-name: stx-ch-burst; animation-direction: normal; animation-timing-function: ease-out; }\r\n.stx-ch-blip { animation-name: stx-ch-blip; animation-direction: normal; animation-timing-function: linear; }\r\n.stx-ch-drift { animation-name: stx-ch-drift; }\r\n.stx-ch-float { animation-name: stx-ch-float; }\r\n.stx-ch-glow { animation-name: stx-ch-glow; }\r\n.stx-ch-swayt { animation-name: stx-ch-swayt; transform-origin: 50% 0; }\r\n.stx-ch-sway2 { animation-name: stx-ch-sway2; transform-origin: 50% 100%; }\r\n@keyframes stx-ch-sway { from { transform: translateX(-3cqh) rotate(-10deg); } to { transform: translateX(3cqh) rotate(10deg); } }\r\n@keyframes stx-ch-flutter { from { transform: translateX(-6cqh) rotate(-30deg) scaleX(1); } to { transform: translateX(6cqh) rotate(40deg) scaleX(0.55); } }\r\n@keyframes stx-ch-flap { from { transform: scaleY(1); } to { transform: scaleY(0.25); } }\r\n@keyframes stx-ch-bob { from { transform: translateY(-3cqh); } to { transform: translateY(3cqh); } }\r\n@keyframes stx-ch-wander {\r\n  0% { transform: translate(0, 0); opacity: 0.35; }\r\n  30% { opacity: 1; }\r\n  50% { transform: translate(9cqh, -7cqh); opacity: 0.6; }\r\n  75% { opacity: 1; }\r\n  100% { transform: translate(-8cqh, 5cqh); opacity: 0.4; }\r\n}\r\n@keyframes stx-ch-tw { 0%, 20% { opacity: 0; transform: scale(0.3) rotate(0deg); } 100% { opacity: 1; transform: scale(1) rotate(45deg); } }\r\n@keyframes stx-ch-pulse { from { transform: scale(0.94); opacity: 0.85; } to { transform: scale(1.06); opacity: 1; } }\r\n@keyframes stx-ch-sink { from { transform: translateY(-6cqh); } to { transform: translateY(16cqh); } }\r\n@keyframes stx-ch-rise2 { from { transform: translateY(10cqh); } to { transform: translateY(-8cqh); } }\r\n@keyframes stx-ch-eq { from { transform: scaleY(0.12); } to { transform: scaleY(1); } }\r\n@keyframes stx-ch-ripple { from { transform: scale(0.04); opacity: 1; } to { transform: scale(1); opacity: 0; } }\r\n@keyframes stx-ch-burst { 0% { transform: scale(0.1); opacity: 0; } 8% { opacity: 1; } 55% { transform: scale(1); opacity: 0.9; } 80%, 100% { transform: scale(1.1); opacity: 0; } }\r\n@keyframes stx-ch-drift { 0% { transform: translate(0, 0); opacity: 0.55; } 50% { opacity: 1; } 100% { transform: translate(5cqh, -6cqh); opacity: 0.7; } }\r\n@keyframes stx-ch-float { from { transform: translateY(-2.5cqh) rotate(-10deg); } to { transform: translateY(2.5cqh) rotate(10deg); } }\r\n@keyframes stx-ch-glow { from { opacity: 0.25; } to { opacity: 1; } }\r\n@keyframes stx-ch-swayt { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }\r\n@keyframes stx-ch-sway2 { from { transform: skewX(-6deg); } to { transform: skewX(6deg); } }\r\n@keyframes stx-ch-blip { 0% { opacity: 0; transform: scale(0.6); } 6% { opacity: 1; transform: scale(1.4); } 45% { opacity: 0.25; transform: scale(1); } 100% { opacity: 0; } }\r\n\r\n/* in the picker, a background moves only while you point at it or it is chosen */\r\n.stx-pf-tile .stx-anim * { animation-play-state: paused; }\r\n.stx-pf-tile:hover .stx-anim *,\r\n.stx-pf-tile:focus-visible .stx-anim *,\r\n.stx-pf-tile.stx-on .stx-anim * { animation-play-state: running; }\r\n\r\n/* without size units (old browsers) only the still picture shows */\r\n@supports not (height: 1cqh) {\r\n  .stx-anim-band, .stx-anim-items, .stx-anim-tilt, .stx-anim-persp { display: none; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-anim * { animation: none !important; }\r\n  .stx-anim-streak, .stx-mv-rise, .stx-mv-fall, .stx-mv-cross, .stx-mv-crossr { display: none; }\r\n}\r\n\n/* src/rewards.css */\n/*\n * Stips++ — the flower path (rewards.js): the path window, locked items in\n * the menus, the red \"waiting to claim\" number, profile patterns and the\n * Spotify players in descriptions.\n */\n\nhtml.stx-rw-lock, html.stx-rw-lock body { overflow: hidden !important; }\n\n/* ------------------------------------------------------------ red number --- */\n\n.stx-rw-dot {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  min-width: 17px;\n  height: 17px;\n  padding: 0 4px;\n  box-sizing: border-box;\n  border-radius: 9px;\n  background: #f0373b;\n  color: #fff;\n  font: bold 11px/17px Arial, sans-serif;\n  text-align: center;\n  box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 1px 3px rgba(0, 0, 0, 0.3);\n  pointer-events: none;\n  animation: stx-rw-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);\n  z-index: 3;\n}\n.stx-rw-dot[hidden] { display: none; }\n@keyframes stx-rw-pop { from { transform: scale(0.3); } to { transform: none; } }\n\n/* ---------------------------------------------------------------- window --- */\n/* Stips's own look: a green bar on top, gray page, white cards, the theme's colors in every theme. */\n\n.stx-rw-back {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483100; /* over everything of ours, the settings panel too */\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  background: rgba(0, 0, 0, 0.5);\n  opacity: 0;\n  transition: opacity 0.2s;\n}\n.stx-rw-back.stx-show { opacity: 1; }\n.stx-rw {\n  --rw-accent: var(--st-accent, #09c286);\n  --rw-bar: var(--st-header-bg, #09c286);\n  --rw-bar-ink: var(--st-header-text, #fff);\n  display: flex;\n  flex-direction: column;\n  width: 700px;\n  max-width: 100%;\n  max-height: min(860px, calc(100vh - 48px));\n  max-height: min(860px, calc(100dvh - 48px));\n  box-sizing: border-box;\n  background: var(--st-bg, #f5f5f5);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  border-radius: 8px;\n  overflow: hidden;\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  font: 14px/1.45 Arial, Helvetica, sans-serif;\n  text-align: right;\n  transform: translateY(18px);\n  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);\n}\n.stx-rw-back.stx-show .stx-rw { transform: none; }\n.stx-rw button { font-family: Arial, Helvetica, sans-serif; -webkit-tap-highlight-color: transparent; }\n.stx-rw svg { flex: none; }\n\n.stx-rw-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  height: 56px;\n  padding: 0 16px 0 4px;\n  background: var(--rw-bar);\n  color: var(--rw-bar-ink);\n}\n.stx-rw-title { flex: 1; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; font-weight: bold; color: inherit; }\n.stx-rw-title-ic { width: 26px; height: 26px; color: #ff8fb4; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)); }\n.stx-rw-x {\n  width: 48px;\n  height: 48px;\n  display: grid;\n  place-items: center;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-rw-x:hover { background: rgba(255, 255, 255, 0.16); }\n.stx-rw-x svg { width: 24px; height: 24px; }\n.stx-rw-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 6px; }\n\n/* you: one quiet card with your flowers and the way to the next reward */\n.stx-rw-sum {\n  margin: 14px 16px 0;\n  padding: 14px 16px 16px;\n  background: var(--st-surface, #fff);\n  border-radius: 8px;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);\n}\n.stx-rw-sum-top { display: flex; align-items: center; gap: 10px; }\n.stx-rw-sum-num { flex: 1; display: flex; align-items: baseline; gap: 6px; min-width: 0; }\n.stx-rw-sum-num b { font-size: 30px; line-height: 1; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-rw-sum-num span { font-size: 15px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-rw-sum-ic { width: 24px; height: 24px; align-self: center; color: #ff7aa6; }\n.stx-rw-sum-next { margin-top: 8px; font-size: 13.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-rw-sum .stx-rw-meter { margin-top: 10px; }\n.stx-rw-meter { position: relative; height: 6px; border-radius: 3px; overflow: hidden; background: var(--st-surface-2, #e8eaed); }\n.stx-rw-meter[hidden] { display: none; }\n.stx-rw-meter-fill {\n  position: absolute;\n  inset: 0 0 0 auto;\n  border-radius: inherit;\n  background: var(--rw-accent);\n  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);\n}\n.stx-rw-claimall {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 17px;\n  background: #09c286;\n  color: #fff;\n  font-size: 13.5px;\n  font-weight: bold;\n  cursor: pointer;\n}\n.stx-rw-claimall:hover { filter: brightness(1.06); }\n.stx-rw-claimall[hidden] { display: none; }\n.stx-rw-claimall svg { width: 17px; height: 17px; }\n\n/* the rewards, one under the other, like a settings list */\n.stx-rw-list {\n  margin: 12px 16px 0;\n  background: var(--st-surface, #fff);\n  border-radius: 8px;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);\n  overflow: hidden;\n}\n.stx-rw-row { position: relative; }\n.stx-rw-row + .stx-rw-row { border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.07)); }\n.stx-rw-rowhead {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  min-height: 60px;\n  padding: 8px 14px;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  text-align: right;\n  cursor: pointer;\n}\n.stx-rw-rowhead:hover { background: color-mix(in srgb, var(--st-text, #000) 4%, transparent); }\n.stx-rw-rowhead:focus-visible { outline: 2px solid var(--rw-accent); outline-offset: -2px; }\n.stx-rw-mark {\n  position: relative;\n  flex: none;\n  width: 40px;\n  height: 40px;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: linear-gradient(135deg, var(--c1), var(--c2));\n  color: #fff;\n}\n.stx-rw-mark-ic { width: 21px; height: 21px; }\n.stx-rw-locked .stx-rw-mark { background: var(--st-surface-2, #eceef1); color: var(--st-text-faint, #9aa0a6); }\n.stx-rw-rowtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }\n.stx-rw-rtitle { font-size: 14.5px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-rw-locked .stx-rw-rtitle { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-rw-rsub { font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.5)); }\n.stx-rw-rowend { flex: none; display: flex; align-items: center; }\n.stx-rw-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 28px;\n  padding: 0 11px;\n  border-radius: 14px;\n  font-size: 12.5px;\n  font-weight: bold;\n  white-space: nowrap;\n}\n.stx-rw-chip svg { width: 14px; height: 14px; }\n.stx-rw-chip-go { background: color-mix(in srgb, #09c286 14%, transparent); color: color-mix(in srgb, #09c286 72%, var(--st-text, #000)); cursor: pointer; }\n.stx-rw-chip-go:hover { background: color-mix(in srgb, #09c286 22%, transparent); }\n.stx-rw-chip-lock { color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); padding: 0 2px; }\n.stx-rw-ok { width: 22px; height: 22px; color: #09c286; }\n/* the next one you're working towards */\n.stx-rw-next .stx-rw-chip-lock { background: color-mix(in srgb, var(--rw-accent) 12%, transparent); color: color-mix(in srgb, var(--rw-accent) 80%, var(--st-text, #000)); padding: 0 11px; }\n.stx-rw-next .stx-rw-mark { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px color-mix(in srgb, var(--rw-accent) 55%, transparent); }\n.stx-rw-row.stx-on { background: color-mix(in srgb, var(--st-text, #000) 3%, transparent); }\n.stx-rw-rowbody { padding: 2px 14px 16px 14px; padding-inline-start: 66px; display: flex; flex-direction: column; gap: 10px; animation: stx-rw-in 0.22s ease-out; }\n.stx-rw-rowbody[hidden] { display: none; }\n@keyframes stx-rw-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }\n.stx-rw-desc { margin: 0; font-size: 13.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.62)); }\n.stx-rw-stage {\n  position: relative;\n  max-width: 340px;\n  display: grid;\n  place-items: center;\n  padding: 12px;\n  border-radius: 8px;\n  overflow: hidden;\n  background: var(--st-surface-2, #f1f3f5);\n}\n.stx-rw-veil {\n  position: absolute;\n  top: 8px;\n  left: 8px;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 22px;\n  padding: 0 8px;\n  border-radius: 11px;\n  background: rgba(30, 32, 36, 0.72);\n  color: #fff;\n  font-size: 11.5px;\n  font-weight: bold;\n}\n.stx-rw-veil svg { width: 12px; height: 12px; }\n.stx-rw-flash { animation: stx-rw-flash 1.4s ease-out; }\n@keyframes stx-rw-flash { 0%, 50% { background: color-mix(in srgb, var(--rw-accent) 14%, transparent); } }\n.stx-rw-burst .stx-rw-mark { animation: stx-rw-unlock 0.6s cubic-bezier(0.2, 1.4, 0.4, 1); }\n@keyframes stx-rw-unlock { 40% { transform: scale(1.2); } }\n.stx-rw-burst-fx { position: absolute; inset: 50% auto auto 50%; pointer-events: none; }\n.stx-rw-burst-fx i {\n  position: absolute;\n  width: 8px;\n  height: 8px;\n  margin: -4px;\n  border-radius: 50% 0;\n  animation: stx-rw-petal 0.8s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;\n}\n@keyframes stx-rw-petal {\n  0% { opacity: 1; transform: translate(0, 0) scale(0.4) rotate(0); }\n  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(200deg); }\n}\n.stx-rw-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }\n.stx-rw-confetti i {\n  position: absolute;\n  top: -10px;\n  width: 7px;\n  height: 11px;\n  border-radius: 2px;\n  animation: stx-rw-fall 1.2s cubic-bezier(0.3, 0.6, 0.5, 1) forwards;\n}\n@keyframes stx-rw-fall {\n  0% { opacity: 1; transform: translate(0, 0) rotate(var(--r)); }\n  100% { opacity: 0; transform: translate(var(--x), 260px) rotate(calc(var(--r) + 540deg)); }\n}\n.stx-rw-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }\n.stx-rw-claim {\n  position: relative;\n  overflow: hidden;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  height: 38px;\n  padding: 0 18px;\n  border: 0;\n  border-radius: 19px;\n  background: #09c286;\n  color: #fff;\n  font-size: 15px;\n  font-weight: bold;\n  cursor: pointer;\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px rgba(0, 0, 0, 0.14), 0 1px 5px rgba(0, 0, 0, 0.12);\n  transition: transform 0.15s, box-shadow 0.15s;\n}\n.stx-rw-claim:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px rgba(0, 0, 0, 0.14), 0 1px 10px rgba(0, 0, 0, 0.12); }\n.stx-rw-claim:active { transform: scale(0.97); }\n.stx-rw-claim:disabled { opacity: 0.7; cursor: default; }\n.stx-rw-claim svg { width: 20px; height: 20px; }\n.stx-rw-got, .stx-rw-nope {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 14px;\n  border-radius: 17px;\n  font-size: 13.5px;\n  font-weight: bold;\n}\n.stx-rw-got { background: rgba(9, 194, 134, 0.13); color: #08a271; }\n.stx-rw-nope { background: var(--st-surface-2, #eef0f2); color: var(--st-text-dim, rgba(0, 0, 0, 0.58)); }\n.stx-rw-got svg, .stx-rw-nope svg { width: 17px; height: 17px; }\n.stx-rw-use {\n  height: 34px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 4px;\n  background: transparent;\n  color: var(--rw-accent);\n  font-size: 14px;\n  font-weight: bold;\n  cursor: pointer;\n}\n.stx-rw-use:hover:not(:disabled) { background: color-mix(in srgb, var(--rw-accent) 10%, transparent); }\n.stx-rw-use:disabled { opacity: 0.6; cursor: default; }\n\n/* the developer's switch */\n.stx-rw-dev {\n  margin: 12px 16px 0;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 12px 16px;\n  background: var(--st-surface, #fff);\n  border-radius: 6px;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);\n  cursor: pointer;\n}\n.stx-rw-dev-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-rw-dev-txt b { font-size: 14.5px; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-rw-dev input { position: absolute; opacity: 0; pointer-events: none; }\n.stx-rw-switch { position: relative; flex: none; width: 36px; height: 14px; border-radius: 7px; background: rgba(0, 0, 0, 0.26); transition: background 0.2s; }\n.stx-rw-switch::after {\n  content: '';\n  position: absolute;\n  top: -3px;\n  right: -2px;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fafafa;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);\n  transition: transform 0.2s, background 0.2s;\n}\n.stx-rw-dev input:checked + .stx-rw-switch { background: color-mix(in srgb, #09c286 50%, transparent); }\n.stx-rw-dev input:checked + .stx-rw-switch::after { transform: translateX(-20px); background: #09c286; }\n.stx-rw-dev input:focus-visible + .stx-rw-switch { outline: 2px solid #09c286; outline-offset: 4px; }\n.stx-rw-foot { padding: 14px 18px 12px; font-size: 12px; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n\n/* previews */\n.stx-rw-pv {\n  width: 100%;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n}\n.stx-rw-pv-swap > :first-child { animation: stx-rw-in 0.35s ease-out; }\n.stx-rw-pv-cap { font-size: 12px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); text-align: center; }\n.stx-rw-av {\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: #0d47a1;\n  color: #fff;\n  font-weight: bold;\n}\n.stx-rw-pv-pic { position: relative; width: 120px; height: 120px; }\n.stx-rw-pv-pic .stx-rw-av { position: absolute; inset: 15%; font-size: 34px; }\n.stx-rw-pv-fr { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }\n.stx-rw-pv-card { position: relative; width: 100%; border-radius: 6px; overflow: hidden; background: var(--st-surface, #fff); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14); }\n.stx-rw-pv-head { position: relative; height: 80px; isolation: isolate; overflow: hidden; }\n.stx-rw-pv-body { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 10px; margin-top: -16px; }\n.stx-rw-av-sm { width: 40px; height: 40px; font-size: 16px; box-shadow: 0 0 0 3px var(--st-surface, #fff); flex: none; }\n.stx-rw-pv-name { margin-top: 14px; font-weight: bold; font-size: 13px; }\n.stx-rw-pv-body .stx-pf-badge { margin-top: 14px; }\n.stx-rw-pv-card > .stx-rw-pv-lines { padding: 8px 10px 10px; }\n.stx-rw-pv-pat {\n  width: 100%;\n  min-height: 110px;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 16px;\n  box-sizing: border-box;\n  border-radius: 6px;\n  background-color: var(--st-surface, #fff);\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);\n}\n.stx-rw-pv-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; }\n.stx-rw-pv-lines span { display: block; height: 8px; border-radius: 4px; background: var(--st-text, #000); opacity: 0.16; }\n.stx-rw-pv-lines span:nth-child(2) { width: 75%; }\n.stx-rw-pv-lines span:nth-child(3) { width: 50%; }\n.stx-rw-pv-themed .stx-rw-pv-lines span { opacity: 0.5; }\n.stx-rw-pv-themed, .stx-rw-pv-themed .stx-rw-pv-head { transition: background 0.4s, color 0.4s; }\n.stx-rw-pv-goldcard { background-color: var(--st-surface, #fff); }\n.stx-rw-pv-grad {\n  font-size: 30px;\n  font-weight: bold;\n  background-size: 200% 100%;\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent;\n  -webkit-text-fill-color: transparent;\n  animation: stx-rw-shimmer 4s linear infinite;\n  padding: 6px 4px;\n}\n@keyframes stx-rw-shimmer { to { background-position: -200% 0; } }\n.stx-rw-pv-votes {\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  padding: 10px 16px;\n  border-radius: 22px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);\n  font-size: 16px;\n  font-weight: bold;\n}\n.stx-rw-pv-up { color: #09a674; }\n.stx-rw-pv-down { color: #e0484d; }\n.stx-rw-pv-pct {\n  padding: 2px 9px;\n  border-radius: 11px;\n  background: rgba(9, 194, 134, 0.14);\n  color: #08a271;\n  animation: stx-rw-pulse 2s ease-in-out infinite;\n}\n@keyframes stx-rw-pulse { 50% { transform: scale(1.08); } }\n.stx-rw-pv-sp {\n  width: 100%;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px;\n  box-sizing: border-box;\n  border-radius: 10px;\n  background: #1f3b2b;\n  color: #fff;\n  direction: ltr;\n}\n.stx-rw-pv-art { width: 50px; height: 50px; flex: none; display: grid; place-items: center; border-radius: 6px; background: linear-gradient(135deg, #1ed760, #0c8a3e); }\n.stx-rw-pv-art svg { width: 28px; height: 28px; }\n.stx-rw-pv-sptxt { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: right; direction: rtl; font-size: 12px; }\n.stx-rw-pv-sptxt b { font-size: 13.5px; }\n.stx-rw-pv-sptxt span { opacity: 0.7; }\n.stx-rw-pv-eq { display: flex; align-items: flex-end; gap: 2px; height: 18px; }\n.stx-rw-pv-eq i { width: 3px; height: 100%; border-radius: 2px; background: #1ed760; transform-origin: bottom; animation: stx-rw-eq 0.9s ease-in-out infinite alternate; }\n.stx-rw-pv-eq i:nth-child(2) { animation-delay: -0.3s; }\n.stx-rw-pv-eq i:nth-child(3) { animation-delay: -0.6s; }\n.stx-rw-pv-eq i:nth-child(4) { animation-delay: -0.15s; }\n@keyframes stx-rw-eq { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }\n.stx-rw-pv-play { width: 30px; height: 30px; flex: none; border-radius: 50%; background: #fff; position: relative; }\n.stx-rw-pv-play::after { content: ''; position: absolute; left: 11px; top: 9px; border-left: 10px solid #121212; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }\n\n/* phones: the whole screen, like one of Stips's pages */\n@media (max-width: 600px) {\n  .stx-rw-back { padding: 0; align-items: stretch; }\n  .stx-rw { width: 100%; max-height: none; height: 100%; border-radius: 0; transform: translateY(40px); }\n  .stx-rw-sum, .stx-rw-list, .stx-rw-dev { margin-left: 10px; margin-right: 10px; }\n  .stx-rw-rowbody { padding-inline-start: 14px; }\n  .stx-rw-stage { max-width: none; }\n  .stx-rw-claim { width: 100%; justify-content: center; }\n}\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-rw *, .stx-rw *::before, .stx-rw *::after { animation: none !important; transition: none !important; }\n  .stx-rw-burst-fx, .stx-rw-confetti { display: none; }\n}\n\n/* ------------------------------------------- locked items in the menus --- */\n\n.stx-pf-locked { position: relative; }\n.stx-pf-locked .stx-pf-tile-bg, .stx-pf-locked .stx-pf-pic, .stx-pf-locked .stx-pf-nt-sample { filter: saturate(0.55) brightness(0.97); opacity: 0.72; }\n.stx-rw-lockchip {\n  position: absolute;\n  top: 5px;\n  left: 5px;\n  z-index: 2;\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  height: 20px;\n  padding: 0 6px 0 5px;\n  border-radius: 10px;\n  background: rgba(20, 22, 28, 0.78);\n  color: #fff;\n  font: bold 11px/1 Arial, sans-serif;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n  pointer-events: none;\n  direction: rtl;\n}\n.stx-rw-lockchip svg { width: 12px; height: 12px; }\n.stx-rw-lockchip .stx-rw-fl { color: #ff8fb4; }\n.stx-pf-claimable .stx-rw-lockchip { background: #f0373b; }\n.stx-pf-ftile .stx-rw-lockchip { top: 2px; left: 50%; transform: translateX(-50%); }\n.stx-pf-ntile .stx-rw-lockchip { top: 6px; left: 6px; }\n\n/* a warning in the menu, and on your profile: a part of your look others can't see */\n.stx-rw-warn {\n  display: flex;\n  align-items: flex-start;\n  gap: 10px;\n  padding: 10px 14px;\n  background: #fff4e0;\n  color: #6b4500;\n  font-size: 13px;\n  line-height: 1.45;\n}\n.stx-rw-warn svg { width: 20px; height: 20px; flex: none; margin-top: 1px; color: #d98a00; }\n.stx-rw-warn button {\n  flex: none;\n  height: 30px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 15px;\n  background: #d98a00;\n  color: #fff;\n  font: bold 12.5px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-rw-warn-txt { flex: 1; }\n.stx-rw-warn-page { position: fixed; z-index: 3050; inset: auto 12px 12px; max-width: 560px; margin: 0 auto; border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }\n.stx-rw-warn-x { background: transparent !important; color: #6b4500 !important; padding: 0 6px !important; }\n\n/* ---------------------------------------------------- profile patterns --- */\n\napp-user-profile .profile-avatar-card > .content.stx-pat,\napp-user-profile .mat-tab-body-wrapper.stx-pat {\n  background-repeat: repeat !important;\n  background-position: center top !important;\n}\n\n/* --------------------------------------------- Spotify in descriptions --- */\n/* Stips's own text stays (hidden); a copy with players where the links were is shown */\n\n.stx-sp-src { display: none !important; }\n.stx-sp-item { position: relative; display: block; width: 100%; max-width: 560px; margin: 8px auto; border-radius: 12px; overflow: hidden; background: rgba(127, 127, 127, 0.14); }\n.stx-sp-item iframe { display: block; width: 100%; border: 0; border-radius: 12px; color-scheme: normal; opacity: 0; transition: opacity 0.3s; }\n.stx-sp-item.stx-sp-ready iframe { opacity: 1; }\n.stx-sp-short, .stx-sp-short iframe { height: 152px; }\n.stx-sp-tall, .stx-sp-tall iframe { height: 352px; }\n@media (max-width: 600px) { .stx-sp-tall, .stx-sp-tall iframe { height: 232px; } }\n.stx-sp-item:not(.stx-sp-ready)::before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.25) 50%, transparent 70%);\n  animation: stx-sp-wait 1.4s linear infinite;\n}\n@keyframes stx-sp-wait { from { transform: translateX(-100%); } to { transform: translateX(100%); } }\n.stx-sp-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; background: #1f2a24; z-index: 1; }\n.stx-sp-fallback a, .stx-sp-fallback button { height: 32px; padding: 0 14px; border: 0; border-radius: 16px; font: bold 13px/32px Arial, sans-serif; cursor: pointer; text-decoration: none; }\n.stx-sp-fallback a { background: #1ed760; color: #062b14; }\n.stx-sp-fallback button { background: rgba(255, 255, 255, 0.15); color: #fff; }\n\n/* ------------------------------------------- the menu's \"more\" tab bits --- */\n\n.stx-pf-pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\n.stx-pf-ptile {\n  position: relative;\n  aspect-ratio: 1.3;\n  border: 0;\n  border-radius: 6px;\n  background-color: var(--st-bg, #f6f6f6);\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\n  cursor: pointer;\n  padding: 0;\n  overflow: hidden;\n}\n.stx-pf-ptile span.stx-pf-pt-name {\n  position: absolute;\n  inset: auto 0 0;\n  padding: 2px 4px;\n  background: color-mix(in srgb, var(--st-surface, #fff) 85%, transparent);\n  font-size: 11px;\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n}\n.stx-pf-ptile.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-ptile .stx-pf-ft-none { position: absolute; inset: 0; display: grid; place-items: center; color: var(--st-text-dim, rgba(0, 0, 0, 0.4)); }\n.stx-pf-ptile .stx-pf-ft-none svg { width: 26px; height: 26px; }\n.stx-pf-pcolors { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }\n.stx-pf-pcolor {\n  width: 26px;\n  height: 26px;\n  border: 0;\n  border-radius: 50%;\n  cursor: pointer;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);\n}\n.stx-pf-pcolor.stx-auto { background: conic-gradient(#222 0 50%, #eee 50% 100%); }\n.stx-pf-pcolor.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-plevel { display: flex; gap: 6px; margin-top: 12px; }\n.stx-pf-plevel button {\n  flex: 1;\n  height: 32px;\n  border: 0;\n  border-radius: 16px;\n  background: var(--st-surface-2, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font-size: 13px;\n  cursor: pointer;\n}\n.stx-pf-plevel button.stx-on { background: var(--st-accent, #09c286); color: #fff; font-weight: bold; }\n.stx-pf-sub { font-size: 12.5px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); margin-top: 14px; }\n\n/* the path button in the menu's title bar */\n.stx-pf-pathbtn {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 12px;\n  margin-inline-end: 4px;\n  border: 0;\n  border-radius: 17px;\n  background: linear-gradient(135deg, rgba(9, 194, 134, 0.14), rgba(255, 111, 156, 0.14));\n  color: var(--st-text, rgba(0, 0, 0, 0.82));\n  font: bold 13px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-pf-pathbtn svg { width: 18px; height: 18px; color: #ff6f9c; }\n.stx-pf-pathbtn .stx-rw-dot { top: -4px; left: -4px; }\n.stx-pf-pathbtn:hover { filter: brightness(0.97); }\n\n/* the header's animated background sits under the header's own buttons */\napp-user-profile .profile-avatar-card > .background.stx-has-anim { isolation: isolate; overflow: hidden; }\n.stx-pf-pv-bg, .stx-pf-tile-bg { position: relative; isolation: isolate; overflow: hidden; }\n.stx-pf-tile-live {\n  position: absolute;\n  top: 5px;\n  left: 5px;\n  z-index: 1;\n  width: 18px;\n  height: 18px;\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.45);\n  display: grid;\n  place-items: center;\n}\n.stx-pf-tile-live::after { content: ''; margin-left: 2px; border-left: 7px solid #fff; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }\n.stx-pf-locked .stx-pf-tile-live { display: none; }\n\n.stx-pf-ftile, .stx-pf-ntile { position: relative; }\n.stx-pf-note-sm { margin: 0 0 10px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-pf-switch.stx-pf-locked { opacity: 0.6; }\n.stx-pf-preview { background-repeat: repeat; }\n\n/* the settings panel: the path's row, and a setting that is a reward */\n.stx-s-path .stx-s-ico { position: relative; color: #ff6f9c !important; }\n.stx-s-path .stx-rw-dot { top: -6px; left: -8px; }\n.stx-s-path { width: 100%; border: 0; background: transparent; font: inherit; color: inherit; text-align: right; cursor: pointer; }\n.stx-s-chev { margin-inline-start: auto; color: var(--st-text-dim, rgba(0, 0, 0, 0.4)); }\n.stx-s-lock {\n  display: inline-block;\n  margin-inline-start: 8px;\n  padding: 1px 8px;\n  border-radius: 10px;\n  background: var(--st-surface-2, #eceef1);\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font-size: 11.5px;\n  font-weight: bold;\n  vertical-align: 1px;\n}\n.stx-s-lock-go { background: #f0373b; color: #fff; }\nlabel.stx-s-row.stx-s-locked { cursor: pointer; }\nlabel.stx-s-row.stx-s-locked .stx-switch { opacity: 0.45; }\n\n/* the menu covers the page's note about your look (the menu has its own) */\nhtml.stx-pf-lock .stx-rw-warn-page { display: none; }\n\n/* ------------------------------------------------- live wallpapers (1,000) --- */\n/* drawn on a canvas behind the content (profile-patterns.js live()): its own shapes react */\n\n.stx-pat-live { isolation: isolate; }\napp-user-profile .profile-avatar-card > .content.stx-pat-live, app-user-profile .mat-tab-body-wrapper.stx-pat-live,\n.stx-pf-ptile.stx-pat-live, .stx-pf-preview.stx-pat-live { position: relative; }\n.stx-pat-cv { position: absolute; left: 0; top: 0; z-index: -1; display: block; pointer-events: none; }\n.stx-rw-pv-pat, .stx-rw-pv-goldcard { position: relative; isolation: isolate; }\n.stx-rw-pv-goldcard.stx-pat-live > * { position: relative; }\n\n/* ---------------------------------------------------- sparkles (1,000) --- */\n\n.stx-spk { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }\n/* over the whole profile page: as wide and tall as the profile, and the\n   sparkles themselves stay on screen while it scrolls (sticky inside a box that\n   clips without becoming a scroll box, so sticky still works) */\napp-user-profile.stx-spk-host { position: relative; }\n.stx-spk-page { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; overflow: clip; }\n.stx-spk-page > .stx-spk { position: sticky; inset: auto; top: 0; display: block; width: 100%; height: 100vh; max-height: 100%; }\n.stx-pf-preview > .stx-spk { z-index: 3; }\n.stx-spk > i { position: absolute; top: 0; height: 100%; width: 0; animation: var(--d) linear var(--w) infinite; will-change: transform; }\n.stx-spk > i > b { position: absolute; left: 0; display: block; background: var(--c); opacity: var(--o, 0.9); transform: translateX(-50%); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }\n/* on a light page: deeper colors instead of white, and only a whisper of shadow */\n.stx-spk.stx-spk-onlight > i > b { background: var(--cl, var(--c)); }\n.stx-spk.stx-spk-onlight > i { filter: drop-shadow(0 0.5px 1px rgba(0, 0, 0, 0.18)); }\n.stx-spk.stx-spk-onlight.stx-spk-wander > i > b { mix-blend-mode: normal; }\n/* twinkle: in place, a short soft flash, then a long rest */\n.stx-spk-twinkle > i { animation: none; }\n.stx-spk-twinkle > i > b { top: var(--y); opacity: 0; animation: stx-spk-tw var(--d) ease-in-out var(--w) infinite; }\n@keyframes stx-spk-tw {\n  0%, 55%, 100% { opacity: 0; transform: translateX(-50%) scale(0.3); }\n  70% { opacity: var(--o, 0.9); transform: translateX(-50%) scale(1); }\n  80% { opacity: calc(var(--o, 0.9) * 0.8); transform: translateX(-50%) scale(0.9); }\n}\n/* rise: from the bottom to the top, fading in and out */\n.stx-spk-rise > i { animation-name: stx-spk-rise; }\n.stx-spk-rise > i > b { top: 0; animation: stx-spk-sway calc(var(--d) / 2.5) ease-in-out var(--w) infinite alternate; }\n@keyframes stx-spk-rise { 0% { transform: translateY(102%); opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(-8%); opacity: 0; } }\n@keyframes stx-spk-sway { from { margin-left: calc(var(--x) * -0.5); } to { margin-left: calc(var(--x) * 0.5); } }\n/* fall: snow */\n.stx-spk-fall > i { animation-name: stx-spk-fall; }\n.stx-spk-fall > i > b { top: 0; animation: stx-spk-sway calc(var(--d) / 3) ease-in-out var(--w) infinite alternate; }\n@keyframes stx-spk-fall { 0% { transform: translateY(-8%); opacity: 0; } 10% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateY(102%); opacity: 0; } }\n/* flutter: falls while turning (confetti, petals) */\n.stx-spk-flutter > i { animation-name: stx-spk-fall; }\n.stx-spk-flutter > i > b { top: 0; animation: stx-spk-flip calc(var(--d) / 3) ease-in-out var(--w) infinite alternate; }\n@keyframes stx-spk-flip { from { transform: translateX(-50%) rotate(var(--r)) rotateY(0deg); margin-left: calc(var(--x) * -0.5); } to { transform: translateX(-50%) rotate(calc(var(--r) + 120deg)) rotateY(150deg); margin-left: calc(var(--x) * 0.5); } }\n/* wander: fireflies drift slowly and breathe */\n.stx-spk-wander > i { animation: none; }\n.stx-spk-wander > i > b { top: var(--y); animation: stx-spk-wander var(--d) ease-in-out var(--w) infinite alternate; mix-blend-mode: screen; }\n@keyframes stx-spk-wander {\n  0% { transform: translate(-50%, 0); opacity: 0.1; }\n  35% { opacity: var(--o, 0.9); }\n  55% { transform: translate(calc(-50% + var(--x)), -12px); opacity: calc(var(--o, 0.9) * 0.4); }\n  80% { opacity: var(--o, 0.9); }\n  100% { transform: translate(calc(-50% - var(--x)), 8px); opacity: 0.15; }\n}\n.stx-pf-tile:not(:hover):not(.stx-on) .stx-spk > i, .stx-pf-tile:not(:hover):not(.stx-on) .stx-spk > i > b,\n.stx-pf-stile:not(:hover):not(.stx-on) .stx-spk > i, .stx-pf-stile:not(:hover):not(.stx-on) .stx-spk > i > b { animation-play-state: paused; }\napp-user-profile .profile-avatar-card > .background { isolation: isolate; }\n\n/* ------------------------------------------------------- the golden tag --- */\n\n.stx-pf-gold { position: relative; overflow: hidden; border-radius: 999px; filter: drop-shadow(0 1px 1.5px rgba(150, 95, 0, 0.35)); }\n.stx-pf-gold-shine {\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.85) 50%, transparent 65%);\n  transform: translateX(-130%);\n  animation: stx-pf-goldshine 3.6s ease-in-out infinite;\n  pointer-events: none;\n}\n@keyframes stx-pf-goldshine { 0%, 55% { transform: translateX(-130%); } 85%, 100% { transform: translateX(130%); } }\n\n/* ------------------------------------------- the menu: sparkles, themes --- */\n\n.stx-pf-sgrid, .stx-pf-tgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\n.stx-pf-stile, .stx-pf-ttile {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  align-items: stretch;\n  gap: 4px;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n  font: inherit;\n}\n.stx-pf-stile-bg, .stx-pf-ttile-sw {\n  position: relative;\n  display: block;\n  aspect-ratio: 1.5;\n  border-radius: 6px;\n  overflow: hidden;\n  isolation: isolate;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\n}\n.stx-pf-stile-bg { background: linear-gradient(160deg, #2c3550, #141a2b); }\n.stx-pf-stile .stx-pf-ft-none, .stx-pf-ttile .stx-pf-ft-none { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, 0.6); }\n.stx-pf-ttile .stx-pf-ft-none { color: var(--st-text-dim, rgba(0, 0, 0, 0.4)); background: var(--st-bg, #f5f5f5); }\n.stx-pf-stile .stx-pf-ft-none svg, .stx-pf-ttile .stx-pf-ft-none svg { width: 24px; height: 24px; }\n.stx-pf-stile.stx-on .stx-pf-stile-bg, .stx-pf-ttile.stx-on .stx-pf-ttile-sw { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-stile .stx-pf-tile-name, .stx-pf-ttile .stx-pf-tile-name { text-align: center; }\n.stx-pf-tt-bar { position: absolute; inset: 0 0 auto; height: 24%; }\n.stx-pf-tt-card { position: absolute; inset: 36% 12% 12%; border-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }\n.stx-pf-tt-line { position: absolute; top: 28%; right: 12%; width: 55%; height: 14%; border-radius: 3px; opacity: 0.55; }\n.stx-pf-tt-dot { position: absolute; bottom: 18%; left: 12%; width: 22%; height: 22%; border-radius: 50%; }\n.stx-pf-goldrow { margin-top: 10px; }\n.stx-pf-switch.stx-pf-locked { position: relative; padding-top: 26px; }\n.stx-pf-switch.stx-pf-locked > .stx-rw-lockchip { top: 2px; right: 0; left: auto; }\n\n@media (max-width: 600px) {\n  .stx-pf-sgrid, .stx-pf-tgrid, .stx-pf-pgrid { grid-template-columns: repeat(3, 1fr); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-spk, .stx-pf-gold-shine { display: none; }\n}\n.stx-pf-locked .stx-pf-stile-bg, .stx-pf-locked .stx-pf-ttile-sw { filter: saturate(0.55) brightness(0.97); opacity: 0.72; }\n\n/* src/settings.css */\n/* Stips++ — the settings screen (settings-ui.js), drawn like Stips's settings page:\n   the green bar, rows 46px high with a grey icon on the right, a thin line\n   between rows, Stips's green switches. Theme colors when a theme is on. */\n\nhtml.stx-s-open, html.stx-s-open body { overflow: hidden !important; }\n\n.stx-s-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.18s;\n  font-family: Arial, Helvetica, sans-serif;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-s-scrim.stx-s-in { background: rgba(0, 0, 0, 0.32); }\n\n.stx-s {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  width: min(560px, calc(100vw - 32px));\n  max-height: min(820px, calc(100vh - 48px));\n  border-radius: 2px;\n  overflow: hidden;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-s-in .stx-s { opacity: 1; transform: none; }\n\n/* phones: a full screen, like Stips's own pages */\n@media only screen and (max-width: 899px) {\n  .stx-s-scrim { align-items: stretch; }\n  .stx-s { width: 100%; max-height: none; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-s-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  height: 56px;\n  padding: 0 8px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-s-bar h2 {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: 0;\n  font: 500 20px/1 Arial, Helvetica, sans-serif;\n  color: inherit;\n}\n.stx-s-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-s-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-s-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n\n.stx-s-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding-bottom: env(safe-area-inset-bottom, 0);\n}\n\n.stx-s-sec { padding: 0; }\n.stx-s-sec + .stx-s-sec { border-top: 8px solid var(--st-bg, #ededed); }\n.stx-s-sec h3 {\n  margin: 0;\n  padding: 16px 16px 6px;\n  font: bold 13px/1.2 Arial, Helvetica, sans-serif;\n  color: var(--st-accent, #09c286);\n}\n.stx-s-sechint { margin: -2px 16px 6px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n\n.stx-s-row {\n  display: flex;\n  align-items: center;\n  gap: 0;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 48px;\n  margin: 0;\n  padding: 8px 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 15px/1.3 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  user-select: none;\n}\nlabel.stx-s-row:hover, .stx-s-link:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-s-row:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-s-themes, .stx-s-choice { border-bottom: 0; cursor: default; padding-bottom: 2px; }\n.stx-s-ico {\n  flex: none;\n  width: 24px;\n  margin-left: 24px;\n  font-size: 24px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n}\n.stx-s-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 2px; }\n.stx-s-title { color: var(--st-text, rgba(0, 0, 0, 0.6)); }\n.stx-s-hint { font-size: 12.5px; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n.stx-s-row .stx-switch { margin-right: 12px; }\n.stx-s-row.stx-s-dis { cursor: default; }\n.stx-s-row.stx-s-dis .stx-s-txt, .stx-s-row.stx-s-dis .stx-s-ico { opacity: 0.45; }\n\n/* a choice of two or three (Stips has none; drawn like its tabs: green underline) */\n.stx-s-seg {\n  display: flex;\n  gap: 8px;\n  padding: 4px 64px 12px 16px;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-seg button {\n  flex: 0 1 auto;\n  height: 32px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 16px;\n  background: var(--st-hover, rgba(0, 0, 0, 0.07));\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font: 14px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;\n}\n.stx-s-seg button:hover { background: var(--st-border, rgba(0, 0, 0, 0.12)); }\n.stx-s-seg button[aria-checked=\"true\"] {\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);\n}\n.stx-s-seg button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n/* themes: small previews of each */\n.stx-s-tg {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));\n  gap: 12px 10px;\n  padding: 6px 64px 4px 16px;\n}\n@media only screen and (max-width: 420px) { .stx-s-tg { padding-left: 16px; padding-right: 16px; grid-template-columns: repeat(3, 1fr); } }\n.stx-s-credit {\n  padding: 8px 16px 12px 16px;\n  font-size: 11.5px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.4));\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-credit a { color: inherit !important; text-decoration: underline; }\n\n.stx-s-link { border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\n.stx-s-ver { margin: 0; padding: 14px 16px 22px; font-size: 12px; color: var(--st-text-faint, rgba(0, 0, 0, 0.4)); }\n\n.stx-s-reload {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 48px;\n  padding: 6px 16px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font-size: 14px;\n  animation: stx-s-up 0.2s ease-out;\n}\n.stx-s-reload span { flex: 1; }\n.stx-s-reload button {\n  padding: 8px 10px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-s-reload button:hover { background: rgba(255, 255, 255, 0.08); }\n@keyframes stx-s-up { from { transform: translateY(100%); } }\n\n/* our row in Stips's settings page and side menu */\n.stx-s-entry { cursor: pointer; }\n\n/* the parts that are off (settings.js) */\nhtml[data-stx-off~=\"logoMark\"] .logo-image > a[href=\"/\"]::after { display: none !important; }\nhtml[data-stx-off~=\"times\"] .stx-time { display: none !important; }\nhtml[data-stx-off~=\"limit\"] .stx-limit { display: none !important; }\nhtml[data-stx-off~=\"exportButton\"] .stx-ex-btn { display: none !important; }\nhtml[data-stx-off~=\"thanksTools\"] .stx-tw-bar { display: none !important; }\nhtml[data-stx-off~=\"gifButton\"] .stx-gf-btn, html[data-stx-off~=\"gifButton\"] .stx-gf-chip { display: none !important; }\nhtml[data-stx-off~=\"votesShare\"] .stx-vpct { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] .stx-new-pill, html[data-stx-off~=\"newMarks\"] .stx-new-count,\nhtml[data-stx-off~=\"newMarks\"] .stx-new-dot, html[data-stx-off~=\"newMarks\"] .stx-new-summary { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] app-item.stx-new .item-card { box-shadow: var(--st-shadow, 0 1px 2px rgba(0, 0, 0, 0.1)) !important; }\n\n/* \"גרסה · לבדוק עכשיו\": a Material text button at the end of the row */\n.stx-s-upd { cursor: default; }\n.stx-s-btn {\n  flex: none;\n  height: 36px;\n  min-width: 64px;\n  margin-inline-start: 8px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-accent, #09c286);\n  font: 500 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-s-btn:hover { background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); }\n.stx-s-btn:disabled { color: var(--st-text-dim, rgba(0, 0, 0, 0.38)); cursor: default; background: transparent; }\n.stx-s-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* src/live.css */\n/* Stips++ — live updates (live.js): the \"new\" button and the soft flash on new items. */\n\n.stx-live-pill {\n  position: fixed;\n  top: 72px;\n  left: 50%;\n  z-index: 1001;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px 0 14px;\n  border: 0;\n  border-radius: 18px;\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-accent, #fff);\n  font: bold 14px/1 Arial, Helvetica, sans-serif;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  cursor: pointer;\n  opacity: 0;\n  transform: translate(-50%, -12px);\n  transition: opacity 0.2s, transform 0.2s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-live-pill.stx-show { opacity: 1; transform: translate(-50%, 0); }\n/* the ☰ menu, search or a window is open: out of the way until it closes */\n.stx-live-pill.stx-live-covered { opacity: 0 !important; pointer-events: none; visibility: hidden; }\n.stx-live-pill:hover { filter: brightness(1.06); }\n.stx-live-pill:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }\n.stx-live-pill svg { width: 18px; height: 18px; flex: none; }\n/* new answers are below you: the button sits at the bottom */\n.stx-live-pill.stx-live-down { top: auto; bottom: 84px; transform: translate(-50%, 12px); }\n.stx-live-pill.stx-live-down.stx-show { transform: translate(-50%, 0); }\n@media (min-width: 900px) { .stx-live-pill { top: 80px; } }\n\n/* a new item fades in with a soft tint */\napp-item.stx-live-new { animation: stx-live-in 2.6s ease-out; }\n@keyframes stx-live-in {\n  0% { opacity: 0; transform: translateY(-6px); background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  12% { opacity: 1; transform: none; }\n  40% { background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  100% { background-color: transparent; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-live-pill { transition: none; }\n  app-item.stx-live-new { animation: none; }\n}\n\n/* a number that changed by itself (answers, pins, likes): the new one fades in\n   softly, in Stips's own colors (no flash, nothing that moves) */\n.stx-live-bump { animation: stx-live-bump 0.5s ease-out; }\n@keyframes stx-live-bump { from { opacity: 0.25; } to { opacity: 1; } }\n@media (prefers-reduced-motion: reduce) { .stx-live-bump { animation: none; } }\n\n/* src/pen-history.css */\n/* Stips++ — \"המסרים שלי\" (pen-history.js): Stips's own pieces, in the theme's colors */\n\n/* ---- the bar on top of חברים לעט: a card like the posts under it ---- */\n.stx-ph-entry {\n  /* above the phone's pull-to-refresh strip (an invisible layer at z-index 2 that took the tap) */\n  position: relative;\n  z-index: 3;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 52px;\n  margin: 0 0 10px;\n  padding: 0 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: 16px/1 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23);\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ph-entry:hover { background: var(--st-surface-2, #f8f8f8); }\n.stx-ph-entry:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-ph-entry-icon { width: 24px; height: 24px; flex: none; margin-left: 14px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-ph-entry-text { flex: 1; }\n.stx-ph-entry-count {\n  min-width: 22px;\n  height: 22px;\n  padding: 0 7px;\n  box-sizing: border-box;\n  border-radius: 11px;\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  font: bold 12.5px/22px Arial, Helvetica, sans-serif;\n  text-align: center;\n}\n.stx-ph-entry-count[hidden] { display: none; }\n.stx-ph-entry-chev { width: 22px; height: 22px; flex: none; color: var(--st-text-faint, rgba(0, 0, 0, 0.35)); }\n\n/* ---- the page: a dialog on a computer, the whole screen on a phone ---- */\nhtml.stx-ph-open { overflow: hidden; }\n.stx-ph-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n}\n.stx-ph-scrim.stx-ph-in { background: rgba(0, 0, 0, 0.32); }\n.stx-ph {\n  display: flex;\n  flex-direction: column;\n  width: min(600px, calc(100vw - 32px));\n  height: min(820px, calc(100vh - 48px));\n  border-radius: 4px;\n  overflow: hidden;\n  background: var(--st-bg, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-ph-in .stx-ph { opacity: 1; transform: none; }\n@media only screen and (max-width: 899px) {\n  .stx-ph-scrim { align-items: stretch; }\n  .stx-ph { width: 100%; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-ph-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 56px;\n  padding: 0 8px 0 16px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-ph-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-ph-back svg { width: 24px; height: 24px; transform: scaleX(-1); }\n.stx-ph-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-ph-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n.stx-ph-head h2 { margin: 0; font: 400 20px/1.1 Arial, Helvetica, sans-serif; color: inherit; }\n.stx-ph-sub { margin-top: 2px; font-size: 12.5px; opacity: 0.85; }\n.stx-ph-sub:empty { display: none; }\n\n.stx-ph-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px));\n}\n\n/* the filters: Stips's tabs (a line under the chosen one) */\n.stx-ph-tabs {\n  position: sticky;\n  top: 0;\n  z-index: 1;\n  display: flex;\n  margin-bottom: 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.stx-ph-tabs[hidden] { display: none; }\n.stx-ph-tab {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  flex: 1 0 auto;\n  min-width: 72px;\n  height: 48px;\n  padding: 0 16px;\n  border: 0;\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 500 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: color 0.15s, background-color 0.15s;\n}\n.stx-ph-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-ph-tab::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  height: 2px;\n  background: var(--st-accent, #09c286);\n  transform: scaleX(0);\n  transition: transform 0.2s;\n}\n.stx-ph-tab-n { font-size: 12.5px; opacity: 0.7; }\n.stx-ph-tab[aria-selected=\"true\"] { color: var(--st-accent, #09c286); }\n.stx-ph-tab[aria-selected=\"true\"]::after { transform: none; }\n.stx-ph-tab:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n\n.stx-ph-note {\n  margin: 10px 16px 8px;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n}\n.stx-ph-note[hidden] { display: none; }\n.stx-ph-note::before {\n  content: \"\";\n  display: inline-block;\n  width: 10px;\n  height: 10px;\n  margin-left: 7px;\n  border: 2px solid var(--st-accent, #09c286);\n  border-left-color: transparent;\n  border-radius: 50%;\n  vertical-align: -1px;\n  animation: stx-ph-spin 0.8s linear infinite;\n}\n@keyframes stx-ph-spin { to { transform: rotate(360deg); } }\n\n/* ---- a post: like Stips's own card (text on white, a grey strip under it) ---- */\n.stx-ph-card {\n  margin: 0 0 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);\n}\n.stx-ph-text {\n  padding: 16px 16px 14px;\n  font: 18px/1.45 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.stx-ph-foot {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px 16px;\n  background: var(--st-surface-2, #f8f8f8);\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\n}\n.stx-ph-when { flex: 1; min-width: 0; }\n.stx-ph-date {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  font: bold 14px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n}\n.stx-ph-date svg { width: 15px; height: 15px; flex: none; opacity: 0.75; }\n.stx-ph-meta {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 2px 12px;\n  margin-top: 3px;\n  font-size: 13px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.45));\n}\n.stx-ph-jumps { display: inline-flex; align-items: center; gap: 3px; }\n.stx-ph-jumps svg { width: 13px; height: 13px; color: var(--st-accent, #09c286); }\n\n.stx-ph-side { display: flex; align-items: center; gap: 6px; flex: none; }\n.stx-ph-badge {\n  padding: 3px 8px;\n  border-radius: 2px;\n  font: bold 12px/1.3 Arial, Helvetica, sans-serif;\n  white-space: nowrap;\n}\n.stx-ph-badge-board { background: var(--st-accent-tint, rgba(9, 194, 134, 0.12)); color: var(--st-accent, #09c286); }\n.stx-ph-badge-off { background: rgba(127, 127, 127, 0.12); color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-badge-deleted { background: rgba(229, 57, 53, 0.1); color: #d32f2f; }\n.stx-ph-deleted .stx-ph-text { color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n\n.stx-ph-copy {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 34px;\n  height: 34px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: var(--st-icon, #b5b5b5);\n  cursor: pointer;\n  transition: color 0.15s, background-color 0.15s;\n}\n.stx-ph-copy svg { width: 18px; height: 18px; }\n.stx-ph-copy:hover,\n.stx-ph-copy:focus-visible { color: var(--st-accent, #09c286); background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); outline: none; }\n.stx-ph-copy.stx-ph-copied { color: var(--st-accent, #09c286); }\n\n/* nothing yet */\n.stx-ph-empty { padding: 56px 32px; text-align: center; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-empty-icon { width: 56px; height: 56px; color: var(--st-accent, #09c286); opacity: 0.5; }\n.stx-ph-empty-title { margin-top: 12px; font: bold 18px/1.3 Arial, Helvetica, sans-serif; color: var(--st-text, rgba(0, 0, 0, 0.8)); }\n.stx-ph-empty-text { max-width: 320px; margin: 8px auto 0; font-size: 14.5px; line-height: 1.5; }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ph, .stx-ph-scrim { transition: none; }\n  .stx-ph-note::before { animation: none; }\n}\n\n/* src/poll.css */\n/* Stips++ — polls (poll.js). Colors come from the theme (theme-base.js), with Stips's own as the fallback. */\r\n\r\nhtml[data-stx-off~=\"polls\"] .stx-poll,\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-att,\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-mi { display: none !important; }\r\n\r\n.stx-poll-src[hidden] { display: none !important; }\r\n\r\n/* ---------------------------------------------------------- the poll --- */\r\n\r\n.stx-poll {\r\n  --stx-pa: var(--st-accent, #09c286);\r\n  display: block;\r\n  box-sizing: border-box;\r\n  max-width: 560px;\r\n  margin: 4px 0 12px;\r\n  padding: 14px 14px 12px;\r\n  border-radius: 12px;\r\n  background: var(--st-surface-2, #f5f6f7);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.07));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font: 14px/1.45 Arial, sans-serif;\r\n  white-space: normal;\r\n  text-align: right;\r\n  direction: rtl;\r\n}\r\n.stx-poll-head { display: flex; align-items: center; gap: 8px; }\r\n.stx-poll-badge {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  color: var(--stx-pa);\r\n  font-size: 12px;\r\n  font-weight: bold;\r\n  letter-spacing: 0.2px;\r\n}\r\n.stx-poll-badge svg { width: 16px; height: 16px; }\r\n.stx-poll-kind { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-kind::before { content: '·'; margin-left: 8px; }\r\n.stx-poll-q { margin: 6px 0 10px; font-size: 15.5px; font-weight: bold; line-height: 1.4; overflow-wrap: anywhere; }\r\n\r\n.stx-poll-opts { display: flex; flex-direction: column; gap: 6px; }\r\n.stx-poll-opt {\r\n  --stx-p: 0%;\r\n  position: relative;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n  min-height: 44px;\r\n  box-sizing: border-box;\r\n  padding: 9px 12px;\r\n  border-radius: 9px;\r\n  background: var(--st-surface, #fff);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.09));\r\n  cursor: pointer;\r\n  overflow: hidden;\r\n  isolation: isolate;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-poll-still .stx-poll-opt { cursor: default; }\r\n.stx-poll:not(.stx-poll-still) .stx-poll-opt:hover { border-color: color-mix(in srgb, var(--stx-pa) 55%, transparent); }\r\n.stx-poll-opt:has(input:checked) { border-color: var(--stx-pa); box-shadow: 0 0 0 1px var(--stx-pa) inset; }\r\n.stx-poll-opt:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--stx-pa); }\r\n\r\n/* the result: a quiet bar behind the option, from the right */\r\n.stx-poll-bar {\r\n  position: absolute;\r\n  top: 0;\r\n  bottom: 0;\r\n  right: 0;\r\n  width: 0;\r\n  z-index: -1;\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.13));\r\n  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-poll-has .stx-poll-bar { width: var(--stx-p); }\r\n.stx-poll-top .stx-poll-bar { background: color-mix(in srgb, var(--stx-pa) 22%, transparent); }\r\n\r\n.stx-poll-opt input {\r\n  appearance: none;\r\n  -webkit-appearance: none;\r\n  flex: none;\r\n  width: 20px;\r\n  height: 20px;\r\n  margin: 0;\r\n  border: 2px solid var(--st-text-faint, rgba(0, 0, 0, 0.38));\r\n  border-radius: 50%;\r\n  background: var(--st-surface, #fff);\r\n  cursor: inherit;\r\n  outline: none;\r\n  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-multi .stx-poll-opt input { border-radius: 5px; }\r\n.stx-poll-opt input:checked { border-color: var(--stx-pa); background: var(--stx-pa); box-shadow: inset 0 0 0 3px var(--st-surface, #fff); }\r\n.stx-poll-multi .stx-poll-opt input:checked {\r\n  box-shadow: none;\r\n  background: var(--stx-pa) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E\") center / 16px no-repeat;\r\n}\r\n.stx-poll-opt input:disabled { opacity: 0.75; }\r\n.stx-poll-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }\r\n/* each option and question reads in its own direction (\"C++\"), still on the right like the rest */\r\n.stx-poll-text, .stx-poll-q, .stx-poll-att-q, .stx-poll-att-opts span { text-align: right; }\r\n.stx-poll-pct { flex: none; min-width: 32px; text-align: left; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 13px; font-weight: bold; font-variant-numeric: tabular-nums; }\r\n.stx-poll-top .stx-poll-pct { color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-poll-mine .stx-poll-text::after {\r\n  content: 'הבחירה שלך';\r\n  display: inline-block;\r\n  margin-right: 8px;\r\n  padding: 1px 7px;\r\n  border-radius: 10px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font-size: 11px;\r\n  font-weight: bold;\r\n  vertical-align: 1px;\r\n}\r\n\r\n.stx-poll-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 22px; margin-top: 10px; }\r\n.stx-poll-count { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12.5px; }\r\n.stx-poll-go {\r\n  flex: none;\r\n  min-width: 88px;\r\n  height: 34px;\r\n  padding: 0 18px;\r\n  border: 0;\r\n  border-radius: 17px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n  transition: opacity 0.15s, filter 0.15s;\r\n}\r\n.stx-poll-go:hover:not(:disabled) { filter: brightness(1.06); }\r\n.stx-poll-go:disabled { opacity: 0.4; cursor: default; }\r\n.stx-poll-still .stx-poll-go { pointer-events: none; }\r\n.stx-poll-hint {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  max-height: 0;\r\n  overflow: hidden;\r\n  color: var(--stx-pa);\r\n  font-size: 12.5px;\r\n  font-weight: bold;\r\n  opacity: 0;\r\n  transition: max-height 0.25s, opacity 0.25s, margin 0.25s;\r\n}\r\n.stx-poll-hint svg { flex: none; width: 16px; height: 16px; }\r\n.stx-poll-hint.stx-show { max-height: 64px; margin-top: 8px; opacity: 1; }\r\n\r\n/* ------------------------------------------------- published results --- */\r\n\r\n/* the button on your own poll question: beside the export button, drawn like it */\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-pub { display: none !important; }\r\n.page-item-card .bottom > .stx-poll-pub {\r\n  flex: none;\r\n  align-self: center;\r\n  width: 40px;\r\n  height: 40px;\r\n  margin: 0 2px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-faint, #999);\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.page-item-card .bottom > .stx-poll-pub svg { width: 22px; height: 22px; display: block; }\r\n.page-item-card .bottom > .stx-poll-pub:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); color: var(--st-accent, #09c286); }\r\n.page-item-card .bottom > .stx-poll-pub:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n.page-item-card .bottom > .stx-poll-pub:disabled { opacity: 0.5; cursor: progress; }\r\n\r\n/* a results answer */\r\n.stx-poll-res {\r\n  border-color: color-mix(in srgb, var(--stx-pa) 35%, transparent);\r\n  background:\r\n    linear-gradient(to bottom, color-mix(in srgb, var(--stx-pa) 8%, transparent), transparent 70px),\r\n    var(--st-surface-2, #f5f6f7);\r\n}\r\n.stx-poll-res .stx-poll-opt { gap: 8px; }\r\n.stx-poll-n { flex: none; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-res .stx-poll-top .stx-poll-text { font-weight: bold; }\r\n.stx-poll-open {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  margin-top: 10px;\r\n  padding: 9px 10px;\r\n  border-radius: 9px;\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.13));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-size: 13px;\r\n  line-height: 1.4;\r\n}\r\n.stx-poll-open > svg { flex: none; width: 18px; height: 18px; color: var(--stx-pa); }\r\n.stx-poll-open > span { flex: 1; min-width: 0; }\r\n.stx-poll-tovote {\r\n  flex: none;\r\n  height: 30px;\r\n  padding: 0 14px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font: bold 13px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-tovote:hover { filter: brightness(1.06); }\r\n.stx-poll-tovote:focus-visible { outline: 2px solid var(--stx-pa); outline-offset: 2px; }\r\n\r\n/* ------------------------------------- the card above the details box --- */\r\n\r\n.stx-poll-att {\r\n  box-sizing: border-box;\r\n  margin: 8px 12px 4px;\r\n  padding: 10px 12px 10px;\r\n  border-radius: 10px;\r\n  background: var(--st-surface-2, #f5f6f7);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.07));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  text-align: right;\r\n  direction: rtl;\r\n  cursor: pointer;\r\n  animation: stx-poll-in 0.18s ease-out;\r\n}\r\n.stx-poll-att:hover { border-color: color-mix(in srgb, var(--st-accent, #09c286) 45%, transparent); }\r\n.stx-poll-att-head { display: flex; align-items: center; gap: 8px; }\r\n.stx-poll-att-head .stx-poll-kind { flex: 1; }\r\n.stx-poll-att .stx-poll-badge { color: var(--st-accent, #09c286); }\r\n.stx-poll-att-edit, .stx-poll-att-del {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  height: 30px;\r\n  padding: 0 8px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 13px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-att-del { width: 30px; padding: 0; justify-content: center; }\r\n.stx-poll-att-edit svg, .stx-poll-att-del svg { width: 17px; height: 17px; }\r\n.stx-poll-att-edit:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); color: var(--st-accent, #09c286); }\r\n.stx-poll-att-del:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); color: var(--st-error, #d32f2f); }\r\n.stx-poll-att-q { margin: 4px 0 6px; font-weight: bold; overflow-wrap: anywhere; }\r\n.stx-poll-att-opts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }\r\n.stx-poll-att-opts li { display: flex; align-items: center; gap: 8px; color: var(--st-text-dim, rgba(0, 0, 0, 0.7)); overflow-wrap: anywhere; }\r\n.stx-poll-att-mark { flex: none; width: 12px; height: 12px; box-sizing: border-box; border: 1.5px solid var(--st-text-faint, rgba(0, 0, 0, 0.38)); border-radius: 50%; }\r\n.stx-poll-att-mark.stx-sq { border-radius: 3px; }\r\n@keyframes stx-poll-in { from { opacity: 0; transform: translateY(-4px); } }\r\n\r\n/* ------------------------------------------------------------ the editor --- */\r\n\r\nhtml.stx-poll-lock, html.stx-poll-lock body { overflow: hidden !important; }\r\n\r\n.stx-poll-back {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 3000;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  padding: 24px;\r\n  background: rgba(0, 0, 0, 0.55);\r\n  opacity: 0;\r\n  transition: opacity 0.18s;\r\n}\r\n.stx-poll-back.stx-show { opacity: 1; }\r\n.stx-poll-dialog {\r\n  display: flex;\r\n  flex-direction: column;\r\n  width: 480px;\r\n  max-width: 100%;\r\n  max-height: calc(100vh - 48px);\r\n  max-height: calc(100dvh - 48px);\r\n  box-sizing: border-box;\r\n  border-radius: 4px;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  text-align: right;\r\n  overflow: hidden;\r\n  transform: translateY(10px) scale(0.98);\r\n  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-poll-back.stx-show .stx-poll-dialog { transform: none; }\r\n.stx-poll-dialog button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }\r\n.stx-poll-dialog [hidden] { display: none !important; }\r\n\r\n.stx-poll-dhead { flex: none; display: flex; align-items: center; height: 56px; padding: 0 20px 0 8px; }\r\n.stx-poll-dtitle { flex: 1; margin: 0; font-size: 20px; font-weight: 500; }\r\n.stx-poll-x {\r\n  width: 40px;\r\n  height: 40px;\r\n  padding: 8px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  cursor: pointer;\r\n}\r\n.stx-poll-x svg { display: block; width: 24px; height: 24px; }\r\n.stx-poll-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n\r\n.stx-poll-dbody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 12px; }\r\n.stx-poll-field { display: block; }\r\n.stx-poll-label { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); font-size: 12.5px; font-weight: bold; }\r\n.stx-poll-sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 0 6px; }\r\n.stx-poll-counter { color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); font-size: 12px; font-variant-numeric: tabular-nums; }\r\n.stx-poll-input {\r\n  display: block;\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n  height: 40px;\r\n  padding: 0 2px;\r\n  border: 0;\r\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.2));\r\n  border-radius: 0;\r\n  background: transparent;\r\n  color: inherit;\r\n  font: 15px Arial, sans-serif;\r\n  outline: none;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-input::placeholder { color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n.stx-poll-input:focus { border-bottom-color: var(--st-accent, #09c286); box-shadow: 0 1px 0 var(--st-accent, #09c286); }\r\n.stx-poll-qin { margin-top: 2px; font-size: 16px; }\r\n\r\n.stx-poll-olist { margin: 0; padding: 0; list-style: none; }\r\n.stx-poll-orow { position: relative; display: flex; align-items: center; gap: 4px; background: var(--st-surface, #fff); }\r\n.stx-poll-orow + .stx-poll-orow { margin-top: 2px; }\r\n.stx-poll-orow .stx-poll-input { flex: 1; min-width: 0; }\r\n.stx-poll-grip, .stx-poll-orm {\r\n  flex: none;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  width: 32px;\r\n  height: 36px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.38));\r\n  cursor: pointer;\r\n}\r\n.stx-poll-grip { cursor: grab; touch-action: none; }\r\n.stx-poll-grip svg, .stx-poll-orm svg { width: 20px; height: 20px; }\r\n.stx-poll-orm svg { width: 18px; height: 18px; }\r\n.stx-poll-grip:hover, .stx-poll-grip:focus-visible { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); background: var(--st-hover, rgba(0, 0, 0, 0.05)); outline: none; }\r\n.stx-poll-orm:hover:not(:disabled) { color: var(--st-error, #d32f2f); background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-orm:disabled { visibility: hidden; }\r\n.stx-poll-sorting .stx-poll-orow { transition: none; }\r\n.stx-poll-dragging {\r\n  z-index: 2;\r\n  border-radius: 6px;\r\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);\r\n}\r\n.stx-poll-dragging .stx-poll-grip { cursor: grabbing; color: var(--st-accent, #09c286); }\r\n\r\n.stx-poll-add {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 36px;\r\n  margin-top: 6px;\r\n  padding: 0 10px 0 14px;\r\n  border: 0;\r\n  border-radius: 18px;\r\n  background: transparent;\r\n  color: var(--st-accent, #09c286);\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-add svg { width: 20px; height: 20px; }\r\n.stx-poll-add:hover:not(:disabled) { background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); }\r\n.stx-poll-add:disabled { opacity: 0.4; cursor: default; }\r\n\r\n.stx-poll-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\r\n.stx-poll-segb {\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: flex-start;\r\n  gap: 2px;\r\n  padding: 10px 12px;\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.14));\r\n  border-radius: 8px;\r\n  background: transparent;\r\n  color: inherit;\r\n  text-align: right;\r\n  cursor: pointer;\r\n  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-segl { font-size: 14px; font-weight: bold; }\r\n.stx-poll-segs { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-segb:hover { border-color: color-mix(in srgb, var(--st-accent, #09c286) 50%, transparent); }\r\n.stx-poll-segb[aria-checked='true'] {\r\n  border-color: var(--st-accent, #09c286);\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.08));\r\n  box-shadow: 0 0 0 1px var(--st-accent, #09c286) inset;\r\n}\r\n.stx-poll-segb[aria-checked='true'] .stx-poll-segl { color: var(--st-accent, #09c286); }\r\n.stx-poll-segb:focus-visible, .stx-poll-ptab:focus-visible, .stx-poll-btn:focus-visible, .stx-poll-add:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n.stx-poll-ptabs { display: inline-flex; padding: 2px; border-radius: 16px; background: var(--st-surface-2, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-ptab {\r\n  height: 26px;\r\n  padding: 0 12px;\r\n  border: 0;\r\n  border-radius: 13px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 12px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-ptab[aria-selected='true'] { background: var(--st-surface, #fff); color: var(--st-text, rgba(0, 0, 0, 0.87)); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }\r\n.stx-poll-prev { padding: 12px; border-radius: 8px; background: var(--st-bg, #ededed); }\r\n.stx-poll-prev .stx-poll { margin: 0; max-width: none; background: var(--st-surface, #fff); }\r\n.stx-poll-prev .stx-poll-opt { background: var(--st-surface-2, #f7f7f7); }\r\n.stx-poll-plain {\r\n  padding: 12px 14px;\r\n  border-radius: 2px;\r\n  background: var(--st-surface, #fff);\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);\r\n  white-space: pre-wrap;\r\n  font-size: 13.5px;\r\n  line-height: 1.5;\r\n  overflow-wrap: anywhere;\r\n}\r\n.stx-poll-empty { padding: 18px 0; text-align: center; color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n\r\n.stx-poll-err { flex: none; padding: 0 20px; color: var(--st-error, #d32f2f); font-size: 13px; font-weight: bold; }\r\n.stx-poll-err:not(:empty) { padding-top: 8px; }\r\n.stx-poll-dfoot { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\r\n.stx-poll-grow { flex: 1; }\r\n.stx-poll-btn {\r\n  min-width: 64px;\r\n  height: 36px;\r\n  padding: 0 14px;\r\n  border: 0;\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-btn:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-del { color: var(--st-error, #d32f2f); }\r\n.stx-poll-save { background: var(--st-accent, #09c286); color: var(--st-on-accent, #fff); padding: 0 18px; }\r\n.stx-poll-save:hover { background: var(--st-accent, #09c286); filter: brightness(1.06); }\r\n.stx-poll-save:disabled { opacity: 0.6; cursor: default; }\r\n\r\n/* phones: the editor fills the screen */\r\n@media (max-width: 600px) {\r\n  .stx-poll-back { padding: 0; align-items: stretch; }\r\n  .stx-poll-dialog { width: 100%; max-height: none; height: 100%; border-radius: 0; transform: translateY(24px); }\r\n  .stx-poll-dbody { padding: 4px 16px 12px; }\r\n  .stx-poll-seg { grid-template-columns: 1fr; }\r\n  .stx-poll-dfoot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }\r\n  .stx-poll { padding: 12px 12px 10px; }\r\n  .stx-poll-opt { min-height: 46px; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-poll-back, .stx-poll-dialog, .stx-poll-bar, .stx-poll-hint, .stx-poll-opt, .stx-poll-att { transition: none; animation: none; }\r\n}\r\n\r\n/* ------------------------------------------- Stips's own dialog look ------ */\r\n/* like Stips's \"צירוף קישור\" window: Material dialog, bold title, underlined\r\n   fields, round radio buttons, \"ביטול\" and a raised green \"אישור\" on the left */\r\n.stx-poll-back { background: rgba(0, 0, 0, 0.32); }\r\n.stx-poll-dialog { width: 440px; }\r\n.stx-poll-dhead { height: auto; padding: 24px 24px 6px; }\r\n.stx-poll-dtitle { font-size: 16px; font-weight: bold; }\r\n.stx-poll-x { display: none; }\r\n.stx-poll-dbody { padding: 4px 24px 8px; }\r\n.stx-poll-label { font-size: 12px; font-weight: normal; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\r\n.stx-poll-sec { margin: 20px 0 4px; }\r\n.stx-poll-input { border-bottom-color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }\r\n.stx-poll-input:focus { box-shadow: 0 1px 0 var(--st-accent, #09c286); }\r\n.stx-poll-grip, .stx-poll-orm { border-radius: 50%; width: 32px; height: 32px; }\r\n.stx-poll-add { border-radius: 4px; padding: 0 8px; font-weight: bold; }\r\n\r\n.stx-poll-seg { display: flex; flex-direction: column; gap: 0; }\r\n.stx-poll-segb {\r\n  position: relative;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  align-items: baseline;\r\n  gap: 0 8px;\r\n  padding: 8px 32px 8px 0;\r\n  border: 0;\r\n  border-radius: 0;\r\n  background: none;\r\n  box-shadow: none !important;\r\n}\r\n.stx-poll-segb::before {\r\n  content: '';\r\n  position: absolute;\r\n  right: 2px;\r\n  top: 9px;\r\n  width: 16px;\r\n  height: 16px;\r\n  box-sizing: border-box;\r\n  border: 2px solid var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  border-radius: 50%;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-segb[aria-checked='true']::before { border-color: var(--st-accent, #09c286); box-shadow: inset 0 0 0 3px var(--st-surface, #fff), inset 0 0 0 8px var(--st-accent, #09c286); }\r\n.stx-poll-segb:hover, .stx-poll-segb[aria-checked='true'] { background: none; }\r\n.stx-poll-segl { font-weight: normal; font-size: 14px; }\r\n.stx-poll-segb[aria-checked='true'] .stx-poll-segl { color: inherit; }\r\n\r\n.stx-poll-ptabs { padding: 0; border-radius: 0; background: none; gap: 4px; }\r\n.stx-poll-ptab { height: 30px; border-radius: 0; padding: 0 8px; border-bottom: 2px solid transparent; font-weight: bold; }\r\n.stx-poll-ptab[aria-selected='true'] { background: none; box-shadow: none; color: var(--st-accent, #09c286); border-bottom-color: var(--st-accent, #09c286); }\r\n.stx-poll-prev { border-radius: 4px; }\r\n\r\n.stx-poll-err { padding: 0 24px; }\r\n.stx-poll-dfoot { border-top: 0; padding: 8px 16px 16px; gap: 4px; }\r\n.stx-poll-btn { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; padding: 0 16px; }\r\n.stx-poll-del { color: var(--st-error, #d32f2f); }\r\n.stx-poll-save {\r\n  color: var(--st-on-accent, #fff);\r\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\r\n}\r\n.stx-poll-save:active { box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12); }\r\n\r\n/* phones: a dialog too, with a margin, like Stips's */\r\n@media (max-width: 600px) {\r\n  .stx-poll-back { padding: 16px; align-items: center; }\r\n  .stx-poll-dialog { width: 100%; height: auto; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); border-radius: 4px; transform: translateY(10px) scale(0.98); }\r\n  .stx-poll-dhead { padding: 20px 20px 4px; }\r\n  .stx-poll-dbody { padding: 4px 20px 8px; }\r\n  .stx-poll-dfoot { padding: 8px 12px 12px; }\r\n}\r\n\r\n/* the poll's purpose (optional) */\r\n.stx-poll-why { margin: -6px 0 10px; font-size: 13px; line-height: 1.45; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); overflow-wrap: anywhere; text-align: right; }\r\n.stx-poll-att-why { margin: -2px 0 6px; font-size: 12.5px; line-height: 1.45; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); overflow-wrap: anywhere; text-align: right; }\r\n.stx-poll-wfield { margin-top: 16px; }\r\n.stx-poll-input.stx-poll-win { height: auto; min-height: 44px; padding: 8px 2px 6px; resize: vertical; font-size: 14.5px; line-height: 1.4; }\r\n.stx-poll-whint { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.4; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\r\n\n/* src/updates.css */\n/* Stips++ — \"what's new\" and the new-version bar (updates.js).\n   Drawn with Stips's own parts: a dialog with its green bar and 2px corners,\n   and Material's snackbar (dark, one line, a text button) for the new version. */\n\n.stx-up-scrim,\n.stx-up-bar {\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-up-scrim .material-icons,\n.stx-up-bar .material-icons {\n  font-family: 'Material Icons';\n  font-weight: normal;\n  font-style: normal;\n  line-height: 1;\n  letter-spacing: normal;\n  text-transform: none;\n  white-space: nowrap;\n  direction: ltr;\n  -webkit-font-smoothing: antialiased;\n  overflow: hidden;\n  max-width: 1em;\n}\n\n/* ---- what's new: a dialog ---- */\n.stx-up-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100001;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px 16px;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n}\n.stx-up-scrim.stx-up-in { background: rgba(0, 0, 0, 0.32); }\n.stx-up-card {\n  display: flex;\n  flex-direction: column;\n  width: min(420px, 100%);\n  max-height: calc(100vh - 48px);\n  overflow: hidden;\n  box-sizing: border-box;\n  border-radius: 2px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  transform: scale(0.96);\n  opacity: 0;\n  transition: transform 0.2s cubic-bezier(0, 0, 0.2, 1), opacity 0.2s;\n}\n.stx-up-in .stx-up-card { transform: none; opacity: 1; }\n.stx-up-head {\n  flex: none;\n  padding: 18px 24px 16px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n}\n.stx-up-title { font: 500 20px/1.2 Arial, Helvetica, sans-serif; }\n.stx-up-sub { margin-top: 4px; font-size: 14px; opacity: 0.85; }\n.stx-up-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 8px 0; list-style: none; }\n.stx-up-list li { display: flex; align-items: flex-start; padding: 10px 24px; }\n.stx-up-list li .material-icons { flex: none; width: 24px; margin: 1px 0 0 24px; font-size: 24px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-up-list b { display: block; font-size: 16px; font-weight: normal; line-height: 1.3; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-up-list span:not(.material-icons) { display: block; margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-up-actions {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 8px;\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n}\n.stx-up-more,\n.stx-up-ok {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  height: 36px;\n  min-width: 64px;\n  box-sizing: border-box;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 2px;\n  font: 500 15px/1 Arial, Helvetica, sans-serif;\n  text-decoration: none;\n  cursor: pointer;\n  transition: background-color 0.15s, box-shadow 0.15s;\n}\n.stx-up-more { background: transparent; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-up-more:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\n.stx-up-ok {\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\n}\n.stx-up-ok:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12); }\n.stx-up-ok:focus-visible,\n.stx-up-more:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* ---- a new version: Material's snackbar ---- */\n.stx-up-bar {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 99990;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: max-content;\n  min-width: 288px;\n  max-width: min(568px, calc(100vw - 24px));\n  min-height: 48px;\n  box-sizing: border-box;\n  padding: 6px 8px 6px 4px;\n  padding-inline-start: 24px;\n  border-radius: 2px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  transform: translate(-50%, calc(100% + 32px));\n  transition: transform 0.25s cubic-bezier(0, 0, 0.2, 1);\n}\n.stx-up-bar.stx-up-in { transform: translate(-50%, 0); }\n.stx-up-bar-text { flex: 1; min-width: 0; padding: 6px 0; }\n.stx-up-bar-text b { display: block; font-size: 14px; font-weight: normal; line-height: 1.35; }\n.stx-up-bar-text span { display: block; margin-top: 2px; font-size: 12.5px; color: rgba(255, 255, 255, 0.6); }\n.stx-up-go {\n  flex: none;\n  height: 36px;\n  min-width: 64px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: #4ee6b0;\n  font: bold 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-up-go:hover { background: rgba(255, 255, 255, 0.08); }\n.stx-up-go:disabled { opacity: 0.5; cursor: default; }\n.stx-up-later {\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: rgba(255, 255, 255, 0.6);\n  cursor: pointer;\n}\n.stx-up-later:hover { background: rgba(255, 255, 255, 0.08); }\n.stx-up-later .material-icons { font-size: 20px; }\n.stx-up-bar button:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n/* phones: the whole width, above Stips's bottom bar, like Stips's own snackbars */\n@media (max-width: 599px) {\n  .stx-up-bar {\n    left: 8px;\n    right: 8px;\n    width: auto;\n    min-width: 0;\n    max-width: none;\n    bottom: calc(72px + env(safe-area-inset-bottom, 0px));\n    transform: translateY(calc(100% + 80px));\n  }\n  .stx-up-bar.stx-up-in { transform: none; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-up-card, .stx-up-bar { transition: none; }\n}\n\n/* ---- installing from the app: one window until Android's question ---- */\n.stx-up-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 24px 8px; font-size: 15px; line-height: 1.5; }\n.stx-up-body p { margin: 0 0 12px; }\n.stx-up-body b { font-weight: bold; }\n.stx-up-path { padding: 8px 12px; border-radius: 2px; background: var(--st-hover, rgba(0, 0, 0, 0.05)); font-size: 14px; }\n.stx-up-note { font-size: 13px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-up-wait { display: flex; align-items: flex-start; gap: 16px; }\n.stx-up-wait p { flex: 1; }\n.stx-up-spin {\n  flex: none;\n  width: 28px;\n  height: 28px;\n  box-sizing: border-box;\n  border: 3px solid var(--st-accent, #09c286);\n  border-top-color: transparent;\n  border-radius: 50%;\n  animation: stx-up-spin 0.9s linear infinite;\n}\n@keyframes stx-up-spin { to { transform: rotate(360deg); } }\n.stx-up-actions[hidden] { display: none; }\n.stx-up-body bdi { white-space: nowrap; }\n\n/* src/onboarding.css */\n/* Stips++ — the app's welcome (onboarding.js).\n * Built from Stips's own parts: its green bar (56px, white 20px title), flat\n * white cards with its one-pixel shadow on its light grey, two-line rows with a\n * grey 24px icon, Material buttons (2px corners) and Arial; the big title in\n * Varela Round, the font Stips uses for its titles. Theme colors throughout. */\n\n.stx-ob {\n  --ob-bg: var(--st-bg, #f6f6f6);\n  --ob-card: var(--st-surface, #fff);\n  --ob-text: var(--st-text, rgba(0, 0, 0, 0.87));\n  --ob-dim: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n  --ob-faint: var(--st-text-faint, rgba(0, 0, 0, 0.38));\n  --ob-line: var(--st-border, rgba(0, 0, 0, 0.12));\n  --ob-accent: var(--st-accent, #09c286);\n  --ob-tint: var(--st-accent-tint, rgba(9, 194, 134, 0.12));\n  --ob-on: var(--st-on-primary, #fff);\n  --ob-head: var(--st-header-bg, #09c286);\n  --ob-head-text: var(--st-header-text, #fff);\n  --ob-ease: cubic-bezier(0.4, 0, 0.2, 1);\n\n  position: fixed;\n  inset: 0;\n  z-index: 2147483100;\n  display: flex;\n  flex-direction: column;\n  background: var(--ob-bg);\n  color: var(--ob-text);\n  font: 16px/1.4 Arial, Helvetica, sans-serif;\n  opacity: 0;\n  transition: opacity 0.22s var(--ob-ease), background-color 0.3s, color 0.3s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ob.stx-ob-in { opacity: 1; }\n.stx-ob * { box-sizing: border-box; }\nhtml.stx-ob-open, html.stx-ob-open body { overflow: hidden !important; }\nhtml.stx-ob-open .stx-up-bar, html.stx-ob-open .stx-live-pill { visibility: hidden !important; }\n.stx-ob .material-icons { font-family: 'Material Icons'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-smoothing: antialiased; }\n\n/* ------------------------------------------------------------ the bar --- */\n\n.stx-ob-bar {\n  flex: none;\n  position: relative;\n  z-index: 2;\n  padding-top: env(safe-area-inset-top);\n  background: var(--ob-head);\n  color: var(--ob-head-text);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);\n  transition: background-color 0.3s;\n}\n.stx-ob-bar-in {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  height: 56px;\n  padding: 0 16px 0 8px;\n}\n.stx-ob-title { margin: 0; font: 500 20px/1 Arial, Helvetica, sans-serif; color: inherit; }\n.stx-ob-skip {\n  height: 36px;\n  min-width: 64px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: none;\n  color: inherit;\n  font: 500 15px Arial, Helvetica, sans-serif;\n  opacity: 0.9;\n  cursor: pointer;\n  transition: background-color 0.15s, opacity 0.2s;\n}\n.stx-ob-skip:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-ob-skip.stx-ob-hide { opacity: 0; pointer-events: none; }\n\n/* ------------------------------------------------------------ the pages --- */\n\n.stx-ob-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }\n.stx-ob-page {\n  position: absolute;\n  inset: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 16px 0 24px;\n  outline: none;\n  transition: transform 0.24s var(--ob-ease), opacity 0.2s var(--ob-ease);\n}\n/* right to left: the next page comes in from the left */\n.stx-ob-page.stx-ob-from-next { transform: translateX(-24px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-from-back { transform: translateX(24px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-leave { pointer-events: none; opacity: 0; }\n.stx-ob-page.stx-ob-to-back { transform: translateX(24px); }\n.stx-ob-page.stx-ob-to-next { transform: translateX(-24px); }\n.stx-ob-inner { max-width: 600px; margin: 0 auto; }\n\n/* Stips's card: white, square, one pixel of shadow */\n.stx-ob-card {\n  margin: 0 0 8px;\n  overflow: hidden;\n  border-radius: 2px;\n  background: var(--ob-card);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23);\n  transition: background-color 0.3s;\n}\n.stx-ob-label { margin: 0; padding: 16px 16px 8px; font: 500 14px/1.2 Arial, Helvetica, sans-serif; color: var(--ob-accent); }\n.stx-ob-intro { margin: 0; padding: 4px 16px 16px; font-size: 15px; line-height: 1.5; color: var(--ob-dim); }\n\n/* two-line rows, as in Stips's lists */\n.stx-ob-row {\n  display: flex;\n  align-items: center;\n  min-height: 64px;\n  padding: 10px 16px;\n  border-bottom: 1px solid var(--ob-line);\n  animation: stx-ob-in 0.3s var(--ob-ease) both;\n  animation-delay: calc(var(--i, 0) * 40ms + 60ms);\n}\n.stx-ob-row:last-child { border-bottom: 0; }\n.stx-ob-ico { flex: none; width: 24px; margin-left: 32px; font-size: 24px !important; color: var(--ob-dim); }\n.stx-ob-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }\n.stx-ob-t { font-size: 16px; color: var(--ob-text); }\n.stx-ob-s { font-size: 14px; line-height: 1.35; color: var(--ob-dim); }\n.stx-ob-inl { font-size: 16px !important; vertical-align: -3px; }\n\n/* --- hello --- */\n.stx-ob-hero { display: flex; flex-direction: column; align-items: center; padding: 28px 24px 24px; text-align: center; }\n.stx-ob-icon { width: 76px; height: 76px; margin-bottom: 14px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18)); }\n.stx-ob-name { margin: 0 0 6px; font: 400 30px/1.15 'Varela Round', Arial, sans-serif; color: var(--ob-text); }\n.stx-ob-name-sm { font-size: 24px; }\n.stx-ob-tag { max-width: 380px; margin: 0; font-size: 15px; line-height: 1.5; color: var(--ob-dim); }\n.stx-ob-tag b { color: var(--ob-text); font-weight: bold; }\n.stx-ob-note { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 16px 16px 0; font-size: 13px; line-height: 1.45; color: var(--ob-faint); }\n.stx-ob-note .material-icons { flex: none; font-size: 16px; margin-top: 1px; }\n\n/* --- theme: the settings screen's own cards --- */\n.stx-ob-tg { padding: 16px !important; }\n\n/* --- settings: the settings screen's own rows --- */\n.stx-ob-set .stx-s-row:last-child, .stx-ob-set .stx-s-seg:last-child { border-bottom: 0; }\n\n/* --- account --- */\n.stx-ob-av {\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 88px;\n  height: 88px;\n  margin-bottom: 14px;\n  border-radius: 50%;\n  background: var(--ob-tint);\n  color: var(--ob-accent);\n}\n.stx-ob-av > .material-icons { font-size: 52px; }\n.stx-ob-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }\n.stx-ob-ok {\n  position: absolute;\n  bottom: -2px;\n  left: -2px;\n  display: grid;\n  place-items: center;\n  width: 30px;\n  height: 30px;\n  border: 3px solid var(--ob-card);\n  border-radius: 50%;\n  background: var(--ob-accent);\n  color: var(--ob-on);\n}\n.stx-ob-ok .material-icons { font-size: 17px; }\n.stx-ob-auth { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 300px; margin-top: 20px; }\n.stx-ob-auth .stx-ob-btn { height: 44px; font-size: 16px; }\n.stx-ob-lock { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 16px 14px; border-top: 1px solid var(--ob-line); font-size: 13px; line-height: 1.45; color: var(--ob-dim); }\n.stx-ob-lock .material-icons { flex: none; font-size: 18px; }\n.stx-ob-path { min-height: 56px; animation: none; }\n\n/* ------------------------------------------------- buttons (Material) --- */\n\n.stx-ob-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  height: 36px;\n  min-width: 88px;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 2px;\n  font: 500 15px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.2s, box-shadow 0.2s, color 0.2s, opacity 0.2s;\n}\n.stx-ob-raised {\n  background: var(--ob-accent);\n  color: var(--ob-on);\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\n}\n.stx-ob-raised:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12); }\n.stx-ob-raised:active { box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12); }\n.stx-ob-flat { background: transparent; color: var(--ob-accent); box-shadow: none; }\n.stx-ob-flat:hover { background: var(--ob-tint); }\n\n/* ------------------------------------------------------------ the foot --- */\n\n.stx-ob-foot {\n  flex: none;\n  position: relative;\n  z-index: 2;\n  padding-bottom: env(safe-area-inset-bottom);\n  background: var(--ob-card);\n  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.1);\n  transition: background-color 0.3s;\n}\n.stx-ob-foot-in { position: relative; display: flex; align-items: center; justify-content: space-between; height: 60px; max-width: 600px; margin: 0 auto; padding: 0 8px; }\n.stx-ob-back.stx-ob-hide { visibility: hidden; }\n.stx-ob-next { min-width: 104px; }\n.stx-ob-dots { position: absolute; left: 50%; display: flex; gap: 8px; transform: translateX(-50%); }\n.stx-ob-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--ob-line); transition: background-color 0.2s, transform 0.2s; }\n.stx-ob-dots i.stx-on { background: var(--ob-accent); transform: scale(1.15); }\n\n.stx-ob button:focus-visible { outline: 2px solid var(--ob-accent); outline-offset: 2px; }\n.stx-ob-bar button:focus-visible { outline-color: var(--ob-head-text); outline-offset: -2px; }\n\n/* ------------------------------------------------------------ motion --- */\n\n@keyframes stx-ob-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }\n\n@media (min-width: 900px) {\n  .stx-ob-bar-in { height: 64px; padding: 0 24px 0 16px; }\n  .stx-ob-page { padding-top: 24px; }\n}\n@media (max-height: 620px) {\n  .stx-ob-hero { padding: 18px 20px 16px; }\n  .stx-ob-icon { width: 60px; height: 60px; margin-bottom: 10px; }\n  .stx-ob-row { min-height: 56px; padding: 8px 16px; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-ob, .stx-ob-page, .stx-ob-btn, .stx-ob-dots i { transition: none; }\n  .stx-ob * { animation: none !important; }\n}\n\n/* src/lists.css */\n/* Stips++ — saved items, your pins, quick gestures and chat replies (lists.js, quick.js, chat-reply.js).\r\n   Colors come from the theme (theme-base.js), with Stips's own as the fallback. */\r\n\r\nhtml[data-stx-off~=\"savedItems\"] .stx-saved-tabs,\r\nhtml[data-stx-off~=\"savedItems\"] .stx-saved-q,\r\nhtml[data-stx-off~=\"chatReply\"] .stx-cr-btn,\r\nhtml[data-stx-off~=\"chatReply\"] .stx-cr-bar { display: none !important; }\r\n\r\n/* ------------------------------------------------------------ your pins --- */\r\n\r\n/* only the pin turns green; the count next to it stays as it was */\r\nhtml:not([data-stx-off~=\"pinnedMark\"]) i.app-icon-pin.pinned,\r\nhtml:not([data-stx-off~=\"pinnedMark\"]) i.app-icon-pin.stx-pinned {\r\n  color: var(--st-accent, #09c286) !important;\r\n}\r\n\r\n/* ------------------------------------------- \"שמרתי\": שאלות / תשובות --- */\r\n\r\n.stx-saved-tabs {\r\n  display: flex;\r\n  justify-content: center;\r\n  gap: 8px;\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n  padding: 2px 12px 12px;\r\n  direction: rtl;\r\n  font-family: Roboto, Arial, sans-serif;\r\n}\r\n.stx-st {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 32px;\r\n  padding: 0 16px;\r\n  border: 0;\r\n  border-radius: 16px;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), inset 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.06));\r\n  font: inherit;\r\n  font-size: 14px;\r\n  cursor: pointer;\r\n  transition: background 0.15s, color 0.15s;\r\n}\r\n.stx-st:hover { background: var(--st-hover, #f3f3f3); }\r\n.stx-st.stx-on {\r\n  background: var(--st-accent, #09c286);\r\n  color: var(--st-on-accent, #fff);\r\n  box-shadow: none;\r\n  font-weight: 500;\r\n}\r\n.stx-st-n:empty { display: none; }\r\n.stx-st-n { font-size: 12px; opacity: 0.75; }\r\n.stx-st:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n/* a saved answer: which question it answers */\r\n/* the answer's question, on top of the card: the height of Stips's arrow (40px), so\r\n   the arrow sits in this row; the text starts where the answer's text starts (16px\r\n   from the side, 38px clear of the arrow) */\r\n.stx-saved-q {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  box-sizing: border-box;\r\n  min-height: 40px;\r\n  margin: 0;\r\n  padding: 8px 16px 8px 38px;\r\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54)) !important;\r\n  font-size: 13px;\r\n  line-height: 1.35;\r\n  text-decoration: none !important;\r\n  direction: rtl;\r\n  min-width: 0;\r\n}\r\n.stx-saved-q .material-icons { font-size: 18px; line-height: 1; color: var(--st-accent, #09c286); flex: none; }\r\n.stx-saved-ql { flex: none; }\r\n.stx-saved-qt {\r\n  flex: 1 1 auto;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-weight: bold;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  white-space: nowrap;\r\n  min-width: 0;\r\n}\r\n.stx-saved-q:hover .stx-saved-qt { text-decoration: underline; }\r\n/* the answer under it: a little less air on top, the header already gives it */\r\napp-item.stx-saved-ans .stx-saved-q + .content { padding-top: 10px; }\r\napp-item.stx-saved-ans .item-card { cursor: pointer; }\r\n\r\n/* --------------------------------------------------------- swipe to reply --- */\r\n\r\n.stx-sw-moving { transition: none !important; will-change: transform; position: relative; z-index: 2; }\r\n.stx-sw-back { transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) !important; }\r\n.stx-sw-ico {\r\n  position: fixed;\r\n  z-index: 2147483000;\r\n  width: 36px;\r\n  height: 36px;\r\n  border-radius: 50%;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  background: var(--st-surface-3, #e9ecef);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n  opacity: var(--p, 0);\r\n  transform: scale(calc(0.5 + var(--p, 0) * 0.5));\r\n  pointer-events: none;\r\n  transition: background 0.12s, color 0.12s;\r\n}\r\n.stx-sw-ico svg { width: 20px; height: 20px; }\r\n.stx-sw-ico.stx-ready { background: var(--st-accent, #09c286); color: var(--st-on-accent, #fff); }\r\n\r\n/* ------------------------------------------------- double tap: the pin --- */\r\n\r\n.stx-qp {\r\n  position: fixed;\r\n  z-index: 2147483000;\r\n  width: 0;\r\n  height: 0;\r\n  pointer-events: none;\r\n  --pc: var(--st-accent, #09c286);\r\n}\r\n.stx-qp i.app-icon-pin {\r\n  position: absolute;\r\n  left: -40px;\r\n  top: -40px;\r\n  width: 80px;\r\n  height: 80px;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  font-size: 64px;\r\n  line-height: 1;\r\n  color: var(--pc);\r\n  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));\r\n  animation: stx-qp-pop 0.95s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;\r\n}\r\n.stx-qp-ring {\r\n  position: absolute;\r\n  left: -34px;\r\n  top: -34px;\r\n  width: 68px;\r\n  height: 68px;\r\n  border-radius: 50%;\r\n  border: 3px solid var(--pc);\r\n  opacity: 0;\r\n  animation: stx-qp-ring 0.6s ease-out 0.05s forwards;\r\n}\r\n.stx-qp-ring2 { animation-delay: 0.16s; border-width: 2px; }\r\n.stx-qp-dot {\r\n  position: absolute;\r\n  left: -4px;\r\n  top: -4px;\r\n  width: 8px;\r\n  height: 8px;\r\n  border-radius: 50%;\r\n  background: var(--pc);\r\n  opacity: 0;\r\n  transform: rotate(var(--a)) translateY(0);\r\n  animation: stx-qp-dot 0.55s ease-out 0.08s forwards;\r\n}\r\n@keyframes stx-qp-pop {\r\n  0% { transform: scale(0) rotate(calc(var(--tilt) - 25deg)); opacity: 0; }\r\n  16% { transform: scale(1.3) rotate(calc(var(--tilt) + 8deg)); opacity: 1; }\r\n  30% { transform: scale(0.92) rotate(calc(var(--tilt) - 3deg)); }\r\n  44% { transform: scale(1.06) rotate(var(--tilt)); }\r\n  70% { transform: translateY(-8px) scale(1) rotate(var(--tilt)); opacity: 1; }\r\n  100% { transform: translateY(-110px) scale(0.55) rotate(var(--tilt)); opacity: 0; }\r\n}\r\n@keyframes stx-qp-ring {\r\n  0% { transform: scale(0.3); opacity: 0.9; }\r\n  100% { transform: scale(1.9); opacity: 0; }\r\n}\r\n@keyframes stx-qp-dot {\r\n  0% { transform: rotate(var(--a)) translateY(-10px) scale(1); opacity: 1; }\r\n  100% { transform: rotate(var(--a)) translateY(-58px) scale(0.2); opacity: 0; }\r\n}\r\n.stx-qp-calm i.app-icon-pin { animation: stx-qp-calm 0.9s ease forwards; }\r\n.stx-qp-calm .stx-qp-ring, .stx-qp-calm .stx-qp-dot { display: none; }\r\n@keyframes stx-qp-calm {\r\n  0% { opacity: 0; }\r\n  20%, 70% { opacity: 1; }\r\n  100% { opacity: 0; }\r\n}\r\n\r\n/* ----------------------------------------------------------- chat replies --- */\r\n\r\n/* the reply arrow next to a message (on hover, on a computer) */\r\napp-messages .chat-message { position: relative; }\r\n.stx-cr-btn {\r\n  position: absolute;\r\n  top: 50%;\r\n  margin-top: -15px;\r\n  width: 30px;\r\n  height: 30px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n  cursor: pointer;\r\n  opacity: 0;\r\n  pointer-events: none;\r\n  transition: opacity 0.15s;\r\n  z-index: 1;\r\n}\r\n.stx-cr-btn svg { width: 18px; height: 18px; }\r\n/* beside the bubble, on the side toward the middle of the chat */\r\napp-messages .chat-message-area:not(.user-msg) .stx-cr-btn { left: -38px; }\r\napp-messages .chat-message-area.user-msg .stx-cr-btn { right: -38px; }\r\n@media (hover: hover) {\r\n  app-messages .msg:hover .stx-cr-btn,\r\n  .stx-cr-btn:focus-visible { opacity: 1; pointer-events: auto; }\r\n}\r\n.stx-cr-btn:hover { color: var(--st-accent, #09c286); }\r\n\r\n/* a quote: in a message and in the bar above the box */\r\n.stx-cq {\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 1px;\r\n  margin: 0 0 6px;\r\n  padding: 5px 10px 6px;\r\n  border-radius: 8px;\r\n  border-inline-start: 4px solid var(--st-accent, #09c286);\r\n  background: rgba(0, 0, 0, 0.06);\r\n  background: color-mix(in srgb, currentColor 9%, transparent);\r\n  cursor: pointer;\r\n  text-align: right;\r\n  direction: rtl;\r\n  min-width: 120px;\r\n  max-width: 100%;\r\n  box-sizing: border-box;\r\n  white-space: normal;\r\n  line-height: 1.35;\r\n}\r\n.stx-cq.stx-cq-mine { border-inline-start-color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n.stx-cq-who {\r\n  font-size: 12.5px;\r\n  font-weight: bold;\r\n  color: var(--st-accent, #09c286);\r\n}\r\n.stx-cq.stx-cq-mine .stx-cq-who { color: inherit; opacity: 0.75; }\r\n.stx-cq-who:empty { display: none; }\r\n.stx-cq-text {\r\n  font-size: 13px;\r\n  opacity: 0.8;\r\n  overflow: hidden;\r\n  display: -webkit-box;\r\n  -webkit-line-clamp: 2;\r\n  -webkit-box-orient: vertical;\r\n  overflow-wrap: anywhere;\r\n}\r\n.stx-cq:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n\r\n.stx-cr-bar {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  padding: 8px 10px 4px;\r\n  direction: rtl;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\r\n  animation: stx-cr-in 0.16s ease-out;\r\n}\r\n.stx-cr-bar .stx-cq { flex: 1; margin: 0; cursor: default; min-width: 0; }\r\n.stx-cr-ico { display: flex; color: var(--st-accent, #09c286); flex: none; }\r\n.stx-cr-ico svg { width: 20px; height: 20px; }\r\n.stx-cr-x {\r\n  flex: none;\r\n  width: 32px;\r\n  height: 32px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  cursor: pointer;\r\n}\r\n.stx-cr-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n.stx-cr-x svg { width: 20px; height: 20px; }\r\n@keyframes stx-cr-in {\r\n  from { transform: translateY(8px); opacity: 0; }\r\n  to { transform: none; opacity: 1; }\r\n}\r\n\r\n/* the quoted message, when its quote is tapped */\r\n.stx-cq-flash { animation: stx-cq-flash 1.5s ease; }\r\n@keyframes stx-cq-flash {\r\n  0%, 30% { box-shadow: 0 0 0 3px var(--st-accent, #09c286); }\r\n  100% { box-shadow: 0 0 0 3px transparent; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-cr-bar, .stx-cq-flash { animation: none; }\r\n  .stx-sw-back { transition: none !important; }\r\n}\r\n";
   function addCss() {
     const root = document.documentElement;
     if (!root) return requestAnimationFrame(addCss);
@@ -13801,8 +13801,17 @@ li.stx-set-panel { padding: 4px 16px 14px; }
       for (let i = 0; i < 3; i++) lines.appendChild(el('span'));
       card.append(avatar('stx-rw-av-sm'), lines);
       P.append(card);
+      let lv = null;
       show = (x) => {
-        card.style.backgroundImage = PT.imageOf(x.p.id, x.color, 3, dark());
+        if (PT.isLive(x.p.id) && PT.live) {
+          if (!lv) lv = PT.live(card, { auto: true });
+          lv.set(x.p.id, x.color, 3, dark());
+          card.style.backgroundImage = 'none';
+        } else {
+          if (lv) lv.stop();
+          lv = null;
+          card.style.backgroundImage = PT.imageOf(x.p.id, x.color, 3, dark());
+        }
         cap.textContent = x.p.name;
       };
     } else if (r.kind === 'name') {
@@ -13858,9 +13867,9 @@ li.stx-set-panel { padding: 4px 16px 14px; }
           if (L) c.head.appendChild(L);
         }
         const p = live[i % (live.length || 1)];
-        if (p && PT) {
-          c.card.style.backgroundImage = PT.imageOf(p.id, 12, 3, dark());
-          c.card.classList.add('stx-pat-live', 'stx-pat-auto');
+        if (p && PT && PT.live) {
+          if (!c.live) c.live = PT.live(c.card, { auto: true });
+          c.live.set(p.id, 12, 3, dark());
         }
         cap.textContent = 'תג זהב' + (s ? ' · ניצוצות: ' + s.name : '') + (p ? ' · טפט חי: ' + p.name : '');
       };
@@ -13935,93 +13944,6 @@ li.stx-set-panel { padding: 4px 16px 14px; }
     view = build(focusId);
   }
 
-  /** A horizontal strip that a mouse wheel, a drag or the arrow buttons scroll smoothly. */
-  function smoothStrip(strip) {
-    let target = null;
-    let raf = 0;
-    const max = () => Math.max(0, strip.scrollWidth - strip.clientWidth);
-    // RTL: scrollLeft runs from 0 (the start, on the right) to -max
-    const clamp = (v) => Math.min(0, Math.max(-max(), v));
-    function step() {
-      raf = 0;
-      if (target === null) return;
-      const cur = strip.scrollLeft;
-      const d = target - cur;
-      if (Math.abs(d) < 0.6) {
-        strip.scrollLeft = target;
-        target = null;
-        return;
-      }
-      strip.scrollLeft = cur + d * 0.2;
-      raf = requestAnimationFrame(step);
-    }
-    function to(v) {
-      target = clamp(v);
-      if (reduced()) {
-        strip.scrollLeft = target;
-        target = null;
-        return;
-      }
-      if (!raf) raf = requestAnimationFrame(step);
-    }
-    const by = (dx) => to((target === null ? strip.scrollLeft : target) + dx);
-    strip.addEventListener(
-      'wheel',
-      (e) => {
-        if (e.ctrlKey || !max()) return;
-        const dy = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-        if (!dy) return;
-        const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? strip.clientWidth : 1;
-        const cur = target === null ? strip.scrollLeft : target;
-        const next = clamp(cur - dy * unit * 1.1);
-        // at either end the page (or dialog) scrolls on as usual
-        if (next === cur) return;
-        e.preventDefault();
-        to(next);
-      },
-      { passive: false }
-    );
-    // a mouse can drag the strip like a phone (a click is still a click)
-    let drag = null;
-    strip.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      drag = { x: e.clientX, left: strip.scrollLeft, moved: false, id: e.pointerId };
-      target = null;
-    });
-    strip.addEventListener('pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.x;
-      if (!drag.moved && Math.abs(dx) > 5) {
-        drag.moved = true;
-        strip.classList.add('stx-rw-dragging');
-        try {
-          strip.setPointerCapture(e.pointerId);
-        } catch (err) {
-          // ignore
-        }
-      }
-      if (drag.moved) strip.scrollLeft = clamp(drag.left - dx);
-    });
-    const end = () => {
-      if (!drag) return;
-      const moved = drag.moved;
-      drag = null;
-      strip.classList.remove('stx-rw-dragging');
-      if (moved) {
-        // the click that ends a drag doesn't pick a reward
-        const stop = (ev) => {
-          ev.stopPropagation();
-          ev.preventDefault();
-        };
-        strip.addEventListener('click', stop, { capture: true, once: true });
-        setTimeout(() => strip.removeEventListener('click', stop, { capture: true }), 0);
-      }
-    };
-    strip.addEventListener('pointerup', end);
-    strip.addEventListener('pointercancel', end);
-    return { by, to, max, stop: () => (target = null) };
-  }
-
   function build(focusId) {
     const lastFocus = document.activeElement;
     const back = el('div', 'stx-rw-back');
@@ -14042,95 +13964,49 @@ li.stx-set-panel { padding: 4px 16px 14px; }
     title.append(icon('flower', 'stx-rw-title-ic'), el('span', '', 'מסלול הפרחים'));
     head.append(title, x);
 
-    // you: flowers, the next reward, how far along
-    const hero = el('div', 'stx-rw-hero');
-    const ring = el('div', 'stx-rw-ring');
-    ring.innerHTML =
-      '<svg viewBox="0 0 120 120" aria-hidden="true"><circle class="stx-rw-ring-bg" cx="60" cy="60" r="52"/><circle class="stx-rw-ring-fg" cx="60" cy="60" r="52" pathLength="100"/></svg>';
-    const ringIn = el('div', 'stx-rw-ring-in');
-    ring.appendChild(ringIn);
-    const heroTxt = el('div', 'stx-rw-hero-txt');
-    const heroNum = el('div', 'stx-rw-hero-num');
-    const heroLbl = el('div', 'stx-rw-hero-lbl');
-    const heroSub = el('div', 'stx-rw-hero-sub');
+    // you: how many flowers, and how far to the next reward
+    const sum = el('div', 'stx-rw-sum');
+    const sumTop = el('div', 'stx-rw-sum-top');
+    const sumNum = el('div', 'stx-rw-sum-num');
+    const sumBig = el('b');
+    const sumLbl = el('span');
+    sumNum.append(icon('flower', 'stx-rw-sum-ic'), sumBig, sumLbl);
     const claimAllBtn = el('button', 'stx-rw-claimall');
     claimAllBtn.type = 'button';
-    heroTxt.append(heroNum, heroLbl, heroSub, claimAllBtn);
-    hero.append(ring, heroTxt);
-    const stats = el('div', 'stx-rw-stats');
-    const stat = (lbl) => {
-      const s = el('div', 'stx-rw-stat');
-      const b = el('b');
-      s.append(b, el('span', '', lbl));
-      stats.appendChild(s);
-      return b;
-    };
-    const stOpen = stat('נפתחו');
-    const stGot = stat('נאספו');
-    const stWait = stat('מחכים לאיסוף');
+    sumTop.append(sumNum, claimAllBtn);
+    const sumNext = el('div', 'stx-rw-sum-next');
+    const meter = el('div', 'stx-rw-meter');
+    const meterFill = el('span', 'stx-rw-meter-fill');
+    meter.appendChild(meterFill);
+    sum.append(sumTop, sumNext, meter);
 
-    // the line of rewards
-    const secHead = el('div', 'stx-rw-sec');
-    const secTitle = el('span', 'stx-rw-sec-t', 'הפרסים בדרך');
-    const prevBtn = el('button', 'stx-rw-nav');
-    prevBtn.type = 'button';
-    prevBtn.setAttribute('aria-label', 'הפרסים הקודמים');
-    prevBtn.appendChild(icon('prev'));
-    const nextBtn = el('button', 'stx-rw-nav');
-    nextBtn.type = 'button';
-    nextBtn.setAttribute('aria-label', 'הפרסים הבאים');
-    nextBtn.appendChild(icon('next'));
-    secHead.append(secTitle, prevBtn, nextBtn);
-    const trackCard = el('div', 'stx-rw-trackcard');
-    const trackWrap = el('div', 'stx-rw-trackwrap');
-    const track = el('div', 'stx-rw-track');
-    track.setAttribute('role', 'list');
-    const line = el('div', 'stx-rw-line');
-    const lineFill = el('span', 'stx-rw-line-fill');
-    const here = el('span', 'stx-rw-here');
-    const hereTxt = el('span', 'stx-rw-here-txt');
-    here.append(icon('flower', 'stx-rw-here-ic'), hereTxt);
-    line.append(lineFill, here);
-    track.appendChild(line);
-    const nodes = RF.REWARDS.map((r) => {
-      const n = el('button', 'stx-rw-node');
-      n.type = 'button';
-      n.setAttribute('role', 'listitem');
-      n.dataset.id = r.id;
-      n.style.setProperty('--c1', r.colors[0]);
-      n.style.setProperty('--c2', r.colors[1]);
-      const orb = el('span', 'stx-rw-orb');
-      orb.appendChild(icon(r.id, 'stx-rw-orb-ic'));
-      const lk = el('span', 'stx-rw-orb-badge');
-      orb.appendChild(lk);
-      const at = el('span', 'stx-rw-at');
-      at.append(icon('flower', 'stx-rw-at-ic'), el('span', '', num(r.at)));
-      const nm = el('span', 'stx-rw-nm', r.title.replace(/^רקעים חיים: /, ''));
-      n.append(orb, at, nm);
-      n.addEventListener('click', () => select(r.id, true));
-      n.addEventListener('mouseenter', () => peek(r.id));
-      n.addEventListener('mouseleave', () => peek(null));
-      n.addEventListener('focus', () => select(r.id, false));
-      track.appendChild(n);
-      return { r, n, lk };
+    // the rewards, one under the other
+    const list = el('div', 'stx-rw-list');
+    list.setAttribute('role', 'list');
+    const rows = RF.REWARDS.map((r) => {
+      const row = el('div', 'stx-rw-row');
+      row.setAttribute('role', 'listitem');
+      row.dataset.id = r.id;
+      row.style.setProperty('--c1', r.colors[0]);
+      row.style.setProperty('--c2', r.colors[1]);
+      const rh = el('button', 'stx-rw-rowhead');
+      rh.type = 'button';
+      rh.setAttribute('aria-expanded', 'false');
+      const mark = el('span', 'stx-rw-mark');
+      mark.appendChild(icon(r.id, 'stx-rw-mark-ic'));
+      const txt = el('span', 'stx-rw-rowtxt');
+      const t = el('span', 'stx-rw-rtitle', r.title);
+      const sub = el('span', 'stx-rw-rsub');
+      txt.append(t, sub);
+      const end = el('span', 'stx-rw-rowend');
+      rh.append(mark, txt, end);
+      const rb = el('div', 'stx-rw-rowbody');
+      rb.hidden = true;
+      row.append(rh, rb);
+      rh.addEventListener('click', () => toggle(r.id));
+      list.appendChild(row);
+      return { r, row, rh, mark, sub, end, rb };
     });
-    trackWrap.appendChild(track);
-    trackCard.appendChild(trackWrap);
-    const strip = smoothStrip(trackWrap);
-    prevBtn.addEventListener('click', () => strip.by(trackWrap.clientWidth * 0.7));
-    nextBtn.addEventListener('click', () => strip.by(-trackWrap.clientWidth * 0.7));
-    const navState = () => {
-      const m = strip.max();
-      prevBtn.disabled = trackWrap.scrollLeft >= -1;
-      nextBtn.disabled = trackWrap.scrollLeft <= -m + 1;
-      trackCard.classList.toggle('stx-rw-more-r', trackWrap.scrollLeft < -1);
-      trackCard.classList.toggle('stx-rw-more-l', trackWrap.scrollLeft > -m + 1);
-    };
-    trackWrap.addEventListener('scroll', navState, { passive: true });
-
-    // details of one reward
-    const detail = el('div', 'stx-rw-detail');
-    detail.setAttribute('aria-live', 'polite');
 
     // the developer's account: every reward, or the path like everyone
     let devCard = null;
@@ -14141,10 +14017,8 @@ li.stx-set-panel { padding: 4px 16px 14px; }
       devInput.type = 'checkbox';
       devInput.setAttribute('role', 'switch');
       const txt = el('span', 'stx-rw-dev-txt');
-      txt.append(el('b', '', 'כל הפרסים פתוחים'), el('span', '', 'החשבון של המפתח. כשזה כבוי, המסלול עובד לפי הפרחים שלך כמו אצל כולם (גם אצל מי שרואה את הפרופיל שלך).'));
-      const ic = el('span', 'stx-rw-dev-ic');
-      ic.appendChild(icon('code'));
-      devCard.append(ic, txt, devInput, el('span', 'stx-rw-switch'));
+      txt.append(el('b', '', 'כל הפרסים פתוחים'), el('span', '', 'החשבון של המפתח. כשזה כבוי, המסלול עובד לפי הפרחים שלך כמו אצל כולם.'));
+      devCard.append(txt, devInput, el('span', 'stx-rw-switch'));
       devInput.addEventListener('change', () => {
         devInput.disabled = true;
         setDevOff(!devInput.checked)
@@ -14155,118 +14029,78 @@ li.stx-set-panel { padding: 4px 16px 14px; }
       });
     }
 
-    const foot = el('div', 'stx-rw-foot');
-    foot.textContent = 'הפרסים נפתחים לפי מספר הפרחים בפרופיל הסטיפס שלך. כל מי שיש לו סטיפס++ בודק את זה בעצמו, כך שאחרים רואים רק מה שבאמת פתחת. מה שאספת נשמר בפרופיל שלך, אז הוא מחכה לך בכל מכשיר.';
+    const foot = el('div', 'stx-rw-foot', 'הפרסים נפתחים לפי מספר הפרחים בפרופיל שלך, ומה שאספת מחכה לך בכל מכשיר.');
 
     const body = el('div', 'stx-rw-body');
-    const top = el('div', 'stx-rw-top');
-    top.append(hero, stats);
-    body.append(top, secHead, trackCard, detail);
+    body.append(sum, list);
     if (devCard) body.appendChild(devCard);
     body.appendChild(foot);
     box.append(head, body);
 
-    let selected = null;
-    let peeking = null;
+    let openId = null;
     let pv = null;
-    let shownId = null;
-    let shownState = '';
+    let shown = '';
 
-    function pickDefault() {
-      const c = claimable()[0];
-      if (c) return c.id;
-      const p = RF.progress(me.flowers, me.id, devOff());
-      return p.next ? p.next.id : RF.REWARDS[RF.REWARDS.length - 1].id;
+    const itOf = (id) => rows.find((n) => n.r.id === id);
+
+    function toggle(id) {
+      openId = openId === id ? null : id;
+      shown = '';
+      update();
+      if (openId) requestAnimationFrame(() => reveal(openId, true));
     }
 
-    function select(id, scroll) {
-      selected = id;
-      peeking = null;
-      update();
-      if (scroll) center(id);
-    }
-    function peek(id) {
-      if (!matchMedia('(hover: hover)').matches) return;
-      peeking = id;
-      update();
-    }
-    function center(id, smooth = true) {
-      const it = nodes.find((n) => n.r.id === id);
+    /** Scroll a row into view inside the window. */
+    function reveal(id, smooth) {
+      const it = itOf(id);
       if (!it) return;
-      const nr = it.n.getBoundingClientRect();
-      const wr = trackWrap.getBoundingClientRect();
-      const delta = nr.left + nr.width / 2 - (wr.left + wr.width / 2);
-      if (smooth) strip.by(delta);
-      else {
-        strip.stop();
-        trackWrap.scrollLeft += delta;
-      }
+      const br = body.getBoundingClientRect();
+      const rr = it.row.getBoundingClientRect();
+      let dy = 0;
+      if (rr.top < br.top + 8) dy = rr.top - br.top - 8;
+      else if (rr.bottom > br.bottom - 8) dy = Math.min(rr.bottom - br.bottom + 8, rr.top - br.top - 8);
+      if (dy) body.scrollBy({ top: dy, behavior: smooth && !reduced() ? 'smooth' : 'auto' });
     }
 
-    function renderDetail(id) {
-      const r = RF.rewardById(id);
-      const s = state(id);
-      if (shownId === id && shownState === s) return;
-      const fresh = shownId !== id;
-      shownId = id;
-      shownState = s;
+    function renderBody(it) {
+      const r = it.r;
+      const s = state(r.id);
+      const key = r.id + ':' + s;
+      if (shown === key) return;
+      shown = key;
       if (pv) pv.stop();
-      detail.textContent = '';
-      detail.style.setProperty('--c1', r.colors[0]);
-      detail.style.setProperty('--c2', r.colors[1]);
-      detail.className = 'stx-rw-detail stx-rw-d-' + s + (fresh ? ' stx-rw-in' : '');
+      pv = null;
+      for (const o of rows) if (o !== it) {
+        o.rb.hidden = true;
+        o.rb.textContent = '';
+      }
+      it.rb.textContent = '';
+      it.rb.hidden = false;
+      it.rb.appendChild(el('p', 'stx-rw-desc', r.desc));
       pv = previewOf(r);
       const stage = el('div', 'stx-rw-stage');
       stage.appendChild(pv.node);
       if (s === 'locked') {
         const veil = el('span', 'stx-rw-veil');
-        veil.append(icon('lock'), el('span', '', flowersText(r.at)));
+        veil.append(icon('lock'), el('span', '', 'נפתח ב-' + flowersText(r.at)));
         stage.appendChild(veil);
       }
-      const info = el('div', 'stx-rw-info');
-      const tagRow = el('div', 'stx-rw-tagrow');
-      const ic = el('span', 'stx-rw-dic');
-      ic.appendChild(icon(r.id));
-      tagRow.append(ic, el('span', 'stx-rw-tag', r.tag));
-      const title2 = el('h3', 'stx-rw-dtitle', r.title);
-      const desc = el('p', 'stx-rw-desc', r.desc);
-      const need = el('div', 'stx-rw-need');
-      const f = me.flowers || 0;
-      const open = allOpen();
-      const pct = open ? 100 : Math.min(100, Math.round((f / r.at) * 100));
-      const needTxt = el('div', 'stx-rw-need-txt');
-      needTxt.append(icon('flower', 'stx-rw-need-ic'), el('b', '', flowersText(r.at)));
-      const have = el('span', 'stx-rw-need-have');
-      if (open) have.textContent = 'פתוח לך תמיד';
-      else if (!known()) have.textContent = 'מספר הפרחים שלך עוד לא ידוע';
-      else if (f >= r.at) have.textContent = 'הגעת! יש לך ' + flowersText(f);
-      else have.textContent = 'יש לך ' + num(f) + ' · עוד ' + flowersText(r.at - f);
-      needTxt.appendChild(have);
-      const bar = el('div', 'stx-rw-meter');
-      const fill = el('span', 'stx-rw-meter-fill');
-      fill.style.width = pct + '%';
-      bar.appendChild(fill);
-      need.append(needTxt, bar);
+      it.rb.appendChild(stage);
       const act = el('div', 'stx-rw-act');
       if (s === 'claimable') {
         const b = el('button', 'stx-rw-claim');
         b.type = 'button';
         b.append(icon('gift'), el('span', '', 'לאסוף את הפרס'));
-        b.addEventListener('click', () => doClaim([id], b));
+        b.addEventListener('click', () => doClaim([r.id]));
         act.appendChild(b);
       } else if (s === 'claimed') {
-        const ok = el('span', 'stx-rw-got');
-        ok.append(icon('check'), el('span', '', open && !claimed(id) ? 'פתוח' : 'נאסף'));
-        act.appendChild(ok);
         const go = useButton(r);
         if (go) act.appendChild(go);
       } else {
-        const lk = el('span', 'stx-rw-nope');
-        lk.append(icon('lock'), el('span', '', known() ? 'נעול · עוד ' + flowersText(Math.max(0, r.at - f)) : 'נעול'));
-        act.appendChild(lk);
+        const f = me.flowers || 0;
+        act.appendChild(el('span', 'stx-rw-nope', known() ? 'עוד ' + flowersText(Math.max(0, r.at - f)) + ' וזה שלך' : 'נפתח ב-' + flowersText(r.at)));
       }
-      info.append(tagRow, title2, desc, need, act);
-      detail.append(stage, info);
+      if (act.childNodes.length) it.rb.appendChild(act);
       pv.start();
     }
 
@@ -14281,7 +14115,7 @@ li.stx-set-panel { padding: 4px 16px 14px; }
         b.disabled = !!on;
         b.addEventListener('click', () => {
           if (S) S.set('votesShare', true);
-          shownState = '';
+          shown = '';
           update();
         });
         return b;
@@ -14297,99 +14131,116 @@ li.stx-set-panel { padding: 4px 16px 14px; }
       return b;
     }
 
-    function doClaim(ids, btn) {
+    function doClaim(ids) {
       const got = ids.length === 1 ? (claim(ids[0]) ? ids : []) : claimAll();
       if (!got.length) return;
-      if (btn) btn.disabled = true;
       got.forEach((id, k) => {
-        const it = nodes.find((n) => n.r.id === id);
+        const it = itOf(id);
         if (!it) return;
         setTimeout(() => {
-          it.n.classList.remove('stx-rw-burst');
-          void it.n.offsetWidth;
-          it.n.classList.add('stx-rw-burst');
-          burst(it.n.querySelector('.stx-rw-orb'), RF.rewardById(id).colors);
-        }, k * 160);
+          it.row.classList.remove('stx-rw-burst');
+          void it.row.offsetWidth;
+          it.row.classList.add('stx-rw-burst');
+          burst(it.mark, RF.rewardById(id).colors);
+        }, k * 120);
       });
       if (got.length === 1) {
-        selected = got[0];
-        shownState = '';
+        openId = got[0];
+        shown = '';
         update();
-        detail.classList.add('stx-rw-won');
-        confetti(detail.querySelector('.stx-rw-stage'));
+        const it = itOf(got[0]);
+        if (it) confetti(it.rb.querySelector('.stx-rw-stage'));
       } else {
-        confetti(hero);
-        center(got[got.length - 1]);
+        update();
+        confetti(sum);
       }
+    }
+
+    function nextId() {
+      const c = claimable()[0];
+      if (c) return c.id;
+      const p = RF.progress(me.flowers, me.id, devOff());
+      return p.next ? p.next.id : null;
     }
 
     function update() {
       const open = allOpen();
       const p = RF.progress(me.flowers, me.id, devOff());
-      heroNum.textContent = known() && !open ? num(me.flowers) : open ? '∞' : '?';
-      heroLbl.textContent = known() && !open ? (me.flowers === 1 ? 'פרח' : 'פרחים') : open ? 'כל הפרסים פתוחים' : 'פרחים';
-      if (!me.id) heroSub.textContent = 'צריך להתחבר לסטיפס כדי להתקדם במסלול.';
-      else if (!known()) heroSub.textContent = 'נדע אחרי שתפתח את הפרופיל שלך או תרענן את העמוד.';
-      else if (open) heroSub.textContent = 'החשבון של המפתח: כל פרס, עכשיו ובעתיד.';
-      else if (p.next) heroSub.textContent = 'עוד ' + flowersText(p.toNext) + ' עד ' + p.next.title;
-      else heroSub.textContent = 'פתחת את כל המסלול. כל הכבוד!';
-      // the ring: the way to the next reward, with its picture inside
-      const nextR = open || !p.next ? null : p.next;
-      ring.style.setProperty('--ring', String(nextR ? p.stepPct : 100));
-      ring.style.setProperty('--c1', (nextR || RF.REWARDS[RF.REWARDS.length - 1]).colors[0]);
-      ring.style.setProperty('--c2', (nextR || RF.REWARDS[RF.REWARDS.length - 1]).colors[1]);
-      ringIn.textContent = '';
-      ringIn.appendChild(icon(nextR ? nextR.id : 'flower'));
-      ring.title = nextR ? 'הפרס הבא: ' + nextR.title : 'הכול פתוח';
-      const got = RF.REWARDS.filter((r) => claimed(r.id) && eligible(r.id)).length;
+      sumBig.textContent = open ? '∞' : known() ? num(me.flowers) : '?';
+      sumLbl.textContent = open ? 'כל הפרסים פתוחים' : me.flowers === 1 ? 'פרח' : 'פרחים';
+      if (!me.id) sumNext.textContent = 'צריך להתחבר לסטיפס כדי להתקדם במסלול.';
+      else if (!known()) sumNext.textContent = 'נדע כמה פרחים יש לך אחרי שתפתח את הפרופיל שלך.';
+      else if (open) sumNext.textContent = 'החשבון של המפתח: כל פרס, עכשיו ובעתיד.';
+      else if (p.next) sumNext.textContent = 'עוד ' + flowersText(p.toNext) + ' עד הפרס הבא: ' + p.next.title;
+      else sumNext.textContent = 'פתחת את כל המסלול. כל הכבוד!';
+      meter.hidden = open || !known() || !p.next;
+      meterFill.style.width = (p.next ? p.stepPct : 100) + '%';
       const wait = count();
-      stOpen.textContent = p.done + '/' + RF.REWARDS.length;
-      stGot.textContent = String(got);
-      stWait.textContent = String(wait);
-      stWait.parentNode.classList.toggle('stx-rw-stat-hot', wait > 0);
       claimAllBtn.hidden = wait < 2;
       claimAllBtn.textContent = '';
       claimAllBtn.append(icon('gift'), el('span', '', 'לאסוף הכול (' + wait + ')'));
-
-      // the line fills to where you are: evenly between two rewards
-      const pos = RF.trackPos(me.flowers, me.id, devOff());
-      const n = RF.REWARDS.length;
-      const frac = Math.max(0, Math.min(1, pos / n));
-      lineFill.style.setProperty('--pos', String(frac));
-      here.style.setProperty('--pos', String(frac));
-      here.hidden = open || !known() || pos >= n;
-      hereTxt.textContent = known() ? num(me.flowers || 0) : '';
-      for (const it of nodes) {
+      const nid = open || !p.next ? null : p.next.id;
+      const f = me.flowers || 0;
+      for (const it of rows) {
         const s = state(it.r.id);
-        it.n.classList.toggle('stx-rw-claimable', s === 'claimable');
-        it.n.classList.toggle('stx-rw-claimed', s === 'claimed');
-        it.n.classList.toggle('stx-rw-locked', s === 'locked');
-        it.lk.textContent = '';
-        it.lk.appendChild(icon(s === 'locked' ? 'lock' : s === 'claimed' ? 'check' : 'gift'));
-        const on = it.r.id === (peeking || selected);
-        it.n.classList.toggle('stx-on', on);
-        it.n.setAttribute('aria-current', on ? 'true' : 'false');
+        it.row.classList.toggle('stx-rw-claimable', s === 'claimable');
+        it.row.classList.toggle('stx-rw-claimed', s === 'claimed');
+        it.row.classList.toggle('stx-rw-locked', s === 'locked');
+        it.row.classList.toggle('stx-rw-next', it.r.id === nid && s === 'locked');
+        const isOpen = it.r.id === openId;
+        it.row.classList.toggle('stx-on', isOpen);
+        it.rh.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        it.sub.textContent = s === 'claimed' ? (open && !claimed(it.r.id) ? 'פתוח' : 'נאסף') : flowersText(it.r.at);
+        it.end.textContent = '';
+        if (s === 'claimable') {
+          const b = el('span', 'stx-rw-chip stx-rw-chip-go');
+          b.append(icon('gift'), el('span', '', 'לאסוף'));
+          b.setAttribute('role', 'button');
+          b.tabIndex = -1;
+          b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            doClaim([it.r.id]);
+          });
+          it.end.appendChild(b);
+        } else if (s === 'claimed') {
+          it.end.appendChild(icon('check', 'stx-rw-ok'));
+        } else {
+          const c = el('span', 'stx-rw-chip stx-rw-chip-lock');
+          c.append(icon('lock'), el('span', '', known() && !open ? 'עוד ' + num(Math.max(0, it.r.at - f)) : num(it.r.at)));
+          it.end.appendChild(c);
+        }
         const st = s === 'claimed' ? 'נאסף' : s === 'claimable' ? 'מחכה לאיסוף' : 'נעול';
-        it.n.setAttribute('aria-label', it.r.title + ', ' + flowersText(it.r.at) + ', ' + st);
+        it.rh.setAttribute('aria-label', it.r.title + ', ' + flowersText(it.r.at) + ', ' + st);
       }
       if (devInput) devInput.checked = !devOff();
-      renderDetail(peeking || selected);
-      navState();
+      const it = openId && itOf(openId);
+      if (it) renderBody(it);
+      else {
+        if (pv) pv.stop();
+        pv = null;
+        shown = '';
+        for (const o of rows) {
+          o.rb.hidden = true;
+          o.rb.textContent = '';
+        }
+      }
     }
 
-    claimAllBtn.addEventListener('click', () => doClaim(claimable().map((r) => r.id), null));
+    claimAllBtn.addEventListener('click', () => doClaim(claimable().map((r) => r.id)));
 
     function focusOn(id) {
-      const target = id && RF.rewardById(id) ? id : pickDefault();
-      select(target, false);
+      const target = id && RF.rewardById(id) ? id : null;
+      openId = target;
+      shown = '';
+      update();
       requestAnimationFrame(() => {
-        center(target, false);
-        navState();
-        const it = nodes.find((n) => n.r.id === target);
-        if (it && id) {
-          it.n.classList.remove('stx-rw-flash');
-          void it.n.offsetWidth;
-          it.n.classList.add('stx-rw-flash');
+        const at = target || nextId();
+        if (at) reveal(at, false);
+        const it = at && itOf(at);
+        if (it && target) {
+          it.row.classList.remove('stx-rw-flash');
+          void it.row.offsetWidth;
+          it.row.classList.add('stx-rw-flash');
         }
       });
     }
@@ -14399,13 +14250,14 @@ li.stx-set-panel { padding: 4px 16px 14px; }
         e.stopPropagation();
         e.preventDefault();
         close();
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        if (!e.target.closest || !e.target.closest('.stx-rw-node')) return;
-        const i = RF.REWARDS.findIndex((r) => r.id === selected);
-        const j = i + (e.key === 'ArrowLeft' ? 1 : -1); // RTL: left is next
-        if (j >= 0 && j < nodes.length) {
-          nodes[j].n.focus();
-          center(nodes[j].r.id);
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        const cur = e.target.closest && e.target.closest('.stx-rw-rowhead');
+        if (!cur) return;
+        const i = rows.findIndex((o) => o.rh === cur);
+        const j = i + (e.key === 'ArrowDown' ? 1 : -1);
+        if (j >= 0 && j < rows.length) {
+          rows[j].rh.focus();
+          reveal(rows[j].r.id, true);
         }
         e.preventDefault();
       } else if (e.key === 'Tab') {
@@ -14453,8 +14305,8 @@ li.stx-set-panel { padding: 4px 16px 14px; }
     focusOn(focusId);
     requestAnimationFrame(() => {
       back.classList.add('stx-show');
-      const it = nodes.find((n) => n.r.id === selected);
-      if (it) it.n.focus({ preventScroll: true });
+      const it = itOf(openId || nextId() || RF.REWARDS[0].id);
+      if (it) it.rh.focus({ preventScroll: true });
     });
     return { update, focus: focusOn, close };
   }
@@ -27750,9 +27602,12 @@ details.more > summary { display: none; }
  * Stips++ — the live profile backgrounds (rewards of the flower path).
  *
  * Each one is a still background (`css`: also what anyone who asks for less
- * motion sees) plus layers that move on top of it, drawn as clean flat
- * pictures: skies, hills, waves, birds, lights. Layers move only with
- * transform and opacity, so nothing is drawn again while they move.
+ * motion sees) plus layers that move slowly on top of it. The scenes are
+ * built like a painted landscape: a few layers of hills, trees or a city,
+ * each one lighter and hazier the further away it is, under one soft light.
+ * Near layers move a little faster than far ones (parallax). Everything
+ * moves only with transform and opacity, so nothing is drawn again while it
+ * moves.
  *
  * Kinds of layer:
  *   tile   - a repeating picture (stars, rain) that moves by exactly one
@@ -27761,7 +27616,7 @@ details.more > summary { display: none; }
  *            city), sized by the header's height (cqh), moving sideways by
  *            exactly one picture;
  *   items  - separate things (birds, lanterns, leaves) that cross, rise,
- *            fall or stay and twinkle, also sized by the header's height;
+ *            fall or stay and drift, also sized by the header's height;
  *   big / wide / round - a gradient or picture that drifts, slides or turns.
  *
  * Numbers are saved in profiles like the still backgrounds' (which use
@@ -27779,11 +27634,13 @@ details.more > summary { display: none; }
     `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'${extra}>${body}</svg>`)}")`;
   /** A picture that scales to its box. */
   const pic = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}'>${body}</svg>`)}")`;
+  const stretch = (w, h, body) => svgUrl(body, w, h, " preserveAspectRatio='none'");
   const lin = (deg, ...stops) => `linear-gradient(${deg}, ${stops.join(', ')})`;
-  const grad = (id, stops, x2 = 0, y2 = 1) =>
-    `<linearGradient id='${id}' x1='0' y1='0' x2='${x2}' y2='${y2}'>${stops.map(([o, c, a]) => `<stop offset='${o}' stop-color='${c}'${a != null ? ` stop-opacity='${a}'` : ''}/>`).join('')}</linearGradient>`;
-  const radial = (id, stops) =>
-    `<radialGradient id='${id}'>${stops.map(([o, c, a]) => `<stop offset='${o}' stop-color='${c}'${a != null ? ` stop-opacity='${a}'` : ''}/>`).join('')}</radialGradient>`;
+  const rad = (at, ...stops) => `radial-gradient(${at}, ${stops.join(', ')})`;
+  const stopsOf = (stops) => stops.map(([o, c, a]) => `<stop offset='${o}' stop-color='${c}'${a != null ? ` stop-opacity='${a}'` : ''}/>`).join('');
+  const grad = (id, stops, x2 = 0, y2 = 1) => `<linearGradient id='${id}' x1='0' y1='0' x2='${x2}' y2='${y2}'>${stopsOf(stops)}</linearGradient>`;
+  const radial = (id, stops, extra = '') => `<radialGradient id='${id}'${extra}>${stopsOf(stops)}</radialGradient>`;
+  const blur = (id, s) => `<filter id='${id}' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='${s}'/></filter>`;
 
   function rng(seed) {
     let a = seed >>> 0;
@@ -27796,248 +27653,379 @@ details.more > summary { display: none; }
     };
   }
 
-  // ------------------------------------------------------------- tiles ---
-
-  /** Crisp dots over a tile (stars, dust); copies across the edges so it wraps. */
-  function dots(seed, w, h, n, color, rMin, rMax) {
-    const r = rng(seed);
-    let out = '';
-    for (let i = 0; i < n; i++) {
-      const x = r1(r() * w);
-      const y = r1(r() * h);
-      const s = r1(rMin + r() * (rMax - rMin));
-      const o = r1(0.45 + r() * 0.55);
-      const one = (cx, cy) => `<circle cx='${cx}' cy='${cy}' r='${s}' fill='${color}' opacity='${o}'/>`;
-      out += one(x, y);
-      if (x < s) out += one(r1(x + w), y);
-      if (x > w - s) out += one(r1(x - w), y);
-      if (y < s) out += one(x, r1(y + h));
-      if (y > h - s) out += one(x, r1(y - h));
-    }
-    return svgUrl(out, w, h);
-  }
-  const sparkPath = (x, y, s) => {
-    const q = r1(s * 0.22);
-    return `M${x} ${r1(y - s)}Q${r1(x + q)} ${r1(y - q)} ${r1(x + s)} ${y}Q${r1(x + q)} ${r1(y + q)} ${x} ${r1(y + s)}Q${r1(x - q)} ${r1(y + q)} ${r1(x - s)} ${y}Q${r1(x - q)} ${r1(y - q)} ${x} ${r1(y - s)}Z`;
-  };
-  /** Small stars with a few four-point ones. */
-  function starfield(seed, w, h, n, color = '#fff') {
-    const r = rng(seed);
-    let out = '';
-    for (let i = 0; i < n; i++) {
-      const x = r1(4 + r() * (w - 8));
-      const y = r1(4 + r() * (h - 8));
-      if (i % 9 === 0) out += `<path d='${sparkPath(x, y, r1(2.2 + r() * 1.6))}' fill='${color}'/>`;
-      else out += `<circle cx='${x}' cy='${y}' r='${r1(0.4 + r() * 0.8)}' fill='${color}' opacity='${r1(0.5 + r() * 0.5)}'/>`;
-    }
-    return svgUrl(out, w, h);
-  }
-  /** Slanted lines (rain). */
-  function rain(seed, w, h, n, color, len, op) {
-    const r = rng(seed);
-    let out = '';
-    for (let i = 0; i < n; i++) {
-      const x = r1(r() * w);
-      const y = r1(r() * h);
-      const one = (cx, cy) => `<path d='M${cx} ${cy}l-${r1(len * 0.18)} ${len}' stroke='${color}' stroke-width='1.2' stroke-linecap='round' opacity='${op}'/>`;
-      out += one(x, y) + (y > h - len ? one(x, r1(y - h)) : '') + (x < len * 0.2 ? one(r1(x + w), y) : '');
-    }
-    return svgUrl(out, w, h);
-  }
-  function snow(seed, w, h, n, rMin, rMax) {
-    const r = rng(seed);
-    let out = '';
-    for (let i = 0; i < n; i++) {
-      const x = r1(6 + r() * (w - 12));
-      const y = r1(6 + r() * (h - 12));
-      out += `<circle cx='${x}' cy='${y}' r='${r1(rMin + r() * (rMax - rMin))}' fill='#fff' opacity='${r1(0.7 + r() * 0.3)}'/>`;
-    }
-    return svgUrl(out, w, h);
-  }
-  /** Whole periods of a sine across a tile (so it wraps). */
-  function sineLines(w, h, lines) {
-    let out = '';
-    for (const [y, amp, periods, color, width, op] of lines) {
-      let d = `M0 ${r1(y)}`;
-      const steps = periods * 24;
-      for (let i = 1; i <= steps; i++) d += `L${r1((i / steps) * w)} ${r1(y + amp * Math.sin((i / steps) * periods * 2 * Math.PI))}`;
-      out += `<path d='${d}' fill='none' stroke='${color}' stroke-width='${width}' opacity='${op}' stroke-linecap='round'/>`;
-    }
-    return svgUrl(out, w, h);
+  /** Mix two #rrggbb colors. */
+  function mix(a, b, t) {
+    const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const A = p(a);
+    const B = p(b);
+    return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
   }
 
-  // ------------------------------------------------------- scenery bands ---
-  // A band is W x H; y = 0 is its top. Its two ends meet, so it repeats.
+  // -------------------------------------------------------------- noise ---
+  // Smooth "random" curves that repeat exactly over [0, 1), so scenery
+  // strips meet themselves without a seam.
 
-  /** Soft hills: a sum of whole-period sines. */
-  function hills(seed, W, H, base, waves, fill) {
+  function noise1(seed, period) {
     const r = rng(seed);
-    const ph = waves.map(() => r() * Math.PI * 2);
-    const N = 96;
-    let d = `M0 ${H}`;
-    for (let i = 0; i <= N; i++) {
-      const x = (i / N) * W;
-      let y = base;
-      waves.forEach(([k, a], j) => (y += a * Math.sin((2 * Math.PI * k * x) / W + ph[j])));
-      d += `L${r1(x)} ${r1(y * H)}`;
-    }
-    return `<path d='${d}L${W} ${H}Z' fill='${fill}'/>`;
+    const v = Array.from({ length: period }, () => r() * 2 - 1);
+    return (t) => {
+      const x = ((((t % 1) + 1) % 1) * period);
+      const i = Math.floor(x);
+      const f = x - i;
+      const a = v[(i - 1 + period) % period];
+      const b = v[i % period];
+      const c = v[(i + 1) % period];
+      const d = v[(i + 2) % period];
+      return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
+    };
   }
-  /** Mountains: straight slopes, peaks spread evenly (with snow caps if asked). */
-  function peaks(seed, W, H, n, lo, hi, fill, cap) {
-    const r = rng(seed);
-    const pts = [[0, lo]];
-    for (let i = 0; i < n; i++) {
-      pts.push([((i + 0.5 + (r() - 0.5) * 0.35) / n) * W, hi + r() * (lo - hi) * 0.45]);
-      if (i < n - 1) pts.push([((i + 1 + (r() - 0.5) * 0.25) / n) * W, lo - r() * 0.15]);
-    }
-    pts.push([W, lo]);
-    let out = `<path d='M0 ${H}${pts.map(([x, y]) => `L${r1(x)} ${r1(y * H)}`).join('')}L${W} ${H}Z' fill='${fill}'/>`;
-    if (cap) {
-      for (let i = 1; i < pts.length - 1; i += 2) {
-        const [px, py] = pts[i];
-        const [ax, ay] = pts[i - 1];
-        const [bx, by] = pts[i + 1];
-        const t = 0.28;
-        const l = [px + (ax - px) * t, py + (ay - py) * t];
-        const rr = [px + (bx - px) * t, py + (by - py) * t];
-        const m = (rr[0] - l[0]) / 3;
-        const yb = Math.max(l[1], rr[1]);
-        out += `<path d='M${r1(px)} ${r1(py * H)}L${r1(rr[0])} ${r1(rr[1] * H)}L${r1(l[0] + m * 2)} ${r1(yb * H - 2)}L${r1(l[0] + m * 1.5)} ${r1(yb * H + 2)}L${r1(l[0] + m)} ${r1(yb * H - 1)}L${r1(l[0])} ${r1(l[1] * H)}Z' fill='${cap}'/>`;
+  /** Rolling: a few octaves of smooth noise, about -1..1. */
+  function fbm(seed, base, oct) {
+    const ns = [];
+    for (let o = 0; o < oct; o++) ns.push(noise1(seed + o * 101, base * 2 ** o));
+    return (t) => {
+      let s = 0;
+      let a = 1;
+      let n = 0;
+      for (const f of ns) {
+        s += f(t) * a;
+        n += a;
+        a *= 0.5;
       }
-    }
-    return out;
+      return s / n;
+    };
   }
-  /** A row of pines on the ground. */
-  function pines(seed, W, H, n, fill, hMin, hMax, snowCap) {
-    const r = rng(seed);
-    const g = H * 0.92;
-    let out = `<rect x='0' y='${r1(g)}' width='${W}' height='${r1(H - g)}' fill='${fill}'/>`;
-    for (let i = 0; i < n; i++) {
-      const x = ((i + 0.2 + r() * 0.6) / n) * W;
-      const h = H * (hMin + r() * (hMax - hMin));
-      const w = h * 0.42;
-      const tree = (cx) => {
-        const p = (dx, dy) => `${r1(cx + dx * w)} ${r1(g - dy * h)}`;
-        let t = `<path d='M${p(0, 1)}L${p(0.34, 0.66)}L${p(0.2, 0.66)}L${p(0.5, 0.33)}L${p(0.32, 0.33)}L${p(0.62, 0)}L${p(-0.62, 0)}L${p(-0.32, 0.33)}L${p(-0.5, 0.33)}L${p(-0.2, 0.66)}L${p(-0.34, 0.66)}Z' fill='${fill}'/>`;
-        if (snowCap) t += `<path d='M${p(0, 1)}L${p(0.2, 0.8)}L${p(0.07, 0.83)}L${p(0, 0.78)}L${p(-0.08, 0.83)}L${p(-0.2, 0.8)}Z M${p(0.2, 0.6)}L${p(0.36, 0.47)}L${p(0.15, 0.5)}L${p(0, 0.46)}L${p(-0.16, 0.5)}L${p(-0.36, 0.47)}L${p(-0.2, 0.6)}Z' fill='${snowCap}'/>`;
-        return t;
-      };
-      out += tree(x);
-      if (x < w) out += tree(x + W);
-      if (x > W - w) out += tree(x - W);
-    }
-    return out;
-  }
-  /** A city: blocks with windows (lit ones in `lit`, or only the lit windows if `only`). */
-  function city(seed, W, H, fill, lit, litShare, only) {
-    const r = rng(seed);
-    let out = '';
-    let x = 0;
-    while (x < W - 6) {
-      const bw = Math.min(W - x, 16 + Math.floor(r() * 26));
-      const bh = H * (0.32 + r() * 0.6);
-      const top = H - bh;
-      if (!only) {
-        out += `<rect x='${x}' y='${r1(top)}' width='${bw}' height='${r1(bh)}' fill='${fill}'/>`;
-        if (r() < 0.25) out += `<rect x='${r1(x + bw / 2 - 1)}' y='${r1(top - 8)}' width='2' height='8' fill='${fill}'/>`;
+  /** Mountains: sharp crests, 0..1. */
+  function ridged(seed, base, oct) {
+    const ns = [];
+    for (let o = 0; o < oct; o++) ns.push(noise1(seed + o * 131, base * 2 ** o));
+    return (t) => {
+      let s = 0;
+      let a = 1;
+      let n = 0;
+      for (const f of ns) {
+        const v = 1 - Math.min(1, Math.abs(f(t)));
+        s += v * v * a;
+        n += a;
+        a *= 0.5;
       }
-      for (let wy = top + 5; wy < H - 4; wy += 7) {
-        for (let wx = x + 4; wx < x + bw - 5; wx += 6) {
-          const on = r() < litShare;
-          if (on) out += `<rect x='${r1(wx)}' y='${r1(wy)}' width='2.6' height='3.4' fill='${lit}'/>`;
-        }
-      }
-      x += bw + (r() < 0.3 ? 3 : 0);
-    }
-    return out;
+      return s / n;
+    };
   }
-  /** Water: a wave line across the band, filled below. */
-  function wave(W, H, y, amp, k, fill, phase = 0, crest) {
-    const N = 96;
-    let d = `M0 ${H}`;
+
+  const band = (W, H, body) => ({ img: svgUrl(body, W, H), ar: W / H });
+
+  // ------------------------------------------------------------ scenery ---
+
+  function pine(x, g, h) {
+    const w = h * 0.34;
+    const p = (dx, dy) => `${r1(x + dx * w)} ${r1(g - dy * h)}`;
+    return `M${p(0, 1)}L${p(0.24, 0.66)}L${p(0.14, 0.64)}L${p(0.4, 0.32)}L${p(0.26, 0.31)}L${p(0.5, 0)}L${p(-0.5, 0)}L${p(-0.26, 0.31)}L${p(-0.4, 0.32)}L${p(-0.14, 0.64)}L${p(-0.24, 0.66)}Z`;
+  }
+  function roundTree(x, g, h, r) {
+    const c = h * 0.36;
+    const a = (cx, cy, rr) => `M${r1(cx - rr)} ${r1(cy)}a${r1(rr)} ${r1(rr)} 0 1 0 ${r1(rr * 2)} 0a${r1(rr)} ${r1(rr)} 0 1 0 ${r1(-rr * 2)} 0Z`;
+    return a(x, g - h + c, c) + a(x - c * 0.55, g - h + c * 1.6, c * 0.75 * (0.8 + r * 0.4)) + a(x + c * 0.6, g - h + c * 1.55, c * 0.7) + `M${r1(x - h * 0.04)} ${r1(g - h * 0.4)}h${r1(h * 0.08)}V${r1(g + 2)}h${r1(-h * 0.08)}Z`;
+  }
+  function treesAlong(seed, W, ground, t) {
+    const r = rng(seed);
+    let d = '';
+    let x = -r() * t.gap;
+    while (x < W) {
+      const g = ground(x) + t.H * 0.03;
+      // heights are shares of the room above the ground, so trees never hit the top
+      const h = Math.min(0.96, 1.6 * (t.h[0] + r() * (t.h[1] - t.h[0]))) * (g - t.H * 0.03);
+      const rr = r();
+      const one = (cx) => (t.kind === 'round' ? roundTree(cx, g, h, rr) : pine(cx, g, h));
+      d += one(x);
+      if (x < h) d += one(x + W);
+      if (x > W - h) d += one(x - W);
+      x += t.gap * (0.5 + r());
+    }
+    return d;
+  }
+
+  /**
+   * A strip of land: a smooth (or mountain) skyline filled below, with trees,
+   * a lit rim or anything else drawn on it.
+   * o: y (mean height, 0 top - 1 bottom), amp, base (bumps), oct, ridged,
+   *    fill, defs, trees {gap, h:[min,max] of the strip's height, kind},
+   *    rim, rimW, more(ground, W, H).
+   */
+  function land(seed, o) {
+    const W = o.W || 800;
+    const H = o.H || 100;
+    const N = o.steps || 240;
+    const f = o.ridged ? ridged(seed, o.base || 4, o.oct || 4) : fbm(seed, o.base || 3, o.oct || 3);
+    const ys = [];
     let line = '';
     for (let i = 0; i <= N; i++) {
-      const x = (i / N) * W;
-      const yy = r1(y * H + amp * Math.sin((2 * Math.PI * k * x) / W + phase));
-      d += `L${r1(x)} ${yy}`;
-      line += (i ? 'L' : 'M') + r1(x) + ' ' + yy;
+      const v = f(i / N);
+      const y = (o.y - o.amp * (o.ridged ? v : v)) * H;
+      ys.push(y);
+      line += (i ? 'L' : 'M') + r1((i / N) * W) + ' ' + r1(y);
     }
-    return `<path d='${d}L${W} ${H}Z' fill='${fill}'/>` + (crest ? `<path d='${line}' fill='none' stroke='${crest}' stroke-width='1.6' stroke-linecap='round'/>` : '');
+    const ground = (x) => {
+      const t = ((((x / W) % 1) + 1) % 1) * N;
+      const i = Math.floor(t);
+      return ys[i] + ((ys[i + 1] !== undefined ? ys[i + 1] : ys[i]) - ys[i]) * (t - i);
+    };
+    let d = `${line}L${W} ${H + 2}L0 ${H + 2}Z`;
+    if (o.trees) d += treesAlong(seed + 9, W, ground, Object.assign({ H }, o.trees));
+    let body = `<path d='${d}' fill='${o.fill}'/>`;
+    if (o.rim) body += `<path d='${line}' fill='none' stroke='${o.rim}' stroke-width='${o.rimW || 1.4}' stroke-linejoin='round' opacity='${o.rimOp || 1}'/>`;
+    if (o.more) body += o.more(ground, W, H);
+    return band(W, H, (o.defs ? `<defs>${o.defs}</defs>` : '') + body);
   }
-  /** Blades of grass along the bottom. */
-  function grass(seed, W, H, n, colors) {
+
+  /** A city skyline; `wins` are its lit windows (a twin strip that can twinkle). */
+  function skyline(seed, W, H, o) {
+    const r = rng(seed);
+    let x = 0;
+    let body = '';
+    let wins = '';
+    while (x < W - 4) {
+      let bw = Math.round(o.w[0] + r() * (o.w[1] - o.w[0]));
+      if (x + bw > W) bw = W - x;
+      const bh = H * (o.h[0] + r() * (o.h[1] - o.h[0]));
+      const top = H - bh;
+      body += `<rect x='${x}' y='${r1(top)}' width='${bw}' height='${r1(bh + 1)}'/>`;
+      const roof = r();
+      if (roof < 0.16 && bw > 12) body += `<rect x='${r1(x + bw * 0.22)}' y='${r1(top - H * 0.05)}' width='${r1(bw * 0.56)}' height='${r1(H * 0.05 + 1)}'/>`;
+      else if (roof < 0.28) body += `<rect x='${r1(x + bw / 2 - 0.6)}' y='${r1(top - H * 0.12)}' width='1.2' height='${r1(H * 0.12)}'/>`;
+      else if (roof < 0.34 && bw > 10) body += `<path d='M${x} ${r1(top + 0.5)}L${r1(x + bw / 2)} ${r1(top - bw * 0.3)}L${x + bw} ${r1(top + 0.5)}Z'/>`;
+      const cw = o.cell || 5;
+      for (let wy = top + 4; wy < H - 3; wy += cw * 1.25) {
+        for (let wx = x + 2.4; wx < x + bw - 3; wx += cw) if (r() < o.share) wins += `<rect x='${r1(wx)}' y='${r1(wy)}' width='${r1(cw * 0.42)}' height='${r1(cw * 0.56)}'/>`;
+      }
+      x += bw + (r() < 0.22 ? Math.round(2 + r() * 5) : 0);
+    }
+    return {
+      body: band(W, H, `<g fill='${o.fill}'>${body}</g>`),
+      wins: band(W, H, `<g fill='${o.lit}'>${wins}</g>`),
+    };
+  }
+
+  /** Soft clouds: puffs on a flat base, lit from above. */
+  function clouds(seed, W, H, n, o) {
+    const r = rng(seed);
+    let defs = '';
+    let out = '';
+    for (let i = 0; i < n; i++) {
+      const w = W * (o.w[0] + r() * (o.w[1] - o.w[0]));
+      const cx = ((i + 0.2 + r() * 0.6) / n) * W;
+      const cy = H * (o.y[0] + r() * (o.y[1] - o.y[0]));
+      const k = 6 + Math.floor(r() * 4);
+      let parts = '';
+      let minR = 1e9;
+      let maxR = 0;
+      for (let j = 0; j < k; j++) {
+        const t = (j + 0.5) / k;
+        const rr = w * (0.05 + 0.13 * Math.sin(Math.PI * t) ** 1.4) * (0.75 + 0.5 * r());
+        minR = Math.min(minR, rr);
+        maxR = Math.max(maxR, rr);
+        parts += `<circle cx='${r1(cx - w / 2 + w * t + (r() - 0.5) * w * 0.05)}' cy='${r1(cy - rr * (0.75 + r() * 0.35))}' r='${r1(rr)}'/>`;
+      }
+      const x0 = cx - w / 2 + w / (2 * k);
+      parts += `<rect x='${r1(x0)}' y='${r1(cy - minR * 0.8)}' width='${r1(w - w / k)}' height='${r1(minR * 0.8)}' rx='${r1(minR * 0.4)}'/>`;
+      defs += `<linearGradient id='c${i}' gradientUnits='userSpaceOnUse' x1='0' y1='${r1(cy - maxR * 2)}' x2='0' y2='${r1(cy)}'>${stopsOf([[0, o.top], [0.55, o.top], [1, o.bot]])}</linearGradient>`;
+      const op = o.op ? r1(o.op[0] + r() * (o.op[1] - o.op[0])) : 1;
+      const one = (dx) => `<g fill='url(#c${i})' opacity='${op}' transform='translate(${r1(dx)} 0)'>${parts}</g>`;
+      out += one(0);
+      if (cx - w / 2 < 0) out += one(W);
+      if (cx + w / 2 > W) out += one(-W);
+    }
+    return band(W, H, `<defs>${defs}${blur('b', o.blur || 0.7)}</defs><g filter='url(#b)'>${out}</g>`);
+  }
+
+  /** Long thin clouds lit from below (sunsets). */
+  function streaks(seed, W, H, n, o) {
+    const r = rng(seed);
+    let out = `<defs>${grad('s', [[0, o.c, 0], [0.25, o.c, 0.9], [0.75, o.c, 0.9], [1, o.c, 0]], 1, 0)}${grad('e', [[0, o.edge, 0], [0.3, o.edge, 1], [0.7, o.edge, 1], [1, o.edge, 0]], 1, 0)}${blur('b', o.blur || 0.8)}</defs><g filter='url(#b)'>`;
+    for (let i = 0; i < n; i++) {
+      const w = W * (0.18 + r() * 0.3);
+      const h = H * (0.08 + r() * 0.1);
+      const x = r() * W;
+      const y = H * (0.15 + r() * 0.7);
+      const one = (cx) => `<rect x='${r1(cx)}' y='${r1(y)}' width='${r1(w)}' height='${r1(h)}' rx='${r1(h / 2)}' fill='url(#s)'/><rect x='${r1(cx + w * 0.1)}' y='${r1(y + h * 0.62)}' width='${r1(w * 0.8)}' height='${r1(h * 0.38)}' rx='${r1(h / 4)}' fill='url(#e)'/>`;
+      out += one(x);
+      if (x + w > W) out += one(x - W);
+    }
+    return band(W, H, out + '</g>');
+  }
+
+  /** Mist: wide soft ellipses. */
+  function mist(seed, W, H, n, color, op, s = 7) {
+    const r = rng(seed);
+    let out = `<defs>${blur('b', s)}</defs><g filter='url(#b)' fill='${color}'>`;
+    for (let i = 0; i < n; i++) {
+      const rx = (W / n) * (0.6 + r() * 0.6);
+      const x = ((i + r()) / n) * W;
+      const y = H * (0.45 + r() * 0.2);
+      const ry = H * (0.14 + r() * 0.12);
+      const o = r1(op * (0.6 + r() * 0.4));
+      for (const dx of [0, W, -W]) out += `<ellipse cx='${r1(x + dx)}' cy='${r1(y)}' rx='${r1(rx)}' ry='${r1(ry)}' opacity='${o}'/>`;
+    }
+    return band(W, H, out + '</g>');
+  }
+
+  /** Aurora: a curtain of light rising from a wavy lower edge. */
+  function aurora(seed, W, H, o) {
+    const f = fbm(seed, 2, 3);
+    const g = fbm(seed + 5, 7, 2);
+    const r = rng(seed + 9);
+    const N = 110;
+    let out = `<defs>${blur('b', o.blur || 1.8)}<linearGradient id='a' x1='0' y1='1' x2='0' y2='0'>${stopsOf([[0, o.c1, 0], [0.06, o.c1, 0.95], [0.3, o.c1, 0.5], [0.7, o.c2, 0.18], [1, o.c2, 0]])}</linearGradient></defs><g filter='url(#b)'>`;
+    for (let i = -4; i < N + 4; i++) {
+      const t0 = i / N;
+      const t1 = (i + 1) / N;
+      const e0 = (o.y + o.amp * f(t0)) * H;
+      const e1 = (o.y + o.amp * f(t1)) * H;
+      const L = o.len * H * (0.6 + 0.5 * (g(t0) + 1) * 0.5);
+      out += `<path d='M${r1(t0 * W)} ${r1(e0)}L${r1(t1 * W + 0.8)} ${r1(e1)}L${r1(t1 * W + 0.8)} ${r1(e1 - L)}L${r1(t0 * W)} ${r1(e0 - L)}Z' fill='url(#a)' opacity='${r1(0.45 + 0.55 * r())}'/>`;
+    }
+    return band(W, H, out + '</g>');
+  }
+
+  /** Water: a wavy surface filled below, with a light crest line. */
+  function waves(seed, W, H, o) {
+    const f = fbm(seed, o.base || 4, 2);
+    const N = 200;
+    let line = '';
+    for (let i = 0; i <= N; i++) line += (i ? 'L' : 'M') + r1((i / N) * W) + ' ' + r1((o.y + o.amp * f(i / N)) * H);
+    let body = `<path d='${line}L${W} ${H + 2}L0 ${H + 2}Z' fill='${o.fill}'${o.filter ? ` filter='url(#${o.filter})'` : ''}/>`;
+    if (o.crest) body += `<path d='${line}' fill='none' stroke='${o.crest}' stroke-width='${o.cw || 1.2}' opacity='${o.co || 0.7}' stroke-linecap='round'/>`;
+    return band(W, H, (o.defs ? `<defs>${o.defs}</defs>` : '') + body);
+  }
+
+  /** Short light dashes on water that can twinkle. */
+  function glitter(seed, W, H, n, color, y0 = 0.1) {
+    const r = rng(seed);
+    let out = `<g fill='${color}'>`;
+    for (let i = 0; i < n; i++) {
+      const y = H * (y0 + r() * (1 - y0 - 0.05));
+      const w = 3 + r() * 10 * (y / H);
+      const x = r() * (W - w);
+      out += `<rect x='${r1(x)}' y='${r1(y)}' width='${r1(w)}' height='${r1(0.8 + (y / H) * 0.8)}' rx='.5' opacity='${r1(0.35 + r() * 0.6)}'/>`;
+    }
+    return band(W, H, out + '</g>');
+  }
+
+  /** Soft beams of light from the top. */
+  function beams(W, H, list, color, op, s = 6) {
+    let out = `<defs>${blur('b', s)}<linearGradient id='g' x1='0' y1='0' x2='0' y2='1'>${stopsOf([[0, color, op], [0.7, color, op * 0.35], [1, color, 0]])}</linearGradient></defs><g filter='url(#b)' fill='url(#g)'>`;
+    for (const [x, w, lean, w2] of list) out += `<path d='M${x} -10h${w}L${x + w + lean + w2} ${H}H${x + lean}Z'/>`;
+    return stretch(W, H, out + '</g>');
+  }
+
+  // ------------------------------------------------------------- tiles ---
+
+  const sparkPath = (x, y, s, q = 0.22) => {
+    const k = r1(s * q);
+    return `M${x} ${r1(y - s)}Q${r1(x + k)} ${r1(y - k)} ${r1(x + s)} ${y}Q${r1(x + k)} ${r1(y + k)} ${x} ${r1(y + s)}Q${r1(x - k)} ${r1(y + k)} ${r1(x - s)} ${y}Q${r1(x - k)} ${r1(y - k)} ${x} ${r1(y - s)}Z`;
+  };
+  /** Stars: many tiny ones, a few brighter, rare glints; wraps at the edges. */
+  function starfield(seed, w, h, n, color = '#fff', glints = true) {
     const r = rng(seed);
     let out = '';
     for (let i = 0; i < n; i++) {
-      const x = r1((i / n) * W + r() * (W / n));
-      const h = H * (0.45 + r() * 0.55);
-      const lean = (r() - 0.5) * 14;
-      const c = colors[i % colors.length];
-      out += `<path d='M${r1(x - 2.2)} ${H}Q${r1(x + lean * 0.3)} ${r1(H - h * 0.55)} ${r1(x + lean)} ${r1(H - h)}Q${r1(x + lean * 0.2 + 1)} ${r1(H - h * 0.5)} ${r1(x + 2.2)} ${H}Z' fill='${c}'/>`;
+      const x = r1(3 + r() * (w - 6));
+      const y = r1(3 + r() * (h - 6));
+      const k = r();
+      if (glints && i % 17 === 0) out += `<path d='${sparkPath(x, y, r1(2 + r() * 1.4), 0.12)}' fill='${color}' opacity='.9'/>`;
+      else out += `<circle cx='${x}' cy='${y}' r='${r1(k < 0.85 ? 0.35 + r() * 0.45 : 0.8 + r() * 0.5)}' fill='${color}' opacity='${r1(k < 0.85 ? 0.35 + r() * 0.4 : 0.85)}'/>`;
     }
-    return out;
+    return svgUrl(out, w, h);
   }
-  /** Flat clouds: rounded shapes on a flat bottom. */
-  function cloudRow(seed, W, H, n, fill) {
+  function dotsTile(seed, w, h, n, color, rr, op) {
     const r = rng(seed);
     let out = '';
     for (let i = 0; i < n; i++) {
-      const cx = ((i + 0.25 + r() * 0.5) / n) * W;
-      const y = H * (0.35 + r() * 0.45);
-      const s = H * (0.12 + r() * 0.12);
-      const one = (x) =>
-        `<path d='M${r1(x - s * 2.4)} ${r1(y)}a${r1(s * 0.8)} ${r1(s * 0.8)} 0 0 1 ${r1(s * 0.9)}-${r1(s * 0.9)}a${r1(s * 1.1)} ${r1(s * 1.1)} 0 0 1 ${r1(s * 1.9)}-${r1(s * 0.5)}a${r1(s * 0.9)} ${r1(s * 0.9)} 0 0 1 ${r1(s * 1.6)} ${r1(s * 0.5)}a${r1(s * 0.6)} ${r1(s * 0.6)} 0 0 1 ${r1(s * 0.4)} ${r1(s * 0.9)}Z' fill='${fill}'/>`;
-      out += one(cx);
-      if (cx < s * 2.5) out += one(cx + W);
-      if (cx > W - s * 2.5) out += one(cx - W);
+      const x = r1(r() * w);
+      const y = r1(r() * h);
+      const s = r1(rr[0] + r() * (rr[1] - rr[0]));
+      const o = r1(op[0] + r() * (op[1] - op[0]));
+      for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) {
+        const cx = x + dx;
+        const cy = y + dy;
+        if (cx < -s || cx > w + s || cy < -s || cy > h + s) continue;
+        out += `<circle cx='${r1(cx)}' cy='${r1(cy)}' r='${s}' fill='${color}' opacity='${o}'/>`;
+      }
     }
-    return out;
+    return svgUrl(out, w, h);
   }
-  const band = (W, H, body) => ({ img: svgUrl(body, W, H), ar: W / H });
+  /** Rain: thin slanted strokes; the tile is w wide and h tall, the slant is w/h. */
+  function rainTile(seed, w, h, n, color, len, op, width = 1) {
+    const r = rng(seed);
+    let out = `<defs>${grad('r', [[0, color, 0], [1, color, op]])}</defs>`;
+    const dx = -w / h;
+    for (let i = 0; i < n; i++) {
+      const x = r() * w;
+      const y = r() * h;
+      const l = len * (0.7 + r() * 0.6);
+      const one = (cx, cy) => `<path d='M${r1(cx)} ${r1(cy)}l${r1(dx * l)} ${r1(l)}' stroke='url(#r)' stroke-width='${width}' stroke-linecap='round'/>`;
+      out += one(x, y);
+      if (y + l > h) out += one(x + w, y - h);
+      out += one(x - w, y);
+    }
+    return svgUrl(out, w, h);
+  }
+  function snowTile(seed, w, h, n, rr, op) {
+    return dotsTile(seed, w, h, n, '#ffffff', rr, op);
+  }
+
+  // A fine film grain over the finished picture: one shared tile.
+  const GRAIN = svgUrl(`<filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.55'/></filter><rect width='160' height='160' filter='url(#n)'/>`, 160, 160);
+  const grain = (op = 0.5) => ({ kind: 'tile', bg: GRAIN, size: [160, 160], anim: 'none', op: r1(op * 0.22 * 100) / 100, blend: 'overlay' });
 
   // ---------------------------------------------------------- small pictures ---
 
   const SH = {
-    moon: (c = '#f6efd2') => pic(40, 40, `<path d='M25 3A17 17 0 1 0 37 28 13.5 13.5 0 0 1 25 3Z' fill='${c}'/>`),
-    fullMoon: () => pic(40, 40, `<circle cx='20' cy='20' r='18' fill='#f3eed9'/><circle cx='14' cy='15' r='3.4' fill='#e2dcc2'/><circle cx='25' cy='25' r='4.6' fill='#e2dcc2'/><circle cx='26' cy='12' r='2' fill='#e2dcc2'/>`),
-    sun: (a = '#fff3b0', b = '#ffc83d') => pic(40, 40, `<defs>${radial('s', [[0, a], [1, b]])}</defs><circle cx='20' cy='20' r='19' fill='url(#s)'/>`),
-    glowSun: (c1, c2) => pic(60, 60, `<defs>${radial('h', [[0, c1, 0.55], [1, c1, 0]])}${radial('s', [[0, '#fffbe6'], [1, c2]])}</defs><circle cx='30' cy='30' r='30' fill='url(#h)'/><circle cx='30' cy='30' r='14' fill='url(#s)'/>`),
-    bird: (c = '#2b2f3a') => pic(24, 10, `<path d='M0 4Q6 0 12 5Q18 0 24 4Q18 2.6 12 7.4Q6 2.6 0 4Z' fill='${c}'/>`),
+    crescent: (c = '#f8f1d6') =>
+      pic(60, 60, `<defs>${radial('h', [[0, c, 0.35], [1, c, 0]])}</defs><circle cx='30' cy='30' r='30' fill='url(#h)'/><path d='M34 14A16 16 0 1 0 46 38 12.5 12.5 0 0 1 34 14Z' fill='${c}'/>`),
+    moon: (c = '#f4efdc') =>
+      pic(60, 60, `<defs>${radial('h', [[0, c, 0.4], [0.5, c, 0.12], [1, c, 0]])}${radial('m', [[0, '#ffffff'], [1, c]], " cx='.4' cy='.38' r='.7'")}</defs><circle cx='30' cy='30' r='30' fill='url(#h)'/><circle cx='30' cy='30' r='11' fill='url(#m)'/><circle cx='26' cy='27' r='2.4' fill='#000' opacity='.06'/><circle cx='33' cy='34' r='3' fill='#000' opacity='.05'/>`),
+    sun: (core = '#fff8e0', edge = '#ffd27a', halo = '#ffcf7a') =>
+      pic(80, 80, `<defs>${radial('h', [[0, halo, 0.55], [0.35, halo, 0.2], [1, halo, 0]])}${radial('s', [[0, core], [0.7, core], [1, edge]])}</defs><circle cx='40' cy='40' r='40' fill='url(#h)'/><circle cx='40' cy='40' r='12' fill='url(#s)'/>`),
+    bird: (c = '#2d2a3a') => pic(24, 10, `<path d='M0 5.4C4 1.6 8.4 1 12 6.2 15.6 1 20 1.6 24 5.4 20 3.8 15.8 4.2 12 8.4 8.2 4.2 4 3.8 0 5.4Z' fill='${c}'/>`),
     lantern: () =>
-      pic(24, 34, `<defs>${radial('g', [[0, '#ffcf6e', 0.7], [1, '#ff9a3c', 0]])}${grad('b', [[0, '#ffdd8a'], [1, '#f2832f']])}</defs><circle cx='12' cy='15' r='12' fill='url(#g)'/><path d='M6 6h12l2 16H4Z' fill='url(#b)'/><rect x='5' y='21' width='14' height='2.4' rx='1' fill='#b8541c'/><ellipse cx='12' cy='19' rx='2.4' ry='3' fill='#fff6cf'/>`),
-    fish: (a, b) => pic(32, 16, `<path d='M2 8Q10 0 20 4L28 1Q26 8 28 15L20 12Q10 16 2 8Z' fill='${a}'/><path d='M12 4.5Q15 8 12 11.5' fill='none' stroke='${b}' stroke-width='1.4'/><circle cx='6.5' cy='7' r='1.2' fill='#1b1b1b'/>`),
-    koi: () => pic(40, 16, `<path d='M2 8Q10 1 22 4.5L32 2Q36 5 38 2L36 8L38 14Q36 11 32 14L22 11.5Q10 15 2 8Z' fill='#fdf6ee'/><path d='M8 4.4Q14 3 18 6Q14 9 9 8Z M20 9Q24 11 27 9.6L25 12Q22 12 20 9Z' fill='#f2662e'/><circle cx='5.5' cy='7' r='1' fill='#1b1b1b'/>`),
-    leaf: (c, v) => pic(24, 24, `<path d='M12 1C19 5 22 12 18 19 15 23 9 23 6 19 2 12 5 5 12 1Z' fill='${c}'/><path d='M12 3V22M12 9L16 6M12 13L7 10M12 16L16 13' stroke='${v}' stroke-width='1' fill='none' stroke-linecap='round'/>`),
-    maple: (c) => pic(24, 24, `<path d='M12 0L14 6 18 4 17 9 23 8 19 13 22 15 15 16 16 21 12 18 8 21 9 16 2 15 5 13 1 8 7 9 6 4 10 6Z' fill='${c}'/><path d='M12 18V24' stroke='${c}' stroke-width='1.4'/>`),
-    butterfly: (a, b) => pic(28, 22, `<path d='M14 11C10 2 2 0 2 6 2 10 7 12 14 11Z M14 11C18 2 26 0 26 6 26 10 21 12 14 11Z' fill='${a}'/><path d='M14 11C9 13 5 18 8 20 11 21 13 16 14 11Z M14 11C19 13 23 18 20 20 17 21 15 16 14 11Z' fill='${b}'/><rect x='13.3' y='6' width='1.4' height='12' rx='.7' fill='#2b2420'/>`),
-    petal: (c) => pic(20, 24, `<path d='M10 0C16 5 19 11 17 17 15 22 12 24 10 21 8 24 5 22 3 17 1 11 4 5 10 0Z' fill='${c}'/>`),
+      pic(30, 40, `<defs>${radial('g', [[0, '#ffc46b', 0.55], [0.5, '#ff9a3c', 0.18], [1, '#ff8a3c', 0]])}${grad('b', [[0, '#ffe2a0'], [0.65, '#ffad52'], [1, '#e9772e']])}</defs><circle cx='15' cy='19' r='15' fill='url(#g)'/><path d='M9.5 9Q15 7.4 20.5 9L22 25Q15 27.6 8 25Z' fill='url(#b)'/><path d='M8 25Q15 27.6 22 25' fill='none' stroke='#c0581f' stroke-width='.8'/><ellipse cx='15' cy='23' rx='2.6' ry='1.6' fill='#fff7d6'/>`),
+    bokeh: (c, edge = 0.5) =>
+      pic(40, 40, `<defs>${radial('b', [[0, c, 0.16], [0.82, c, 0.24], [0.94, c, edge], [1, c, 0]])}</defs><circle cx='20' cy='20' r='20' fill='url(#b)'/>`),
+    glow: (c) => pic(20, 20, `<defs>${radial('g', [[0, '#ffffff'], [0.18, c], [0.45, c, 0.35], [1, c, 0]])}</defs><circle cx='10' cy='10' r='10' fill='url(#g)'/>`),
+    glint: (c = '#fff6d8') =>
+      pic(40, 40, `<defs>${radial('g', [[0, c, 0.7], [1, c, 0]])}</defs><circle cx='20' cy='20' r='7' fill='url(#g)'/><path d='${sparkPath(20, 20, 19, 0.06)}' fill='${c}'/><path d='${sparkPath(20, 20, 9, 0.08)}' fill='${c}' transform='rotate(45 20 20)' opacity='.6'/>`),
+    dot: (c, op = 1) => pic(10, 10, `<circle cx='5' cy='5' r='5' fill='${c}' opacity='${op}'/>`),
+    petal: (a = '#ffc9da', b = '#f59ab8') =>
+      pic(20, 24, `<defs>${grad('p', [[0, a], [1, b]])}</defs><path d='M10 23C3.6 18.4 1.4 10 5.6 3.6 7.4 1 9.2 2 10 4 10.8 2 12.6 1 14.4 3.6 18.6 10 16.4 18.4 10 23Z' fill='url(#p)'/>`),
+    maple: (a, b) =>
+      pic(24, 26, `<defs>${grad('l', [[0, a], [1, b]], 1, 1)}</defs><path d='M12 1L13.8 6.6 17.6 4.6 16.8 9.6 22.6 8.4 19.2 13 22 15 15.4 16.2 16.2 21 12 18.2 7.8 21 8.6 16.2 2 15 4.8 13 1.4 8.4 7.2 9.6 6.4 4.6 10.2 6.6Z' fill='url(#l)'/><path d='M12 17V25.5' stroke='${b}' stroke-width='1.2' stroke-linecap='round'/>`),
+    oak: (a, b) =>
+      pic(20, 28, `<defs>${grad('l', [[0, a], [1, b]], 1, 1)}</defs><path d='M10 1C13 3 12 5 14 6 16 7 16 9 14.5 10.5 17 12 17 14.6 14.5 15.6 16.4 17.6 15 20.4 12 20.4 11.4 22 10.4 23 10 23 9.6 23 8.6 22 8 20.4 5 20.4 3.6 17.6 5.5 15.6 3 14.6 3 12 5.5 10.5 4 9 4 7 6 6 8 5 7 3 10 1Z' fill='url(#l)'/><path d='M10 4V27' stroke='${b}' stroke-width='1' stroke-linecap='round'/>`),
+    butterfly: (a, b) =>
+      pic(32, 24, `<defs>${grad('w', [[0, a], [1, b]], 1, 1)}</defs><path d='M16 11C12.5 3 4.5 -0.5 2.2 3.4 0.4 6.6 4.6 11.6 16 11.6Z M16 11C19.5 3 27.5 -0.5 29.8 3.4 31.6 6.6 27.4 11.6 16 11.6Z' fill='url(#w)'/><path d='M16 12C11 13.4 6.6 17.8 8.6 20.6 10.6 23 14.4 18.4 16 12Z M16 12C21 13.4 25.4 17.8 23.4 20.6 21.4 23 17.6 18.4 16 12Z' fill='${b}' opacity='.9'/><path d='M16 6.5V19' stroke='#2c2430' stroke-width='1.4' stroke-linecap='round'/>`),
+    fish: (c) => pic(32, 14, `<path d='M2 7C8 1.4 16 1.2 22 5.4L29 1.6C28 5 28 9 29 12.4L22 8.6C16 12.8 8 12.6 2 7Z' fill='${c}'/>`),
     feather: () =>
-      pic(16, 40, `<defs>${grad('f', [[0, '#fff1b8'], [0.5, '#e8b64a'], [1, '#b07a1c']], 1, 1)}</defs><path d='M8 1C14 8 15 22 9 36 3 24 2 10 8 1Z' fill='url(#f)'/><path d='M8.5 4V39' stroke='#8a5c12' stroke-width='.9'/>`),
-    bubble: () => pic(20, 20, `<circle cx='10' cy='10' r='8.6' fill='rgba(255,255,255,.12)' stroke='rgba(255,255,255,.75)' stroke-width='1.2'/><path d='M5.6 7.4A5 5 0 0 1 8.4 4.8' stroke='#fff' stroke-width='1.6' fill='none' stroke-linecap='round'/>`),
-    pearl: () => pic(20, 20, `<defs><radialGradient id='p' cx='.36' cy='.32' r='.75'><stop offset='0' stop-color='#ffffff'/><stop offset='.55' stop-color='#f2ece6'/><stop offset='1' stop-color='#c9bdb3'/></radialGradient></defs><circle cx='10' cy='10' r='9.4' fill='url(#p)'/>`),
-    fizz: () => pic(10, 10, `<circle cx='5' cy='5' r='4.2' fill='rgba(255,255,255,.25)' stroke='rgba(255,255,255,.9)' stroke-width='1'/>`),
-    spark: (c) => pic(24, 24, `<path d='${sparkPath(12, 12, 11.5)}' fill='${c}'/>`),
-    glow: (c) => pic(20, 20, `<defs>${radial('g', [[0, c], [0.3, c, 0.9], [1, c, 0]])}</defs><circle cx='10' cy='10' r='10' fill='url(#g)'/>`),
-    dot: (c) => pic(10, 10, `<circle cx='5' cy='5' r='5' fill='${c}'/>`),
-    blob: (a, b) => pic(40, 40, `<defs><radialGradient id='b' cx='.38' cy='.34' r='.7'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='${b}'/></radialGradient></defs><circle cx='20' cy='20' r='19.5' fill='url(#b)'/>`),
-    ring: (c, w = 1.2) => pic(100, 100, `<circle cx='50' cy='50' r='${r1(49 - w)}' fill='none' stroke='${c}' stroke-width='${w}'/>`),
-    lily: () => pic(30, 30, `<path d='M15 15L28 11A13.5 13.5 0 1 1 26 8Z' fill='#3f9b5a'/><path d='M15 15L5 9M15 15L9 25M15 15L24 23' stroke='#2f7d47' stroke-width='.8'/>`),
-    planet: () =>
-      pic(80, 50, `<defs>${grad('p', [[0, '#ffcf8a'], [1, '#e2735b']], 1, 1)}</defs><ellipse cx='40' cy='25' rx='38' ry='9' fill='none' stroke='#f6dcae' stroke-width='3' opacity='.55'/><circle cx='40' cy='25' r='16' fill='url(#p)'/><path d='M24.5 21Q40 25 55.6 21' stroke='#c95e4b' stroke-width='2.4' fill='none' opacity='.5'/><path d='M2.5 26A38 9 0 0 0 77.5 26' fill='none' stroke='#f6dcae' stroke-width='3'/>`),
-    orbitDot: (c, r = 4) => pic(100, 100, `<circle cx='50' cy='${r + 1}' r='${r}' fill='${c}'/>`),
-    lighthouse: () =>
-      pic(30, 80, `<path d='M10 18H20L23 76H7Z' fill='#f3f3f3'/><path d='M8.6 40H21.4L22 50H8Z M7.6 60H22.4L23 70H7Z' fill='#d9433a'/><rect x='9' y='10' width='12' height='8' fill='#ffe79a'/><path d='M7 10H23L15 3Z' fill='#d9433a'/><rect x='4' y='76' width='22' height='4' fill='#3a4152'/>`),
-    burst: (c) => {
+      pic(16, 42, `<defs>${grad('f', [[0, '#fff0b8'], [0.5, '#e6b54c'], [1, '#a8731b']], 1, 1)}</defs><path d='M8 1C14.5 9 15 24 9 37 2.6 25 2 10 8 1Z' fill='url(#f)'/><path d='M8.4 4C8.6 15 8.8 27 8.6 41' stroke='#7d5310' stroke-width='.8' fill='none'/><path d='M8.6 14L12.6 11M8.6 20L13 17M8.6 26L12 24M8.4 17L4.4 14.6M8.5 23L4.2 21' stroke='#a8731b' stroke-width='.5' opacity='.6'/>`),
+    pearl: () => pic(20, 20, `<defs><radialGradient id='p' cx='.36' cy='.32' r='.75'>${stopsOf([[0, '#ffffff'], [0.55, '#f3ede7'], [1, '#c8bcb2']])}</radialGradient></defs><circle cx='10' cy='10' r='9.4' fill='url(#p)'/>`),
+    bubble: (op = 0.8) => pic(20, 20, `<circle cx='10' cy='10' r='8.6' fill='rgba(255,255,255,.08)' stroke='rgba(255,255,255,${op})' stroke-width='1'/><path d='M5.8 7.4A5 5 0 0 1 8.4 5' stroke='#fff' stroke-width='1.4' fill='none' stroke-linecap='round' opacity='${op}'/>`),
+    ring: (c, w = 1.2, op = 1) => pic(100, 100, `<circle cx='50' cy='50' r='${r1(49 - w)}' fill='none' stroke='${c}' stroke-width='${w}' opacity='${op}'/>`),
+    bar: (a, b) => pic(10, 100, `<defs>${grad('b', [[0, a], [1, b]])}</defs><rect x='1' y='0' width='8' height='100' rx='4' fill='url(#b)'/>`),
+    lily: () => pic(30, 30, `<path d='M15 15L28.5 12A13.8 13.8 0 1 1 26.6 7.6Z' fill='#3f8f5c'/><path d='M15 15L4.6 9.6M15 15L8.6 25.6M15 15L24.6 23.4M15 15L15 1.4' stroke='#2f7449' stroke-width='.7'/>`),
+    burst: (c, c2) => {
       let d = '';
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * Math.PI * 2;
-        d += `<circle cx='${r1(50 + Math.cos(a) * 40)}' cy='${r1(50 + Math.sin(a) * 40)}' r='3' fill='${c}'/><path d='M${r1(50 + Math.cos(a) * 14)} ${r1(50 + Math.sin(a) * 14)}L${r1(50 + Math.cos(a) * 32)} ${r1(50 + Math.sin(a) * 32)}' stroke='${c}' stroke-width='2' stroke-linecap='round' opacity='.7'/>`;
+      const r = rng(c.length * 97 + 5);
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2 + r() * 0.1;
+        const L = 34 + r() * 10;
+        for (let k = 0; k < 4; k++) {
+          const t = L - k * 6;
+          d += `<circle cx='${r1(50 + Math.cos(a) * t)}' cy='${r1(50 + Math.sin(a) * t)}' r='${r1(2 - k * 0.42)}' fill='${k ? c2 : c}' opacity='${r1(1 - k * 0.22)}'/>`;
+        }
       }
-      return pic(100, 100, d);
+      return pic(100, 100, `<defs>${radial('g', [[0, c, 0.35], [1, c, 0]])}</defs><circle cx='50' cy='50' r='30' fill='url(#g)'/>` + d);
     },
-    star5: (c) => pic(24, 24, `<path d='M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5L7 14l-5.3-5 7.2-.9z' fill='${c}'/>`),
-    plane: () => pic(40, 14, `<path d='M2 7L30 5Q38 6 38 7T30 9L2 7Z' fill='#ffffff'/><path d='M16 6L22 0H25L21 6Z M16 8L22 14H25L21 8Z M4 6.6L6 2H8L7.4 6.4Z' fill='#e6edf5'/>`),
+    kelp: (c) => pic(20, 100, `<path d='M10 100C6 84 14 74 9 60 5 48 13 38 9 24 7 16 10 6 11 0 13 8 11 16 13 24 17 38 9 48 13 60 18 74 10 84 13 100Z' fill='${c}'/>`),
   };
 
   // --------------------------------------------------------------- items ---
@@ -28058,12 +28046,23 @@ details.more > summary { display: none; }
         w: r1(-r() * d),
         img: pick(o.img),
         d2: o.d2 ? r1(o.d2[0] + r() * (o.d2[1] - o.d2[0])) : 0,
-        w2: r1(-r() * 4),
+        w2: r1(-r() * 6),
         h: o.h || 1,
       });
     }
     return out;
   }
+  const one = (x, y, s, img, more = {}) => Object.assign({ x, y, s, d: 0, w: 0, img, d2: 0, w2: 0, h: 1 }, more);
+
+  // ------------------------------------------------------- layer helpers ---
+
+  const B = (b, bh, o = {}) => Object.assign({ kind: 'band', band: b, bh, at: 'bottom', dir: 0 }, o);
+  const T = (bg, w, h, o = {}) => Object.assign({ kind: 'tile', bg, size: [w, h], anim: 'none' }, o);
+  const stars = (seed, n, o = {}) => T(starfield(seed, 240, 160, n, o.color, o.glints !== false), 240, 160, Object.assign({ anim: 'twinkle', dur: 5 }, o));
+  const drift = (seed, n, size, imgs, o = {}) =>
+    Object.assign({ kind: 'items', move: 'stay', child: 'drift', items: spread(seed, n, { size, dur: [1, 1], d2: [9, 16], img: imgs, y: o.y || [10, 90] }) }, o);
+  /** Colors for n layers from far (hazy) to near (dark). */
+  const depth = (far, near, n) => Array.from({ length: n }, (_, i) => mix(far, near, n === 1 ? 1 : i / (n - 1)));
 
   // ---------------------------------------------------------------- list ---
   //
@@ -28072,561 +28071,844 @@ details.more > summary { display: none; }
   // blend, mask; tile: size, tx, ty; band: band {img, ar}, bh (height, % of
   // the header), at ('top' or 'bottom' + offset), dir; items: move (rise,
   // fall, cross, crossr, stay, lava), child (the thing's own movement),
-  // items; round: at, sz.
+  // items; round: at, sz, tilt.
 
-  // the koi swim round the pond: their picture is the orbit's
-  const KOI = pic(100, 100, `<g transform='translate(50 5) rotate(90) scale(.8) translate(-20 -8)'><path d='M2 8Q10 1 22 4.5L32 2Q36 5 38 2L36 8L38 14Q36 11 32 14L22 11.5Q10 15 2 8Z' fill='#fdf6ee'/><path d='M8 4.4Q14 3 18 6Q14 9 9 8Z M20 9Q24 11 27 9.6L25 12Q22 12 20 9Z' fill='#f2662e'/></g><g transform='translate(50 95) rotate(-90) scale(.66) translate(-20 -8)'><path d='M2 8Q10 1 22 4.5L32 2Q36 5 38 2L36 8L38 14Q36 11 32 14L22 11.5Q10 15 2 8Z' fill='#f2662e'/><path d='M8 4.4Q14 3 18 6Q14 9 9 8Z' fill='#fdf6ee'/></g>`);
+  const KOI = pic(100, 100, `<g transform='translate(50 9) rotate(90) scale(1.5) translate(-20 -8)'><path d='M2 8Q10 1 22 4.5L32 2Q36 5 38 2L36 8L38 14Q36 11 32 14L22 11.5Q10 15 2 8Z' fill='#fdf6ee'/><path d='M8 4.4Q14 3 18 6Q14 9 9 8Z M20 9Q24 11 27 9.6L25 12Q22 12 20 9Z' fill='#f2662e'/></g><g transform='translate(50 91) rotate(-90) scale(1.2) translate(-20 -8)'><path d='M2 8Q10 1 22 4.5L32 2Q36 5 38 2L36 8L38 14Q36 11 32 14L22 11.5Q10 15 2 8Z' fill='#f2662e'/><path d='M8 4.4Q14 3 18 6Q14 9 9 8Z' fill='#fdf6ee'/></g>`);
 
-  const stars = (seed, n, dur, op = 1) => ({ kind: 'tile', bg: starfield(seed, 220, 150, n), size: [220, 150], anim: 'twinkle', dur, op });
+  const GOLD = ['#fff3c4', '#f6d57a', '#e0aa3e', '#b07a1c'];
 
   const LIST = [
     // ================================================ 1: אורות (lights)
     {
       id: 101, group: 'anim1', name: 'זוהר צפוני',
-      css: lin('180deg', '#071226', '#0d2744 60%', '#123a4f'),
+      css: lin('180deg', '#040a1c', '#0a1b36 55%', '#0f3044'),
       layers: [
-        stars(1011, 34, 4.5),
-        {
-          kind: 'band', bh: 70, at: 'top:6', dir: -1, dur: 46, blend: 'screen',
-          band: band(400, 140, `<defs>${grad('a', [[0, '#2bffb6', 0], [0.55, '#2bffb6', 0.75], [1, '#2bffb6', 0]])}</defs>` + `<path d='M0 70C60 30 120 30 200 70S340 110 400 70V100C340 140 260 120 200 100S60 70 0 100Z' fill='url(#a)'/>`),
-        },
-        {
-          kind: 'band', bh: 60, at: 'top:2', dir: 1, dur: 64, blend: 'screen', op: 0.8,
-          band: band(500, 140, `<defs>${grad('a', [[0, '#9b7bff', 0], [0.6, '#9b7bff', 0.6], [1, '#5ad1ff', 0]])}</defs>` + `<path d='M0 60C90 100 160 20 250 60S410 100 500 60V86C410 126 330 46 250 86S90 126 0 86Z' fill='url(#a)'/>`),
-        },
-        { kind: 'band', bh: 26, at: 'bottom', dir: 0, band: band(300, 60, peaks(1012, 300, 60, 4, 0.75, 0.15, '#0a1a2a')) },
+        stars(1011, 70, { dur: 6, op: 0.9 }),
+        B(aurora(1012, 900, 150, { y: 0.62, amp: 0.22, len: 0.55, c1: '#4dffc0', c2: '#4b7dff' }), 80, { at: 'top:0', dir: -1, dur: 120, anim2: 'twinkle', blend: 'screen' }),
+        B(aurora(1013, 1000, 150, { y: 0.48, amp: 0.18, len: 0.4, c1: '#b17dff', c2: '#ff7ad9', blur: 2.4 }), 70, { at: 'top:0', dir: 1, dur: 170, blend: 'screen', op: 0.6 }),
+        B(land(1014, { y: 0.55, amp: 0.5, ridged: true, base: 3, fill: '#0f2b3f', rim: '#7fe9d0', rimW: 0.8, rimOp: 0.35 }), 42, { dir: -1, dur: 400 }),
+        B(land(1015, { y: 0.62, amp: 0.25, base: 4, fill: '#06121f', trees: { gap: 9, h: [0.14, 0.3] } }), 30, { dir: -1, dur: 220 }),
+        grain(0.45),
       ],
     },
     {
-      id: 102, group: 'anim1', name: 'מנורת לבה',
-      css: lin('180deg', '#3a1457', '#7a2a6e'),
+      id: 102, group: 'anim1', name: 'בוקה',
+      css: lin('165deg', '#231034', '#4d1c4c 50%', '#8f3a58 85%', '#b8525b'),
       layers: [
-        {
-          kind: 'items', move: 'lava',
-          items: spread(1021, 6, { size: [26, 46], dur: [11, 19], y: [55, 85], img: [SH.blob('#ffb27a', '#ff6a2c'), SH.blob('#ff8fb0', '#e8336f'), SH.blob('#ffe08a', '#f5a524')] }),
-          blend: 'screen', op: 0.92,
-        },
+        drift(1021, 9, [26, 52], [SH.bokeh('#ffb36b', 0.35), SH.bokeh('#ff7aa8', 0.3), SH.bokeh('#c99bff', 0.3)], { blend: 'screen', op: 0.75 }),
+        drift(1022, 14, [8, 18], [SH.bokeh('#ffd9a0', 0.7), SH.bokeh('#ffa3c4', 0.6), SH.bokeh('#fff1d6', 0.7)], { blend: 'screen' }),
+        grain(0.5),
       ],
     },
     {
       id: 103, group: 'anim1', name: 'גחליליות',
-      css: lin('180deg', '#0a1a22', '#13332c 70%', '#1a4232'),
+      css: lin('180deg', '#0a1524', '#16283a 50%', '#33433f 80%', '#59573f'),
       layers: [
-        stars(1031, 14, 5, 0.6),
-        { kind: 'band', bh: 34, at: 'bottom', dir: 0, band: band(300, 60, grass(1032, 300, 60, 70, ['#0f2a1f', '#123222', '#0c241a'])) },
-        { kind: 'items', move: 'stay', child: 'wander', items: spread(1033, 12, { size: [4, 7], dur: [6, 11], y: [25, 85], d2: [5, 9], img: SH.glow('#f5ff8a') }) },
+        stars(1031, 26, { dur: 6, op: 0.55, glints: false }),
+        B(land(1032, { y: 0.62, amp: 0.3, base: 3, fill: '#1b2a2e', trees: { gap: 22, h: [0.25, 0.5], kind: 'round' } }), 55, { dir: -1, dur: 360 }),
+        B(land(1033, { y: 0.55, amp: 0.25, base: 5, fill: '#0b1515', trees: { gap: 30, h: [0.3, 0.55], kind: 'round' } }), 38, { dir: -1, dur: 200 }),
+        { kind: 'items', move: 'stay', child: 'wander', items: spread(1034, 12, { size: [3, 5.5], dur: [1, 1], d2: [6, 11], y: [35, 92], img: SH.glow('#e6ff7a') }) },
+        grain(0.45),
       ],
     },
     {
       id: 104, group: 'anim1', name: 'סינתוויב',
-      css: lin('180deg', '#1b0a3c 0%', '#4a1466 48%', '#ff6e8a 62%', '#160828 62.5%', '#160828 100%'),
+      css: rad('ellipse 55% 45% at 50% 58%', 'rgba(255,80,160,.45)', 'transparent 70%') + ', ' + lin('180deg', '#100620 0%', '#2a0a48 34%', '#6a1a6a 52%', '#ff6a8e 62%', '#12071f 62.5%', '#0a0414 100%'),
       layers: [
+        stars(1041, 30, { dur: 5, op: 0.6, glints: false }),
         {
-          kind: 'items', move: 'stay', child: 'bob',
-          items: [{ x: 50, y: 50, s: 44, d: 0, w: 0, d2: 6, w2: 0, img: pic(100, 100, `<defs>${grad('s', [[0, '#ffe76a'], [1, '#ff3d8b']])}</defs><clipPath id='c'><rect width='100' height='56'/><rect y='60' width='100' height='5'/><rect y='69' width='100' height='4'/><rect y='77' width='100' height='3'/><rect y='84' width='100' height='2'/></clipPath><circle cx='50' cy='50' r='48' fill='url(#s)' clip-path='url(#c)'/>`) }],
+          kind: 'items', move: 'stay',
+          items: [one(50, 46, 40, pic(100, 100, `<defs>${grad('s', [[0, '#fff27a'], [0.55, '#ff9a5c'], [1, '#ff3d8b']])}</defs><clipPath id='c'><rect width='100' height='54'/><rect y='58' width='100' height='6'/><rect y='68' width='100' height='5'/><rect y='77' width='100' height='4'/><rect y='85' width='100' height='3'/><rect y='92' width='100' height='2'/></clipPath><circle cx='50' cy='50' r='48' fill='url(#s)' clip-path='url(#c)'/>`))],
         },
-        { kind: 'band', bh: 22, at: 'bottom:38', dir: 0, band: band(300, 50, peaks(1041, 300, 50, 5, 1, 0.1, '#2a0d47')) },
-        { kind: 'tile', bg: svgUrl(`<path d='M0 .8H48' stroke='#ff3fd0' stroke-width='1.6'/>`, 48, 18), size: [48, 18], anim: 'pan', dur: 1.6, tx: 0, ty: 18, persp: true },
-        { kind: 'wide', bg: svgUrl(Array.from({ length: 23 }, (_, i) => `<path d='M${300 + (i - 11) * 10} 0L${300 + (i - 11) * 120} 100' stroke='#ff3fd0' stroke-width='1.4'/>`).join(''), 600, 100, " preserveAspectRatio='none'"), anim: 'none', fixed: 'bottom', op: 0.9 },
+        B(land(1042, { y: 0.95, amp: 0.85, ridged: true, base: 4, fill: '#1c0a32', rim: '#ff4fd8', rimW: 1.4 }), 24, { at: 'bottom:37.5', dir: -1, dur: 160 }),
+        { kind: 'tile', bg: svgUrl(`<path d='M0 .8H48' stroke='#ff3fd0' stroke-width='1.6'/>`, 48, 18), size: [48, 18], anim: 'pan', dur: 1.8, tx: 0, ty: 18, persp: true },
+        { kind: 'wide', bg: stretch(600, 100, Array.from({ length: 23 }, (_, i) => `<path d='M${300 + (i - 11) * 10} 0L${300 + (i - 11) * 120} 100' stroke='#ff3fd0' stroke-width='1.4'/>`).join('')), anim: 'none', fixed: 'bottom', op: 0.85 },
       ],
     },
     {
       id: 105, group: 'anim1', name: 'קרני אור במים',
-      css: lin('180deg', '#25b6c9', '#0e6e93 60%', '#0a4870'),
+      css: lin('180deg', '#3cc7d6', '#138aae 30%', '#0a5a85 70%', '#073a5e'),
       layers: [
-        {
-          kind: 'big', anim: 'sway', dur: 10, blend: 'screen', op: 0.55,
-          bg: svgUrl(`<defs>${grad('r', [[0, '#ffffff', 0.7], [1, '#ffffff', 0]])}</defs>` + [[60, 14], [130, 24], [210, 12], [290, 20], [360, 10], [430, 22]].map(([x, w]) => `<path d='M${x} 0h${w}l${w * 2.2} 200h-${w * 2.6}Z' fill='url(#r)'/>`).join(''), 500, 200, " preserveAspectRatio='none'"),
-        },
-        { kind: 'items', move: 'rise', child: 'sway', items: spread(1051, 10, { size: [3, 7], dur: [6, 11], d2: [2, 3.5], img: SH.bubble() }) },
-        { kind: 'band', bh: 18, at: 'bottom', dir: 0, band: band(300, 40, hills(1052, 300, 40, 0.5, [[1, 0.15], [3, 0.08]], '#0a3e5c')) },
+        B(waves(1051, 600, 60, { y: 0.35, amp: 0.25, base: 6, fill: 'rgba(255,255,255,0)', crest: '#d8fbff', cw: 1.4, co: 0.45 }), 16, { at: 'top:0', dir: -1, dur: 40, blend: 'screen' }),
+        { kind: 'big', anim: 'sway', dur: 14, blend: 'screen', op: 0.6, bg: beams(500, 200, [[70, 18, 60, 30], [150, 30, 70, 50], [250, 14, 60, 26], [320, 26, 70, 46], [420, 16, 60, 30]], '#e6fdff', 0.6, 5) },
+        { kind: 'items', move: 'rise', child: 'sway', items: spread(1052, 16, { size: [0.8, 1.8], dur: [14, 26], d2: [3, 5], img: SH.dot('#e6fbff', 0.8) }) },
+        B(land(1053, { y: 0.6, amp: 0.3, base: 3, fill: '#0b4466' }), 26, { dir: -1, dur: 300 }),
+        B(land(1054, { y: 0.7, amp: 0.25, base: 5, fill: '#052a44' }), 18, { dir: -1, dur: 180 }),
+        grain(0.4),
       ],
     },
     {
       id: 106, group: 'anim1', name: 'פנסים מעופפים',
-      css: lin('180deg', '#1a1f4d', '#4b2a6b 60%', '#c0567a'),
+      css: lin('180deg', '#141a3d', '#352a5c 40%', '#7e4a72 68%', '#c9807a 81.5%', '#2a2147 81.5%', '#1d1735'),
       layers: [
-        stars(1061, 16, 4.6, 0.7),
-        { kind: 'items', move: 'rise', child: 'sway', items: spread(1062, 9, { size: [9, 17], dur: [14, 24], d2: [3, 5], img: SH.lantern(), h: 1.4 }) },
-        { kind: 'band', bh: 20, at: 'bottom', dir: 0, band: band(300, 40, hills(1063, 300, 40, 0.55, [[1, 0.18], [2, 0.08]], '#251838')) },
+        stars(1061, 36, { dur: 6, op: 0.6 }),
+        B(land(1062, { y: 0.65, amp: 0.35, base: 3, fill: '#3b2c55' }), 30, { at: 'bottom:18', dir: -1, dur: 380 }),
+        B(land(1063, { y: 0.8, amp: 0.2, base: 5, fill: '#231a3c' }), 20, { at: 'bottom:18', dir: -1, dur: 260 }),
+        B(glitter(1064, 600, 60, 70, '#ffc98a', 0.05), 18, { anim: 'twinkle', dur: 3.5, op: 0.8 }),
+        { kind: 'items', move: 'rise', child: 'sway', items: spread(1065, 9, { size: [5, 11], dur: [34, 56], d2: [4, 7], img: SH.lantern(), h: 1.33 }) },
+        grain(0.45),
       ],
     },
     {
       id: 107, group: 'anim1', name: 'עיר בלילה',
-      css: lin('180deg', '#0b1030', '#262a5c 70%', '#3e3a73'),
+      css: lin('180deg', '#090d2a', '#1a1f52 50%', '#38306c 80%', '#62467c'),
       layers: [
-        stars(1071, 20, 4.2, 0.8),
-        { kind: 'items', move: 'stay', child: 'bob', items: [{ x: 82, y: 22, s: 18, d: 0, w: 0, d2: 7, w2: 0, img: SH.fullMoon() }] },
-        { kind: 'band', bh: 46, at: 'bottom', dir: 1, dur: 120, band: band(360, 90, city(1072, 360, 90, '#1c2050', '#2c3170', 0.05)) },
-        { kind: 'band', bh: 34, at: 'bottom', dir: 1, dur: 70, band: band(300, 70, city(1073, 300, 70, '#0e1130', '#ffd76a', 0.22)) },
-        { kind: 'band', bh: 34, at: 'bottom', dir: 1, dur: 70, anim2: 'twinkle', band: band(300, 70, city(1073, 300, 70, '#0e1130', '#fff3b8', 0.22, true)) },
+        stars(1071, 30, { dur: 6, op: 0.6, glints: false }),
+        { kind: 'items', move: 'stay', child: 'pulse', items: [one(80, 26, 30, SH.moon(), { d2: 8 })] },
+        ...(() => {
+          const far = skyline(1072, 700, 100, { w: [10, 26], h: [0.35, 0.8], fill: '#2b2a5e', lit: '#a99ad8', share: 0.12 });
+          const mid = skyline(1073, 700, 100, { w: [14, 32], h: [0.3, 0.85], fill: '#1b1a44', lit: '#ffd58a', share: 0.2 });
+          const near = skyline(1074, 700, 100, { w: [18, 40], h: [0.25, 0.7], fill: '#0d0c25', lit: '#ffe6b0', share: 0.24 });
+          return [
+            B(far.body, 50, { dir: -1, dur: 420 }),
+            B(far.wins, 50, { dir: -1, dur: 420, op: 0.5 }),
+            B(mid.body, 40, { dir: -1, dur: 260 }),
+            B(mid.wins, 40, { dir: -1, dur: 260, anim2: 'twinkle' }),
+            B(near.body, 28, { dir: -1, dur: 150 }),
+            B(near.wins, 28, { dir: -1, dur: 150 }),
+          ];
+        })(),
+        grain(0.45),
       ],
     },
     {
       id: 108, group: 'anim1', name: 'קרני שמש',
-      css: lin('180deg', '#ffb347', '#ff7a45'),
+      css: lin('180deg', '#fbe8b0', '#d8dea0 35%', '#8fb07a 65%', '#4d7a56'),
       layers: [
-        { kind: 'round', at: '50% 110%', sz: '420cqh', anim: 'spin', dur: 70, bg: 'repeating-conic-gradient(from 0deg, rgba(255,246,200,.42) 0 7.5deg, rgba(255,246,200,0) 7.5deg 15deg)' },
-        { kind: 'items', move: 'stay', child: 'pulse', items: [{ x: 50, y: 104, s: 70, d: 0, w: 0, d2: 4, w2: 0, img: SH.sun('#fff7d1', '#ffd34d') }] },
+        B(land(1081, { y: 0.5, amp: 0.25, base: 3, fill: '#a9c28e', trees: { gap: 16, h: [0.3, 0.6] } }), 70, { dir: -1, dur: 460 }),
+        { kind: 'big', anim: 'sway', dur: 18, blend: 'screen', op: 0.75, bg: beams(500, 200, [[40, 26, 120, 40], [130, 14, 120, 24], [190, 34, 120, 56], [300, 18, 120, 30], [370, 28, 120, 46]], '#fff6d0', 0.7, 6) },
+        B(land(1082, { y: 0.5, amp: 0.2, base: 4, fill: '#557f58', trees: { gap: 12, h: [0.35, 0.7] } }), 52, { dir: -1, dur: 280 }),
+        B(land(1083, { y: 0.55, amp: 0.2, base: 5, fill: '#24452f', trees: { gap: 10, h: [0.3, 0.55] } }), 34, { dir: -1, dur: 160 }),
+        { kind: 'items', move: 'stay', child: 'wander', items: spread(1084, 12, { size: [1.2, 2.4], dur: [1, 1], d2: [8, 14], y: [15, 75], img: SH.glow('#fff4c4') }), blend: 'screen' },
+        grain(0.4),
       ],
     },
     {
-      id: 109, group: 'anim1', name: 'שבילי אור',
-      css: lin('180deg', '#0b0f24', '#1a2148'),
+      id: 109, group: 'anim1', name: 'שרשרת אורות',
+      css: lin('180deg', '#1a1531', '#2c2046 60%', '#43264d'),
       layers: [
-        { kind: 'band', bh: 40, at: 'bottom', dir: 1, dur: 90, band: band(360, 80, city(1091, 360, 80, '#121736', '#3b4a8a', 0.12)) },
-        ...[[28, 3.4, 0, '#ff5a5a'], [40, 2.8, -1.3, '#ffffff'], [55, 4.2, -2.1, '#ff8a3d'], [66, 3.1, -0.6, '#7fd3ff'], [78, 2.5, -1.8, '#ffffff'], [88, 3.8, -2.9, '#ff5a5a']].map(([top, dur, delay, c]) => ({ kind: 'streak', top, dur, delay, anim: 'dash', bg: `linear-gradient(90deg, transparent, ${c})` })),
+        drift(1091, 8, [22, 40], [SH.bokeh('#ffcf8a', 0.3), SH.bokeh('#ff9fb8', 0.25)], { blend: 'screen', op: 0.45 }),
+        ...(() => {
+          const wire = (y0, sag, n) => {
+            let w = `<path d='M-10 ${y0}`;
+            const pts = [];
+            for (let i = 0; i <= 3; i++) {
+              const x0 = -10 + i * 180;
+              w += `Q${x0 + 90} ${y0 + sag} ${x0 + 180} ${y0}`;
+              for (let k = 1; k < n; k++) {
+                const t = k / n;
+                pts.push([x0 + 180 * t, y0 + 2 * sag * t * (1 - t)]);
+              }
+            }
+            return { wire: w + `' fill='none' stroke='#120e1f' stroke-width='1.2'/>`, pts };
+          };
+          const a = wire(8, 34, 9);
+          const b = wire(-6, 30, 8);
+          const bulbs = (pts, c, every, from) => pts.filter((_, i) => i % every === from).map(([x, y]) => `<circle cx='${r1(x)}' cy='${r1(y + 4)}' r='9' fill='url(#h)'/><ellipse cx='${r1(x)}' cy='${r1(y + 4)}' rx='2.2' ry='3' fill='${c}'/>`).join('');
+          const defs = (c) => `<defs>${radial('h', [[0, c, 0.6], [0.4, c, 0.15], [1, c, 0]])}</defs>`;
+          const W = 540;
+          return [
+            B(band(W, 100, a.wire + b.wire), 100, { at: 'top:0' }),
+            B(band(W, 100, defs('#ffd98a') + bulbs(a.pts, '#fff1c4', 2, 0) + bulbs(b.pts, '#fff1c4', 2, 1)), 100, { at: 'top:0', anim: 'twinkle', dur: 2.6 }),
+            B(band(W, 100, defs('#ffb07a') + bulbs(a.pts, '#ffe0c0', 2, 1) + bulbs(b.pts, '#ffe0c0', 2, 0)), 100, { at: 'top:0', anim: 'twinkle', dur: 3.1, delay: -1.4 }),
+          ];
+        })(),
+        grain(0.5),
       ],
     },
     {
       id: 110, group: 'anim1', name: 'מגדלור',
-      css: lin('180deg', '#0c1838', '#1f3566 70%', '#29457a'),
+      css: lin('180deg', '#081128', '#16284e 50%', '#2f4a72 78%', '#4c6488'),
       layers: [
-        stars(1101, 22, 4.4, 0.85),
-        { kind: 'round', at: '80% 38%', sz: '300cqh', anim: 'spin', dur: 9, blend: 'screen', bg: 'conic-gradient(from 0deg, rgba(255,240,170,.55), rgba(255,240,170,0) 9%, rgba(255,240,170,0) 91%, rgba(255,240,170,.55))', mask: 'radial-gradient(circle, #000 0, transparent 70%)' },
-        { kind: 'items', move: 'stay', items: [{ x: 80, y: 62, s: 56, d: 0, w: 0, img: SH.lighthouse(), h: 2.67 }] },
-        { kind: 'band', bh: 20, at: 'bottom', dir: -1, dur: 14, band: band(240, 40, wave(240, 40, 0.35, 3, 3, '#16294f', 0, '#3f6aa8')) },
-        { kind: 'band', bh: 12, at: 'bottom', dir: 1, dur: 9, band: band(200, 30, wave(200, 30, 0.3, 2.5, 2, '#0f1f40', 1, '#2d548f')) },
+        stars(1101, 46, { dur: 6, op: 0.75 }),
+        {
+          kind: 'round', anim: 'spin', dur: 14, at: '80% 46%', sz: 'max(150%, 680px)', tilt: 'scaleY(.32)', blend: 'screen', op: 0.8,
+          bg: pic(100, 100, `<defs>${grad('b', [[0, '#fff6cf', 0.9], [1, '#fff6cf', 0]], 1, 0)}${blur('f', 1.2)}</defs><path d='M50 50L100 44V56Z' fill='url(#b)' filter='url(#f)'/>`),
+        },
+        B(waves(1102, 600, 60, { y: 0.3, amp: 0.12, base: 5, fill: '#1d3358', crest: '#7d9cc8', co: 0.35 }), 24, { dir: -1, dur: 90 }),
+        {
+          kind: 'items', move: 'stay',
+          items: [one(80, 62, 76, pic(100, 100, `<path d='M4 100C10 84 18 78 32 74 40 72 42 70 45 64 52 62 62 64 70 70 80 74 88 84 96 100Z' fill='#0b1428'/><path d='M45 64L46.6 32H53.4L55 64Z' fill='#0b1428'/><rect x='45.6' y='26' width='8.8' height='6.6' fill='#fff1b8'/><path d='M44 26H56L50 20Z' fill='#0b1428'/><rect x='44' y='32' width='12' height='1.6' fill='#0b1428'/>`))],
+        },
+        { kind: 'items', move: 'stay', child: 'pulse', items: [one(80, 46, 20, SH.glow('#fff1b8'), { d2: 2.5 })], blend: 'screen' },
+        B(waves(1103, 600, 60, { y: 0.5, amp: 0.15, base: 7, fill: '#0c1830', crest: '#5d7fae', co: 0.35 }), 14, { dir: -1, dur: 60 }),
+        grain(0.45),
       ],
     },
 
     // ================================================ 2: שמיים (skies)
     {
       id: 111, group: 'anim2', name: 'שמי לילה',
-      css: lin('180deg', '#050a1f', '#14204a 75%', '#22336b'),
+      css: lin('180deg', '#03061a', '#0a1636 55%', '#1c2d52 85%', '#2f4268'),
       layers: [
-        stars(1111, 40, 3.4),
-        { ...stars(1112, 26, 5.2), delay: -2 },
-        { kind: 'items', move: 'stay', child: 'bob', items: [{ x: 20, y: 26, s: 20, d: 0, w: 0, d2: 8, w2: 0, img: SH.moon() }] },
-        { kind: 'band', bh: 18, at: 'bottom', dir: 0, band: band(300, 40, hills(1113, 300, 40, 0.5, [[1, 0.2], [3, 0.06]], '#0a1230')) },
+        {
+          kind: 'big', anim: 'drift', dur: 40, blend: 'screen', op: 0.75,
+          bg: stretch(500, 200, `<defs>${blur('b', 10)}${grad('m', [[0, '#9fb6ff', 0], [0.5, '#d7c9ff', 0.55], [1, '#9fb6ff', 0]], 1, 1)}</defs><path d='M60 200L180 0H300L170 200Z' fill='url(#m)' filter='url(#b)'/>`),
+        },
+        T(starfield(1111, 260, 160, 120, '#ffffff', false), 260, 160, { op: 0.6 }),
+        stars(1112, 26, { dur: 4.5 }),
+        B(land(1113, { y: 0.6, amp: 0.35, base: 3, fill: '#15223e' }), 34, { dir: -1, dur: 420 }),
+        B(land(1114, { y: 0.6, amp: 0.2, base: 5, fill: '#080e20', trees: { gap: 8, h: [0.15, 0.35] } }), 24, { dir: -1, dur: 240 }),
+        grain(0.45),
       ],
     },
     {
       id: 112, group: 'anim2', name: 'כוכבים נופלים',
-      css: lin('170deg', '#060a1e', '#1b2150'),
+      css: lin('180deg', '#050616', '#11173a 65%', '#252a52'),
       layers: [
-        stars(1121, 36, 4),
-        { kind: 'streak', top: 12, anim: 'shoot', dur: 5.5, bg: 'linear-gradient(90deg, rgba(255,255,255,0), #fff)' },
-        { kind: 'streak', top: 6, anim: 'shoot2', dur: 7.5, delay: -3, bg: 'linear-gradient(90deg, rgba(190,215,255,0), #dfe9ff)' },
-        { kind: 'streak', top: 30, anim: 'shoot', dur: 9, delay: -6, bg: 'linear-gradient(90deg, rgba(255,230,190,0), #ffe9c2)' },
+        stars(1121, 60, { dur: 6 }),
+        { kind: 'streak', anim: 'shoot', dur: 7, bg: lin('90deg', 'rgba(255,255,255,0)', 'rgba(255,255,255,.95)') },
+        { kind: 'streak', anim: 'shoot2', dur: 11, delay: 3.2, bg: lin('90deg', 'rgba(200,220,255,0)', 'rgba(220,235,255,.9)') },
+        { kind: 'streak', anim: 'shoot', dur: 13, delay: 7.5, top: 4, bg: lin('90deg', 'rgba(255,230,200,0)', 'rgba(255,240,220,.85)') },
+        B(land(1122, { y: 0.7, amp: 0.25, base: 3, fill: '#12163a' }), 26, { dir: -1, dur: 400 }),
+        B(land(1123, { y: 0.7, amp: 0.15, base: 6, fill: '#05061a', trees: { gap: 7, h: [0.2, 0.45] } }), 22, { dir: -1, dur: 240 }),
+        grain(0.45),
       ],
     },
     {
       id: 113, group: 'anim2', name: 'שקיעה',
-      css: lin('180deg', '#3b2a6b', '#a3477d 45%', '#f47b5e 75%', '#ffc46b'),
+      css: rad('ellipse 40% 55% at 50% 86%', 'rgba(255,214,140,.9)', 'rgba(255,170,110,.35) 40%', 'transparent 70%') + ', ' + lin('180deg', '#2a2352', '#6e3a6c 32%', '#d0606c 60%', '#f39a5c 80%', '#ffcd7a'),
       layers: [
-        { kind: 'items', move: 'stay', child: 'sink', items: [{ x: 50, y: 70, s: 40, d: 0, w: 0, d2: 14, w2: 0, img: SH.sun('#fff1c4', '#ffb14d') }] },
-        { kind: 'band', bh: 60, at: 'top:4', dir: -1, dur: 80, op: 0.75, band: band(500, 100, cloudRow(1131, 500, 100, 3, '#ffb0a0')) },
-        { kind: 'band', bh: 34, at: 'bottom', dir: 1, dur: 160, band: band(300, 60, peaks(1132, 300, 60, 4, 0.7, 0.1, '#6b2d5c')) },
-        { kind: 'band', bh: 20, at: 'bottom', dir: 1, dur: 90, band: band(300, 40, hills(1133, 300, 40, 0.45, [[1, 0.2], [2, 0.1]], '#3d1a45')) },
+        B(streaks(1131, 800, 100, 7, { c: '#c85d78', edge: '#ffb380', blur: 2 }), 55, { at: 'top:8', dir: -1, dur: 240 }),
+        { kind: 'items', move: 'stay', items: [one(50, 90, 22, SH.sun('#fff6dc', '#ffcf7a', '#ffd590'))] },
+        B(land(1132, { y: 0.55, amp: 0.4, ridged: true, base: 3, fill: '#a65470' }), 36, { dir: -1, dur: 420 }),
+        B(land(1133, { y: 0.6, amp: 0.3, base: 4, fill: '#663159' }), 28, { dir: -1, dur: 280 }),
+        B(land(1134, { y: 0.6, amp: 0.2, base: 5, fill: '#2c1838', trees: { gap: 14, h: [0.2, 0.45], kind: 'round' } }), 20, { dir: -1, dur: 170 }),
+        { kind: 'items', move: 'cross', child: 'flap', items: spread(1135, 3, { size: [2.6, 3.6], dur: [46, 64], y: [26, 44], d2: [0.5, 0.7], img: SH.bird('#3a2238'), h: 0.42 }) },
+        grain(0.45),
       ],
     },
     {
       id: 114, group: 'anim2', name: 'עננים',
-      css: lin('180deg', '#4aa8ff', '#9ed3ff'),
+      css: lin('180deg', '#3f97e0', '#7cbdee 55%', '#cbe6f7'),
       layers: [
-        { kind: 'band', bh: 80, at: 'top:0', dir: -1, dur: 90, op: 0.7, band: band(500, 100, cloudRow(1141, 500, 100, 3, '#e9f5ff')) },
-        { kind: 'items', move: 'cross', items: [{ x: 0, y: 28, s: 12, d: 26, w: -9, img: SH.plane(), h: 0.35 }] },
-        { kind: 'band', bh: 70, at: 'top:24', dir: -1, dur: 48, band: band(400, 100, cloudRow(1142, 400, 100, 2, '#ffffff')) },
-        { kind: 'band', bh: 16, at: 'bottom', dir: 0, band: band(300, 30, hills(1143, 300, 30, 0.45, [[1, 0.2], [2, 0.1]], '#7ccf7a')) },
+        B(land(1141, { y: 0.7, amp: 0.2, base: 3, fill: '#a9cbe2' }), 22, { dir: -1, dur: 500 }),
+        B(clouds(1142, 900, 100, 7, { top: '#ffffff', bot: '#d4e6f5', y: [0.45, 0.8], w: [0.08, 0.16], op: [0.7, 0.9] }), 48, { at: 'top:6', dir: -1, dur: 300 }),
+        B(clouds(1143, 900, 100, 5, { top: '#ffffff', bot: '#cfe0f0', y: [0.55, 0.9], w: [0.14, 0.24] }), 62, { at: 'top:22', dir: -1, dur: 170 }),
+        grain(0.3),
       ],
     },
     {
       id: 115, group: 'anim2', name: 'הרים בלילה',
-      css: lin('180deg', '#1b2a52', '#3b5a8c 70%', '#5c7fae'),
+      css: lin('180deg', '#0a1330', '#1b2c55 55%', '#3a4d78 85%', '#4f6189'),
       layers: [
-        stars(1151, 26, 4.6, 0.85),
-        { kind: 'items', move: 'stay', child: 'bob', items: [{ x: 26, y: 30, s: 24, d: 0, w: 0, d2: 9, w2: 0, img: SH.fullMoon() }] },
-        { kind: 'band', bh: 62, at: 'bottom', dir: 1, dur: 200, band: band(300, 90, peaks(1152, 300, 90, 3, 0.8, 0.1, '#5470a0', '#e9f0ff')) },
-        { kind: 'band', bh: 42, at: 'bottom', dir: 1, dur: 120, band: band(300, 70, peaks(1153, 300, 70, 4, 0.8, 0.15, '#34507e')) },
-        { kind: 'band', bh: 24, at: 'bottom', dir: 1, dur: 60, band: band(300, 40, pines(1154, 300, 40, 12, '#1b2d4f', 0.5, 0.95)) },
+        stars(1151, 46, { dur: 6, op: 0.8 }),
+        { kind: 'items', move: 'stay', child: 'pulse', items: [one(22, 28, 32, SH.moon('#f3eedc'), { d2: 9 })] },
+        ...depth('#5d71a0', '#0a1430', 3).map((c, i) => B(land(1152 + i, { y: 0.45 + i * 0.1, amp: 0.55 - i * 0.12, ridged: true, base: 3 + i, fill: c, rim: i === 0 ? '#c9d6f2' : null, rimW: 0.8, rimOp: 0.5, trees: i === 2 ? { gap: 8, h: [0.12, 0.28] } : null }), 58 - i * 12, { dir: -1, dur: 520 - i * 140 })),
+        B(mist(1156, 800, 100, 6, '#c8d4f0', 0.35), 40, { at: 'bottom:10', dir: 1, dur: 200 }),
+        grain(0.45),
       ],
     },
     {
       id: 116, group: 'anim2', name: 'להקת ציפורים',
-      css: lin('180deg', '#ffd6a5', '#ffb4a2 55%', '#e5989b'),
+      css: lin('180deg', '#7ea3d4', '#c2b3d6 45%', '#f1c1a8 78%', '#ffd8a6'),
       layers: [
-        { kind: 'items', move: 'stay', items: [{ x: 70, y: 62, s: 36, d: 0, w: 0, img: SH.sun('#fff4dc', '#ffd28a') }] },
-        { kind: 'items', move: 'cross', child: 'flap', items: spread(1161, 7, { size: [6, 10], dur: [16, 22], y: [15, 55], d2: [0.5, 0.8], img: SH.bird('#5a3a4a'), h: 0.42 }) },
-        { kind: 'band', bh: 24, at: 'bottom', dir: 1, dur: 120, band: band(300, 40, hills(1162, 300, 40, 0.45, [[1, 0.2], [2, 0.08]], '#b5737b')) },
+        ...depth('#c9a9bf', '#6a5574', 3).map((c, i) => B(land(1161 + i, { y: 0.5 + i * 0.06, amp: 0.4 - i * 0.08, base: 2 + i, fill: c, trees: i === 2 ? { gap: 26, h: [0.25, 0.45], kind: 'round' } : null }), 52 - i * 11, { dir: -1, dur: 480 - i * 130 })),
+        {
+          kind: 'items', move: 'cross', child: 'flap',
+          items: [[0, 34], [2.2, 29], [2.2, 39], [4.4, 24], [4.4, 44], [6.6, 19], [6.6, 49], [8.8, 28], [8.8, 40]].map(([dx, y], i) => ({ x: 0, y, s: 5 - (i % 3) * 0.4, d: 56, w: -10 - dx * 0.6, img: SH.bird('#3b3550'), d2: 0.6 + (i % 3) * 0.08, w2: -i * 0.17, h: 0.42 })),
+        },
+        grain(0.35),
       ],
     },
     {
       id: 117, group: 'anim2', name: 'גשם',
-      css: lin('180deg', '#3e4a5e', '#6b7a90'),
+      css: lin('180deg', '#38434f', '#56626f 55%', '#75808b'),
       layers: [
-        { kind: 'tile', bg: rain(1171, 120, 120, 26, '#d8e4f2', 14, 0.55), size: [120, 120], anim: 'pan', dur: 0.9, tx: -22, ty: 120 },
-        { kind: 'tile', bg: rain(1172, 160, 160, 18, '#ffffff', 20, 0.7), size: [160, 160], anim: 'pan', dur: 0.65, tx: -36, ty: 160 },
-        { kind: 'band', bh: 46, at: 'top:-6', dir: -1, dur: 70, band: band(400, 80, `<g transform='scale(1 -1) translate(0 -80)'>${cloudRow(1173, 400, 80, 4, '#4d5a70')}</g><rect width='400' height='20' fill='#4d5a70'/>`) },
+        B(clouds(1171, 900, 100, 8, { top: '#6c7783', bot: '#4a5561', y: [0.5, 0.9], w: [0.14, 0.26], blur: 3 }), 60, { at: 'top:-12', dir: -1, dur: 220 }),
+        B(land(1172, { y: 0.6, amp: 0.3, base: 3, fill: '#5e6a76' }), 34, { dir: -1, dur: 420 }),
+        B(land(1173, { y: 0.65, amp: 0.2, base: 5, fill: '#3e4955', trees: { gap: 11, h: [0.2, 0.4], kind: 'round' } }), 24, { dir: -1, dur: 260 }),
+        T(rainTile(1174, 30, 160, 26, '#dfe8f2', 22, 0.4, 0.9), 30, 160, { anim: 'pan', dur: 0.9, tx: -30, ty: 160 }),
+        T(rainTile(1175, 40, 200, 14, '#eef4fa', 34, 0.6, 1.2), 40, 200, { anim: 'pan', dur: 0.62, tx: -40, ty: 200 }),
+        grain(0.4),
       ],
     },
     {
       id: 118, group: 'anim2', name: 'שלג',
-      css: lin('180deg', '#1d2d55', '#4a6a9c'),
+      css: lin('180deg', '#5a76a2', '#8ea8cd 55%', '#c5d4ea'),
       layers: [
-        { kind: 'tile', bg: snow(1181, 160, 160, 18, 0.8, 1.6), size: [160, 160], anim: 'pan', dur: 9, tx: 40, ty: 160 },
-        { kind: 'tile', bg: snow(1182, 220, 220, 12, 1.6, 2.8), size: [220, 220], anim: 'pan', dur: 7, tx: -55, ty: 220 },
-        { kind: 'band', bh: 22, at: 'bottom', dir: 0, band: band(300, 40, hills(1183, 300, 40, 0.45, [[1, 0.18], [2, 0.08]], '#eef4ff')) },
+        T(snowTile(1181, 200, 200, 40, [0.8, 1.4], [0.5, 0.8]), 200, 200, { anim: 'pan', dur: 22, tx: 0, ty: 200 }),
+        B(land(1182, { y: 0.7, amp: 0.25, base: 3, fill: '#b9c9e0', trees: { gap: 9, h: [0.3, 0.55] } }), 48, { dir: -1, dur: 460 }),
+        B(land(1183, { y: 0.7, amp: 0.2, base: 4, fill: '#e6eef8', trees: { gap: 12, h: [0.35, 0.6] } }), 36, { dir: -1, dur: 300 }),
+        B(land(1184, { y: 0.55, amp: 0.15, base: 5, fill: '#f7faff' }), 16, { dir: -1, dur: 190 }),
+        T(snowTile(1185, 220, 220, 22, [1.6, 2.6], [0.75, 1]), 220, 220, { anim: 'pan', dur: 13, tx: 0, ty: 220 }),
+        grain(0.35),
       ],
     },
     {
       id: 119, group: 'anim2', name: 'כוכב לכת',
-      css: lin('160deg', '#0b0820', '#231a4d'),
+      css: rad('ellipse 60% 50% at 25% 30%', 'rgba(120,70,190,.35)', 'transparent 70%') + ', ' + lin('165deg', '#04030e', '#110b2a 60%', '#1e1036'),
       layers: [
-        stars(1191, 34, 4),
-        { kind: 'items', move: 'stay', child: 'bob', items: [{ x: 50, y: 52, s: 54, d: 0, w: 0, d2: 8, w2: 0, img: SH.planet(), h: 0.625 }] },
-        { kind: 'round', at: '50% 52%', sz: '120cqh', anim: 'spin', dur: 16, tilt: 'rotate(-14deg) scaleY(.34)', bg: SH.orbitDot('#cfe3ff', 3.4) },
+        T(starfield(1191, 260, 170, 90, '#ffffff'), 260, 170, { anim: 'pan', dur: 160, tx: -260, ty: 0, op: 0.85 }),
+        {
+          kind: 'items', move: 'stay',
+          items: [one(62, 178, 230, pic(200, 200, `<defs>${radial('p', [[0, '#3a66c4'], [0.7, '#1d3576'], [1, '#0d1a44']], " cx='.45' cy='.2' r='.85'")}${radial('a', [[0.88, '#7fb4ff', 0], [0.95, '#9cc6ff', 0.9], [1, '#9cc6ff', 0]])}</defs><circle cx='100' cy='100' r='100' fill='url(#a)'/><circle cx='100' cy='100' r='92' fill='url(#p)'/><path d='M20 70Q100 50 180 70' stroke='#6f9be8' stroke-width='5' fill='none' opacity='.18'/><path d='M14 92Q100 76 186 92' stroke='#6f9be8' stroke-width='3' fill='none' opacity='.14'/>`))],
+        },
+        { kind: 'items', move: 'crossr', items: [{ x: 0, y: 24, s: 5, d: 90, w: -30, img: pic(20, 20, `<defs>${radial('m', [[0, '#e8e2d8'], [1, '#8b8478']], " cx='.35' cy='.35' r='.8'")}</defs><circle cx='10' cy='10' r='9' fill='url(#m)'/>`), d2: 0, w2: 0, h: 1 }] },
+        grain(0.45),
       ],
     },
     {
       id: 120, group: 'anim2', name: 'זריחה',
-      css: lin('180deg', '#7ec8f5', '#ffd9a0 70%', '#ffb36b'),
+      css: rad('ellipse 45% 60% at 38% 85%', 'rgba(255,220,160,.85)', 'transparent 70%') + ', ' + lin('180deg', '#9dbde2', '#f1d3c4 50%', '#ffcf9c 75%', '#ffe2b2'),
       layers: [
-        { kind: 'round', at: '50% 100%', sz: '360cqh', anim: 'spin', dur: 90, bg: 'repeating-conic-gradient(from 0deg, rgba(255,255,255,.28) 0 6deg, rgba(255,255,255,0) 6deg 18deg)', mask: 'radial-gradient(circle, #000 10%, transparent 65%)' },
-        { kind: 'items', move: 'stay', child: 'rise2', items: [{ x: 50, y: 92, s: 46, d: 0, w: 0, d2: 12, w2: 0, img: SH.sun('#fffbe0', '#ffc24a') }] },
-        { kind: 'band', bh: 26, at: 'bottom', dir: 1, dur: 140, band: band(300, 50, hills(1201, 300, 50, 0.5, [[1, 0.2], [2, 0.1]], '#6aa864')) },
-        { kind: 'band', bh: 16, at: 'bottom', dir: 1, dur: 80, band: band(300, 30, hills(1202, 300, 30, 0.45, [[1, 0.25], [3, 0.08]], '#4a8a4a')) },
+        { kind: 'items', move: 'stay', child: 'rise2', items: [one(38, 62, 40, SH.sun('#fffaf0', '#ffe0a0', '#ffe3a8'), { d2: 30 })] },
+        ...depth('#b9c7c8', '#5f7f72', 3).map((c, i) => B(land(1201 + i, { y: 0.5 + i * 0.05, amp: 0.3 - i * 0.05, base: 2 + i, fill: c, trees: i === 2 ? { gap: 18, h: [0.25, 0.45], kind: 'round' } : null }), 44 - i * 10, { dir: -1, dur: 500 - i * 140 })),
+        B(mist(1205, 800, 100, 7, '#fff3e6', 0.55), 34, { at: 'bottom:12', dir: 1, dur: 160 }),
+        grain(0.35),
       ],
     },
 
     // ================================================ 3: אנרגיה (energy)
     {
       id: 121, group: 'anim3', name: 'אדוות',
-      css: lin('135deg', '#4f46e5', '#7c3aed'),
-      layers: [{ kind: 'items', move: 'stay', child: 'ripple', items: [0, 1, 2, 3, 4].map((i) => ({ x: 50, y: 50, s: 240, d: 0, w: 0, d2: 6, w2: -i * 1.2, img: SH.ring('rgba(255,255,255,.75)', 0.8) })) }],
+      css: rad('ellipse 80% 90% at 30% 20%', '#1f7fb0', 'transparent 70%') + ', ' + lin('160deg', '#0b3157', '#114d7a 60%', '#16658f'),
+      layers: [
+        { kind: 'items', move: 'stay', child: 'ripple', items: [[22, 40, 0], [22, 40, -3], [70, 62, -1.5], [70, 62, -4.5], [48, 30, -2.5], [88, 25, -5]].map(([x, y, w]) => ({ x, y, s: 120, d: 0, w: 0, img: SH.ring('#c9ecff', 0.7, 0.8), d2: 6, w2: w, h: 1 })) },
+        T(dotsTile(1211, 200, 140, 18, '#bfe6ff', [0.6, 1.2], [0.15, 0.4]), 200, 140, { anim: 'pan', dur: 60, tx: -200, ty: 0 }),
+        grain(0.45),
+      ],
     },
     {
       id: 122, group: 'anim3', name: 'אקולייזר',
-      css: lin('180deg', '#0d0b26', '#1e1650'),
+      css: rad('ellipse 70% 60% at 50% 100%', 'rgba(150,80,255,.35)', 'transparent 70%') + ', ' + lin('180deg', '#0c0a22', '#1a1340 70%', '#251650'),
       layers: [
         {
           kind: 'items', move: 'bar', child: 'eq',
-          items: Array.from({ length: 22 }, (_, i) => ({ x: r1(2.3 + i * 4.55), y: 100, s: 6, d: 0, w: 0, d2: r1(0.5 + ((i * 37) % 9) / 10), w2: r1(-((i * 53) % 10) / 10), img: pic(10, 100, `<defs>${grad('b', [[0, '#ff4fd8'], [0.5, '#7b6cff'], [1, '#2bd9ff']])}</defs><rect x='1' width='8' height='100' rx='2' fill='url(#b)'/>`), h: 11.7 })),
+          items: Array.from({ length: 31 }, (_, i) => ({ x: r1(3 + i * 3.13), y: 0, s: 2.6, d: 0, w: 0, img: SH.bar('#ff7ad9', '#5cd6ff'), d2: r1(0.42 + ((i * 7) % 11) * 0.05), w2: r1(-((i * 13) % 17) * 0.09), h: r1(12 + 12 * Math.sin((i / 30) * Math.PI)) })),
         },
+        grain(0.45),
       ],
     },
     {
       id: 123, group: 'anim3', name: 'דופק',
-      css: lin('180deg', '#04121a', '#0a2430'),
+      css: rad('ellipse 70% 70% at 50% 50%', '#0b2b30', '#041417 80%'),
       layers: [
-        { kind: 'tile', bg: svgUrl(`<path d='M0 .5H40M.5 0V40' stroke='rgba(60,255,180,.12)' stroke-width='1'/>`, 40, 40), size: [40, 40], anim: 'none' },
-        {
-          kind: 'band', bh: 60, at: 'top:20', dir: -1, dur: 3.2, mask: 'linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent)',
-          band: band(300, 100, `<path d='M0 55H90L100 40L110 70L122 10L136 92L146 55H200L210 47L220 55H300' fill='none' stroke='#3dffb0' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/>`),
-        },
+        T(svgUrl(`<path d='M0 .5H24M.5 0V24' stroke='#1f5a5a' stroke-width='1' opacity='.55'/>`, 24, 24), 24, 24, { op: 0.6 }),
+        ...(() => {
+          const d = `M0 60H70L76 54L82 60H96L102 66L110 18L118 92L124 60H150L160 50L172 60H300`;
+          const body = (s, w, op) => `<defs>${blur('b', s)}</defs><path d='${d}' fill='none' stroke='#4dffb5' stroke-width='${w}' stroke-linejoin='round' stroke-linecap='round' opacity='${op}'${s ? " filter='url(#b)'" : ''}/>`;
+          return [
+            B(band(300, 110, body(3, 4, 0.7)), 80, { at: 'bottom:10', dir: -1, dur: 3.2, blend: 'screen' }),
+            B(band(300, 110, body(0, 1.8, 1)), 80, { at: 'bottom:10', dir: -1, dur: 3.2 }),
+          ];
+        })(),
+        grain(0.4),
       ],
     },
     {
       id: 124, group: 'anim3', name: 'סרטי משי',
-      css: lin('135deg', '#ff9a8b', '#ff6a88 50%', '#ff99ac'),
+      css: lin('150deg', '#ffe6ec', '#ffcad7 50%', '#ffb7c9'),
       layers: [
-        { kind: 'band', bh: 100, at: 'top:0', dir: -1, dur: 22, op: 0.55, band: band(400, 100, `<path d='M0 30C100 0 200 60 300 30S400 30 400 30V52C300 82 200 22 100 52S0 52 0 52Z' fill='#ffffff'/>`) },
-        { kind: 'band', bh: 100, at: 'top:0', dir: 1, dur: 30, op: 0.4, band: band(500, 100, `<path d='M0 60C125 100 250 20 375 60S500 60 500 60V74C375 114 250 34 125 74S0 74 0 74Z' fill='#ffe3ea'/>`) },
-        { kind: 'band', bh: 100, at: 'top:0', dir: -1, dur: 16, op: 0.35, band: band(300, 100, `<path d='M0 76C75 56 150 96 225 76S300 76 300 76V84C225 104 150 64 75 84S0 84 0 84Z' fill='#fff7d6'/>`) },
+        ...[
+          [1241, '#ffffff', '#ffd9e3', 0.35, 0.18, 70, 1, 120],
+          [1242, '#ff9fb9', '#ff7c9f', 0.55, 0.2, 60, -1, 160],
+          [1243, '#ffc2a6', '#ff9a86', 0.7, 0.16, 46, 1, 210],
+        ].map(([seed, a, b, y, amp, bh, dir, dur]) => {
+          const f = fbm(seed, 2, 2);
+          const N = 160;
+          let top = '';
+          let bot = '';
+          for (let i = 0; i <= N; i++) {
+            const x = r1((i / N) * 800);
+            const v = f(i / N);
+            top += (i ? 'L' : 'M') + x + ' ' + r1((y + amp * v) * 100 - 14);
+            bot = `L${x} ${r1((y + amp * v * 1.3) * 100 + 10)}` + bot;
+          }
+          return B(band(800, 100, `<defs>${grad('g', [[0, a], [1, b]])}<filter id='s' x='-5%' y='-20%' width='110%' height='160%'><feDropShadow dx='0' dy='2' stdDeviation='2.5' flood-color='#b0405e' flood-opacity='.22'/></filter></defs><path d='${top}${bot.replace(/^L/, 'L')}Z' fill='url(#g)' filter='url(#s)' opacity='.92'/>`), bh, { at: 'top:' + (100 - bh) / 2, dir, dur });
+        }),
+        grain(0.3),
       ],
     },
     {
-      id: 125, group: 'anim3', name: 'פסים',
-      css: '#ff4f6d',
-      layers: [{ kind: 'tile', bg: svgUrl(`<path d='M-10 40L30 0H50L10 40ZM30 40L70 0H90L50 40Z' fill='#ffffff' opacity='.9'/><path d='M10 40L50 0H60L20 40ZM50 40L90 0H100L60 40Z' fill='#3fb6ff' opacity='.85'/>`, 80, 40), size: [80, 40], anim: 'pan', dur: 2.4, tx: 80, ty: 0 }],
+      id: 125, group: 'anim3', name: 'גלי נייר',
+      css: lin('180deg', '#fff3e4', '#ffe1c4'),
+      layers: [
+        ...depth('#ffc49a', '#7a3d6e', 5).map((c, i) =>
+          B(waves(1251 + i, 800, 100, { y: 0.3, amp: 0.25, base: 2 + (i % 3), fill: c, filter: 's', defs: `<filter id='s' x='-2%' y='-30%' width='104%' height='160%'><feDropShadow dx='0' dy='-2' stdDeviation='2' flood-color='#5a2040' flood-opacity='.25'/></filter>` }), 92 - i * 17, { dir: i % 2 ? 1 : -1, dur: 260 - i * 36 }),
+        ),
+        grain(0.3),
+      ],
     },
     {
-      id: 126, group: 'anim3', name: 'אטום',
-      css: lin('160deg', '#08142e', '#13305e'),
+      id: 126, group: 'anim3', name: 'מסלולים',
+      css: rad('ellipse 60% 80% at 50% 50%', '#17305e', '#0a1530 75%'),
       layers: [
-        { kind: 'items', move: 'stay', child: 'pulse', items: [{ x: 50, y: 50, s: 14, d: 0, w: 0, d2: 2.4, w2: 0, img: SH.glow('#7fe3ff') }] },
-        ...[0, 60, 120].map((rot, i) => ({ kind: 'round', at: '50% 50%', sz: '86cqh', anim: 'spin', dur: 3 + i, tilt: `rotate(${rot}deg) scaleY(.34)`, bg: `${SH.orbitDot('#9df0ff', 5)}, ${SH.ring('rgba(157,240,255,.45)', 0.9)}` })),
+        T(starfield(1261, 240, 160, 50, '#cfe0ff', false), 240, 160, { op: 0.5 }),
+        { kind: 'items', move: 'stay', child: 'pulse', items: [one(50, 50, 26, SH.glow('#8fd3ff'), { d2: 3 })], blend: 'screen' },
+        ...[['scaleY(.3) rotate(0deg)', 9, '#9fdcff'], ['rotate(60deg) scaleY(.3)', 12, '#c9a6ff'], ['rotate(-60deg) scaleY(.3)', 15, '#7dffd6']].map(([tilt, dur, c]) => ({
+          kind: 'round', anim: 'spin', dur, at: '50% 50%', sz: '86cqh', tilt,
+          bg: pic(100, 100, `<circle cx='50' cy='50' r='48.6' fill='none' stroke='${c}' stroke-width='.7' opacity='.45'/><defs>${radial('d', [[0, '#ffffff'], [0.4, c], [1, c, 0]])}</defs><circle cx='50' cy='1.6' r='4.4' fill='url(#d)'/>`),
+        })),
+        grain(0.45),
       ],
     },
     {
       id: 127, group: 'anim3', name: 'גלי סינוס',
-      css: lin('180deg', '#090b1e', '#16183e'),
+      css: rad('ellipse 80% 70% at 50% 50%', '#1a1f48', '#0b0e24 80%'),
       layers: [
-        { kind: 'tile', bg: sineLines(320, 150, [[58, 16, 2, '#29d6ff', 2, 0.9], [92, 22, 1, '#7b8cff', 1.6, 0.7]]), size: [320, 150], anim: 'pan', dur: 6, tx: -320, ty: 0, blend: 'screen' },
-        { kind: 'tile', bg: sineLines(240, 150, [[76, 20, 2, '#ff4fd8', 1.8, 0.8], [110, 10, 3, '#ffd24a', 1.2, 0.6]]), size: [240, 150], anim: 'pan', dur: 4.4, tx: 240, ty: 0, blend: 'screen' },
+        ...[['#5cd6ff', 0.5, 0.2, 1, 7], ['#ff7ad9', 0.55, 0.16, 2, 11], ['#ffd36b', 0.5, 0.1, 3, 16]].map(([c, y, amp, k, dur], i) => {
+          let d = '';
+          for (let s = 0; s <= 120; s++) d += (s ? 'L' : 'M') + r1((s / 120) * 300) + ' ' + r1((y + amp * Math.sin((s / 120) * k * 2 * Math.PI)) * 100);
+          const body = `<defs>${blur('b', 2.6)}</defs><path d='${d}' fill='none' stroke='${c}' stroke-width='3.4' opacity='.5' filter='url(#b)'/><path d='${d}' fill='none' stroke='${c}' stroke-width='1.3'/>`;
+          return B(band(300, 100, body), 90, { at: 'bottom:5', dir: i % 2 ? 1 : -1, dur, blend: 'screen' });
+        }),
+        grain(0.4),
       ],
     },
     {
       id: 128, group: 'anim3', name: 'מכ״ם',
-      css: lin('180deg', '#03140d', '#06231a'),
+      css: rad('circle at 30% 60%', '#0d3a24', '#04150c 70%'),
       layers: [
-        { kind: 'items', move: 'stay', items: [{ x: 50, y: 50, s: 170, d: 0, w: 0, img: pic(100, 100, `<g fill='none' stroke='rgba(60,255,160,.45)' stroke-width='.5'><circle cx='50' cy='50' r='16'/><circle cx='50' cy='50' r='32'/><circle cx='50' cy='50' r='48'/><path d='M50 0V100M0 50H100'/></g>`) }] },
-        { kind: 'round', at: '50% 50%', sz: '170cqh', anim: 'spin', dur: 5, blend: 'screen', bg: 'conic-gradient(from 0deg, rgba(60,255,160,.6), rgba(60,255,160,0) 20%, rgba(60,255,160,0))', mask: 'radial-gradient(circle, #000 69%, transparent 70%)' },
-        { kind: 'items', move: 'stay', child: 'blip', items: [[38, 30, 0], [64, 62, -1.7], [56, 24, -3.1], [32, 66, -4.2]].map(([x, y, w2]) => ({ x, y, s: 4, d: 0, w: 0, d2: 5, w2, img: SH.glow('#6dffbf') })) },
+        { kind: 'items', move: 'stay', items: [one(30, 60, 150, pic(100, 100, [12, 24, 36, 48].map((r) => `<circle cx='50' cy='50' r='${r}' fill='none' stroke='#3dd68c' stroke-width='.35' opacity='.5'/>`).join('') + `<path d='M2 50H98M50 2V98' stroke='#3dd68c' stroke-width='.3' opacity='.35'/>`))] },
+        {
+          kind: 'round', anim: 'spin', dur: 6, at: '30% 60%', sz: '150cqh',
+          bg: rad('circle at 50% 50%', 'transparent 0', 'transparent 0') + ', conic-gradient(from 0deg, rgba(61,214,140,.55), rgba(61,214,140,0) 22%, transparent 100%)',
+          mask: rad('circle', '#000 70%', 'transparent 71%'),
+        },
+        { kind: 'items', move: 'stay', child: 'blip', items: [[20, 40, 0], [44, 74, -2], [36, 30, -4], [52, 52, -1.2]].map(([x, y, w]) => ({ x, y, s: 4, d: 0, w: 0, img: SH.glow('#7dffb8'), d2: 6, w2: w, h: 1 })) },
+        grain(0.45),
       ],
     },
     {
       id: 129, group: 'anim3', name: 'ממפיס',
-      css: '#fff6e5',
+      css: lin('180deg', '#f7f0e4', '#f2e8d8'),
       layers: [
+        T(dotsTile(1291, 90, 90, 10, '#3d405b', [0.9, 1.3], [0.12, 0.2]), 90, 90),
         {
-          kind: 'tile', anim: 'pan', dur: 30, tx: 160, ty: -160, size: [160, 160],
-          bg: svgUrl(`<path d='M14 26q6-8 12 0t12 0 12 0' fill='none' stroke='#ff5c8a' stroke-width='3' stroke-linecap='round'/><path d='M110 30l14 24h-28z' fill='#3fc1c9'/><circle cx='60' cy='92' r='9' fill='none' stroke='#364fc7' stroke-width='3'/><rect x='118' y='104' width='16' height='16' fill='#ffc93c' transform='rotate(20 126 112)'/><path d='M20 130l10 10M30 130l-10 10' stroke='#2b2b2b' stroke-width='3' stroke-linecap='round'/><circle cx='86' cy='40' r='3' fill='#2b2b2b'/><circle cx='140' cy='70' r='3' fill='#ff5c8a'/>`, 160, 160),
+          kind: 'items', move: 'stay', child: 'float',
+          items: spread(1292, 11, {
+            size: [9, 16], dur: [1, 1], d2: [6, 10], y: [16, 84],
+            img: [
+              pic(30, 30, `<circle cx='15' cy='15' r='11' fill='none' stroke='#e07a5f' stroke-width='3.4'/>`),
+              pic(30, 30, `<path d='M15 3L27 26H3Z' fill='#81b29a'/>`),
+              pic(40, 20, `<path d='M2 14Q7 4 12 14T22 14T32 14T42 14' fill='none' stroke='#3d405b' stroke-width='2.6' stroke-linecap='round'/>`),
+              pic(30, 30, `<path d='M3 27A12 12 0 0 1 27 27Z' fill='#f2cc8f'/>`),
+              pic(30, 30, `<rect x='6' y='6' width='18' height='18' rx='2' fill='#e07a5f' opacity='.85'/>`),
+              pic(30, 30, Array.from({ length: 9 }, (_, i) => `<circle cx='${7 + (i % 3) * 8}' cy='${7 + Math.floor(i / 3) * 8}' r='2' fill='#3d405b'/>`).join('')),
+            ],
+          }),
         },
+        grain(0.3),
       ],
     },
     {
       id: 130, group: 'anim3', name: 'מעבר צבעים',
-      css: lin('120deg', '#ff6b6b', '#845ec2', '#2c73d2', '#00c9a7'),
-      layers: [{ kind: 'wide', anim: 'slide', dur: 20, bg: lin('120deg', '#ff6b6b', '#ffc75f', '#845ec2', '#2c73d2', '#00c9a7', '#ff6b6b', '#ffc75f', '#845ec2') }],
+      css: lin('135deg', '#5b6cf9', '#9b5cf6 50%', '#f472b6'),
+      layers: [
+        { kind: 'big', anim: 'drift2', dur: 22, blend: 'soft-light', bg: rad('circle at 30% 40%', '#ffd36b', 'transparent 45%') },
+        { kind: 'big', anim: 'drift2', dur: 28, delay: -9, blend: 'screen', op: 0.55, bg: rad('circle at 70% 60%', '#5ee7ff', 'transparent 40%') },
+        { kind: 'big', anim: 'drift2', dur: 34, delay: -17, blend: 'soft-light', bg: rad('circle at 50% 30%', '#ff6ba8', 'transparent 45%') },
+        grain(0.5),
+      ],
     },
 
     // ================================================ 4: יוקרה (luxury)
     {
       id: 131, group: 'anim4', name: 'נצנוצי זהב',
-      css: lin('180deg', '#14110b', '#2a2416'),
+      css: rad('ellipse 70% 90% at 30% 20%', '#3b2b12', '#0e0a06 75%'),
       layers: [
-        { kind: 'tile', bg: dots(1311, 160, 110, 22, '#e8c26a', 0.4, 1), size: [160, 110], anim: 'pan', dur: 22, tx: 0, ty: -110 },
-        { kind: 'items', move: 'stay', child: 'tw', items: spread(1312, 11, { size: [7, 14], dur: [1, 1], y: [10, 90], d2: [2.2, 3.8], img: SH.spark('#f6d27a') }) },
+        drift(1311, 7, [20, 36], SH.bokeh('#e9b85a', 0.25), { blend: 'screen', op: 0.5 }),
+        T(dotsTile(1312, 160, 120, 40, '#f3cf7a', [0.4, 0.9], [0.3, 0.8]), 160, 120, { anim: 'twinkle', dur: 3.4 }),
+        { kind: 'items', move: 'stay', child: 'tw', items: spread(1313, 8, { size: [7, 13], dur: [1, 1], d2: [2.2, 3.6], y: [15, 85], img: SH.glint('#fff0c4') }) },
+        grain(0.5),
       ],
     },
     {
       id: 132, group: 'anim4', name: 'הולוגרמה',
-      css: lin('120deg', '#e0f7ff', '#f6e3ff', '#fff3d6', '#dcfff1'),
+      css: lin('120deg', '#dccbff', '#bfe4ff 25%', '#c9fbe8 50%', '#fff3c6 72%', '#ffd0ea'),
       layers: [
-        { kind: 'wide', anim: 'slide', dur: 12, op: 0.85, bg: lin('120deg', '#bdf3ff', '#f2c8ff', '#ffe8a8', '#c4ffe4', '#bdf3ff', '#f2c8ff', '#ffe8a8') },
-        { kind: 'tile', bg: svgUrl(`<path d='M12 0L24 12L12 24L0 12Z' fill='none' stroke='#fff' stroke-width='.8' opacity='.7'/>`, 24, 24), size: [24, 24], anim: 'none' },
-        { kind: 'wide', anim: 'sheen', dur: 5, bg: 'linear-gradient(105deg, transparent 35%, rgba(255,255,255,.85) 50%, transparent 65%)' },
+        T(svgUrl(`<path d='M-2 2L2 -2M0 12L12 0M10 14L14 10' stroke='#ffffff' stroke-width='.8' opacity='.7'/>`, 12, 12), 12, 12, { op: 0.35 }),
+        { kind: 'wide', anim: 'sheen', dur: 7, blend: 'screen', op: 0.9, bg: lin('105deg', 'transparent 30%', 'rgba(255,255,255,0) 40%', 'rgba(255,255,255,.75) 50%', 'rgba(255,255,255,0) 60%', 'transparent 70%') },
+        { kind: 'big', anim: 'drift2', dur: 16, blend: 'soft-light', op: 0.8, bg: lin('70deg', '#ff8bd1', '#7ad8ff 50%', '#a0ffcf') },
+        grain(0.3),
       ],
     },
     {
       id: 133, group: 'anim4', name: 'עלי כותרת',
-      css: lin('180deg', '#fde7f0', '#efe2fb'),
-      layers: [{ kind: 'items', move: 'fall', child: 'flutter', items: spread(1331, 12, { size: [7, 11], dur: [9, 15], d2: [2.5, 4], img: [SH.petal('#f7a8c4'), SH.petal('#f4bfd3'), SH.petal('#ef8fb4')], h: 1.2 }) }],
+      css: lin('180deg', '#fdf0f4', '#f8dce7 60%', '#f2d2e2'),
+      layers: [
+        {
+          kind: 'items', move: 'stay', child: 'swayt',
+          items: [one(84, 24, 120, pic(100, 100, `<path d='M100 6C82 10 70 20 58 34 52 41 44 46 30 50M70 22C66 30 66 38 70 44M58 34C50 32 44 34 38 38' stroke='#6b4652' stroke-width='2.4' fill='none' stroke-linecap='round'/>` + [[60, 30], [70, 44], [38, 38], [30, 50], [80, 16], [48, 44], [90, 10], [66, 26]].map(([x, y], i) => `<g transform='translate(${x} ${y}) rotate(${i * 37})'>${[0, 72, 144, 216, 288].map((a) => `<ellipse cx='0' cy='-4' rx='3' ry='4.2' transform='rotate(${a})' fill='${i % 2 ? '#ffc2d6' : '#ffd7e4'}'/>`).join('')}<circle r='1.4' fill='#e8789c'/></g>`).join('')), { d2: 7 })],
+        },
+        { kind: 'items', move: 'fall', child: 'flutter', items: spread(1331, 12, { size: [5, 8], dur: [12, 20], d2: [2.6, 4.2], img: [SH.petal(), SH.petal('#ffe0ea', '#f7b0c8')] }) },
+        grain(0.3),
+      ],
     },
     {
       id: 134, group: 'anim4', name: 'כרום',
-      css: lin('180deg', '#3a4552', '#c9d3de 48%', '#7d8a99 52%', '#2b3440'),
-      layers: [{ kind: 'wide', anim: 'sheen', dur: 4.5, bg: 'linear-gradient(100deg, transparent 38%, rgba(255,255,255,.75) 47%, rgba(255,255,255,.1) 52%, transparent 60%)' }],
+      css: lin('180deg', '#262b33', '#7f8898 34%', '#e8ecf1 49%', '#b9c1cc 52%', '#6c7584 70%', '#2a2f37'),
+      layers: [
+        T(svgUrl(Array.from({ length: 30 }, (_, i) => `<path d='M0 ${i * 2 + 0.5}H200' stroke='${i % 3 ? '#ffffff' : '#000000'}' stroke-width='.5' opacity='${r1(0.05 + ((i * 7) % 5) * 0.02)}'/>`).join(''), 200, 60), 200, 60),
+        { kind: 'wide', anim: 'sheen', dur: 8, blend: 'overlay', op: 0.9, bg: lin('100deg', 'transparent 32%', 'rgba(255,255,255,0) 42%', 'rgba(255,255,255,.9) 50%', 'rgba(255,255,255,0) 58%', 'transparent 68%') },
+        grain(0.35),
+      ],
     },
     {
       id: 135, group: 'anim4', name: 'יהלומים',
-      css: lin('160deg', '#071640', '#0e2a6b'),
+      css: lin('160deg', '#0a1540', '#12245e 60%', '#1a2f74'),
       layers: [
-        { kind: 'tile', bg: svgUrl(`<path d='M20 0L40 20L20 40L0 20Z M0 20H40 M20 0V40' fill='none' stroke='#8fb8ff' stroke-width='.7' opacity='.35'/>`, 40, 40), size: [40, 40], anim: 'none' },
-        { kind: 'items', move: 'stay', child: 'tw', items: spread(1351, 9, { size: [6, 12], dur: [1, 1], y: [10, 90], d2: [2, 3.4], img: SH.spark('#ffffff') }) },
-        { kind: 'wide', anim: 'sheen', dur: 7, bg: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,.22) 50%, transparent 60%)' },
+        T(svgUrl((() => {
+          const r = rng(1351);
+          let o = '';
+          for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) {
+            const X = x * 20 + (y % 2) * 10;
+            const Y = y * 18;
+            o += `<path d='M${X} ${Y}L${X + 10} ${Y + 18}L${X + 20} ${Y}Z' fill='#ffffff' opacity='${r1(r() * 0.09)}'/><path d='M${X + 10} ${Y + 18}L${X + 20} ${Y}L${X + 30} ${Y + 18}Z' fill='#9ec2ff' opacity='${r1(r() * 0.08)}'/>`;
+          }
+          return o;
+        })(), 120, 72), 120, 72),
+        { kind: 'items', move: 'stay', child: 'tw', items: spread(1352, 7, { size: [8, 14], dur: [1, 1], d2: [2.4, 3.8], y: [12, 88], img: SH.glint('#e9f2ff') }) },
+        { kind: 'wide', anim: 'sheen', dur: 9, blend: 'soft-light', op: 0.8, bg: lin('100deg', 'transparent 32%', 'rgba(200,225,255,0) 42%', 'rgba(220,235,255,.9) 50%', 'rgba(200,225,255,0) 58%', 'transparent 68%') },
+        grain(0.4),
       ],
     },
     {
       id: 136, group: 'anim4', name: 'משי שחור וזהב',
-      css: lin('180deg', '#0b0b0d', '#17161a'),
+      css: rad('ellipse 80% 80% at 70% 30%', '#1d1d22', '#08080a 75%'),
       layers: [
-        { kind: 'tile', bg: sineLines(400, 160, Array.from({ length: 9 }, (_, i) => [30 + i * 12, 14 + i * 1.5, 1, i % 3 ? '#b8913f' : '#f2d28a', 0.9, 0.35 + (i % 3) * 0.2])), size: [400, 160], anim: 'pan', dur: 18, tx: -400, ty: 0 },
+        ...[[1361, 0.5, 70, -1, 160, 1], [1362, 0.45, 60, 1, 230, 0.55]].map(([seed, y, bh, dir, dur, op]) => {
+          const f = fbm(seed, 2, 2);
+          let out = `<defs>${grad('g', [[0, GOLD[2], 0], [0.3, GOLD[1]], [0.5, GOLD[0]], [0.7, GOLD[1]], [1, GOLD[2], 0]], 0, 1)}</defs>`;
+          for (let k = 0; k < 14; k++) {
+            let d = '';
+            for (let i = 0; i <= 160; i++) d += (i ? 'L' : 'M') + r1((i / 160) * 800) + ' ' + r1((y + 0.28 * f(i / 160) + (k - 7) * 0.022 * (1 + 0.6 * f(i / 160 + 0.3))) * 100);
+            out += `<path d='${d}' fill='none' stroke='${k % 4 ? GOLD[1] : GOLD[0]}' stroke-width='${k % 4 ? 0.5 : 0.9}' opacity='${r1(0.25 + 0.6 * Math.sin((k / 13) * Math.PI))}'/>`;
+          }
+          return B(band(800, 100, out), bh, { at: 'top:' + (100 - bh) / 2, dir, dur, op });
+        }),
+        grain(0.45),
       ],
     },
     {
       id: 137, group: 'anim4', name: 'שיש',
-      css: lin('135deg', '#fbfbfa', '#ecebe8'),
+      css: lin('160deg', '#f5f2ee', '#e9e4de'),
       layers: [
         {
-          kind: 'big', anim: 'none',
-          bg: svgUrl(`<g fill='none' stroke-linecap='round'><path d='M-10 40C60 30 90 80 160 70S260 20 330 50' stroke='#b9b6ae' stroke-width='1.2'/><path d='M40 140C100 110 140 150 210 120S300 90 360 110' stroke='#c8c4bb' stroke-width='.9'/><path d='M120 -10C130 30 110 60 150 90' stroke='#d2a24c' stroke-width='1.4' opacity='.8'/><path d='M200 160C230 120 220 100 260 80' stroke='#cfcac0' stroke-width='.8'/></g>`, 320, 160, " preserveAspectRatio='xMidYMid slice'"),
+          kind: 'big', anim: 'none', op: 0.95,
+          bg: stretch(600, 220, `<filter id='m' x='0' y='0' width='100%' height='100%'><feTurbulence type='turbulence' baseFrequency='.004 .012' numOctaves='5' seed='7'/><feColorMatrix type='matrix' values='0 0 0 0 .32  0 0 0 0 .3  0 0 0 0 .28  -2.6 0 0 0 1.05'/></filter><rect width='600' height='220' filter='url(#m)'/>`),
         },
-        { kind: 'wide', anim: 'sheen', dur: 6, bg: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,.8) 50%, transparent 60%)' },
+        {
+          kind: 'big', anim: 'none', op: 0.8,
+          bg: stretch(600, 220, `<filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='turbulence' baseFrequency='.003 .01' numOctaves='4' seed='21'/><feColorMatrix type='matrix' values='0 0 0 0 .78  0 0 0 0 .6  0 0 0 0 .3  -6 0 0 0 1.1'/></filter><rect width='600' height='220' filter='url(#g)'/>`),
+        },
+        { kind: 'wide', anim: 'sheen', dur: 10, blend: 'soft-light', op: 0.9, bg: lin('100deg', 'transparent 32%', 'rgba(255,255,255,0) 42%', 'rgba(255,255,255,1) 50%', 'rgba(255,255,255,0) 58%', 'transparent 68%') },
       ],
     },
     {
       id: 138, group: 'anim4', name: 'ארט דקו',
-      css: '#0f3d35',
+      css: lin('180deg', '#0f3a31', '#0b2c25'),
       layers: [
-        {
-          kind: 'tile', anim: 'none', size: [60, 30],
-          bg: svgUrl(`<g fill='none' stroke='#d8b56a' stroke-width='1'><path d='M0 30A30 30 0 0 1 60 30M8 30A22 22 0 0 1 52 30M16 30A14 14 0 0 1 44 30M24 30A6 6 0 0 1 36 30'/><path d='M-30 0A30 30 0 0 1 30 0M30 0A30 30 0 0 1 90 0'/></g>`, 60, 30),
-        },
-        { kind: 'wide', anim: 'sheen', dur: 6.5, bg: 'linear-gradient(105deg, transparent 40%, rgba(255,236,180,.35) 50%, transparent 60%)' },
+        T(svgUrl(`<g fill='none' stroke='#d8b25c' stroke-width='.8'>${[18, 13, 8].map((r) => `<path d='M${20 - r} 20A${r} ${r} 0 0 1 ${20 + r} 20'/><path d='M${-r} 40A${r} ${r} 0 0 1 ${r} 40M${40 - r} 40A${r} ${r} 0 0 1 ${40 + r} 40'/>`).join('')}<path d='M20 2V20M11 4.3L20 20M29 4.3L20 20' opacity='.55'/></g>`, 40, 20), 40, 20, { op: 0.85 }),
+        { kind: 'wide', anim: 'sheen', dur: 9, blend: 'overlay', op: 0.9, bg: lin('100deg', 'transparent 32%', 'rgba(255,230,160,0) 42%', 'rgba(255,236,180,.95) 50%', 'rgba(255,230,160,0) 58%', 'transparent 68%') },
+        grain(0.4),
       ],
     },
     {
       id: 139, group: 'anim4', name: 'פנינים',
-      css: lin('180deg', '#f3ece8', '#e2d6dc'),
-      layers: [{ kind: 'items', move: 'rise', child: 'sway', items: spread(1391, 10, { size: [7, 14], dur: [10, 16], d2: [3, 5], img: SH.pearl() }) }],
+      css: lin('180deg', '#f7ece7', '#ecdcd4 60%', '#e6d3ca'),
+      layers: [
+        {
+          kind: 'items', move: 'stay', child: 'swayt',
+          items: [[16, 0, 70, 0], [50, 0, 90, -2.4], [86, 0, 64, -4.6]].map(([x, y, s, w]) => one(x, s / 2 - 6, s, pic(100, 100, (() => {
+            let o = '';
+            const n = 15;
+            for (let i = 0; i <= n; i++) {
+              const t = i / n;
+              const px = 6 + 88 * t;
+              const py = 6 + 150 * t * (1 - t) * 1.1;
+              o += `<circle cx='${r1(px)}' cy='${r1(py)}' r='3.4' fill='url(#p)'/>`;
+            }
+            return `<defs><radialGradient id='p' cx='.36' cy='.32' r='.75'>${stopsOf([[0, '#ffffff'], [0.55, '#f2ebe5'], [1, '#c7b8ae']])}</radialGradient></defs>` + o;
+          })()), { d2: 6, w2: w })),
+        },
+        { kind: 'wide', anim: 'sheen', dur: 10, blend: 'soft-light', op: 0.8, bg: lin('100deg', 'transparent 32%', 'rgba(255,255,255,0) 42%', 'rgba(255,255,255,1) 50%', 'rgba(255,255,255,0) 58%', 'transparent 68%') },
+        grain(0.3),
+      ],
     },
     {
       id: 140, group: 'anim4', name: 'שמפניה',
-      css: lin('180deg', '#f7e3a8', '#d9b25e'),
+      css: lin('180deg', '#f8e7ae', '#ebc872 55%', '#d6a845'),
       layers: [
-        { kind: 'items', move: 'rise', child: 'sway', items: spread(1401, 26, { size: [2.6, 5.5], dur: [3.5, 7], d2: [0.8, 1.6], img: SH.fizz() }) },
-        { kind: 'wide', anim: 'sheen', dur: 7, bg: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,.4) 50%, transparent 60%)' },
+        {
+          kind: 'items', move: 'rise',
+          items: (() => {
+            const r = rng(1401);
+            const out = [];
+            for (let c = 0; c < 12; c++) {
+              const x = 4 + c * 8.2 + r() * 3;
+              const dur = 5 + r() * 3;
+              for (let k = 0; k < 5; k++) out.push({ x: r1(x), y: 0, s: r1(3 + r() * 3), d: r1(dur), w: r1(-(k / 5) * dur - r() * 0.3), img: pic(20, 20, `<circle cx='10' cy='10' r='8' fill='rgba(255,252,235,.35)' stroke='#fffbe6' stroke-width='1.6'/><circle cx='7' cy='7' r='2' fill='#ffffff'/>`), d2: 0, w2: 0, h: 1 });
+            }
+            return out;
+          })(),
+        },
+        { kind: 'wide', anim: 'sheen', dur: 9, blend: 'soft-light', op: 0.8, bg: lin('100deg', 'transparent 32%', 'rgba(255,255,255,0) 42%', 'rgba(255,255,255,1) 50%', 'rgba(255,255,255,0) 58%', 'transparent 68%') },
+        grain(0.3),
       ],
     },
 
     // ================================================ 5: טבע (nature)
     {
       id: 141, group: 'anim5', name: 'גלי ים',
-      css: lin('180deg', '#8fd3ff', '#d7f0ff 55%', '#3aa0d8 56%'),
+      css: rad('ellipse 30% 30% at 70% 48%', 'rgba(255,250,220,.9)', 'transparent 70%') + ', ' + lin('180deg', '#6fb8e6', '#bfe1f3 47%', '#3a8cc2 48%', '#155d93 75%', '#0c4677'),
       layers: [
-        { kind: 'items', move: 'stay', items: [{ x: 78, y: 26, s: 26, d: 0, w: 0, img: SH.sun('#fffbe0', '#ffd65a') }] },
-        { kind: 'band', bh: 50, at: 'bottom', dir: -1, dur: 18, band: band(300, 60, wave(300, 60, 0.25, 4, 3, '#3a9ad6', 0, '#bfe8ff')) },
-        { kind: 'band', bh: 38, at: 'bottom', dir: 1, dur: 12, band: band(240, 50, wave(240, 50, 0.25, 4, 2, '#2580c0', 1, '#9ad8ff')) },
-        { kind: 'band', bh: 24, at: 'bottom', dir: -1, dur: 8, band: band(200, 40, wave(200, 40, 0.25, 3.5, 2, '#1b66a3', 2, '#7cc6f5')) },
+        B(glitter(1411, 600, 60, 60, '#fff8dc', 0.0), 14, { at: 'bottom:38', anim: 'twinkle', dur: 2.6, op: 0.8 }),
+        ...depth('#3f8fc4', '#0c4677', 4).map((c, i) => B(waves(1412 + i, 800, 60, { y: 0.35, amp: 0.25, base: 5 + i * 2, fill: c, crest: mix(c, '#ffffff', 0.45), co: 0.6 }), 44 - i * 9, { dir: i % 2 ? 1 : -1, dur: 140 - i * 26 })),
+        grain(0.35),
       ],
     },
     {
       id: 142, group: 'anim5', name: 'עלי שלכת',
-      css: lin('180deg', '#ffe2b8', '#ffc58a'),
-      layers: [{ kind: 'items', move: 'fall', child: 'flutter', items: spread(1421, 11, { size: [10, 16], dur: [9, 15], d2: [2.4, 4], img: [SH.maple('#e8592c'), SH.maple('#f29f2e'), SH.leaf('#d6452a', '#a52f1b'), SH.maple('#c43c22')] }) }],
+      css: lin('180deg', '#f7dcae', '#f1bd88 55%', '#e5a070'),
+      layers: [
+        ...[['#e0a072', 0.25, 0.5], ['#bd6744', 0.3, 0.6], ['#7c3a2a', 0.35, 0.7]].map(([c, a, b], i) => B(land(1421 + i, { y: 0.6, amp: 0.25, base: 3 + i, fill: c, trees: { gap: 18 - i * 3, h: [a, b], kind: 'round' } }), 58 - i * 13, { dir: -1, dur: 480 - i * 130 })),
+        { kind: 'items', move: 'fall', child: 'flutter', items: spread(1424, 9, { size: [6, 9], dur: [12, 20], d2: [2.6, 4.2], img: [SH.maple('#f0912f', '#c4481f'), SH.oak('#e8b23c', '#a8681c'), SH.maple('#d4482a', '#8f2416')] }) },
+        grain(0.35),
+      ],
     },
     {
       id: 143, group: 'anim5', name: 'דיונות',
-      css: lin('180deg', '#ffd59e', '#ffb37a 60%', '#f5a15f'),
+      css: rad('ellipse 25% 35% at 28% 40%', 'rgba(255,248,220,.95)', 'transparent 70%') + ', ' + lin('180deg', '#f6c78e', '#f3ae76 50%', '#e89c68'),
       layers: [
-        { kind: 'items', move: 'stay', child: 'pulse', items: [{ x: 30, y: 30, s: 30, d: 0, w: 0, d2: 5, w2: 0, img: SH.sun('#fff4cf', '#ffdb6e') }] },
-        { kind: 'band', bh: 46, at: 'bottom', dir: 1, dur: 150, band: band(400, 70, hills(1431, 400, 70, 0.45, [[1, 0.25], [2, 0.12]], '#e8934f')) },
-        { kind: 'band', bh: 30, at: 'bottom', dir: 1, dur: 80, band: band(300, 50, hills(1432, 300, 50, 0.4, [[1, 0.3], [3, 0.08]], '#d77a3d')) },
-        { kind: 'band', bh: 16, at: 'bottom', dir: 1, dur: 40, band: band(260, 30, hills(1433, 260, 30, 0.35, [[2, 0.25]], '#bf6430')) },
+        ...[['#e8a06c', '#d98a58'], ['#d98450', '#bd6a3c'], ['#c06a3a', '#9a4f2a'], ['#9a4f2a', '#783a1e']].map(([a, b], i) =>
+          B(land(1431 + i, { y: 0.42, amp: 0.36, base: 2 + i, fill: 'url(#d)', defs: grad('d', [[0, a], [1, b]]), more: (ground, W) => {
+            let d = '';
+            for (let x = 0; x <= W; x += 4) d += (x ? 'L' : 'M') + x + ' ' + r1(ground(x));
+            return `<path d='${d}' fill='none' stroke='#ffe3b8' stroke-width='1' opacity='.45'/>`;
+          } }), 64 - i * 12, { dir: -1, dur: 520 - i * 110 }),
+        ),
+        grain(0.4),
       ],
     },
     {
       id: 144, group: 'anim5', name: 'יער',
-      css: lin('180deg', '#bfe3d6', '#e8f4ea'),
+      css: lin('180deg', '#d3e3da', '#aecabd 60%', '#8bb0a2'),
       layers: [
-        { kind: 'band', bh: 56, at: 'bottom', dir: 1, dur: 160, band: band(300, 80, pines(1441, 300, 80, 14, '#8fc4ae', 0.5, 0.9)) },
-        { kind: 'band', bh: 44, at: 'bottom', dir: 1, dur: 90, band: band(300, 70, pines(1442, 300, 70, 11, '#4f9a7d', 0.55, 1)) },
-        { kind: 'band', bh: 32, at: 'bottom', dir: 1, dur: 45, band: band(300, 60, pines(1443, 300, 60, 8, '#22604a', 0.6, 1)) },
+        ...depth('#9dbdaf', '#1f3d33', 4).map((c, i) => B(land(1441 + i, { y: 0.55, amp: 0.22, base: 3 + i, fill: c, trees: { gap: 9 - i, h: [0.22, 0.5] } }), 66 - i * 12, { dir: -1, dur: 520 - i * 110 })),
+        B(mist(1445, 800, 100, 6, '#eef6f1', 0.55), 40, { at: 'bottom:14', dir: 1, dur: 180 }),
+        { kind: 'items', move: 'cross', child: 'flap', items: spread(1446, 3, { size: [2.4, 3.2], dur: [50, 70], y: [16, 32], d2: [0.5, 0.7], img: SH.bird('#2f4a40'), h: 0.42 }) },
+        grain(0.35),
       ],
     },
     {
       id: 145, group: 'anim5', name: 'דגים',
-      css: lin('180deg', '#2fb5d6', '#13739e'),
+      css: lin('180deg', '#27b0cf', '#0f789f 55%', '#0a4f75'),
       layers: [
-        { kind: 'items', move: 'rise', child: 'sway', items: spread(1451, 7, { size: [2.5, 5], dur: [7, 11], d2: [2, 3], img: SH.bubble() }) },
-        { kind: 'items', move: 'cross', child: 'bob', items: spread(1452, 5, { size: [13, 20], dur: [12, 20], y: [20, 70], d2: [1.6, 2.6], img: [SH.fish('#ffb238', '#fff'), SH.fish('#ff6f61', '#ffd0c8'), SH.fish('#ffe14d', '#3a6fd8')], h: 0.5 }) },
-        { kind: 'band', bh: 36, at: 'bottom', dir: 0, anim: 'swayb', dur: 5, band: band(300, 60, grass(1453, 300, 60, 26, ['#1e8f5e', '#2aa46c', '#177a4f'])) },
+        { kind: 'big', anim: 'sway', dur: 16, blend: 'screen', op: 0.45, bg: beams(500, 200, [[90, 20, 50, 34], [200, 30, 50, 46], [330, 18, 50, 30]], '#e6fdff', 0.6, 5) },
+        { kind: 'items', move: 'cross', child: 'bob', items: Array.from({ length: 7 }, (_, i) => ({ x: 0, y: 30 + (i % 3) * 8 + (i % 2) * 3, s: 8 - (i % 3) * 1, d: 40, w: -i * 1.1, img: SH.fish('#d6f6ff'), d2: 2.6, w2: -i * 0.4, h: 0.45 })) },
+        { kind: 'items', move: 'crossr', child: 'bob', items: Array.from({ length: 5 }, (_, i) => ({ x: 0, y: 60 + (i % 2) * 7, s: 6, d: 52, w: -20 - i * 1.4, img: pic(32, 14, `<g transform='scale(-1 1) translate(-32 0)'><path d='M2 7C8 1.4 16 1.2 22 5.4L29 1.6C28 5 28 9 29 12.4L22 8.6C16 12.8 8 12.6 2 7Z' fill='#ffcf7a'/></g>`), d2: 3, w2: -i * 0.5, h: 0.45 })) },
+        { kind: 'items', move: 'stay', child: 'sway2', items: spread(1451, 9, { size: [14, 22], dur: [1, 1], d2: [4, 7], y: [72, 82], img: [SH.kelp('#0b5a52'), SH.kelp('#0e6b5e')], h: 3.4 }) },
+        { kind: 'items', move: 'rise', child: 'sway', items: spread(1452, 8, { size: [1.2, 2.4], dur: [9, 15], d2: [2, 3.5], img: SH.bubble(0.7) }) },
+        grain(0.4),
       ],
     },
     {
       id: 146, group: 'anim5', name: 'פרפרים',
-      css: lin('180deg', '#d8f3ff', '#f1fbe9'),
+      css: lin('180deg', '#bde2f6', '#e2f2e4 70%', '#eef6dc'),
       layers: [
-        { kind: 'band', bh: 26, at: 'bottom', dir: 0, band: band(300, 40, grass(1461, 300, 40, 80, ['#7cc96b', '#5fb556', '#93d77c'])) },
-        { kind: 'items', move: 'stay', child: 'wander', items: spread(1462, 6, { size: [11, 16], dur: [1, 1], y: [20, 70], d2: [6, 10], img: [SH.butterfly('#ff8fb8', '#ffc2d6'), SH.butterfly('#ffb23e', '#ffd88a'), SH.butterfly('#7b8cff', '#b9c2ff')], h: 0.8 }) },
+        B(land(1461, { y: 0.6, amp: 0.25, base: 3, fill: '#bcd9b2' }), 34, { dir: -1, dur: 480 }),
+        B(land(1462, { y: 0.55, amp: 0.2, base: 4, fill: '#8fc28a', more: (ground, W, H) => {
+          const r = rng(1463);
+          let o = '';
+          for (let i = 0; i < 70; i++) {
+            const x = r() * W;
+            const g = ground(x);
+            const y = g + r() * (H - g) * 0.8;
+            const c = ['#ffffff', '#ffd36b', '#ff9fb8', '#c7a6ff'][i % 4];
+            o += `<circle cx='${r1(x)}' cy='${r1(y)}' r='${r1(1 + r() * 1.4)}' fill='${c}'/>`;
+          }
+          return o;
+        } }), 26, { dir: -1, dur: 260 }),
+        { kind: 'items', move: 'stay', child: 'wander', items: spread(1464, 6, { size: [8, 11], dur: [1, 1], d2: [9, 14], y: [20, 70], img: [SH.butterfly('#ffb86b', '#ff7a59'), SH.butterfly('#8ec5ff', '#5b8cff'), SH.butterfly('#f7a6ff', '#c06bff')] }) },
+        grain(0.3),
       ],
     },
     {
       id: 147, group: 'anim5', name: 'שדה',
-      css: lin('180deg', '#9fd8ff', '#e2f6ff'),
+      css: lin('180deg', '#86bde8', '#c9e4f2 55%', '#f4e6bc'),
       layers: [
-        { kind: 'band', bh: 60, at: 'top:0', dir: -1, dur: 100, op: 0.85, band: band(500, 100, cloudRow(1471, 500, 100, 3, '#ffffff')) },
-        { kind: 'band', bh: 60, at: 'bottom', dir: 0, anim: 'swayb', dur: 4.5, band: band(300, 80, grass(1472, 300, 80, 90, ['#4caf50', '#66bb6a', '#3d9a40', '#81c784'])) },
-        { kind: 'band', bh: 44, at: 'bottom', dir: 0, anim: 'swayb', dur: 3.6, delay: -1.2, band: band(300, 60, grass(1473, 300, 60, 70, ['#2e7d32', '#388e3c', '#43a047'])) },
+        B(clouds(1471, 900, 100, 6, { top: '#ffffff', bot: '#dce9f3', y: [0.5, 0.85], w: [0.1, 0.2] }), 50, { at: 'top:4', dir: -1, dur: 280 }),
+        B(land(1472, { y: 0.6, amp: 0.2, base: 3, fill: '#9fb98a', trees: { gap: 40, h: [0.3, 0.5], kind: 'round' } }), 34, { dir: -1, dur: 460 }),
+        ...[[1473, '#e2b85a', '#c9963a', 30, 3.6], [1474, '#d9a548', '#b07a26', 20, 4.4]].map(([seed, a, b, bh, dur]) => {
+          const r = rng(seed);
+          let o = `<defs>${grad('w', [[0, a], [1, b]])}</defs><g fill='url(#w)'>`;
+          for (let i = 0; i < 130; i++) {
+            const x = (i / 130) * 400 + r() * 3;
+            const h = 50 + r() * 45;
+            o += `<path d='M${r1(x - 0.8)} 100Q${r1(x)} ${r1(100 - h * 0.5)} ${r1(x + 1)} ${r1(100 - h)}Q${r1(x + 2.6)} ${r1(100 - h + 6)} ${r1(x + 1.2)} ${r1(100 - h + 12)}Q${r1(x + 0.8)} ${r1(100 - h * 0.5)} ${r1(x + 0.8)} 100Z'/>`;
+          }
+          return B(band(400, 100, o + '</g>'), bh, { anim: 'swayb', dur });
+        }),
+        grain(0.3),
       ],
     },
     {
       id: 148, group: 'anim5', name: 'בריכת דגי קוי',
-      css: lin('160deg', '#1f6f6b', '#0f4d55'),
+      css: rad('ellipse 80% 90% at 40% 30%', '#1f6b66', '#0f3f40 80%'),
       layers: [
-        { kind: 'items', move: 'stay', child: 'ripple', items: [[30, 40, 0], [70, 64, -2.5]].map(([x, y, w2]) => ({ x, y, s: 60, d: 0, w: 0, d2: 5, w2, img: SH.ring('rgba(255,255,255,.4)', 1) })) },
-        { kind: 'round', at: '50% 50%', sz: '110cqh', anim: 'spin', dur: 22, tilt: 'scaleY(.7)', bg: KOI },
-        { kind: 'items', move: 'stay', child: 'bob', items: [[18, 26, 14], [82, 30, 11], [72, 82, 16], [26, 78, 10]].map(([x, y, s], i) => ({ x, y, s, d: 0, w: 0, d2: 4 + i, w2: -i, img: SH.lily() })) },
+        T(svgUrl(`<defs>${blur('b', 2)}</defs><g filter='url(#b)' fill='none' stroke='#9fe3d6' stroke-width='1.4' opacity='.5'><path d='M0 30Q30 10 60 34T120 28'/><path d='M10 80Q40 60 70 86T130 74'/></g>`, 120, 100), 120, 100, { anim: 'pan', dur: 30, tx: -120, ty: 0, blend: 'screen', op: 0.5 }),
+        { kind: 'items', move: 'stay', child: 'ripple', items: [[30, 40, 0], [72, 64, -3]].map(([x, y, w]) => ({ x, y, s: 60, d: 0, w: 0, img: SH.ring('#bfeee4', 0.8, 0.7), d2: 6, w2: w, h: 1 })) },
+        { kind: 'round', anim: 'spin', dur: 30, at: '45% 50%', sz: '96cqh', tilt: 'scaleY(.62)', bg: KOI },
+        { kind: 'items', move: 'stay', child: 'bob', items: [[12, 30, 13, 0], [86, 26, 11, -2], [74, 80, 15, -4], [20, 78, 10, -1]].map(([x, y, s, w]) => ({ x, y, s, d: 0, w: 0, img: SH.lily(), d2: 6, w2: w, h: 1 })) },
+        grain(0.4),
       ],
     },
     {
       id: 149, group: 'anim5', name: 'מפל',
-      css: lin('90deg', '#3d5a4f 0%', '#3d5a4f 38%', '#5aa9c7 38%', '#5aa9c7 62%', '#3d5a4f 62%'),
+      css: lin('180deg', '#9ccbb7', '#5f9b82 60%', '#3b6f5a'),
       layers: [
-        { kind: 'tile', bg: svgUrl(`<g stroke='#e6f7ff' stroke-linecap='round'><path d='M6 0V22' stroke-width='2' opacity='.8'/><path d='M18 10V40' stroke-width='1.4' opacity='.6'/><path d='M30 4V30' stroke-width='2.2' opacity='.75'/><path d='M42 16V48' stroke-width='1.2' opacity='.55'/></g>`, 48, 48), size: [48, 48], anim: 'pan', dur: 0.8, tx: 0, ty: 48, mask: 'linear-gradient(90deg, transparent 38%, #000 40%, #000 60%, transparent 62%)' },
-        { kind: 'band', bh: 30, at: 'bottom', dir: 0, band: band(300, 50, hills(1491, 300, 50, 0.55, [[2, 0.12], [5, 0.05]], '#2c4a3f')) },
-        { kind: 'items', move: 'stay', child: 'pulse', items: spread(1492, 6, { size: [8, 14], dur: [1, 1], y: [80, 94], d2: [1.6, 2.6], img: SH.glow('rgba(255,255,255,.85)') }).map((it) => ({ ...it, x: r1(40 + (it.x / 100) * 20) })) },
+        B(land(1491, { y: 0.6, amp: 0.3, base: 3, fill: '#4e8a72', trees: { gap: 9, h: [0.2, 0.45] } }), 52, { dir: -1, dur: 520 }),
+        {
+          kind: 'tile', anim: 'pan', dur: 1.2, tx: 0, ty: 60, size: [60, 60],
+          bg: svgUrl(`<defs>${grad('w', [[0, '#ffffff', 0], [0.5, '#ffffff', 0.9], [1, '#ffffff', 0]])}</defs>` + Array.from({ length: 15 }, (_, i) => `<rect x='${i * 4 + 0.6}' y='${(i * 23) % 60}' width='1.8' height='${20 + ((i * 7) % 16)}' fill='url(#w)'/><rect x='${i * 4 + 0.6}' y='${((i * 23) % 60) - 60}' width='1.8' height='${20 + ((i * 7) % 16)}' fill='url(#w)'/>`).join(''), 60, 60),
+          mask: lin('90deg', 'transparent 44%', '#000 45.5%', '#000 54.5%', 'transparent 56%'),
+          op: 0.9,
+        },
+        { kind: 'full', bg: lin('90deg', 'transparent 44%', 'rgba(220,245,255,.35) 46%', 'rgba(220,245,255,.35) 54%', 'transparent 56%') },
+        {
+          kind: 'full',
+          bg: stretch(100, 100, `<path d='M0 0H43Q44 40 42 70 41 86 43 100H0Z' fill='#2f5a49'/><path d='M100 0H57Q56 40 58 70 59 86 57 100H100Z' fill='#2f5a49'/><path d='M0 0H34Q37 46 31 100H0Z M100 0H66Q63 46 69 100H100Z' fill='#234538'/><path d='M0 0H22Q26 50 18 100H0Z M100 0H78Q74 50 82 100H100Z' fill='#183329'/>`),
+        },
+        { kind: 'items', move: 'stay', child: 'pulse', items: [[46, 94], [50, 96], [54, 94]].map(([x, y], i) => ({ x, y, s: 30, d: 0, w: 0, img: SH.glow('#ffffff'), d2: 2.4, w2: -i * 0.8, h: 0.5 })), op: 0.8 },
+        grain(0.35),
       ],
     },
     {
       id: 150, group: 'anim5', name: 'אורנים מושלגים',
-      css: lin('180deg', '#9cc3e6', '#e6f1fb'),
+      css: lin('180deg', '#9cb3d4', '#c7d6ea 60%', '#e4edf8'),
       layers: [
-        { kind: 'band', bh: 52, at: 'bottom', dir: 1, dur: 150, band: band(300, 80, pines(1501, 300, 80, 13, '#7fa4c4', 0.5, 0.9, '#ffffff')) },
-        { kind: 'band', bh: 38, at: 'bottom', dir: 1, dur: 80, band: band(300, 60, pines(1502, 300, 60, 9, '#3f6b8c', 0.6, 1, '#ffffff')) },
-        { kind: 'tile', bg: snow(1503, 180, 180, 16, 0.9, 2), size: [180, 180], anim: 'pan', dur: 10, tx: 30, ty: 180 },
-        { kind: 'band', bh: 10, at: 'bottom', dir: 0, band: band(300, 20, hills(1504, 300, 20, 0.4, [[2, 0.2]], '#ffffff')) },
+        T(snowTile(1501, 200, 200, 36, [0.7, 1.2], [0.5, 0.8]), 200, 200, { anim: 'pan', dur: 24, tx: 0, ty: 200 }),
+        ...depth('#b3c4dc', '#3f5a80', 3).map((c, i) => B(land(1502 + i, { y: 0.6, amp: 0.2, base: 3 + i, fill: c, trees: { gap: 10 - i * 2, h: [0.22, 0.5] } }), 60 - i * 12, { dir: -1, dur: 500 - i * 130 })),
+        B(land(1505, { y: 0.5, amp: 0.15, base: 4, fill: '#f6f9fe' }), 14, { dir: -1, dur: 200 }),
+        T(snowTile(1506, 220, 220, 20, [1.5, 2.4], [0.8, 1]), 220, 220, { anim: 'pan', dur: 14, tx: 0, ty: 220 }),
+        grain(0.3),
       ],
     },
 
-    // ================================================ gold (1,000 flowers)
+    // ================================================ 6: זהב (gold, 1,000 flowers)
     {
       id: 151, group: 'gold', name: 'זהב נוזלי',
-      css: lin('180deg', '#3a2606', '#7a5212'),
+      css: lin('180deg', '#3a2405', '#5e3b0c'),
       layers: [
-        { kind: 'band', bh: 80, at: 'bottom', dir: -1, dur: 20, band: band(400, 100, `<defs>${grad('g', [[0, '#ffe9a6'], [0.4, '#e3ad3c'], [1, '#8a5a12']])}</defs>` + wave(400, 100, 0.2, 8, 2, 'url(#g)')) },
-        { kind: 'band', bh: 56, at: 'bottom', dir: 1, dur: 14, band: band(300, 80, `<defs>${grad('g', [[0, '#fff2c4'], [0.35, '#f2c255'], [1, '#a06c16']])}</defs>` + wave(300, 80, 0.2, 7, 2, 'url(#g)', 1.4)) },
-        { kind: 'wide', anim: 'sheen', dur: 5, bg: 'linear-gradient(105deg, transparent 40%, rgba(255,250,220,.55) 50%, transparent 60%)' },
+        ...[['#f6d57a', '#c48a2a'], ['#ffe9a8', '#d9a23e'], ['#e0aa3e', '#8f5c14']].map(([a, b], i) =>
+          B(waves(1511 + i, 800, 100, { y: 0.4, amp: 0.3, base: 2 + i, fill: 'url(#g)', defs: grad('g', [[0, a], [1, b]]), crest: '#fff6d6', cw: 1.2, co: 0.7 }), 92 - i * 22, { dir: i % 2 ? 1 : -1, dur: 120 - i * 20 }),
+        ),
+        { kind: 'wide', anim: 'sheen', dur: 8, blend: 'soft-light', op: 0.9, bg: lin('100deg', 'transparent 32%', 'rgba(255,255,255,0) 42%', 'rgba(255,255,255,1) 50%', 'rgba(255,255,255,0) 58%', 'transparent 68%') },
+        grain(0.4),
       ],
     },
     {
       id: 152, group: 'gold', name: 'קבוצת כוכבים',
-      css: lin('180deg', '#07070c', '#15141f'),
+      css: rad('ellipse 70% 90% at 40% 30%', '#14193a', '#06081a 80%'),
       layers: [
-        stars(1521, 20, 4.4, 0.6),
+        T(starfield(1521, 240, 160, 70, '#e8dcc0', false), 240, 160, { op: 0.6 }),
         {
-          kind: 'big', anim: 'drift', dur: 30, op: 0.9,
-          bg: svgUrl(`<g stroke='#d9b25e' stroke-width='.8' fill='none' opacity='.7'><path d='M60 40L110 60L150 46L200 80L240 70M110 60L120 110L170 120M200 80L210 130'/></g><g fill='#ffe4a0'><circle cx='60' cy='40' r='2.4'/><circle cx='110' cy='60' r='2'/><circle cx='150' cy='46' r='2.6'/><circle cx='200' cy='80' r='2.2'/><circle cx='240' cy='70' r='1.8'/><circle cx='120' cy='110' r='2'/><circle cx='170' cy='120' r='2.4'/><circle cx='210' cy='130' r='1.8'/></g>`, 300, 170, " preserveAspectRatio='xMidYMid meet'"),
+          kind: 'big', anim: 'drift', dur: 50, bg: stretch(600, 200, (() => {
+            const sets = [
+              [[60, 60], [100, 40], [140, 56], [170, 90], [120, 120], [90, 100]],
+              [[260, 140], [300, 110], [340, 120], [380, 80], [420, 70]],
+              [[470, 40], [500, 80], [540, 60], [560, 110], [520, 140]],
+            ];
+            let o = '';
+            for (const s of sets) {
+              o += `<path d='M${s.map((p) => p.join(' ')).join('L')}' fill='none' stroke='#e0b960' stroke-width='.9' opacity='.6'/>`;
+              o += s.map(([x, y]) => `<circle cx='${x}' cy='${y}' r='2.2' fill='#fff0c4'/><circle cx='${x}' cy='${y}' r='5' fill='#f6d57a' opacity='.25'/>`).join('');
+            }
+            return o;
+          })()),
         },
-        { kind: 'items', move: 'stay', child: 'tw', items: spread(1522, 7, { size: [5, 9], dur: [1, 1], y: [10, 90], d2: [2.4, 3.6], img: SH.spark('#ffe4a0') }) },
+        { kind: 'items', move: 'stay', child: 'tw', items: spread(1522, 6, { size: [6, 10], dur: [1, 1], d2: [2.6, 4], y: [12, 88], img: SH.glint('#fff0c4') }) },
+        grain(0.45),
       ],
     },
     {
       id: 153, group: 'gold', name: 'נצנצים',
-      css: lin('135deg', '#1a1308', '#3d2c0c 50%', '#1a1308'),
+      css: rad('ellipse 80% 90% at 60% 30%', '#4f360d', '#1a1104 80%'),
       layers: [
-        { kind: 'tile', bg: dots(1531, 120, 120, 40, '#f2c96a', 0.5, 1.3), size: [120, 120], anim: 'pan', dur: 16, tx: 120, ty: -120, twinkle: true },
-        { kind: 'tile', bg: dots(1532, 90, 90, 18, '#fff1c4', 0.4, 0.9), size: [90, 90], anim: 'pan', dur: 11, tx: -90, ty: -90 },
-        { kind: 'wide', anim: 'sheen', dur: 4.5, bg: 'linear-gradient(105deg, transparent 40%, rgba(255,240,200,.35) 50%, transparent 60%)' },
+        T(dotsTile(1531, 140, 100, 120, '#f6d57a', [0.3, 0.7], [0.2, 0.7]), 140, 100, { op: 0.8 }),
+        T(dotsTile(1532, 160, 120, 50, '#fff3c4', [0.4, 0.9], [0.5, 1]), 160, 120, { anim: 'twinkle', dur: 2.2 }),
+        T(dotsTile(1533, 180, 130, 40, '#ffe08a', [0.5, 1], [0.5, 1]), 180, 130, { anim: 'twinkle', dur: 3.1, delay: -1.5 }),
+        { kind: 'wide', anim: 'sheen', dur: 7, blend: 'screen', op: 0.5, bg: lin('100deg', 'transparent 32%', 'rgba(255,230,160,0) 42%', 'rgba(255,236,180,.6) 50%', 'rgba(255,230,160,0) 58%', 'transparent 68%') },
+        grain(0.45),
       ],
     },
     {
       id: 154, group: 'gold', name: 'שמש זהב',
-      css: lin('180deg', '#8a5a12', '#d9a33a'),
+      css: rad('circle at 50% 60%', '#ffe8a0', '#e0aa3e 22%', '#8a5a14 60%', '#3d2606'),
       layers: [
-        { kind: 'round', at: '50% 50%', sz: '520cqh', anim: 'spin', dur: 60, bg: 'repeating-conic-gradient(from 0deg, rgba(255,240,190,.35) 0 5deg, rgba(255,240,190,0) 5deg 10deg)' },
-        { kind: 'items', move: 'stay', child: 'pulse', items: [{ x: 50, y: 50, s: 52, d: 0, w: 0, d2: 4, w2: 0, img: SH.glowSun('#ffe9a6', '#f2b733') }] },
+        {
+          kind: 'round', anim: 'spin', dur: 120, at: '50% 60%', op: 0.9,
+          bg: pic(200, 200, Array.from({ length: 48 }, (_, i) => `<path d='M100 100L${r1(100 + 100 * Math.cos((i / 48) * 2 * Math.PI - 0.03))} ${r1(100 + 100 * Math.sin((i / 48) * 2 * Math.PI - 0.03))}L${r1(100 + 100 * Math.cos((i / 48) * 2 * Math.PI + 0.03))} ${r1(100 + 100 * Math.sin((i / 48) * 2 * Math.PI + 0.03))}Z' fill='${i % 2 ? '#fff6d8' : '#3d2606'}' opacity='${i % 2 ? 0.3 : 0.14}'/>`).join('')),
+        },
+        { kind: 'items', move: 'stay', child: 'pulse', items: [one(50, 60, 34, SH.sun('#fffbe8', '#ffe08a', '#fff0b8'), { d2: 4 })] },
+        grain(0.45),
       ],
     },
     {
       id: 155, group: 'gold', name: 'חלת דבש זהובה',
-      css: lin('180deg', '#2b1d06', '#4a3410'),
+      css: rad('ellipse 80% 90% at 50% 40%', '#3e2808', '#1d1203 80%'),
       layers: [
-        { kind: 'tile', anim: 'none', size: [28, 48.5], bg: svgUrl(`<path d='M14 0L28 8.1V24.3L14 32.3L0 24.3V8.1ZM14 32.3V48.5M0 48.5V56.6M28 48.5V56.6' fill='none' stroke='#d6a542' stroke-width='1.1' opacity='.7'/>`, 28, 48.5) },
-        { kind: 'wide', anim: 'sheen', dur: 5, blend: 'screen', bg: 'linear-gradient(105deg, transparent 40%, rgba(255,214,120,.5) 50%, transparent 60%)' },
+        T(svgUrl(`<path d='M15 0L30 8.66V25.98L15 34.64L0 25.98V8.66Z M15 34.64V52' fill='none' stroke='#d6a640' stroke-width='.9' opacity='.75'/>`, 30, 51.96), 30, 51.96),
+        { kind: 'items', move: 'stay', child: 'glow', items: spread(1551, 7, { size: [10, 14], dur: [1, 1], d2: [3, 5], y: [15, 85], img: pic(30, 34.64, `<path d='M15 0L30 8.66V25.98L15 34.64L0 25.98V8.66Z' fill='#ffd36b' opacity='.45'/>`) }), blend: 'screen' },
+        { kind: 'wide', anim: 'sheen', dur: 9, blend: 'overlay', op: 0.9, bg: lin('100deg', 'transparent 32%', 'rgba(255,230,160,0) 42%', 'rgba(255,236,180,.95) 50%', 'rgba(255,230,160,0) 58%', 'transparent 68%') },
+        grain(0.45),
       ],
     },
     {
       id: 156, group: 'gold', name: 'נוצות זהב',
-      css: lin('180deg', '#1b1408', '#3a2b10'),
+      css: rad('ellipse 80% 90% at 30% 20%', '#3a2a10', '#140e05 80%'),
       layers: [
-        { kind: 'tile', bg: dots(1561, 160, 110, 16, '#e8c26a', 0.4, 0.9), size: [160, 110], anim: 'twinkle', dur: 4 },
-        { kind: 'items', move: 'fall', child: 'flutter', items: spread(1562, 7, { size: [8, 12], dur: [10, 16], d2: [3, 4.5], img: SH.feather(), h: 2.5 }) },
+        drift(1561, 6, [18, 30], SH.bokeh('#e0aa3e', 0.25), { blend: 'screen', op: 0.45 }),
+        { kind: 'items', move: 'fall', child: 'flutter', items: spread(1562, 7, { size: [6, 10], dur: [16, 26], d2: [3.4, 5], img: SH.feather(), h: 2.6 }) },
+        grain(0.45),
       ],
     },
     {
       id: 157, group: 'gold', name: 'גלים יפניים',
-      css: '#0c1f3a',
+      css: lin('180deg', '#0c1b3a', '#0a1630'),
       layers: [
-        { kind: 'tile', anim: 'pan', dur: 14, tx: -40, ty: 0, size: [40, 20], bg: svgUrl(`<g fill='#0c1f3a' stroke='#d9b25e' stroke-width='1'>${[[20, 20], [0, 30], [40, 30], [20, 40], [0, 10], [40, 10]].map(([x, y]) => `<circle cx='${x}' cy='${y}' r='19'/><circle cx='${x}' cy='${y}' r='14'/><circle cx='${x}' cy='${y}' r='9'/><circle cx='${x}' cy='${y}' r='4'/>`).join('')}</g>`, 40, 20) },
-        { kind: 'wide', anim: 'sheen', dur: 6, blend: 'screen', bg: 'linear-gradient(105deg, transparent 40%, rgba(255,220,140,.35) 50%, transparent 60%)' },
+        T(svgUrl(`<g fill='#0c1b3a' stroke='#d8b25c' stroke-width='.8'>${[[20, 20], [0, 30], [40, 30], [20, 40]].map(([x, y]) => [19, 14, 9, 4].map((r) => `<circle cx='${x}' cy='${y}' r='${r}'/>`).join('')).join('')}</g>`, 40, 20, " overflow='visible'"), 40, 20, { op: 0.9 }),
+        { kind: 'wide', anim: 'sheen', dur: 9, blend: 'overlay', op: 0.9, bg: lin('100deg', 'transparent 32%', 'rgba(255,230,160,0) 42%', 'rgba(255,236,180,.95) 50%', 'rgba(255,230,160,0) 58%', 'transparent 68%') },
+        grain(0.4),
       ],
     },
     {
       id: 158, group: 'gold', name: 'זיקוקים',
-      css: lin('180deg', '#07081a', '#1b1640'),
+      css: lin('180deg', '#060918', '#121838 70%', '#262046'),
       layers: [
-        stars(1581, 18, 4, 0.6),
-        { kind: 'items', move: 'stay', child: 'burst', items: [[24, 34, 0, '#ffd36b'], [70, 26, -1.1, '#ff8fb8'], [50, 52, -2.3, '#fff1b8'], [84, 56, -3.2, '#ffd36b'], [14, 62, -0.6, '#9fd8ff']].map(([x, y, w2, c]) => ({ x, y, s: 46, d: 0, w: 0, d2: 3.4, w2, img: SH.burst(c) })) },
+        stars(1581, 30, { dur: 5, op: 0.6, glints: false }),
+        { kind: 'items', move: 'stay', child: 'burst', items: [[22, 36, 56, '#ffd36b', '#ff9a4a', 0], [68, 30, 66, '#fff0c4', '#f6d57a', -1.6], [48, 46, 46, '#ff9fc4', '#ffd36b', -3.1], [88, 42, 50, '#9fe8ff', '#fff0c4', -2.3]].map(([x, y, s, a, b, w]) => ({ x, y, s, d: 0, w: 0, img: SH.burst(a, b), d2: 4.4, w2: w, h: 1 })), blend: 'screen' },
+        ...(() => {
+          const c = skyline(1582, 700, 100, { w: [12, 30], h: [0.3, 0.8], fill: '#070815', lit: '#ffd98a', share: 0.14 });
+          return [B(c.body, 26, { dir: -1, dur: 300 }), B(c.wins, 26, { dir: -1, dur: 300, op: 0.8 })];
+        })(),
+        grain(0.45),
       ],
     },
     {
       id: 159, group: 'gold', name: 'זריחה מלכותית',
-      css: lin('180deg', '#0e0c08', '#1f1a10'),
+      css: rad('ellipse 60% 80% at 50% 100%', '#3a2a10', '#0f0c07 75%'),
       layers: [
-        { kind: 'items', move: 'stay', items: [{ x: 50, y: 52.5, s: 190, d: 0, w: 0, img: pic(200, 100, `<g fill='none' stroke='#d9b25e' stroke-width='1.2'>${Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (i / 12); return `<path d='M100 100L${r1(100 - Math.cos(a) * 100)} ${r1(100 - Math.sin(a) * 100)}'/>`; }).join('')}<path d='M30 100A70 70 0 0 1 170 100M50 100A50 50 0 0 1 150 100'/></g><path d='M70 100A30 30 0 0 1 130 100Z' fill='#d9b25e'/>`), h: 0.5 }] },
-        { kind: 'wide', anim: 'sheen', dur: 5.5, blend: 'screen', bg: 'linear-gradient(105deg, transparent 40%, rgba(255,226,150,.45) 50%, transparent 60%)' },
+        {
+          kind: 'items', move: 'stay', child: 'glow',
+          items: [one(50, 100, 120, pic(200, 200, `<g fill='none' stroke='#d8b25c'>${[90, 76, 62].map((r, i) => `<circle cx='100' cy='100' r='${r}' stroke-width='${1 - i * 0.2}' opacity='${0.8 - i * 0.15}'/>`).join('')}${Array.from({ length: 25 }, (_, i) => {
+            const a = Math.PI + (i / 24) * Math.PI;
+            return `<path d='M${r1(100 + 50 * Math.cos(a))} ${r1(100 + 50 * Math.sin(a))}L${r1(100 + (i % 2 ? 84 : 98) * Math.cos(a))} ${r1(100 + (i % 2 ? 84 : 98) * Math.sin(a))}' stroke-width='.8' opacity='.8'/>`;
+          }).join('')}</g><defs>${grad('s', [[0, '#fff0c4'], [1, '#c8922e']])}</defs><circle cx='100' cy='100' r='40' fill='url(#s)'/>`), { d2: 5 })],
+        },
+        { kind: 'wide', anim: 'sheen', dur: 9, blend: 'overlay', op: 0.8, bg: lin('100deg', 'transparent 32%', 'rgba(255,230,160,0) 42%', 'rgba(255,236,180,.95) 50%', 'rgba(255,230,160,0) 58%', 'transparent 68%') },
+        grain(0.45),
       ],
     },
     {
-      id: 160, group: 'gold', name: 'שמש וירח',
-      css: lin('180deg', '#1e2a5a', '#6b4f8f 55%', '#e8a65a'),
+      id: 160, group: 'gold', name: 'ליקוי חמה',
+      css: rad('ellipse 70% 90% at 50% 45%', '#1a1610', '#050403 75%'),
       layers: [
-        stars(1601, 16, 4.6, 0.6),
-        { kind: 'round', at: '50% 100%', sz: '170cqh', anim: 'spin', dur: 24, bg: `${pic(100, 100, `<defs>${radial('s', [[0, '#fff7d6'], [1, '#f2b733']])}</defs><circle cx='50' cy='9' r='8' fill='url(#s)'/><path d='M53 85A8 8 0 1 0 58 97 6.4 6.4 0 0 1 53 85Z' fill='#eef0ff'/>`)}` },
-        { kind: 'band', bh: 20, at: 'bottom', dir: 0, band: band(300, 40, hills(1602, 300, 40, 0.5, [[1, 0.2], [2, 0.08]], '#2a1f3d')) },
+        T(starfield(1601, 240, 160, 60, '#f1e4c4', false), 240, 160, { op: 0.6 }),
+        { kind: 'items', move: 'stay', child: 'pulse', items: [one(50, 45, 70, pic(100, 100, `<defs>${radial('c', [[0.3, '#fff3c4', 0], [0.34, '#fff3c4', 1], [0.42, '#f6d57a', 0.55], [0.7, '#e0aa3e', 0.12], [1, '#e0aa3e', 0]])}</defs><circle cx='50' cy='50' r='50' fill='url(#c)'/><circle cx='50' cy='50' r='15.6' fill='#070604'/>`), { d2: 5 })], blend: 'screen' },
+        grain(0.45),
       ],
     },
   ];
@@ -28691,7 +28973,7 @@ details.more > summary { display: none; }
     const [where, off] = String(L.at || 'bottom').split(':');
     if (where === 'top') st.top = (Number(off) || 0) + '%';
     else st.bottom = (Number(off) || 0) + '%';
-    if (L.dur) st.animationDuration = L.anim2 ? L.dur + 's, 3.4s' : L.dur + 's';
+    if (L.dur) st.animationDuration = L.anim2 ? L.dur + 's, 4.2s' : L.dur + 's';
     if (L.delay) st.animationDelay = L.delay + 's';
     common(n, L);
     return n;
@@ -28719,8 +29001,7 @@ details.more > summary { display: none; }
       bs.width = it.s + 'cqh';
       bs.height = hh + 'cqh';
       bs.marginLeft = -it.s / 2 + 'cqh';
-      if (L.move === 'stay') bs.marginTop = -hh / 2 + 'cqh';
-      if (L.move === 'cross' || L.move === 'crossr') bs.marginTop = -hh / 2 + 'cqh';
+      if (L.move === 'stay' || L.move === 'cross' || L.move === 'crossr') bs.marginTop = -hh / 2 + 'cqh';
       bs.backgroundImage = it.img;
       if (it.d2) {
         bs.animationDuration = it.d2 + 's';
@@ -28734,7 +29015,7 @@ details.more > summary { display: none; }
 
   function plainLayer(L) {
     const n = document.createElement('i');
-    const kind = L.kind === 'streak' ? 'streak' : L.kind === 'round' ? 'round' : L.kind === 'wide' ? 'wide' : 'big';
+    const kind = ['streak', 'round', 'wide', 'full'].includes(L.kind) ? L.kind : 'big';
     n.className = 'stx-anim-l stx-anim-' + kind + ' stx-a-' + (L.anim || 'none') + (L.fixed ? ' stx-anim-fix-' + L.fixed : '');
     const st = n.style;
     st.backgroundImage = L.bg;
@@ -28774,6 +29055,7 @@ details.more > summary { display: none; }
     wrap.setAttribute('aria-hidden', 'true');
     wrap.setAttribute('data-stx-anim', String(bg.id));
     for (const L of bg.layers) {
+      if (!L) continue;
       const k = L.kind || 'big';
       wrap.appendChild(k === 'tile' ? tileLayer(L) : k === 'band' ? bandLayer(L) : k === 'items' ? itemsLayer(L) : plainLayer(L));
     }
@@ -28796,8 +29078,8 @@ details.more > summary { display: none; }
  * A wallpaper is saved as its number, a color (0 = the theme's own: dark
  * lines on a light page, light lines on a dark one; 1–15 = COLORS) and a
  * strength (1–3). The lines are always faint, so text stays easy to read in
- * both themes. A live one (101+) has a second, brighter layer that shows
- * around the mouse (on a phone, as you scroll): profile.js moves it.
+ * both themes. A live one (101+) is drawn on a canvas (live()), and its
+ * shapes grow and light up near the mouse (on a phone, as you scroll).
  * Numbers are fixed: never reuse or renumber one.
  *
  * Numbers: 1–40 first set (500), 41–100 second set (800), 101–140 live (1,000).
@@ -28904,7 +29186,263 @@ details.more > summary { display: none; }
     return `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
   }
 
-  const api = { list: LIST, COLORS, COLOR_NAMES, byId, imageOf, isLive, revealOf };
+  // ------------------------------------------------------------ live ones ---
+  //
+  // A live wallpaper is drawn on a canvas behind the content, one tile at a
+  // time, so its own shapes react: near the mouse (on a phone, in the middle
+  // of the screen while you scroll) they grow and light up into their
+  // brighter form. "pop" wallpapers have separate shapes that grow; "glow"
+  // ones are joined lines, which brighten and thicken where you are.
+  const POP = new Set([101, 106, 107, 108]);
+
+  const imgCache = new Map();
+  function tileImg(p, body, ink, scale) {
+    const key = p.id + '|' + ink + '|' + scale + '|' + (body === p.g ? 'g' : 't');
+    let im = imgCache.get(key);
+    if (im) return im;
+    const s = `<svg xmlns='http://www.w3.org/2000/svg' width='${p.t.w * scale}' height='${p.t.h * scale}' viewBox='0 0 ${p.t.w} ${p.t.h}'>${body.replace(/'C'/g, `'${ink}'`)}</svg>`;
+    im = new Image();
+    im.src = 'data:image/svg+xml,' + encodeURIComponent(s);
+    if (imgCache.size > 80) imgCache.clear();
+    imgCache.set(key, im);
+    return im;
+  }
+
+  const handles = new Set();
+  let raf = 0;
+  let listening = false;
+  let pointer = null;
+  const fine = () => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const kick = () => {
+    if (!raf && handles.size) raf = requestAnimationFrame(frame);
+  };
+  function listen() {
+    if (listening) return;
+    listening = true;
+    document.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse' || !fine()) return;
+        pointer = { x: e.clientX, y: e.clientY };
+        kick();
+      },
+      { passive: true }
+    );
+    document.documentElement.addEventListener('pointerleave', () => {
+      pointer = null;
+      kick();
+    });
+    window.addEventListener('scroll', kick, { passive: true, capture: true });
+    window.addEventListener('resize', () => {
+      for (const h of handles) h.dirty = true;
+      kick();
+    });
+  }
+  function frame(t) {
+    raf = 0;
+    let more = false;
+    for (const h of handles) {
+      if (!h.el.isConnected) {
+        h.stop();
+        continue;
+      }
+      if (h.step(t)) more = true;
+    }
+    if (more) kick();
+  }
+
+  /**
+   * Make `el` a live wallpaper. opts.auto: the light roams by itself (tiles
+   * and previews); opts.active(): when false, an auto one rests.
+   * Returns { set(id, color, level, dark), stop() }.
+   */
+  function live(el, opts) {
+    const o = Object.assign({ auto: false, active: null }, opts || {});
+    listen();
+    const cv = document.createElement('canvas');
+    cv.className = 'stx-pat-cv';
+    cv.setAttribute('aria-hidden', 'true');
+    el.appendChild(cv);
+    el.classList.add('stx-pat-live');
+    const ctx = cv.getContext('2d');
+    const h = { el, dirty: true, p: null, look: null, fx: null, fy: null, s: 0, top: 0, W: 0, H: 0, lastTop: null, lastT: 0, vel: 0 };
+    let ro = null;
+    if (typeof ResizeObserver === 'function') {
+      ro = new ResizeObserver(() => {
+        h.dirty = true;
+        kick();
+      });
+      ro.observe(el);
+    }
+    const enter = () => kick();
+    el.addEventListener('pointerenter', enter);
+    el.addEventListener('pointerleave', enter);
+
+    h.set = (id, color, level, dark) => {
+      const p = byId(id);
+      if (!p || !p.g) return h.stop();
+      const lv = [1, 2, 3].includes(Number(level)) ? Number(level) : 2;
+      const c = COLORS[Number(color)] || null;
+      const ink = c || (dark ? '#ffffff' : '#000000');
+      const a = (c ? ALPHA.color : ALPHA.auto)[lv] * (p.soft || 1);
+      const key = [id, ink, lv].join('.');
+      if (h.key === key) return h;
+      h.key = key;
+      const dpr = Math.min(3, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
+      const scale = Math.ceil(dpr * 1.7);
+      const base = tileImg(p, p.t.body, ink, scale);
+      const glow = tileImg(p, p.g, ink, scale);
+      for (const im of [base, glow]) if (!im.complete) im.addEventListener('load', () => ((h.dirty = true), kick()), { once: true });
+      h.p = p;
+      h.look = { base, glow, a, top: Math.min(1, a * (c ? 2.6 : 3.4)), ga: c ? 0.7 : dark ? 0.5 : 0.4, pop: POP.has(p.id) };
+      h.dirty = true;
+      handles.add(h);
+      kick();
+      return h;
+    };
+    h.stop = () => {
+      handles.delete(h);
+      if (ro) ro.disconnect();
+      el.removeEventListener('pointerenter', enter);
+      el.removeEventListener('pointerleave', enter);
+      cv.remove();
+      el.classList.remove('stx-pat-live');
+      h.key = null;
+    };
+
+    /** One frame: move the light, draw if anything changed. True = keep going. */
+    h.step = (t) => {
+      if (!h.look) return false;
+      const r = el.getBoundingClientRect();
+      const vh = innerHeight;
+      if (!r.width || !r.height || r.bottom < -50 || r.top > vh + 50) return false;
+      // the canvas covers the visible part (and a little more), moved only when needed
+      const ch = Math.min(r.height, o.auto ? r.height : vh + 400);
+      const visTop = Math.max(0, -r.top);
+      const visBot = Math.min(r.height, vh - r.top);
+      let top = h.top;
+      if (visTop < top || visBot > top + ch || ch !== h.H) top = Math.max(0, Math.min(r.height - ch, visTop - (ch - (visBot - visTop)) / 2));
+      const W = Math.round(r.width);
+      const H = Math.round(ch);
+      if (W !== h.W || H !== h.H) {
+        const dpr = Math.min(2, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
+        cv.width = W * dpr;
+        cv.height = H * dpr;
+        cv.style.width = W + 'px';
+        cv.style.height = H + 'px';
+        h.dpr = dpr;
+        h.W = W;
+        h.H = H;
+        h.dirty = true;
+      }
+      if (top !== h.top) {
+        h.top = top;
+        cv.style.top = top + 'px';
+        h.dirty = true;
+      }
+      // where the light wants to be, and how strong
+      let tx;
+      let ty;
+      let ts;
+      let more = false;
+      const quiet = still();
+      if (o.auto) {
+        const on = !quiet && (!o.active || o.active());
+        tx = W * (0.5 + 0.36 * Math.sin(t * 0.00052));
+        ty = H * (0.5 + 0.34 * Math.sin(t * 0.00081 + 1.3));
+        ts = on ? 1 : 0;
+        if (on) more = true;
+      } else if (pointer && fine()) {
+        tx = pointer.x - r.left;
+        ty = pointer.y - r.top - top;
+        const inside = pointer.x > r.left - 40 && pointer.x < r.right + 40 && pointer.y > r.top - 40 && pointer.y < r.bottom + 40;
+        ts = quiet ? 0 : inside ? 1 : 0;
+      } else {
+        // a phone: the middle of the screen wakes up while you scroll
+        const dt = Math.max(1, t - (h.lastT || t - 16));
+        if (h.lastTop !== null) h.vel = Math.max(h.vel * 0.9, Math.abs(r.top - h.lastTop) / dt);
+        h.lastTop = r.top;
+        h.lastT = t;
+        tx = W * (0.5 + 0.3 * Math.sin(-r.top / 320));
+        ty = vh * 0.45 - r.top - top;
+        ts = quiet ? 0 : Math.min(1, 0.3 + h.vel * 0.9);
+        if (h.vel > 0.01) more = true;
+        else h.vel = 0;
+      }
+      if (h.fx === null) {
+        h.fx = tx;
+        h.fy = ty;
+      }
+      const k = o.auto ? 1 : 0.2;
+      const nx = h.fx + (tx - h.fx) * k;
+      const ny = h.fy + (ty - h.fy) * k;
+      const ns = h.s + (ts - h.s) * 0.12;
+      if (Math.abs(nx - h.fx) > 0.3 || Math.abs(ny - h.fy) > 0.3 || Math.abs(ns - h.s) > 0.002) {
+        h.dirty = true;
+        more = true;
+      }
+      h.fx = nx;
+      h.fy = ny;
+      h.s = Math.abs(ns - ts) < 0.002 ? ts : ns;
+      if (h.dirty) draw();
+      return more;
+    };
+
+    function draw() {
+      h.dirty = false;
+      const L = h.look;
+      const { w, h: th } = h.p.t;
+      const W = h.W;
+      const H = h.H;
+      ctx.setTransform(h.dpr, 0, 0, h.dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (!L.base.complete || !L.base.naturalWidth) return;
+      const glowOk = L.glow.complete && L.glow.naturalWidth;
+      const R = o.auto ? Math.max(70, Math.min(W, H) * 0.55) : fine() ? 160 : 200;
+      const y0 = -(h.top % th) - th;
+      for (let y = y0; y < H + th; y += th) {
+        for (let x = -w; x < W + w; x += w) {
+          const cx = x + w / 2;
+          const cy = y + th / 2;
+          const dx = cx - h.fx;
+          const dy = cy - h.fy;
+          const d2 = (dx * dx + dy * dy) / (R * R);
+          const f = h.s > 0 && d2 < 1 ? h.s * (1 - d2) * (1 - d2) : 0;
+          if (f < 0.01) {
+            ctx.globalAlpha = L.a;
+            ctx.drawImage(L.base, x, y, w, th);
+            continue;
+          }
+          let bx = x;
+          let by = y;
+          let bw = w;
+          let bh = th;
+          if (L.pop) {
+            // the shape grows and leans away from the light a little
+            const k = 1 + 0.6 * f;
+            const d = Math.sqrt(dx * dx + dy * dy) || 1;
+            const px = cx + (dx / d) * 5 * f;
+            const py = cy + (dy / d) * 5 * f;
+            bw = w * k;
+            bh = th * k;
+            bx = px - bw / 2;
+            by = py - bh / 2;
+          }
+          ctx.globalAlpha = (L.a + (L.top - L.a) * f) * (glowOk ? 1 - 0.55 * f : 1);
+          ctx.drawImage(L.base, bx, by, bw, bh);
+          if (glowOk) {
+            ctx.globalAlpha = L.ga * f;
+            ctx.drawImage(L.glow, bx, by, bw, bh);
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    return h;
+  }
+
+  const api = { list: LIST, COLORS, COLOR_NAMES, byId, imageOf, isLive, revealOf, live };
   root.StipsProfilePatterns = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -28933,31 +29471,35 @@ details.more > summary { display: none; }
   const COLOR_NAMES = ['הצבעים שלהם', 'לבן', 'זהב', 'ורוד', 'אדום', 'כתום', 'ירוק', 'טורקיז', 'תכלת', 'כחול', 'סגול', 'לילך', 'שמפניה', 'כסף', 'שחור', 'מג׳נטה'];
 
   const svg = (vb, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${vb}'>${body}</svg>`)}")`;
+  // soft round light: the core is solid, the edge fades out
+  const SOFT = `<radialGradient id='s'><stop offset='0' stop-opacity='1'/><stop offset='.35' stop-opacity='.85'/><stop offset='1' stop-opacity='0'/></radialGradient>`;
   const SHAPES = {
-    twinkle: svg('0 0 24 24', `<path d='M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z'/>`),
-    star: svg('0 0 24 24', `<path d='M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5L7 14l-5.3-5 7.2-.9z'/>`),
-    dot: svg('0 0 10 10', `<circle cx='5' cy='5' r='5'/>`),
-    glow: svg('0 0 20 20', `<radialGradient id='g'><stop offset='.25' stop-opacity='1'/><stop offset='1' stop-opacity='0'/></radialGradient><circle cx='10' cy='10' r='10' fill='url(#g)'/>`),
+    // a thin four-point glint with a soft glow in the middle
+    twinkle: svg('0 0 40 40', `${SOFT}<circle cx='20' cy='20' r='9' fill='url(#s)'/><path d='M20 1C20.7 13 27 19.3 39 20 27 20.7 20.7 27 20 39 19.3 27 13 20.7 1 20 13 19.3 19.3 13 20 1Z'/>`),
+    star: svg('0 0 24 24', `<path d='M12 2.6l2.7 5.6 6.1.8-4.5 4.2 1.2 6L12 16.3l-5.5 2.9 1.2-6-4.5-4.2 6.1-.8z' stroke='black' stroke-width='1.6' stroke-linejoin='round'/>`),
+    dot: svg('0 0 20 20', `${SOFT}<circle cx='10' cy='10' r='10' fill='url(#s)'/>`),
+    glow: svg('0 0 20 20', `<radialGradient id='g'><stop offset='.12' stop-opacity='1'/><stop offset='.3' stop-opacity='.55'/><stop offset='1' stop-opacity='0'/></radialGradient><circle cx='10' cy='10' r='10' fill='url(#g)'/>`),
     heart: svg('0 0 24 22', `<path d='M12 21.4L10.3 19.9C4.2 14.4 0 10.6 0 6.1 0 2.6 2.7 0 6.1 0 8.1 0 10.1 1 12 2.6 13.9 1 15.9 0 17.9 0 21.3 0 24 2.6 24 6.1 24 10.6 19.8 14.4 13.7 19.9Z'/>`),
-    bubble: svg('0 0 24 24', `<circle cx='12' cy='12' r='10.6' fill='none' stroke='black' stroke-width='1.8'/><path d='M6.5 9.5A6 6 0 0 1 10 6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/>`),
-    flake: svg('0 0 24 24', `<g stroke='black' stroke-width='2' stroke-linecap='round' fill='none'><path d='M12 1v22M2.5 6.5l19 11M2.5 17.5l19-11'/><path d='M9 3l3 2.5L15 3M9 21l3-2.5 3 2.5M3.2 10.3l3.8.9-1.2 3.7M20.8 13.7l-3.8-.9 1.2-3.7M5.8 9.1L7 12.8l-3.8.9M18.2 14.9L17 11.2l3.8-.9'/></g>`),
+    bubble: svg('0 0 24 24', `<circle cx='12' cy='12' r='11' fill-opacity='.14'/><circle cx='12' cy='12' r='10.6' fill='none' stroke='black' stroke-width='1.1' stroke-opacity='.8'/><path d='M6.6 9A6 6 0 0 1 9.6 6.2' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/>`),
+    flake: svg('0 0 24 24', `<g stroke='black' stroke-width='1.6' stroke-linecap='round' fill='none'><path d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10'/><path d='M9.5 4l2.5 2 2.5-2M9.5 20l2.5-2 2.5 2M4.4 10.4l3 .8-1 3M19.6 13.6l-3-.8 1-3M5.4 9.6l1 3-3 .8M18.6 14.4l-1-3 3-.8'/></g>`),
     confetti: svg('0 0 10 16', `<rect width='10' height='16' rx='2'/>`),
     petal: svg('0 0 20 24', `<path d='M10 0C16 5 19 11 17 17 15 22 12 24 10 21 8 24 5 22 3 17 1 11 4 5 10 0Z'/>`),
     note: svg('0 0 20 24', `<path d='M7 2.5L19 0V16.5A3.6 3 0 1 1 16.5 13.6V5.4L9.5 6.9V19.5A3.6 3 0 1 1 7 16.6Z'/>`),
   };
 
-  // each kind: shape, how it moves, how many, sizes, and its own colors
+  // each kind: shapes, how it moves, how many, sizes, its own colors, and the
+  // colors it takes on a light page (where white would vanish)
   const LIST = [
-    { id: 1, name: 'נצנוצים', shape: 'twinkle', move: 'twinkle', n: 14, size: [7, 15], dur: [2.2, 3.6], colors: ['#ffffff', '#fff3b0', '#ffffff'] },
-    { id: 2, name: 'אבקת זהב', shape: 'dot', move: 'rise', n: 22, size: [2, 4.5], dur: [5, 9], colors: ['#ffe08a', '#f6c453', '#fff2c4'] },
-    { id: 3, name: 'כוכבים', shape: 'star', move: 'twinkle', n: 10, size: [8, 14], dur: [2.6, 4.2], colors: ['#fff6c8', '#ffd45e', '#ffffff'] },
-    { id: 4, name: 'גחליליות', shape: 'glow', move: 'wander', n: 12, size: [8, 14], dur: [6, 10], colors: ['#f4ff9e', '#d8ff6a', '#fff9b8'] },
-    { id: 5, name: 'לבבות', shape: 'heart', move: 'rise', n: 9, size: [9, 15], dur: [6, 10], colors: ['#ff7aa8', '#ff4f86', '#ffb3cb'] },
-    { id: 6, name: 'בועות', shape: 'bubble', move: 'rise', n: 11, size: [8, 18], dur: [6, 11], colors: ['#ffffff', '#d4f3ff', '#ffffff'] },
-    { id: 7, name: 'שלג', shape: 'flake', move: 'fall', n: 14, size: [7, 13], dur: [7, 12], colors: ['#ffffff', '#e8f6ff', '#ffffff'] },
-    { id: 8, name: 'קונפטי', shape: 'confetti', move: 'flutter', n: 16, size: [5, 8], dur: [5, 8], colors: ['#ff6b8b', '#ffd45e', '#4fd1c5', '#8a9bff', '#7ee08a'] },
-    { id: 9, name: 'עלי כותרת', shape: 'petal', move: 'flutter', n: 11, size: [8, 13], dur: [7, 11], colors: ['#ffc2d6', '#ffa3c0', '#ffe0ea'] },
-    { id: 10, name: 'תווים', shape: 'note', move: 'rise', n: 9, size: [10, 15], dur: [6, 10], colors: ['#ffffff', '#e6f9ff', '#fff3c4'] },
+    { id: 1, name: 'נצנוצים', shape: 'twinkle', move: 'twinkle', n: 9, size: [9, 18], dur: [3.6, 6], colors: ['#ffffff', '#fff6d0'], light: ['#f2b100', '#ffc53d'] },
+    { id: 2, name: 'אבקת זהב', shape: 'dot', move: 'rise', n: 16, size: [3, 6], dur: [7, 12], colors: ['#ffe08a', '#f6c453', '#fff2c4'], light: ['#e0a100', '#f0b429', '#d49200'] },
+    { id: 3, name: 'כוכבים', shape: 'star', move: 'twinkle', n: 7, size: [7, 12], dur: [4, 6.5], colors: ['#fff6c8', '#ffd45e', '#ffffff'], light: ['#f2b100', '#ffc53d', '#e6a000'] },
+    { id: 4, name: 'גחליליות', shape: 'glow', move: 'wander', n: 9, size: [10, 18], dur: [7, 12], colors: ['#f4ff9e', '#d8ff6a', '#fff9b8'], light: ['#b5d400', '#9cc200', '#c9dc3a'] },
+    { id: 5, name: 'לבבות', shape: 'heart', move: 'rise', n: 6, size: [8, 14], dur: [8, 13], colors: ['#ff7aa8', '#ff4f86', '#ffb3cb'], light: ['#ff5c93', '#ff3d77', '#ff8db3'] },
+    { id: 6, name: 'בועות', shape: 'bubble', move: 'rise', n: 7, size: [9, 20], dur: [8, 13], colors: ['#ffffff', '#d4f3ff'], light: ['#5bb6e8', '#86c9ef'] },
+    { id: 7, name: 'שלג', shape: ['dot', 'dot', 'flake'], move: 'fall', n: 14, size: [4, 11], dur: [9, 15], colors: ['#ffffff', '#eef8ff'], light: ['#8fc3ea', '#a9d2f0'] },
+    { id: 8, name: 'קונפטי', shape: 'confetti', move: 'flutter', n: 10, size: [5, 8], dur: [6, 10], colors: ['#ff6b8b', '#ffd45e', '#4fd1c5', '#8a9bff', '#7ee08a'] },
+    { id: 9, name: 'עלי כותרת', shape: 'petal', move: 'flutter', n: 8, size: [8, 13], dur: [9, 14], colors: ['#ffc2d6', '#ffa3c0', '#ffe0ea'], light: ['#ff9dbd', '#ff86ad', '#ffb6cd'] },
+    { id: 10, name: 'תווים', shape: 'note', move: 'rise', n: 6, size: [10, 15], dur: [8, 12], colors: ['#ffffff', '#e6f9ff', '#fff3c4'], light: ['#6b8cff', '#2bb3a3', '#ff7aa8'] },
   ];
   const byIdMap = new Map(LIST.map((k) => [k.id, k]));
   const byId = (id) => byIdMap.get(Number(id)) || null;
@@ -28971,6 +29513,13 @@ details.more > summary { display: none; }
     };
   }
 
+  // pale colors need another color on a light page
+  function pale(hex) {
+    const n = parseInt(String(hex).slice(1), 16);
+    if (!(n >= 0)) return false;
+    return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 > 200;
+  }
+
   function layersFor(id, color, more) {
     const m = Object.assign({ n: 1, size: 1, dur: 1 }, more || {});
     const k = byId(id);
@@ -28979,25 +29528,33 @@ details.more > summary { display: none; }
     box.className = 'stx-spk stx-spk-' + k.move;
     box.setAttribute('aria-hidden', 'true');
     const own = COLORS[Number(color)] || null;
+    const lightOf = (i) => (own ? (pale(own) ? (k.light || k.colors)[i % (k.light || k.colors).length] : own) : (k.light || k.colors)[i % (k.light || k.colors).length]);
     const r = rand(k.id * 31 + 7);
-    const count = Math.round(k.n * m.n);
+    const count = Math.max(1, Math.round(k.n * m.n));
+    const shapes = Array.isArray(k.shape) ? k.shape : [k.shape];
     for (let i = 0; i < count; i++) {
-      // a column for the piece (it moves the column, so % is the header's height), the piece inside
+      // a column for the piece (it moves the column, so % is the layer's height), the piece inside
       const col = document.createElement('i');
       const p = document.createElement('b');
-      const size = (k.size[0] + r() * (k.size[1] - k.size[0])) * m.size;
+      // near or far: far pieces are smaller, fainter and slower, so it has depth
+      const z = r();
+      const shape = shapes[i % shapes.length];
+      const size = (k.size[0] + z * (k.size[1] - k.size[0])) * m.size * (shape === 'flake' ? 1.4 : 1);
+      const base = k.dur[0] + r() * (k.dur[1] - k.dur[0]);
       // pieces that cross the whole height go slower on a tall layer; twinkles keep their beat
-      const dur = (k.dur[0] + r() * (k.dur[1] - k.dur[0])) * (k.move === 'twinkle' ? 1 : m.dur);
+      const dur = k.move === 'twinkle' ? base : base * m.dur * (1.35 - 0.5 * z);
       col.style.left = ((i + 0.15 + r() * 0.7) / count) * 100 + '%';
       col.style.setProperty('--d', dur.toFixed(2) + 's');
       col.style.setProperty('--w', (-r() * dur).toFixed(2) + 's');
-      col.style.setProperty('--y', Math.round(8 + r() * 80) + '%');
-      col.style.setProperty('--x', Math.round((r() - 0.5) * 36) + 'px');
+      col.style.setProperty('--y', Math.round(6 + r() * 86) + '%');
+      col.style.setProperty('--x', Math.round((r() - 0.5) * 30) + 'px');
       col.style.setProperty('--r', Math.round(r() * 360) + 'deg');
+      col.style.setProperty('--o', (0.4 + 0.55 * z).toFixed(2));
       p.style.width = size.toFixed(1) + 'px';
-      p.style.height = (k.shape === 'confetti' ? size * 1.6 : size).toFixed(1) + 'px';
-      p.style.background = own || k.colors[i % k.colors.length];
-      p.style.webkitMaskImage = p.style.maskImage = SHAPES[k.shape];
+      p.style.height = (shape === 'confetti' ? size * 1.6 : size).toFixed(1) + 'px';
+      p.style.setProperty('--c', own || k.colors[i % k.colors.length]);
+      p.style.setProperty('--cl', lightOf(i));
+      p.style.webkitMaskImage = p.style.maskImage = SHAPES[shape];
       col.appendChild(p);
       box.appendChild(col);
     }
@@ -29481,7 +30038,7 @@ details.more > summary { display: none; }
     }
     root.classList.add('stx-spk-host');
     const light = !isDark(root);
-    const L = setSparkle(host, sp, { n: 2.6, size: 1.25, dur: 2 }, light ? 'l' : 'd');
+    const L = setSparkle(host, sp, { n: 1.4, size: 1.1, dur: 2.2 }, light ? 'l' : 'd');
     if (L) L.classList.toggle('stx-spk-onlight', light);
   }
 
@@ -29499,20 +30056,36 @@ details.more > summary { display: none; }
 
   /**
    * The wallpaper behind the name and numbers, and behind what's under the
-   * tabs. A live one (a reward at 1,000 flowers) has a second, stronger copy
-   * that shows only around the mouse (on a phone: around the middle of the
-   * screen as you scroll), moving a little against the first.
+   * tabs. A live one (a reward at 1,000 flowers) is drawn on a canvas, and its
+   * own shapes grow and light up near the mouse (on a phone, as you scroll).
    */
+  const liveOf = new WeakMap();
+  function setLive(n, pattern, dark, opts) {
+    let h = liveOf.get(n);
+    if (!pattern || !PT || !PT.isLive(pattern.id)) {
+      if (h) h.stop();
+      liveOf.delete(n);
+      return false;
+    }
+    if (!h || !n.contains(n.querySelector(':scope > .stx-pat-cv'))) {
+      if (h) h.stop();
+      h = PT.live(n, opts);
+      liveOf.set(n, h);
+    }
+    h.set(pattern.id, pattern.color, pattern.level, dark);
+    return true;
+  }
   function paintPattern(card, root, pattern) {
     const spots = [card.querySelector(':scope > .content'), root && root.querySelector('mat-tab-group.profile-page-tabs .mat-tab-body-wrapper')].filter(Boolean);
     for (const n of spots) {
       const dark = pattern ? isDark(n) : false;
       const key = pattern && PT ? [pattern.id, pattern.color, pattern.level, dark ? 'd' : 'l'].join('.') : '';
-      if ((n.getAttribute('data-stx-pat') || '') === key) continue;
+      if ((n.getAttribute('data-stx-pat') || '') === key && (!key || !PT.isLive(pattern.id) || n.querySelector(':scope > .stx-pat-cv'))) continue;
       const img = key ? PT.imageOf(pattern.id, pattern.color, pattern.level, dark) : '';
-      const live = !!img && PT.isLive(pattern.id);
+      const live = setLive(n, img ? pattern : null, dark);
       if (img) {
-        n.style.setProperty('background-image', img, 'important');
+        // a live one draws its own pattern
+        n.style.setProperty('background-image', live ? 'none' : img, 'important');
         n.setAttribute('data-stx-pat', key);
         n.classList.add('stx-pat');
       } else {
@@ -29520,71 +30093,7 @@ details.more > summary { display: none; }
         n.removeAttribute('data-stx-pat');
         n.classList.remove('stx-pat');
       }
-      n.classList.toggle('stx-pat-live', live);
-      if (live) {
-        n.style.setProperty('--stx-pat-glow', PT.revealOf(pattern.id, pattern.color, dark));
-        livePats.add(n);
-        startLive();
-      } else {
-        n.style.removeProperty('--stx-pat-glow');
-        livePats.delete(n);
-      }
     }
-  }
-
-  // the live wallpapers follow the mouse, or the scroll on a phone
-  const livePats = new Set();
-  let liveOn = false;
-  let liveRaf = 0;
-  let pointer = null;
-  function moveLive() {
-    liveRaf = 0;
-    for (const n of livePats) {
-      if (!n.isConnected) {
-        livePats.delete(n);
-        continue;
-      }
-      const r = n.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) continue;
-      let x;
-      let y;
-      if (pointer) {
-        x = pointer.x - r.left;
-        y = pointer.y - r.top;
-      } else {
-        // no mouse: the light sits on the middle of the screen, drifting side to side as you scroll
-        x = r.width * (0.5 + 0.32 * Math.sin(scrollY / 260));
-        y = innerHeight / 2 - r.top;
-      }
-      n.style.setProperty('--stx-px', Math.round(x) + 'px');
-      n.style.setProperty('--stx-py', Math.round(y) + 'px');
-      n.style.setProperty('--stx-dx', Math.round((x / Math.max(1, r.width) - 0.5) * -16) + 'px');
-      n.style.setProperty('--stx-dy', Math.round(((y / Math.max(1, r.height) - 0.5) * -10) + scrollY * -0.06) + 'px');
-    }
-  }
-  const queueLive = () => {
-    if (!liveRaf && livePats.size) liveRaf = requestAnimationFrame(moveLive);
-  };
-  function startLive() {
-    if (liveOn) return queueLive();
-    liveOn = true;
-    const hover = matchMedia('(hover: hover) and (pointer: fine)');
-    document.addEventListener(
-      'pointermove',
-      (e) => {
-        if (e.pointerType !== 'mouse' || !hover.matches) return;
-        pointer = { x: e.clientX, y: e.clientY };
-        queueLive();
-      },
-      { passive: true }
-    );
-    document.addEventListener('pointerleave', () => {
-      pointer = null;
-      queueLive();
-    });
-    window.addEventListener('scroll', queueLive, { passive: true, capture: true });
-    window.addEventListener('resize', queueLive);
-    queueLive();
   }
 
   /**
@@ -30337,6 +30846,7 @@ details.more > summary { display: none; }
     patSec.appendChild(el('div', 'stx-pf-note-sm', 'טפט עדין מאחורי השם, הנתונים והתוכן שמתחת ללשוניות (לא מאחורי הרקע העליון והתיאור). טפטים חיים זזים עם העכבר, ובטלפון עם הגלילה.'));
     const pgrid = el('div', 'stx-pf-pgrid');
     const darkMenu = () => isDark(box);
+    const pvVars = [];
     const patTile = (p) => {
       const t = el('button', 'stx-pf-ptile');
       t.type = 'button';
@@ -30564,18 +31074,30 @@ details.more > summary { display: none; }
         pvBg.classList.add('stx-pf-swap');
       }
       setAnim(pvBg, look && look.anim);
-      const pvDark = darkMenu();
-      const pvSpk = setSparkle(pv, draft.sparkle, { n: 1.6, dur: 1.4 }, pvDark ? 'd' : 'l');
+      // the preview shows the chosen profile theme (its colors, light or dark),
+      // so sparkles and the wallpaper match it at once
+      const pvTheme = draft.theme && T && T.THEMES ? T.THEMES.find((x) => x.id === THEME_IDS[draft.theme - 1]) || null : null;
+      const thKey = pvTheme ? pvTheme.id : '';
+      if (pv.getAttribute('data-stx-pvth') !== thKey) {
+        for (const k of pvVars) pv.style.removeProperty(k);
+        pvVars.length = 0;
+        if (pvTheme) {
+          const c = pvTheme.colors || { bg: '#f5f5f5', surface: '#ffffff', text: 'rgba(0, 0, 0, 0.87)' };
+          for (const k of Object.keys(c)) {
+            pv.style.setProperty('--st-' + k, c[k]);
+            pvVars.push('--st-' + k);
+          }
+        }
+        pv.setAttribute('data-stx-pvth', thKey);
+      }
+      const pvDark = pvTheme ? pvTheme.scheme === 'dark' : darkMenu();
+      const pvSpk = setSparkle(pv, draft.sparkle, { n: 1.1, dur: 1.4 }, pvDark ? 'd' : 'l');
       if (pvSpk) pvSpk.classList.toggle('stx-spk-onlight', !pvDark);
-      const pimg = draft.pattern && PT ? PT.imageOf(draft.pattern.id, draft.pattern.color, draft.pattern.level, darkMenu()) : '';
+      const pimg = draft.pattern && PT ? PT.imageOf(draft.pattern.id, draft.pattern.color, draft.pattern.level, pvDark) : '';
       if (pv.getAttribute('data-stx-pimg') !== pimg) {
         pv.setAttribute('data-stx-pimg', pimg);
-        pv.style.backgroundImage = pimg;
-        const live = !!pimg && PT.isLive(draft.pattern.id);
-        pv.classList.toggle('stx-pat-live', live);
-        pv.classList.toggle('stx-pat-auto', live);
-        if (live) pv.style.setProperty('--stx-pat-glow', PT.revealOf(draft.pattern.id, draft.pattern.color, darkMenu()));
-        else pv.style.removeProperty('--stx-pat-glow');
+        const live = setLive(pv, pimg ? draft.pattern : null, pvDark, { auto: true });
+        pv.style.backgroundImage = live ? 'none' : pimg;
       }
       pv.classList.toggle('stx-pf-light', !!(look && look.light));
       const f = draft.frame ? FR.frameById(draft.frame) : null;
@@ -30666,11 +31188,9 @@ details.more > summary { display: none; }
           const k = it.p.id + '.' + pcol + '.' + pd;
           if (it.key !== k) {
             it.key = k;
-            it.t.style.backgroundImage = PT.imageOf(it.p.id, pcol, 3, pd);
-            if (PT.isLive(it.p.id)) {
-              it.t.style.setProperty('--stx-pat-glow', PT.revealOf(it.p.id, pcol, pd));
-              it.t.classList.add('stx-pat-live', 'stx-pat-auto');
-            }
+            const tile = it.t;
+            const live = setLive(tile, { id: it.p.id, color: pcol, level: 3 }, pd, { auto: true, active: () => tile.matches(':hover') || tile.classList.contains('stx-on') });
+            tile.style.backgroundImage = live ? 'none' : PT.imageOf(it.p.id, pcol, 3, pd);
           }
           lockTile(it.t, it.reward);
         }
@@ -33701,6 +34221,13 @@ details.more > summary { display: none; }
 
   // The "what's new" for each version, shown once after updating to it.
   const NOTES = {
+    '1.3.2': [
+      ['local_florist', 'מסלול פרחים פשוט', 'רשימה אחת ברורה: מה פתוח, מה הבא בתור, ולחיצה על פרס מראה אותו'],
+      ['animation', 'רקעים חיים יפים יותר', 'כל 60 צוירו מחדש: נופים עם עומק, עננים טבעיים ותנועה רגועה'],
+      ['auto_awesome', 'ניצוצות עדינים', 'פחות ניצוצות, עם עומק, ובצבעים שנראים טוב גם בערכה בהירה'],
+      ['texture', 'טפטים חיים באמת', 'הצורות של הטפט עצמן גדלות ונדלקות ליד העכבר, ובטלפון כשגוללים'],
+      ['palette', 'תיקונים בעיצוב הפרופיל', 'כפתור העיצוב תמיד בולט, והתצוגה מתאימה את עצמה לערכת הנושא שבוחרים'],
+    ],
     '1.3.1': [
       ['local_florist', 'מסלול פרחים חדש', 'מעוצב כמו סטיפס, עם גלילה בגלגלת במחשב, ואוספים הכול בלחיצה אחת'],
       ['animation', 'רקעים חיים מחדש', 'כולם צוירו מחדש, נקיים וחלקים יותר, ועכשיו עשרה בכל קולקציה'],

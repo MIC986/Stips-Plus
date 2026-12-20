@@ -7,8 +7,8 @@
  * A wallpaper is saved as its number, a color (0 = the theme's own: dark
  * lines on a light page, light lines on a dark one; 1–15 = COLORS) and a
  * strength (1–3). The lines are always faint, so text stays easy to read in
- * both themes. A live one (101+) has a second, brighter layer that shows
- * around the mouse (on a phone, as you scroll): profile.js moves it.
+ * both themes. A live one (101+) is drawn on a canvas (live()), and its
+ * shapes grow and light up near the mouse (on a phone, as you scroll).
  * Numbers are fixed: never reuse or renumber one.
  *
  * Numbers: 1–40 first set (500), 41–100 second set (800), 101–140 live (1,000).
@@ -115,7 +115,263 @@
     return `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
   }
 
-  const api = { list: LIST, COLORS, COLOR_NAMES, byId, imageOf, isLive, revealOf };
+  // ------------------------------------------------------------ live ones ---
+  //
+  // A live wallpaper is drawn on a canvas behind the content, one tile at a
+  // time, so its own shapes react: near the mouse (on a phone, in the middle
+  // of the screen while you scroll) they grow and light up into their
+  // brighter form. "pop" wallpapers have separate shapes that grow; "glow"
+  // ones are joined lines, which brighten and thicken where you are.
+  const POP = new Set([101, 106, 107, 108]);
+
+  const imgCache = new Map();
+  function tileImg(p, body, ink, scale) {
+    const key = p.id + '|' + ink + '|' + scale + '|' + (body === p.g ? 'g' : 't');
+    let im = imgCache.get(key);
+    if (im) return im;
+    const s = `<svg xmlns='http://www.w3.org/2000/svg' width='${p.t.w * scale}' height='${p.t.h * scale}' viewBox='0 0 ${p.t.w} ${p.t.h}'>${body.replace(/'C'/g, `'${ink}'`)}</svg>`;
+    im = new Image();
+    im.src = 'data:image/svg+xml,' + encodeURIComponent(s);
+    if (imgCache.size > 80) imgCache.clear();
+    imgCache.set(key, im);
+    return im;
+  }
+
+  const handles = new Set();
+  let raf = 0;
+  let listening = false;
+  let pointer = null;
+  const fine = () => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const kick = () => {
+    if (!raf && handles.size) raf = requestAnimationFrame(frame);
+  };
+  function listen() {
+    if (listening) return;
+    listening = true;
+    document.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse' || !fine()) return;
+        pointer = { x: e.clientX, y: e.clientY };
+        kick();
+      },
+      { passive: true }
+    );
+    document.documentElement.addEventListener('pointerleave', () => {
+      pointer = null;
+      kick();
+    });
+    window.addEventListener('scroll', kick, { passive: true, capture: true });
+    window.addEventListener('resize', () => {
+      for (const h of handles) h.dirty = true;
+      kick();
+    });
+  }
+  function frame(t) {
+    raf = 0;
+    let more = false;
+    for (const h of handles) {
+      if (!h.el.isConnected) {
+        h.stop();
+        continue;
+      }
+      if (h.step(t)) more = true;
+    }
+    if (more) kick();
+  }
+
+  /**
+   * Make `el` a live wallpaper. opts.auto: the light roams by itself (tiles
+   * and previews); opts.active(): when false, an auto one rests.
+   * Returns { set(id, color, level, dark), stop() }.
+   */
+  function live(el, opts) {
+    const o = Object.assign({ auto: false, active: null }, opts || {});
+    listen();
+    const cv = document.createElement('canvas');
+    cv.className = 'stx-pat-cv';
+    cv.setAttribute('aria-hidden', 'true');
+    el.appendChild(cv);
+    el.classList.add('stx-pat-live');
+    const ctx = cv.getContext('2d');
+    const h = { el, dirty: true, p: null, look: null, fx: null, fy: null, s: 0, top: 0, W: 0, H: 0, lastTop: null, lastT: 0, vel: 0 };
+    let ro = null;
+    if (typeof ResizeObserver === 'function') {
+      ro = new ResizeObserver(() => {
+        h.dirty = true;
+        kick();
+      });
+      ro.observe(el);
+    }
+    const enter = () => kick();
+    el.addEventListener('pointerenter', enter);
+    el.addEventListener('pointerleave', enter);
+
+    h.set = (id, color, level, dark) => {
+      const p = byId(id);
+      if (!p || !p.g) return h.stop();
+      const lv = [1, 2, 3].includes(Number(level)) ? Number(level) : 2;
+      const c = COLORS[Number(color)] || null;
+      const ink = c || (dark ? '#ffffff' : '#000000');
+      const a = (c ? ALPHA.color : ALPHA.auto)[lv] * (p.soft || 1);
+      const key = [id, ink, lv].join('.');
+      if (h.key === key) return h;
+      h.key = key;
+      const dpr = Math.min(3, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
+      const scale = Math.ceil(dpr * 1.7);
+      const base = tileImg(p, p.t.body, ink, scale);
+      const glow = tileImg(p, p.g, ink, scale);
+      for (const im of [base, glow]) if (!im.complete) im.addEventListener('load', () => ((h.dirty = true), kick()), { once: true });
+      h.p = p;
+      h.look = { base, glow, a, top: Math.min(1, a * (c ? 2.6 : 3.4)), ga: c ? 0.7 : dark ? 0.5 : 0.4, pop: POP.has(p.id) };
+      h.dirty = true;
+      handles.add(h);
+      kick();
+      return h;
+    };
+    h.stop = () => {
+      handles.delete(h);
+      if (ro) ro.disconnect();
+      el.removeEventListener('pointerenter', enter);
+      el.removeEventListener('pointerleave', enter);
+      cv.remove();
+      el.classList.remove('stx-pat-live');
+      h.key = null;
+    };
+
+    /** One frame: move the light, draw if anything changed. True = keep going. */
+    h.step = (t) => {
+      if (!h.look) return false;
+      const r = el.getBoundingClientRect();
+      const vh = innerHeight;
+      if (!r.width || !r.height || r.bottom < -50 || r.top > vh + 50) return false;
+      // the canvas covers the visible part (and a little more), moved only when needed
+      const ch = Math.min(r.height, o.auto ? r.height : vh + 400);
+      const visTop = Math.max(0, -r.top);
+      const visBot = Math.min(r.height, vh - r.top);
+      let top = h.top;
+      if (visTop < top || visBot > top + ch || ch !== h.H) top = Math.max(0, Math.min(r.height - ch, visTop - (ch - (visBot - visTop)) / 2));
+      const W = Math.round(r.width);
+      const H = Math.round(ch);
+      if (W !== h.W || H !== h.H) {
+        const dpr = Math.min(2, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
+        cv.width = W * dpr;
+        cv.height = H * dpr;
+        cv.style.width = W + 'px';
+        cv.style.height = H + 'px';
+        h.dpr = dpr;
+        h.W = W;
+        h.H = H;
+        h.dirty = true;
+      }
+      if (top !== h.top) {
+        h.top = top;
+        cv.style.top = top + 'px';
+        h.dirty = true;
+      }
+      // where the light wants to be, and how strong
+      let tx;
+      let ty;
+      let ts;
+      let more = false;
+      const quiet = still();
+      if (o.auto) {
+        const on = !quiet && (!o.active || o.active());
+        tx = W * (0.5 + 0.36 * Math.sin(t * 0.00052));
+        ty = H * (0.5 + 0.34 * Math.sin(t * 0.00081 + 1.3));
+        ts = on ? 1 : 0;
+        if (on) more = true;
+      } else if (pointer && fine()) {
+        tx = pointer.x - r.left;
+        ty = pointer.y - r.top - top;
+        const inside = pointer.x > r.left - 40 && pointer.x < r.right + 40 && pointer.y > r.top - 40 && pointer.y < r.bottom + 40;
+        ts = quiet ? 0 : inside ? 1 : 0;
+      } else {
+        // a phone: the middle of the screen wakes up while you scroll
+        const dt = Math.max(1, t - (h.lastT || t - 16));
+        if (h.lastTop !== null) h.vel = Math.max(h.vel * 0.9, Math.abs(r.top - h.lastTop) / dt);
+        h.lastTop = r.top;
+        h.lastT = t;
+        tx = W * (0.5 + 0.3 * Math.sin(-r.top / 320));
+        ty = vh * 0.45 - r.top - top;
+        ts = quiet ? 0 : Math.min(1, 0.3 + h.vel * 0.9);
+        if (h.vel > 0.01) more = true;
+        else h.vel = 0;
+      }
+      if (h.fx === null) {
+        h.fx = tx;
+        h.fy = ty;
+      }
+      const k = o.auto ? 1 : 0.2;
+      const nx = h.fx + (tx - h.fx) * k;
+      const ny = h.fy + (ty - h.fy) * k;
+      const ns = h.s + (ts - h.s) * 0.12;
+      if (Math.abs(nx - h.fx) > 0.3 || Math.abs(ny - h.fy) > 0.3 || Math.abs(ns - h.s) > 0.002) {
+        h.dirty = true;
+        more = true;
+      }
+      h.fx = nx;
+      h.fy = ny;
+      h.s = Math.abs(ns - ts) < 0.002 ? ts : ns;
+      if (h.dirty) draw();
+      return more;
+    };
+
+    function draw() {
+      h.dirty = false;
+      const L = h.look;
+      const { w, h: th } = h.p.t;
+      const W = h.W;
+      const H = h.H;
+      ctx.setTransform(h.dpr, 0, 0, h.dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (!L.base.complete || !L.base.naturalWidth) return;
+      const glowOk = L.glow.complete && L.glow.naturalWidth;
+      const R = o.auto ? Math.max(70, Math.min(W, H) * 0.55) : fine() ? 160 : 200;
+      const y0 = -(h.top % th) - th;
+      for (let y = y0; y < H + th; y += th) {
+        for (let x = -w; x < W + w; x += w) {
+          const cx = x + w / 2;
+          const cy = y + th / 2;
+          const dx = cx - h.fx;
+          const dy = cy - h.fy;
+          const d2 = (dx * dx + dy * dy) / (R * R);
+          const f = h.s > 0 && d2 < 1 ? h.s * (1 - d2) * (1 - d2) : 0;
+          if (f < 0.01) {
+            ctx.globalAlpha = L.a;
+            ctx.drawImage(L.base, x, y, w, th);
+            continue;
+          }
+          let bx = x;
+          let by = y;
+          let bw = w;
+          let bh = th;
+          if (L.pop) {
+            // the shape grows and leans away from the light a little
+            const k = 1 + 0.6 * f;
+            const d = Math.sqrt(dx * dx + dy * dy) || 1;
+            const px = cx + (dx / d) * 5 * f;
+            const py = cy + (dy / d) * 5 * f;
+            bw = w * k;
+            bh = th * k;
+            bx = px - bw / 2;
+            by = py - bh / 2;
+          }
+          ctx.globalAlpha = (L.a + (L.top - L.a) * f) * (glowOk ? 1 - 0.55 * f : 1);
+          ctx.drawImage(L.base, bx, by, bw, bh);
+          if (glowOk) {
+            ctx.globalAlpha = L.ga * f;
+            ctx.drawImage(L.glow, bx, by, bw, bh);
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    return h;
+  }
+
+  const api = { list: LIST, COLORS, COLOR_NAMES, byId, imageOf, isLive, revealOf, live };
   root.StipsProfilePatterns = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

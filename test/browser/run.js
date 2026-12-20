@@ -438,18 +438,18 @@ const WIN_PASTE = (sel) => `
       StipsRewards.open('frames2');
       await new Promise((r) => setTimeout(r, 600));
       const d = document.querySelector('.stx-rw');
-      const on = d.querySelector('.stx-rw-node.stx-on');
-      return { nodes: d.querySelectorAll('.stx-rw-node').length, on: on && on.dataset.id, title: d.querySelector('.stx-rw-dtitle').textContent, claim: !!d.querySelector('.stx-rw-claim'), lock: !!d.querySelector('.stx-rw-nope'), num: d.querySelector('.stx-rw-hero-num').textContent };`);
-    check(fo.nodes === 14 && fo.on === 'frames2' && fo.title === 'מסגרות אגדיות' && !fo.claim && fo.lock && /230/.test(fo.num), 'the path opens at a reward: still locked at 230 flowers', fo);
+      const on = d.querySelector('.stx-rw-row.stx-on');
+      return { nodes: d.querySelectorAll('.stx-rw-row').length, on: on && on.dataset.id, title: on && on.querySelector('.stx-rw-rtitle').textContent, claim: !!d.querySelector('.stx-rw-claim'), lock: !!d.querySelector('.stx-rw-nope'), num: d.querySelector('.stx-rw-sum-num b').textContent, pv: !!(on && on.querySelector('.stx-rw-stage .stx-rw-pv')) };`);
+    check(fo.nodes === 14 && fo.on === 'frames2' && fo.title === 'מסגרות אגדיות' && !fo.claim && fo.lock && fo.pv && /230/.test(fo.num), 'the path opens at a reward: still locked at 230 flowers', fo);
     const fc = await b.ev(`
-      document.querySelector('.stx-rw-node[data-id="anim1"]').click();
+      document.querySelector('.stx-rw-row[data-id="anim1"] .stx-rw-rowhead').click();
       await new Promise((r) => setTimeout(r, 300));
       document.querySelector('.stx-rw-claim').click();
       await new Promise((r) => setTimeout(r, 400));
-      const n = document.querySelector('.stx-rw-node[data-id="anim1"]');
+      const n = document.querySelector('.stx-rw-row[data-id="anim1"]');
       const saved = JSON.parse(localStorage.getItem('stipsPlusRewards') || '{}');
-      return { claimed: n.classList.contains('stx-rw-claimed'), got: !!document.querySelector('.stx-rw-got'), n: StipsRewards.count(), wait: document.querySelector('.stx-rw-stat-hot b') && document.querySelector('.stx-rw-stat-hot b').textContent, saved: !!(saved[77] && saved[77].claimed.anim1), usable: StipsRewards.usable('anim1') };`);
-    check(fc.claimed && fc.got && fc.n === 4 && fc.wait === '4' && fc.saved && fc.usable, 'claiming a reward: it opens, the number goes down, and it is kept for this account', fc);
+      return { claimed: n.classList.contains('stx-rw-claimed'), got: !!n.querySelector('.stx-rw-ok') && !!n.querySelector('.stx-rw-use'), n: StipsRewards.count(), wait: (document.querySelector('.stx-rw-claimall:not([hidden])') || {}).textContent, chips: document.querySelectorAll('.stx-rw-chip-go').length, saved: !!(saved[77] && saved[77].claimed.anim1), usable: StipsRewards.usable('anim1') };`);
+    check(fc.claimed && fc.got && fc.n === 4 && /\(4\)/.test(fc.wait || '') && fc.chips === 4 && fc.saved && fc.usable, 'claiming a reward: it opens, the number goes down, and it is kept for this account', fc);
     await b.shotOf(path.join(SHOTS, '07f-flower-path.png'), '.stx-rw', 0);
     await b.ev(`document.querySelector('.stx-rw-x').click(); await new Promise((r) => setTimeout(r, 300)); return 1`);
     const fl2 = await b.ev(`
@@ -464,7 +464,7 @@ const WIN_PASTE = (sel) => `
       const free = tiles.filter((x) => !x.classList.contains('stx-pf-locked'));
       legend[0].click();
       await new Promise((r) => setTimeout(r, 500));
-      const on = document.querySelector('.stx-rw-node.stx-on');
+      const on = document.querySelector('.stx-rw-row.stx-on');
       const out = { legend: legend.length, prism: prism.length, free: free.length, path: !!document.querySelector('.stx-rw'), on: on && on.dataset.id, frame: StipsProfileFrames && 1 };
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       await new Promise((r) => setTimeout(r, 300));

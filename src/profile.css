@@ -53,31 +53,36 @@ app-user-profile .content .nickname.stx-pf-badged { padding-inline-start: calc(1
 }
 .stx-pf-badge[hidden] { display: none; }
 
-/* the palette button on your own header (same size and feel as the message button) */
+/* the palette button on your own header: a round chip of its own, so it shows
+   on any cover and in any theme (a dark glass chip; a light one on light covers) */
 .stx-pf-btn {
   position: absolute;
   top: 0;
   right: 0;
   z-index: 2;
-  width: 40px;
-  height: 40px;
-  margin: 8px;
-  padding: 8px;
+  width: 38px;
+  height: 38px;
+  margin: 9px;
+  padding: 7px;
   border: 0;
   border-radius: 50%;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.85);
+  background: rgba(16, 18, 22, 0.5);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 2px 6px rgba(0, 0, 0, 0.28);
+  color: #fff;
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s, transform 0.15s;
   -webkit-tap-highlight-color: transparent;
 }
-.stx-pf-btn svg { display: block; width: 24px; height: 24px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)); }
-.stx-pf-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.stx-pf-btn svg { display: block; width: 24px; height: 24px; }
+.stx-pf-btn:hover { background: rgba(16, 18, 22, 0.66); }
 .stx-pf-btn:active { transform: scale(0.94); }
-.stx-pf-btn:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.9); outline-offset: -2px; }
-.stx-pf-light .stx-pf-btn { color: rgba(0, 0, 0, 0.62); }
-.stx-pf-light .stx-pf-btn svg { filter: none; }
-.stx-pf-light .stx-pf-btn:hover { background: rgba(0, 0, 0, 0.07); color: rgba(0, 0, 0, 0.8); }
+.stx-pf-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.stx-pf-light .stx-pf-btn { background: rgba(255, 255, 255, 0.82); color: rgba(0, 0, 0, 0.74); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.2); }
+.stx-pf-light .stx-pf-btn:hover { background: #fff; color: rgba(0, 0, 0, 0.88); }
+.stx-pf-light .stx-pf-btn:focus-visible { outline-color: rgba(0, 0, 0, 0.7); }
+.stx-pf-btn:not(.stx-pf-menu-btn) > .stx-rw-dot { top: -5px; left: -5px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
 /* phones: Stips's back arrow (.elastic-layer-toolbar, 58px, fixed on the right)
    sits over the top-right corner of the header, so the button goes beside it */
 @media only screen and (max-width: 899px) {

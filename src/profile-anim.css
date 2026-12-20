@@ -54,6 +54,7 @@
 }
 .stx-anim-items { inset: 0; will-change: auto; }
 .stx-anim-big { inset: -30%; background-repeat: no-repeat; background-position: center; background-size: cover; }
+.stx-anim-full { inset: 0; background-repeat: no-repeat; background-size: 100% 100%; will-change: auto; }
 .stx-anim-wide { top: 0; bottom: 0; left: 0; width: 300%; background-repeat: no-repeat; }
 .stx-anim-wide.stx-anim-fix-bottom { top: 62.5%; width: 100%; background-size: 100% 100%; }
 .stx-anim-round { left: 50%; top: 50%; width: max(160%, 620px); aspect-ratio: 1; transform: translate(-50%, -50%); background-repeat: no-repeat; background-size: 100% 100%; border-radius: 50%; }
@@ -73,6 +74,7 @@
 .stx-a-shoot { animation-name: stx-a-shoot; animation-timing-function: ease-in; }
 .stx-a-shoot2 { animation-name: stx-a-shoot2; animation-timing-function: ease-in; }
 .stx-a-dash { animation-name: stx-a-dash; }
+.stx-a-drift2 { animation-name: stx-a-drift2; animation-timing-function: ease-in-out; animation-direction: alternate; }
 
 @keyframes stx-a-pan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--tx), var(--ty), 0); } }
 @keyframes stx-a-twinkle { from { opacity: 0.35; } to { opacity: 1; } }
@@ -94,6 +96,7 @@
   20% { transform: translate3d(400%, 110px, 0) rotate(14deg); opacity: 0; }
   100% { transform: translate3d(400%, 110px, 0) rotate(14deg); opacity: 0; }
 }
+@keyframes stx-a-drift2 { from { transform: translate3d(-14%, 8%, 0) scale(1); } to { transform: translate3d(12%, -8%, 0) scale(1.15); } }
 @keyframes stx-a-dash { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate3d(450%, 0, 0); opacity: 0; } }
 
 /* things: a holder that travels (as tall or as wide as the box, so % is the box), the thing inside */
@@ -139,6 +142,11 @@
 .stx-ch-ripple { animation-name: stx-ch-ripple; animation-direction: normal; animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
 .stx-ch-burst { animation-name: stx-ch-burst; animation-direction: normal; animation-timing-function: ease-out; }
 .stx-ch-blip { animation-name: stx-ch-blip; animation-direction: normal; animation-timing-function: linear; }
+.stx-ch-drift { animation-name: stx-ch-drift; }
+.stx-ch-float { animation-name: stx-ch-float; }
+.stx-ch-glow { animation-name: stx-ch-glow; }
+.stx-ch-swayt { animation-name: stx-ch-swayt; transform-origin: 50% 0; }
+.stx-ch-sway2 { animation-name: stx-ch-sway2; transform-origin: 50% 100%; }
 @keyframes stx-ch-sway { from { transform: translateX(-3cqh) rotate(-10deg); } to { transform: translateX(3cqh) rotate(10deg); } }
 @keyframes stx-ch-flutter { from { transform: translateX(-6cqh) rotate(-30deg) scaleX(1); } to { transform: translateX(6cqh) rotate(40deg) scaleX(0.55); } }
 @keyframes stx-ch-flap { from { transform: scaleY(1); } to { transform: scaleY(0.25); } }
@@ -157,6 +165,11 @@
 @keyframes stx-ch-eq { from { transform: scaleY(0.12); } to { transform: scaleY(1); } }
 @keyframes stx-ch-ripple { from { transform: scale(0.04); opacity: 1; } to { transform: scale(1); opacity: 0; } }
 @keyframes stx-ch-burst { 0% { transform: scale(0.1); opacity: 0; } 8% { opacity: 1; } 55% { transform: scale(1); opacity: 0.9; } 80%, 100% { transform: scale(1.1); opacity: 0; } }
+@keyframes stx-ch-drift { 0% { transform: translate(0, 0); opacity: 0.55; } 50% { opacity: 1; } 100% { transform: translate(5cqh, -6cqh); opacity: 0.7; } }
+@keyframes stx-ch-float { from { transform: translateY(-2.5cqh) rotate(-10deg); } to { transform: translateY(2.5cqh) rotate(10deg); } }
+@keyframes stx-ch-glow { from { opacity: 0.25; } to { opacity: 1; } }
+@keyframes stx-ch-swayt { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+@keyframes stx-ch-sway2 { from { transform: skewX(-6deg); } to { transform: skewX(6deg); } }
 @keyframes stx-ch-blip { 0% { opacity: 0; transform: scale(0.6); } 6% { opacity: 1; transform: scale(1.4); } 45% { opacity: 0.25; transform: scale(1); } 100% { opacity: 0; } }
 
 /* in the picker, a background moves only while you point at it or it is chosen */

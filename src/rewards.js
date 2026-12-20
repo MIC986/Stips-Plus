@@ -465,8 +465,17 @@
       for (let i = 0; i < 3; i++) lines.appendChild(el('span'));
       card.append(avatar('stx-rw-av-sm'), lines);
       P.append(card);
+      let lv = null;
       show = (x) => {
-        card.style.backgroundImage = PT.imageOf(x.p.id, x.color, 3, dark());
+        if (PT.isLive(x.p.id) && PT.live) {
+          if (!lv) lv = PT.live(card, { auto: true });
+          lv.set(x.p.id, x.color, 3, dark());
+          card.style.backgroundImage = 'none';
+        } else {
+          if (lv) lv.stop();
+          lv = null;
+          card.style.backgroundImage = PT.imageOf(x.p.id, x.color, 3, dark());
+        }
         cap.textContent = x.p.name;
       };
     } else if (r.kind === 'name') {
@@ -522,9 +531,9 @@
           if (L) c.head.appendChild(L);
         }
         const p = live[i % (live.length || 1)];
-        if (p && PT) {
-          c.card.style.backgroundImage = PT.imageOf(p.id, 12, 3, dark());
-          c.card.classList.add('stx-pat-live', 'stx-pat-auto');
+        if (p && PT && PT.live) {
+          if (!c.live) c.live = PT.live(c.card, { auto: true });
+          c.live.set(p.id, 12, 3, dark());
         }
         cap.textContent = 'תג זהב' + (s ? ' · ניצוצות: ' + s.name : '') + (p ? ' · טפט חי: ' + p.name : '');
       };
@@ -599,93 +608,6 @@
     view = build(focusId);
   }
 
-  /** A horizontal strip that a mouse wheel, a drag or the arrow buttons scroll smoothly. */
-  function smoothStrip(strip) {
-    let target = null;
-    let raf = 0;
-    const max = () => Math.max(0, strip.scrollWidth - strip.clientWidth);
-    // RTL: scrollLeft runs from 0 (the start, on the right) to -max
-    const clamp = (v) => Math.min(0, Math.max(-max(), v));
-    function step() {
-      raf = 0;
-      if (target === null) return;
-      const cur = strip.scrollLeft;
-      const d = target - cur;
-      if (Math.abs(d) < 0.6) {
-        strip.scrollLeft = target;
-        target = null;
-        return;
-      }
-      strip.scrollLeft = cur + d * 0.2;
-      raf = requestAnimationFrame(step);
-    }
-    function to(v) {
-      target = clamp(v);
-      if (reduced()) {
-        strip.scrollLeft = target;
-        target = null;
-        return;
-      }
-      if (!raf) raf = requestAnimationFrame(step);
-    }
-    const by = (dx) => to((target === null ? strip.scrollLeft : target) + dx);
-    strip.addEventListener(
-      'wheel',
-      (e) => {
-        if (e.ctrlKey || !max()) return;
-        const dy = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-        if (!dy) return;
-        const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? strip.clientWidth : 1;
-        const cur = target === null ? strip.scrollLeft : target;
-        const next = clamp(cur - dy * unit * 1.1);
-        // at either end the page (or dialog) scrolls on as usual
-        if (next === cur) return;
-        e.preventDefault();
-        to(next);
-      },
-      { passive: false }
-    );
-    // a mouse can drag the strip like a phone (a click is still a click)
-    let drag = null;
-    strip.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      drag = { x: e.clientX, left: strip.scrollLeft, moved: false, id: e.pointerId };
-      target = null;
-    });
-    strip.addEventListener('pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const dx = e.clientX - drag.x;
-      if (!drag.moved && Math.abs(dx) > 5) {
-        drag.moved = true;
-        strip.classList.add('stx-rw-dragging');
-        try {
-          strip.setPointerCapture(e.pointerId);
-        } catch (err) {
-          // ignore
-        }
-      }
-      if (drag.moved) strip.scrollLeft = clamp(drag.left - dx);
-    });
-    const end = () => {
-      if (!drag) return;
-      const moved = drag.moved;
-      drag = null;
-      strip.classList.remove('stx-rw-dragging');
-      if (moved) {
-        // the click that ends a drag doesn't pick a reward
-        const stop = (ev) => {
-          ev.stopPropagation();
-          ev.preventDefault();
-        };
-        strip.addEventListener('click', stop, { capture: true, once: true });
-        setTimeout(() => strip.removeEventListener('click', stop, { capture: true }), 0);
-      }
-    };
-    strip.addEventListener('pointerup', end);
-    strip.addEventListener('pointercancel', end);
-    return { by, to, max, stop: () => (target = null) };
-  }
-
   function build(focusId) {
     const lastFocus = document.activeElement;
     const back = el('div', 'stx-rw-back');
@@ -706,95 +628,49 @@
     title.append(icon('flower', 'stx-rw-title-ic'), el('span', '', 'מסלול הפרחים'));
     head.append(title, x);
 
-    // you: flowers, the next reward, how far along
-    const hero = el('div', 'stx-rw-hero');
-    const ring = el('div', 'stx-rw-ring');
-    ring.innerHTML =
-      '<svg viewBox="0 0 120 120" aria-hidden="true"><circle class="stx-rw-ring-bg" cx="60" cy="60" r="52"/><circle class="stx-rw-ring-fg" cx="60" cy="60" r="52" pathLength="100"/></svg>';
-    const ringIn = el('div', 'stx-rw-ring-in');
-    ring.appendChild(ringIn);
-    const heroTxt = el('div', 'stx-rw-hero-txt');
-    const heroNum = el('div', 'stx-rw-hero-num');
-    const heroLbl = el('div', 'stx-rw-hero-lbl');
-    const heroSub = el('div', 'stx-rw-hero-sub');
+    // you: how many flowers, and how far to the next reward
+    const sum = el('div', 'stx-rw-sum');
+    const sumTop = el('div', 'stx-rw-sum-top');
+    const sumNum = el('div', 'stx-rw-sum-num');
+    const sumBig = el('b');
+    const sumLbl = el('span');
+    sumNum.append(icon('flower', 'stx-rw-sum-ic'), sumBig, sumLbl);
     const claimAllBtn = el('button', 'stx-rw-claimall');
     claimAllBtn.type = 'button';
-    heroTxt.append(heroNum, heroLbl, heroSub, claimAllBtn);
-    hero.append(ring, heroTxt);
-    const stats = el('div', 'stx-rw-stats');
-    const stat = (lbl) => {
-      const s = el('div', 'stx-rw-stat');
-      const b = el('b');
-      s.append(b, el('span', '', lbl));
-      stats.appendChild(s);
-      return b;
-    };
-    const stOpen = stat('נפתחו');
-    const stGot = stat('נאספו');
-    const stWait = stat('מחכים לאיסוף');
+    sumTop.append(sumNum, claimAllBtn);
+    const sumNext = el('div', 'stx-rw-sum-next');
+    const meter = el('div', 'stx-rw-meter');
+    const meterFill = el('span', 'stx-rw-meter-fill');
+    meter.appendChild(meterFill);
+    sum.append(sumTop, sumNext, meter);
 
-    // the line of rewards
-    const secHead = el('div', 'stx-rw-sec');
-    const secTitle = el('span', 'stx-rw-sec-t', 'הפרסים בדרך');
-    const prevBtn = el('button', 'stx-rw-nav');
-    prevBtn.type = 'button';
-    prevBtn.setAttribute('aria-label', 'הפרסים הקודמים');
-    prevBtn.appendChild(icon('prev'));
-    const nextBtn = el('button', 'stx-rw-nav');
-    nextBtn.type = 'button';
-    nextBtn.setAttribute('aria-label', 'הפרסים הבאים');
-    nextBtn.appendChild(icon('next'));
-    secHead.append(secTitle, prevBtn, nextBtn);
-    const trackCard = el('div', 'stx-rw-trackcard');
-    const trackWrap = el('div', 'stx-rw-trackwrap');
-    const track = el('div', 'stx-rw-track');
-    track.setAttribute('role', 'list');
-    const line = el('div', 'stx-rw-line');
-    const lineFill = el('span', 'stx-rw-line-fill');
-    const here = el('span', 'stx-rw-here');
-    const hereTxt = el('span', 'stx-rw-here-txt');
-    here.append(icon('flower', 'stx-rw-here-ic'), hereTxt);
-    line.append(lineFill, here);
-    track.appendChild(line);
-    const nodes = RF.REWARDS.map((r) => {
-      const n = el('button', 'stx-rw-node');
-      n.type = 'button';
-      n.setAttribute('role', 'listitem');
-      n.dataset.id = r.id;
-      n.style.setProperty('--c1', r.colors[0]);
-      n.style.setProperty('--c2', r.colors[1]);
-      const orb = el('span', 'stx-rw-orb');
-      orb.appendChild(icon(r.id, 'stx-rw-orb-ic'));
-      const lk = el('span', 'stx-rw-orb-badge');
-      orb.appendChild(lk);
-      const at = el('span', 'stx-rw-at');
-      at.append(icon('flower', 'stx-rw-at-ic'), el('span', '', num(r.at)));
-      const nm = el('span', 'stx-rw-nm', r.title.replace(/^רקעים חיים: /, ''));
-      n.append(orb, at, nm);
-      n.addEventListener('click', () => select(r.id, true));
-      n.addEventListener('mouseenter', () => peek(r.id));
-      n.addEventListener('mouseleave', () => peek(null));
-      n.addEventListener('focus', () => select(r.id, false));
-      track.appendChild(n);
-      return { r, n, lk };
+    // the rewards, one under the other
+    const list = el('div', 'stx-rw-list');
+    list.setAttribute('role', 'list');
+    const rows = RF.REWARDS.map((r) => {
+      const row = el('div', 'stx-rw-row');
+      row.setAttribute('role', 'listitem');
+      row.dataset.id = r.id;
+      row.style.setProperty('--c1', r.colors[0]);
+      row.style.setProperty('--c2', r.colors[1]);
+      const rh = el('button', 'stx-rw-rowhead');
+      rh.type = 'button';
+      rh.setAttribute('aria-expanded', 'false');
+      const mark = el('span', 'stx-rw-mark');
+      mark.appendChild(icon(r.id, 'stx-rw-mark-ic'));
+      const txt = el('span', 'stx-rw-rowtxt');
+      const t = el('span', 'stx-rw-rtitle', r.title);
+      const sub = el('span', 'stx-rw-rsub');
+      txt.append(t, sub);
+      const end = el('span', 'stx-rw-rowend');
+      rh.append(mark, txt, end);
+      const rb = el('div', 'stx-rw-rowbody');
+      rb.hidden = true;
+      row.append(rh, rb);
+      rh.addEventListener('click', () => toggle(r.id));
+      list.appendChild(row);
+      return { r, row, rh, mark, sub, end, rb };
     });
-    trackWrap.appendChild(track);
-    trackCard.appendChild(trackWrap);
-    const strip = smoothStrip(trackWrap);
-    prevBtn.addEventListener('click', () => strip.by(trackWrap.clientWidth * 0.7));
-    nextBtn.addEventListener('click', () => strip.by(-trackWrap.clientWidth * 0.7));
-    const navState = () => {
-      const m = strip.max();
-      prevBtn.disabled = trackWrap.scrollLeft >= -1;
-      nextBtn.disabled = trackWrap.scrollLeft <= -m + 1;
-      trackCard.classList.toggle('stx-rw-more-r', trackWrap.scrollLeft < -1);
-      trackCard.classList.toggle('stx-rw-more-l', trackWrap.scrollLeft > -m + 1);
-    };
-    trackWrap.addEventListener('scroll', navState, { passive: true });
-
-    // details of one reward
-    const detail = el('div', 'stx-rw-detail');
-    detail.setAttribute('aria-live', 'polite');
 
     // the developer's account: every reward, or the path like everyone
     let devCard = null;
@@ -805,10 +681,8 @@
       devInput.type = 'checkbox';
       devInput.setAttribute('role', 'switch');
       const txt = el('span', 'stx-rw-dev-txt');
-      txt.append(el('b', '', 'כל הפרסים פתוחים'), el('span', '', 'החשבון של המפתח. כשזה כבוי, המסלול עובד לפי הפרחים שלך כמו אצל כולם (גם אצל מי שרואה את הפרופיל שלך).'));
-      const ic = el('span', 'stx-rw-dev-ic');
-      ic.appendChild(icon('code'));
-      devCard.append(ic, txt, devInput, el('span', 'stx-rw-switch'));
+      txt.append(el('b', '', 'כל הפרסים פתוחים'), el('span', '', 'החשבון של המפתח. כשזה כבוי, המסלול עובד לפי הפרחים שלך כמו אצל כולם.'));
+      devCard.append(txt, devInput, el('span', 'stx-rw-switch'));
       devInput.addEventListener('change', () => {
         devInput.disabled = true;
         setDevOff(!devInput.checked)
@@ -819,118 +693,78 @@
       });
     }
 
-    const foot = el('div', 'stx-rw-foot');
-    foot.textContent = 'הפרסים נפתחים לפי מספר הפרחים בפרופיל הסטיפס שלך. כל מי שיש לו סטיפס++ בודק את זה בעצמו, כך שאחרים רואים רק מה שבאמת פתחת. מה שאספת נשמר בפרופיל שלך, אז הוא מחכה לך בכל מכשיר.';
+    const foot = el('div', 'stx-rw-foot', 'הפרסים נפתחים לפי מספר הפרחים בפרופיל שלך, ומה שאספת מחכה לך בכל מכשיר.');
 
     const body = el('div', 'stx-rw-body');
-    const top = el('div', 'stx-rw-top');
-    top.append(hero, stats);
-    body.append(top, secHead, trackCard, detail);
+    body.append(sum, list);
     if (devCard) body.appendChild(devCard);
     body.appendChild(foot);
     box.append(head, body);
 
-    let selected = null;
-    let peeking = null;
+    let openId = null;
     let pv = null;
-    let shownId = null;
-    let shownState = '';
+    let shown = '';
 
-    function pickDefault() {
-      const c = claimable()[0];
-      if (c) return c.id;
-      const p = RF.progress(me.flowers, me.id, devOff());
-      return p.next ? p.next.id : RF.REWARDS[RF.REWARDS.length - 1].id;
+    const itOf = (id) => rows.find((n) => n.r.id === id);
+
+    function toggle(id) {
+      openId = openId === id ? null : id;
+      shown = '';
+      update();
+      if (openId) requestAnimationFrame(() => reveal(openId, true));
     }
 
-    function select(id, scroll) {
-      selected = id;
-      peeking = null;
-      update();
-      if (scroll) center(id);
-    }
-    function peek(id) {
-      if (!matchMedia('(hover: hover)').matches) return;
-      peeking = id;
-      update();
-    }
-    function center(id, smooth = true) {
-      const it = nodes.find((n) => n.r.id === id);
+    /** Scroll a row into view inside the window. */
+    function reveal(id, smooth) {
+      const it = itOf(id);
       if (!it) return;
-      const nr = it.n.getBoundingClientRect();
-      const wr = trackWrap.getBoundingClientRect();
-      const delta = nr.left + nr.width / 2 - (wr.left + wr.width / 2);
-      if (smooth) strip.by(delta);
-      else {
-        strip.stop();
-        trackWrap.scrollLeft += delta;
-      }
+      const br = body.getBoundingClientRect();
+      const rr = it.row.getBoundingClientRect();
+      let dy = 0;
+      if (rr.top < br.top + 8) dy = rr.top - br.top - 8;
+      else if (rr.bottom > br.bottom - 8) dy = Math.min(rr.bottom - br.bottom + 8, rr.top - br.top - 8);
+      if (dy) body.scrollBy({ top: dy, behavior: smooth && !reduced() ? 'smooth' : 'auto' });
     }
 
-    function renderDetail(id) {
-      const r = RF.rewardById(id);
-      const s = state(id);
-      if (shownId === id && shownState === s) return;
-      const fresh = shownId !== id;
-      shownId = id;
-      shownState = s;
+    function renderBody(it) {
+      const r = it.r;
+      const s = state(r.id);
+      const key = r.id + ':' + s;
+      if (shown === key) return;
+      shown = key;
       if (pv) pv.stop();
-      detail.textContent = '';
-      detail.style.setProperty('--c1', r.colors[0]);
-      detail.style.setProperty('--c2', r.colors[1]);
-      detail.className = 'stx-rw-detail stx-rw-d-' + s + (fresh ? ' stx-rw-in' : '');
+      pv = null;
+      for (const o of rows) if (o !== it) {
+        o.rb.hidden = true;
+        o.rb.textContent = '';
+      }
+      it.rb.textContent = '';
+      it.rb.hidden = false;
+      it.rb.appendChild(el('p', 'stx-rw-desc', r.desc));
       pv = previewOf(r);
       const stage = el('div', 'stx-rw-stage');
       stage.appendChild(pv.node);
       if (s === 'locked') {
         const veil = el('span', 'stx-rw-veil');
-        veil.append(icon('lock'), el('span', '', flowersText(r.at)));
+        veil.append(icon('lock'), el('span', '', 'נפתח ב-' + flowersText(r.at)));
         stage.appendChild(veil);
       }
-      const info = el('div', 'stx-rw-info');
-      const tagRow = el('div', 'stx-rw-tagrow');
-      const ic = el('span', 'stx-rw-dic');
-      ic.appendChild(icon(r.id));
-      tagRow.append(ic, el('span', 'stx-rw-tag', r.tag));
-      const title2 = el('h3', 'stx-rw-dtitle', r.title);
-      const desc = el('p', 'stx-rw-desc', r.desc);
-      const need = el('div', 'stx-rw-need');
-      const f = me.flowers || 0;
-      const open = allOpen();
-      const pct = open ? 100 : Math.min(100, Math.round((f / r.at) * 100));
-      const needTxt = el('div', 'stx-rw-need-txt');
-      needTxt.append(icon('flower', 'stx-rw-need-ic'), el('b', '', flowersText(r.at)));
-      const have = el('span', 'stx-rw-need-have');
-      if (open) have.textContent = 'פתוח לך תמיד';
-      else if (!known()) have.textContent = 'מספר הפרחים שלך עוד לא ידוע';
-      else if (f >= r.at) have.textContent = 'הגעת! יש לך ' + flowersText(f);
-      else have.textContent = 'יש לך ' + num(f) + ' · עוד ' + flowersText(r.at - f);
-      needTxt.appendChild(have);
-      const bar = el('div', 'stx-rw-meter');
-      const fill = el('span', 'stx-rw-meter-fill');
-      fill.style.width = pct + '%';
-      bar.appendChild(fill);
-      need.append(needTxt, bar);
+      it.rb.appendChild(stage);
       const act = el('div', 'stx-rw-act');
       if (s === 'claimable') {
         const b = el('button', 'stx-rw-claim');
         b.type = 'button';
         b.append(icon('gift'), el('span', '', 'לאסוף את הפרס'));
-        b.addEventListener('click', () => doClaim([id], b));
+        b.addEventListener('click', () => doClaim([r.id]));
         act.appendChild(b);
       } else if (s === 'claimed') {
-        const ok = el('span', 'stx-rw-got');
-        ok.append(icon('check'), el('span', '', open && !claimed(id) ? 'פתוח' : 'נאסף'));
-        act.appendChild(ok);
         const go = useButton(r);
         if (go) act.appendChild(go);
       } else {
-        const lk = el('span', 'stx-rw-nope');
-        lk.append(icon('lock'), el('span', '', known() ? 'נעול · עוד ' + flowersText(Math.max(0, r.at - f)) : 'נעול'));
-        act.appendChild(lk);
+        const f = me.flowers || 0;
+        act.appendChild(el('span', 'stx-rw-nope', known() ? 'עוד ' + flowersText(Math.max(0, r.at - f)) + ' וזה שלך' : 'נפתח ב-' + flowersText(r.at)));
       }
-      info.append(tagRow, title2, desc, need, act);
-      detail.append(stage, info);
+      if (act.childNodes.length) it.rb.appendChild(act);
       pv.start();
     }
 
@@ -945,7 +779,7 @@
         b.disabled = !!on;
         b.addEventListener('click', () => {
           if (S) S.set('votesShare', true);
-          shownState = '';
+          shown = '';
           update();
         });
         return b;
@@ -961,99 +795,116 @@
       return b;
     }
 
-    function doClaim(ids, btn) {
+    function doClaim(ids) {
       const got = ids.length === 1 ? (claim(ids[0]) ? ids : []) : claimAll();
       if (!got.length) return;
-      if (btn) btn.disabled = true;
       got.forEach((id, k) => {
-        const it = nodes.find((n) => n.r.id === id);
+        const it = itOf(id);
         if (!it) return;
         setTimeout(() => {
-          it.n.classList.remove('stx-rw-burst');
-          void it.n.offsetWidth;
-          it.n.classList.add('stx-rw-burst');
-          burst(it.n.querySelector('.stx-rw-orb'), RF.rewardById(id).colors);
-        }, k * 160);
+          it.row.classList.remove('stx-rw-burst');
+          void it.row.offsetWidth;
+          it.row.classList.add('stx-rw-burst');
+          burst(it.mark, RF.rewardById(id).colors);
+        }, k * 120);
       });
       if (got.length === 1) {
-        selected = got[0];
-        shownState = '';
+        openId = got[0];
+        shown = '';
         update();
-        detail.classList.add('stx-rw-won');
-        confetti(detail.querySelector('.stx-rw-stage'));
+        const it = itOf(got[0]);
+        if (it) confetti(it.rb.querySelector('.stx-rw-stage'));
       } else {
-        confetti(hero);
-        center(got[got.length - 1]);
+        update();
+        confetti(sum);
       }
+    }
+
+    function nextId() {
+      const c = claimable()[0];
+      if (c) return c.id;
+      const p = RF.progress(me.flowers, me.id, devOff());
+      return p.next ? p.next.id : null;
     }
 
     function update() {
       const open = allOpen();
       const p = RF.progress(me.flowers, me.id, devOff());
-      heroNum.textContent = known() && !open ? num(me.flowers) : open ? '∞' : '?';
-      heroLbl.textContent = known() && !open ? (me.flowers === 1 ? 'פרח' : 'פרחים') : open ? 'כל הפרסים פתוחים' : 'פרחים';
-      if (!me.id) heroSub.textContent = 'צריך להתחבר לסטיפס כדי להתקדם במסלול.';
-      else if (!known()) heroSub.textContent = 'נדע אחרי שתפתח את הפרופיל שלך או תרענן את העמוד.';
-      else if (open) heroSub.textContent = 'החשבון של המפתח: כל פרס, עכשיו ובעתיד.';
-      else if (p.next) heroSub.textContent = 'עוד ' + flowersText(p.toNext) + ' עד ' + p.next.title;
-      else heroSub.textContent = 'פתחת את כל המסלול. כל הכבוד!';
-      // the ring: the way to the next reward, with its picture inside
-      const nextR = open || !p.next ? null : p.next;
-      ring.style.setProperty('--ring', String(nextR ? p.stepPct : 100));
-      ring.style.setProperty('--c1', (nextR || RF.REWARDS[RF.REWARDS.length - 1]).colors[0]);
-      ring.style.setProperty('--c2', (nextR || RF.REWARDS[RF.REWARDS.length - 1]).colors[1]);
-      ringIn.textContent = '';
-      ringIn.appendChild(icon(nextR ? nextR.id : 'flower'));
-      ring.title = nextR ? 'הפרס הבא: ' + nextR.title : 'הכול פתוח';
-      const got = RF.REWARDS.filter((r) => claimed(r.id) && eligible(r.id)).length;
+      sumBig.textContent = open ? '∞' : known() ? num(me.flowers) : '?';
+      sumLbl.textContent = open ? 'כל הפרסים פתוחים' : me.flowers === 1 ? 'פרח' : 'פרחים';
+      if (!me.id) sumNext.textContent = 'צריך להתחבר לסטיפס כדי להתקדם במסלול.';
+      else if (!known()) sumNext.textContent = 'נדע כמה פרחים יש לך אחרי שתפתח את הפרופיל שלך.';
+      else if (open) sumNext.textContent = 'החשבון של המפתח: כל פרס, עכשיו ובעתיד.';
+      else if (p.next) sumNext.textContent = 'עוד ' + flowersText(p.toNext) + ' עד הפרס הבא: ' + p.next.title;
+      else sumNext.textContent = 'פתחת את כל המסלול. כל הכבוד!';
+      meter.hidden = open || !known() || !p.next;
+      meterFill.style.width = (p.next ? p.stepPct : 100) + '%';
       const wait = count();
-      stOpen.textContent = p.done + '/' + RF.REWARDS.length;
-      stGot.textContent = String(got);
-      stWait.textContent = String(wait);
-      stWait.parentNode.classList.toggle('stx-rw-stat-hot', wait > 0);
       claimAllBtn.hidden = wait < 2;
       claimAllBtn.textContent = '';
       claimAllBtn.append(icon('gift'), el('span', '', 'לאסוף הכול (' + wait + ')'));
-
-      // the line fills to where you are: evenly between two rewards
-      const pos = RF.trackPos(me.flowers, me.id, devOff());
-      const n = RF.REWARDS.length;
-      const frac = Math.max(0, Math.min(1, pos / n));
-      lineFill.style.setProperty('--pos', String(frac));
-      here.style.setProperty('--pos', String(frac));
-      here.hidden = open || !known() || pos >= n;
-      hereTxt.textContent = known() ? num(me.flowers || 0) : '';
-      for (const it of nodes) {
+      const nid = open || !p.next ? null : p.next.id;
+      const f = me.flowers || 0;
+      for (const it of rows) {
         const s = state(it.r.id);
-        it.n.classList.toggle('stx-rw-claimable', s === 'claimable');
-        it.n.classList.toggle('stx-rw-claimed', s === 'claimed');
-        it.n.classList.toggle('stx-rw-locked', s === 'locked');
-        it.lk.textContent = '';
-        it.lk.appendChild(icon(s === 'locked' ? 'lock' : s === 'claimed' ? 'check' : 'gift'));
-        const on = it.r.id === (peeking || selected);
-        it.n.classList.toggle('stx-on', on);
-        it.n.setAttribute('aria-current', on ? 'true' : 'false');
+        it.row.classList.toggle('stx-rw-claimable', s === 'claimable');
+        it.row.classList.toggle('stx-rw-claimed', s === 'claimed');
+        it.row.classList.toggle('stx-rw-locked', s === 'locked');
+        it.row.classList.toggle('stx-rw-next', it.r.id === nid && s === 'locked');
+        const isOpen = it.r.id === openId;
+        it.row.classList.toggle('stx-on', isOpen);
+        it.rh.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        it.sub.textContent = s === 'claimed' ? (open && !claimed(it.r.id) ? 'פתוח' : 'נאסף') : flowersText(it.r.at);
+        it.end.textContent = '';
+        if (s === 'claimable') {
+          const b = el('span', 'stx-rw-chip stx-rw-chip-go');
+          b.append(icon('gift'), el('span', '', 'לאסוף'));
+          b.setAttribute('role', 'button');
+          b.tabIndex = -1;
+          b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            doClaim([it.r.id]);
+          });
+          it.end.appendChild(b);
+        } else if (s === 'claimed') {
+          it.end.appendChild(icon('check', 'stx-rw-ok'));
+        } else {
+          const c = el('span', 'stx-rw-chip stx-rw-chip-lock');
+          c.append(icon('lock'), el('span', '', known() && !open ? 'עוד ' + num(Math.max(0, it.r.at - f)) : num(it.r.at)));
+          it.end.appendChild(c);
+        }
         const st = s === 'claimed' ? 'נאסף' : s === 'claimable' ? 'מחכה לאיסוף' : 'נעול';
-        it.n.setAttribute('aria-label', it.r.title + ', ' + flowersText(it.r.at) + ', ' + st);
+        it.rh.setAttribute('aria-label', it.r.title + ', ' + flowersText(it.r.at) + ', ' + st);
       }
       if (devInput) devInput.checked = !devOff();
-      renderDetail(peeking || selected);
-      navState();
+      const it = openId && itOf(openId);
+      if (it) renderBody(it);
+      else {
+        if (pv) pv.stop();
+        pv = null;
+        shown = '';
+        for (const o of rows) {
+          o.rb.hidden = true;
+          o.rb.textContent = '';
+        }
+      }
     }
 
-    claimAllBtn.addEventListener('click', () => doClaim(claimable().map((r) => r.id), null));
+    claimAllBtn.addEventListener('click', () => doClaim(claimable().map((r) => r.id)));
 
     function focusOn(id) {
-      const target = id && RF.rewardById(id) ? id : pickDefault();
-      select(target, false);
+      const target = id && RF.rewardById(id) ? id : null;
+      openId = target;
+      shown = '';
+      update();
       requestAnimationFrame(() => {
-        center(target, false);
-        navState();
-        const it = nodes.find((n) => n.r.id === target);
-        if (it && id) {
-          it.n.classList.remove('stx-rw-flash');
-          void it.n.offsetWidth;
-          it.n.classList.add('stx-rw-flash');
+        const at = target || nextId();
+        if (at) reveal(at, false);
+        const it = at && itOf(at);
+        if (it && target) {
+          it.row.classList.remove('stx-rw-flash');
+          void it.row.offsetWidth;
+          it.row.classList.add('stx-rw-flash');
         }
       });
     }
@@ -1063,13 +914,14 @@
         e.stopPropagation();
         e.preventDefault();
         close();
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        if (!e.target.closest || !e.target.closest('.stx-rw-node')) return;
-        const i = RF.REWARDS.findIndex((r) => r.id === selected);
-        const j = i + (e.key === 'ArrowLeft' ? 1 : -1); // RTL: left is next
-        if (j >= 0 && j < nodes.length) {
-          nodes[j].n.focus();
-          center(nodes[j].r.id);
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        const cur = e.target.closest && e.target.closest('.stx-rw-rowhead');
+        if (!cur) return;
+        const i = rows.findIndex((o) => o.rh === cur);
+        const j = i + (e.key === 'ArrowDown' ? 1 : -1);
+        if (j >= 0 && j < rows.length) {
+          rows[j].rh.focus();
+          reveal(rows[j].r.id, true);
         }
         e.preventDefault();
       } else if (e.key === 'Tab') {
@@ -1117,8 +969,8 @@
     focusOn(focusId);
     requestAnimationFrame(() => {
       back.classList.add('stx-show');
-      const it = nodes.find((n) => n.r.id === selected);
-      if (it) it.n.focus({ preventScroll: true });
+      const it = itOf(openId || nextId() || RF.REWARDS[0].id);
+      if (it) it.rh.focus({ preventScroll: true });
     });
     return { update, focus: focusOn, close };
   }

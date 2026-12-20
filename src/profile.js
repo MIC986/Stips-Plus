@@ -468,7 +468,7 @@
     }
     root.classList.add('stx-spk-host');
     const light = !isDark(root);
-    const L = setSparkle(host, sp, { n: 2.6, size: 1.25, dur: 2 }, light ? 'l' : 'd');
+    const L = setSparkle(host, sp, { n: 1.4, size: 1.1, dur: 2.2 }, light ? 'l' : 'd');
     if (L) L.classList.toggle('stx-spk-onlight', light);
   }
 
@@ -486,20 +486,36 @@
 
   /**
    * The wallpaper behind the name and numbers, and behind what's under the
-   * tabs. A live one (a reward at 1,000 flowers) has a second, stronger copy
-   * that shows only around the mouse (on a phone: around the middle of the
-   * screen as you scroll), moving a little against the first.
+   * tabs. A live one (a reward at 1,000 flowers) is drawn on a canvas, and its
+   * own shapes grow and light up near the mouse (on a phone, as you scroll).
    */
+  const liveOf = new WeakMap();
+  function setLive(n, pattern, dark, opts) {
+    let h = liveOf.get(n);
+    if (!pattern || !PT || !PT.isLive(pattern.id)) {
+      if (h) h.stop();
+      liveOf.delete(n);
+      return false;
+    }
+    if (!h || !n.contains(n.querySelector(':scope > .stx-pat-cv'))) {
+      if (h) h.stop();
+      h = PT.live(n, opts);
+      liveOf.set(n, h);
+    }
+    h.set(pattern.id, pattern.color, pattern.level, dark);
+    return true;
+  }
   function paintPattern(card, root, pattern) {
     const spots = [card.querySelector(':scope > .content'), root && root.querySelector('mat-tab-group.profile-page-tabs .mat-tab-body-wrapper')].filter(Boolean);
     for (const n of spots) {
       const dark = pattern ? isDark(n) : false;
       const key = pattern && PT ? [pattern.id, pattern.color, pattern.level, dark ? 'd' : 'l'].join('.') : '';
-      if ((n.getAttribute('data-stx-pat') || '') === key) continue;
+      if ((n.getAttribute('data-stx-pat') || '') === key && (!key || !PT.isLive(pattern.id) || n.querySelector(':scope > .stx-pat-cv'))) continue;
       const img = key ? PT.imageOf(pattern.id, pattern.color, pattern.level, dark) : '';
-      const live = !!img && PT.isLive(pattern.id);
+      const live = setLive(n, img ? pattern : null, dark);
       if (img) {
-        n.style.setProperty('background-image', img, 'important');
+        // a live one draws its own pattern
+        n.style.setProperty('background-image', live ? 'none' : img, 'important');
         n.setAttribute('data-stx-pat', key);
         n.classList.add('stx-pat');
       } else {
@@ -507,71 +523,7 @@
         n.removeAttribute('data-stx-pat');
         n.classList.remove('stx-pat');
       }
-      n.classList.toggle('stx-pat-live', live);
-      if (live) {
-        n.style.setProperty('--stx-pat-glow', PT.revealOf(pattern.id, pattern.color, dark));
-        livePats.add(n);
-        startLive();
-      } else {
-        n.style.removeProperty('--stx-pat-glow');
-        livePats.delete(n);
-      }
     }
-  }
-
-  // the live wallpapers follow the mouse, or the scroll on a phone
-  const livePats = new Set();
-  let liveOn = false;
-  let liveRaf = 0;
-  let pointer = null;
-  function moveLive() {
-    liveRaf = 0;
-    for (const n of livePats) {
-      if (!n.isConnected) {
-        livePats.delete(n);
-        continue;
-      }
-      const r = n.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) continue;
-      let x;
-      let y;
-      if (pointer) {
-        x = pointer.x - r.left;
-        y = pointer.y - r.top;
-      } else {
-        // no mouse: the light sits on the middle of the screen, drifting side to side as you scroll
-        x = r.width * (0.5 + 0.32 * Math.sin(scrollY / 260));
-        y = innerHeight / 2 - r.top;
-      }
-      n.style.setProperty('--stx-px', Math.round(x) + 'px');
-      n.style.setProperty('--stx-py', Math.round(y) + 'px');
-      n.style.setProperty('--stx-dx', Math.round((x / Math.max(1, r.width) - 0.5) * -16) + 'px');
-      n.style.setProperty('--stx-dy', Math.round(((y / Math.max(1, r.height) - 0.5) * -10) + scrollY * -0.06) + 'px');
-    }
-  }
-  const queueLive = () => {
-    if (!liveRaf && livePats.size) liveRaf = requestAnimationFrame(moveLive);
-  };
-  function startLive() {
-    if (liveOn) return queueLive();
-    liveOn = true;
-    const hover = matchMedia('(hover: hover) and (pointer: fine)');
-    document.addEventListener(
-      'pointermove',
-      (e) => {
-        if (e.pointerType !== 'mouse' || !hover.matches) return;
-        pointer = { x: e.clientX, y: e.clientY };
-        queueLive();
-      },
-      { passive: true }
-    );
-    document.addEventListener('pointerleave', () => {
-      pointer = null;
-      queueLive();
-    });
-    window.addEventListener('scroll', queueLive, { passive: true, capture: true });
-    window.addEventListener('resize', queueLive);
-    queueLive();
   }
 
   /**
@@ -1324,6 +1276,7 @@
     patSec.appendChild(el('div', 'stx-pf-note-sm', 'טפט עדין מאחורי השם, הנתונים והתוכן שמתחת ללשוניות (לא מאחורי הרקע העליון והתיאור). טפטים חיים זזים עם העכבר, ובטלפון עם הגלילה.'));
     const pgrid = el('div', 'stx-pf-pgrid');
     const darkMenu = () => isDark(box);
+    const pvVars = [];
     const patTile = (p) => {
       const t = el('button', 'stx-pf-ptile');
       t.type = 'button';
@@ -1551,18 +1504,30 @@
         pvBg.classList.add('stx-pf-swap');
       }
       setAnim(pvBg, look && look.anim);
-      const pvDark = darkMenu();
-      const pvSpk = setSparkle(pv, draft.sparkle, { n: 1.6, dur: 1.4 }, pvDark ? 'd' : 'l');
+      // the preview shows the chosen profile theme (its colors, light or dark),
+      // so sparkles and the wallpaper match it at once
+      const pvTheme = draft.theme && T && T.THEMES ? T.THEMES.find((x) => x.id === THEME_IDS[draft.theme - 1]) || null : null;
+      const thKey = pvTheme ? pvTheme.id : '';
+      if (pv.getAttribute('data-stx-pvth') !== thKey) {
+        for (const k of pvVars) pv.style.removeProperty(k);
+        pvVars.length = 0;
+        if (pvTheme) {
+          const c = pvTheme.colors || { bg: '#f5f5f5', surface: '#ffffff', text: 'rgba(0, 0, 0, 0.87)' };
+          for (const k of Object.keys(c)) {
+            pv.style.setProperty('--st-' + k, c[k]);
+            pvVars.push('--st-' + k);
+          }
+        }
+        pv.setAttribute('data-stx-pvth', thKey);
+      }
+      const pvDark = pvTheme ? pvTheme.scheme === 'dark' : darkMenu();
+      const pvSpk = setSparkle(pv, draft.sparkle, { n: 1.1, dur: 1.4 }, pvDark ? 'd' : 'l');
       if (pvSpk) pvSpk.classList.toggle('stx-spk-onlight', !pvDark);
-      const pimg = draft.pattern && PT ? PT.imageOf(draft.pattern.id, draft.pattern.color, draft.pattern.level, darkMenu()) : '';
+      const pimg = draft.pattern && PT ? PT.imageOf(draft.pattern.id, draft.pattern.color, draft.pattern.level, pvDark) : '';
       if (pv.getAttribute('data-stx-pimg') !== pimg) {
         pv.setAttribute('data-stx-pimg', pimg);
-        pv.style.backgroundImage = pimg;
-        const live = !!pimg && PT.isLive(draft.pattern.id);
-        pv.classList.toggle('stx-pat-live', live);
-        pv.classList.toggle('stx-pat-auto', live);
-        if (live) pv.style.setProperty('--stx-pat-glow', PT.revealOf(draft.pattern.id, draft.pattern.color, darkMenu()));
-        else pv.style.removeProperty('--stx-pat-glow');
+        const live = setLive(pv, pimg ? draft.pattern : null, pvDark, { auto: true });
+        pv.style.backgroundImage = live ? 'none' : pimg;
       }
       pv.classList.toggle('stx-pf-light', !!(look && look.light));
       const f = draft.frame ? FR.frameById(draft.frame) : null;
@@ -1653,11 +1618,9 @@
           const k = it.p.id + '.' + pcol + '.' + pd;
           if (it.key !== k) {
             it.key = k;
-            it.t.style.backgroundImage = PT.imageOf(it.p.id, pcol, 3, pd);
-            if (PT.isLive(it.p.id)) {
-              it.t.style.setProperty('--stx-pat-glow', PT.revealOf(it.p.id, pcol, pd));
-              it.t.classList.add('stx-pat-live', 'stx-pat-auto');
-            }
+            const tile = it.t;
+            const live = setLive(tile, { id: it.p.id, color: pcol, level: 3 }, pd, { auto: true, active: () => tile.matches(':hover') || tile.classList.contains('stx-on') });
+            tile.style.backgroundImage = live ? 'none' : PT.imageOf(it.p.id, pcol, 3, pd);
           }
           lockTile(it.t, it.reward);
         }
