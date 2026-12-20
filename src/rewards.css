@@ -550,7 +550,7 @@ html.stx-rw-lock, html.stx-rw-lock body { overflow: hidden !important; }
 
 app-user-profile .profile-avatar-card > .content.stx-pat,
 app-user-profile .mat-tab-body-wrapper.stx-pat,
-app-user-profile mat-tab-body.stx-pat {
+app-user-profile mat-tab-body > .mat-tab-body-content.stx-pat {
   background-repeat: repeat !important;
   background-position: center top !important;
 }
@@ -704,7 +704,7 @@ html.stx-pf-lock .stx-rw-warn-page { display: none; }
 /* drawn on a canvas behind the content (profile-patterns.js live()): its own shapes react */
 
 .stx-pat-live { isolation: isolate; }
-app-user-profile .profile-avatar-card > .content.stx-pat-live, app-user-profile .mat-tab-body-wrapper.stx-pat-live, app-user-profile mat-tab-body.stx-pat-live,
+app-user-profile .profile-avatar-card > .content.stx-pat-live, app-user-profile .mat-tab-body-wrapper.stx-pat-live, app-user-profile mat-tab-body > .mat-tab-body-content.stx-pat-live,
 .stx-pf-ptile.stx-pat-live, .stx-pf-preview.stx-pat-live { position: relative; }
 .stx-pat-cv { position: absolute !important; left: 0; top: 0; z-index: -1 !important; display: block; margin: 0 !important; pointer-events: none; }
 .stx-rw-pv-pat, .stx-rw-pv-goldcard { position: relative; isolation: isolate; }

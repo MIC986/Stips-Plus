@@ -67,7 +67,7 @@ assert.strictEqual(AN.list.length, 90, 'six collections of 15 live backgrounds')
 for (const g of AN.GROUPS) assert.strictEqual(AN.list.filter((b) => b.group === g.id).length, 15, 'collection ' + g.id);
 assert.strictEqual(new Set(AN.list.map((b) => b.name)).size, 90, 'no two live backgrounds share a name');
 for (const b of AN.list) {
-  assert.ok(b.layers.length <= 7, 'layers in ' + b.id);
+  assert.ok(b.layers.length <= 8, 'layers in ' + b.id); // 1.4.1: up to one more for the added motion
   assert.ok(b.layers.reduce((n, L) => n + (L.items ? L.items.length : 0), 0) <= 40, 'things in ' + b.id);
   assert.ok(JSON.stringify(b).length < 160000, 'size of ' + b.id);
 }
@@ -109,7 +109,20 @@ assert.strictEqual(v.style.pattern, null);
 assert.strictEqual(v.style.spotify, false);
 v = at(0);
 assert.deepStrictEqual(v.removed, ['frames1', 'anim3', 'patterns', 'grads', 'spotify']);
-assert.ok(PF.isPlain(v.style), 'nothing left');
+assert.deepStrictEqual(v.style.header, { kind: 'bg', id: 221 }, '121 was a still background before 1.3: that one is shown');
+assert.ok(!v.style.frame && !v.style.name && !v.style.pattern && !v.style.spotify, 'the rest is gone');
+assert.ok(PF.isPlain(RF.sanitize({ header: { kind: 'bg', id: 147 } }, () => false).style), 'a live background that was never a still one: nothing left');
+
+// --- 1.4.1: live and still backgrounds never share a number
+{
+  const BG = require('../src/profile-backgrounds.js');
+  const still = new Set(BG.list.map((b) => b.id));
+  const clash = AN.list.filter((a) => still.has(a.id)).map((a) => a.id);
+  assert.deepStrictEqual(clash, [], 'live and still backgrounds have their own numbers');
+  for (const a of AN.list) assert.ok(RF.owner('bg', a.id), 'every live background belongs to a reward: ' + a.id);
+  for (const b of BG.list) assert.strictEqual(RF.owner('bg', b.id), null, 'still backgrounds are free: ' + b.id);
+  for (const n of [101, 111, 120, 127]) assert.ok(still.has(n + 100), 'the old still ' + n + ' lives on as ' + (n + 100));
+}
 v = at(0, 424050);
 assert.deepStrictEqual(v.removed, [], 'the developer keeps everything');
 assert.deepStrictEqual(v.style, big);

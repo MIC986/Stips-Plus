@@ -559,7 +559,15 @@
     const bodies = [...g.querySelectorAll('mat-tab-body')];
     labels.forEach((l, i) => {
       const t = TAB_SPOTS.find(([rx]) => rx.test(l.textContent || ''));
-      if (t && bodies[i]) out.push([bodies[i], PF.SPOTS[t[1]]]);
+      const body = bodies[i];
+      if (!t || !body) return;
+      // Each tab's content, not its box: the boxes of the hidden tabs lie right
+      // over the shown one, so in 1.4.0 every chosen tab's pattern showed in
+      // all of them, one over the other. The content of a hidden tab is moved
+      // out of sight with it. (A box painted by 1.4.0 is cleaned first.)
+      if (body.hasAttribute('data-stx-pat')) out.push([body, 0]);
+      const inner = body.querySelector(':scope > .mat-tab-body-content');
+      if (inner) out.push([inner, PF.SPOTS[t[1]]]);
     });
     return out;
   }

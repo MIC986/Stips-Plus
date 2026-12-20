@@ -15,8 +15,143 @@
   if (!A || !A.register) return;
   const ids = (...ranges) => ranges.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i));
 
+  // ---- 1.4.1: more motion for scenes that hardly moved: small things added
+  // on top (stars that twinkle, birds, glints...) and layers that move more.
+  const lively = function (K) {
+  const { pic, stretch, rng, grad, radial, one } = K;
+  const defs = (s) => `<defs>${s}</defs>`;
+
+  // ---------------------------------------------------------- pictures ---
+  const spark = (c) => pic(40, 40, defs(radial('g', [[0, c, .6], [.35, c, .14], [1, c, 0]])) +
+    `<circle cx='20' cy='20' r='20' fill='url(#g)'/><path d='M20 5L21.6 18.4L35 20L21.6 21.6L20 35L18.4 21.6L5 20L18.4 18.4Z' fill='${c}'/>`);
+  const glow = (c, core = 0) => pic(40, 40, defs(radial('g', [[0, c, .75], [.3, c, .28], [1, c, 0]])) +
+    `<circle cx='20' cy='20' r='20' fill='url(#g)'/>` + (core ? `<circle cx='20' cy='20' r='${core}' fill='${c}'/>` : ''));
+  const meteor = (c) => pic(320, 30, defs(grad('t', [[0, c, 0], [.7, c, .35], [1, '#ffffff', 1]], 1, 0)) +
+    `<path d='M2 2L307 23L2 7Z' fill='url(#t)'/><circle cx='307' cy='23' r='2.6' fill='#ffffff'/>`);
+  const bird = (c) => pic(80, 32, `<path d='M2 5C16 3 29 11 40 23C49 10 64 2 78 5C63 10 52 18 43 27L40 31L37 27C27 17 17 10 2 5Z' fill='${c}'/>`);
+  const maple = (c, rot) => pic(80, 80, `<g transform='translate(40 44) rotate(${rot})'><path d='M0 24L-3 6L-20 9L-16 -1L-27 -12L-11 -14L-13 -30L-3 -22L4 -41L12 -23L23 -29L22 -13L36 -10L24 0L27 10L9 6L4 24Z' fill='${c}'/><path d='M2 23L5 -29M4 0L-17 -9M5 0L24 -7' stroke='#f5cf8e' stroke-width='1.2' opacity='.45' fill='none'/></g>`);
+  const glint = (c) => pic(60, 8, defs(grad('l', [[0, c, 0], [.5, c, 1], [1, c, 0]], 1, 0)) + `<rect x='0' y='3' width='60' height='2' rx='1' fill='url(#l)'/>`);
+  const bubble = pic(20, 20, `<circle cx='10' cy='10' r='8' fill='none' stroke='#dff3f0' stroke-width='1.4' opacity='.85'/><circle cx='7' cy='7' r='2' fill='#ffffff' opacity='.75'/>`);
+  const gust = (c) => pic(200, 10, defs(grad('w', [[0, c, 0], [.5, c, .8], [1, c, 0]], 1, 0)) + `<path d='M0 6C50 2 120 9 200 4' stroke='url(#w)' stroke-width='2.6' fill='none'/>`);
+
+  // ------------------------------------------------------------ layers ---
+  const box = (r, b) => [b[0] + r() * (b[1] - b[0]), b[2] + r() * (b[3] - b[2])];
+  /** Stars (or sparkles) that come and go, each at its own pace. */
+  function twinkle(seed, n, b, c, size = [4.5, 8]) {
+    const r = rng(seed), img = spark(c), items = [];
+    for (let i = 0; i < n; i++) {
+      const [x, y] = box(r, b);
+      items.push(one(x, y, size[0] + r() * (size[1] - size[0]), img, { d2: 1.6 + r() * 2.2, w2: -r() * 4 }));
+    }
+    return { kind: 'items', move: 'stay', child: 'lv-tw', items };
+  }
+  /** A shooting star now and then (once per `dur` seconds). */
+  const shooting = (x, y, len, c, dur, delay) =>
+    ({ kind: 'items', move: 'stay', child: 'lv-shoot', items: [one(x, y, len, meteor(c), { h: .094, d2: dur, w2: delay })] });
+  /** A few birds crossing from one side to the other, wings beating. */
+  function flock(seed, n, y, size, c, dur, delay) {
+    const r = rng(seed), img = bird(c), items = [];
+    for (let i = 0; i < n; i++) items.push(one(50, y + (r() - .5) * 8, size * (.8 + r() * .4), img, { h: .4, d: dur, w: delay - i * (1.1 + r()), d2: .45 + r() * .2, w2: -r() }));
+    return { kind: 'items', move: 'cross', child: 'lv-flap', items };
+  }
+  /** Leaves falling and tumbling. */
+  function leaves(seed, n, colors, size, dur) {
+    const r = rng(seed), items = [];
+    for (let i = 0; i < n; i++) {
+      const d = dur * (.8 + r() * .45);
+      items.push(one(6 + r() * 88, 0, size[0] + r() * (size[1] - size[0]), maple(colors[i % colors.length], r() * 360), { d, w: -r() * d, d2: 2.4 + r() * 1.6, w2: -r() * 3 }));
+    }
+    return { kind: 'items', move: 'fall', child: 'lv-tumble', items };
+  }
+  /** Specks of dust or light drifting in place. */
+  function motes(seed, n, b, c, size = [2.6, 4.4]) {
+    const r = rng(seed), img = glow(c, 3), items = [];
+    for (let i = 0; i < n; i++) {
+      const [x, y] = box(r, b);
+      items.push(one(x, y, size[0] + r() * (size[1] - size[0]), img, { d2: 5 + r() * 4, w2: -r() * 8 }));
+    }
+    return { kind: 'items', move: 'stay', child: 'lv-dust', items };
+  }
+  /** Bubbles rising from the bottom. */
+  function bubbles(seed, n, xs, size, dur) {
+    const r = rng(seed), items = [];
+    for (let i = 0; i < n; i++) {
+      const d = dur * (.8 + r() * .45);
+      items.push(one(xs[0] + r() * (xs[1] - xs[0]), 0, size[0] + r() * (size[1] - size[0]), bubble, { d, w: -r() * d, d2: 1.2 + r() * .8, w2: -r() * 2 }));
+    }
+    return { kind: 'items', move: 'rise', child: 'lv-bubble', items };
+  }
+  /** Light catching on water: short lines that flash and fade. */
+  function glints(seed, n, b, c, size = [8, 14]) {
+    const r = rng(seed), img = glint(c), items = [];
+    for (let i = 0; i < n; i++) {
+      const [x, y] = box(r, b);
+      items.push(one(x, y, size[0] + r() * (size[1] - size[0]), img, { h: .14, d2: 1.4 + r() * 1.6, w2: -r() * 3 }));
+    }
+    return { kind: 'items', move: 'stay', child: 'lv-glint', items };
+  }
+  /** Gusts of wind (or blown sand) crossing low. */
+  function gusts(seed, n, ys, c, dur) {
+    const r = rng(seed), img = gust(c), items = [];
+    for (let i = 0; i < n; i++) items.push(one(50, ys[0] + r() * (ys[1] - ys[0]), 55 + r() * 35, img, { h: .06, d: dur * (.8 + r() * .5), w: -r() * dur, d2: 1.6 + r(), w2: -r() * 2 }));
+    return { kind: 'items', move: 'cross', child: 'lv-wind', items };
+  }
+  /** Glows that brighten and dim, at points in a 1040 x 290 (or w x h) picture. */
+  function glows(pts, c, size, w = 1040, h = 290, child = 'lv-glow') {
+    const r = rng(pts.length * 97 + size), img = glow(c);
+    return { kind: 'items', move: 'stay', child, items: pts.map(([x, y]) => one(x / w * 100, y / h * 100, size, img, { d2: 1.8 + r() * 2, w2: -r() * 4 })) };
+  }
+  /** A band of mist that drifts across (drawn wider than the box). */
+  const mist = (y0, y1, c, op = .6, dur = 18) => ({
+    kind: 'full', anim: 'lv-mist', dur, op,
+    bg: stretch(1040, 290, defs(grad('m', [[0, c, 0], [.5, c, .9], [1, c, 0]])) +
+      `<path d='M-140 ${y0}C80 ${y0 - 12} 300 ${y0 + 14} 520 ${y0 - 2}S880 ${y0 + 8} 1180 ${y0 - 6}V${y1}C900 ${y1 + 8} 700 ${y1 - 10} 520 ${y1}S120 ${y1 - 8} -140 ${y1 + 4}Z' fill='url(#m)'/>`),
+  });
+
+  const bulbs = [[57, 65], [155, 98], [255, 110], [355, 104], [457, 84], [571, 52], [673, 30], [777, 22], [883, 29], [982, 44]].map(([x, y]) => [x, y + 19]);
+
+  return {
+    // ------------------------------------------------ lights (anim1)
+    109: { add: [[3, Object.assign(glows(bulbs, '#ffd89a', 14), { anim: 'k1-wire', dur: 17 })]] },
+    163: { add: [[3, glows([[18.3, 50], [25.3, 34], [31.7, 56.5]], '#ffc874', 34, 100, 100, 'lv-flick')]] },
+    164: { add: [[2, glows([[759, 122]], '#bfe0d6', 120, 1040, 290, 'lv-halo')], [-1, motes(1641, 12, [38, 76, 38, 92], '#efe6c6')]] },
+    165: { add: [[4, twinkle(1651, 7, [66, 81, 45, 82], '#e4fff4', [5, 9])], [4, motes(1652, 9, [30, 95, 22, 85], '#a6ded4')]] },
+    // ------------------------------------------------ sky (anim2)
+    111: { add: [[1, twinkle(1111, 8, [4, 96, 5, 58], '#eaf3ff')], [1, shooting(32, 20, 60, '#bfe3ff', 9, -2)]] },
+    112: { add: [[1, twinkle(1121, 10, [4, 96, 5, 62], '#eef6ff')], [1, shooting(72, 14, 70, '#c8e6ff', 11, -6)]] },
+    113: { set: { 0: { child: 'lv-sun' }, 1: { anim: 'k2-cloud', dur: 22 } }, add: [[-1, glints(1131, 8, [63, 90, 85, 97], '#fff4e4', [12, 20])], [-1, flock(1132, 3, 30, 9, '#5b3e57', 22, -4)]] },
+    115: { set: { 1: { child: 'k2-hover' } }, add: [[1, twinkle(1151, 8, [4, 96, 4, 40], '#f2f7ff')], [1, shooting(62, 14, 55, '#d6ecff', 12, -5)], [3, mist(196, 236, '#c3d5e3', .45, 20)]] },
+    116: { set: { 2: { anim: 'lv-glide', dur: 16 }, 3: { anim: 'lv-glide', dur: 21, delay: -7 } } },
+    119: { add: [[1, twinkle(1191, 7, [4, 62, 5, 72], '#e6f0ff')], [1, shooting(20, 22, 55, '#cfe6ff', 10, -3)]] },
+    120: { add: [[-1, flock(1201, 4, 32, 8.5, '#4a5d63', 22, -6)]] },
+    // ------------------------------------------------ nature (anim5)
+    142: { add: [[-1, leaves(1421, 7, ['#d79b53', '#ae5a3b', '#c8763f', '#e0b25e'], [10, 16], 10)]] },
+    143: { add: [[-1, gusts(1431, 6, [56, 92], '#fff4e2', 6)]] },
+    144: { add: [[3, flock(1441, 3, 30, 8, '#3f6a63', 26, -10)]] },
+    147: { set: { 4: { anim: 'lv-glide', dur: 12 } }, add: [[-1, flock(1471, 3, 24, 8, '#5c7268', 24, -8)]] },
+    149: { add: [[3, glows([[300, 194]], '#f1f8ea', 46, 800, 224, 'lv-halo')], [3, glints(1491, 6, [27, 48, 88, 97], '#f6fcf1')]] },
+    150: { set: { 2: { dur: 26 } }, add: [[-1, glints(1501, 6, [45, 67, 80, 97], '#ffffff')]] },
+    183: { add: [[-1, bubbles(1831, 8, [18, 86], [3, 5.5], 9)]] },
+    184: { add: [[-1, glints(1841, 7, [6, 94, 55, 95], '#f3f6dc')], [-1, flock(1842, 3, 22, 7.5, '#5f7a6c', 28, -12)]] },
+    185: { add: [[1, twinkle(1851, 6, [5, 95, 4, 30], '#f6ecff', [3.6, 6])]] },
+  };
+};
+  let X = null;
+  const more = (K, scenes) => {
+    X = X || lively(K);
+    for (const s of scenes) {
+      const x = X[s.id];
+      if (!x) continue;
+      if (x.set) for (const i of Object.keys(x.set)) if (s.layers[i]) Object.assign(s.layers[i], x.set[i]);
+      const adds = (x.add || []).map(([at, L], k) => [at < 0 ? s.layers.length : at, k, L]).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+      for (const [at, , L] of adds) s.layers.splice(at, 0, L);
+    }
+    return scenes;
+  };
+
   // ====================================================== anim1: אורות
   A.register(ids([101,110], [162,165]), function (K) {
+    return more(K, (function () {
   const { pic, stretch, lin, rad, grad, radial, B, band, one } = K;
   const W = 1040, H = 290;
   const path = (d, fill, extra = '') => `<path d='${d}' fill='${fill}' ${extra}/>`;
@@ -221,10 +356,12 @@
     full(path('M0 290L83 253 166 265 223 251 311 290ZM1040 290V253L988 262 956 248 881 290Z','#081c2e') + line('M651 264L707 259 754 263M721 277L806 269 862 275','#5b9b9c',1.2,"opacity='.38'"))
   ]});
   return scenes;
-}, 'anim1');
+})());
+  }, 'anim1');
 
   // ====================================================== anim2: שמיים
   A.register(ids([111,120], [167,167], [169,170]), function (K) {
+    return more(K, (function () {
 const { pic, stretch, svgUrl, lin, rad, grad, radial, rng, T } = K;
   const path = (d, fill, extra = '') => `<path d='${d}' fill='${fill}' ${extra}/>`;
   const full = (body, anim = 'none', dur = 30, extra = {}) => ({ kind: 'full', bg: stretch(1040, 290, body), anim, dur, ...extra });
@@ -378,10 +515,12 @@ const { pic, stretch, svgUrl, lin, rad, grad, radial, rng, T } = K;
     full(path('M-50 277C34 247 77 268 139 259C216 243 231 266 309 272C409 257 486 272 563 268C657 255 704 271 782 264C877 241 929 272 1014 252L1090 263V310H-50Z','#354762'),'k2-cloud-near',31)
   ]));
   return S;
-}, 'anim2');
+})());
+  }, 'anim2');
 
   // ====================================================== anim3: אנרגיה
   A.register(ids([121,130], [171,175]), function (K) {
+    return more(K, (function () {
   const { pic, stretch, lin, rad, grad, radial, B, band, one } = K;
   const W = 1040, H = 290;
   const f1 = (n) => Math.round(n * 10) / 10;
@@ -677,10 +816,12 @@ const { pic, stretch, svgUrl, lin, rad, grad, radial, rng, T } = K;
   ]});
 
   return scenes;
-}, 'anim3');
+})());
+  }, 'anim3');
 
   // ====================================================== anim4: יוקרה
   A.register(ids([131,140], [176,180]), function (K) {
+    return more(K, (function () {
   const { pic, stretch, lin, rad, grad, radial, one } = K;
   const W = 1040, H = 290;
   const f1 = (n) => Math.round(n * 10) / 10;
@@ -1114,10 +1255,12 @@ const { pic, stretch, svgUrl, lin, rad, grad, radial, rng, T } = K;
   ]});
 
   return scenes;
-}, 'anim4');
+})());
+  }, 'anim4');
 
   // ====================================================== anim5: טבע
   A.register(ids([141,150], [182,185]), function (K) {
+    return more(K, (function () {
   const { pic, stretch, lin, rad, grad, band, B, one } = K;
   const P = (d, fill, extra = '') => `<path d='${d}' fill='${fill}' ${extra}/>`;
   const S = (d, color, width = 1, extra = '') => P(d, 'none', `stroke='${color}' stroke-width='${width}' stroke-linecap='round' stroke-linejoin='round' ${extra}`);
@@ -1377,10 +1520,12 @@ const { pic, stretch, svgUrl, lin, rad, grad, radial, rng, T } = K;
   ]));
 
   return scenes;
-}, 'anim5');
+})());
+  }, 'anim5');
 
   // ====================================================== gold: זהב
   A.register(ids([151,160], [186,190]), function (K) {
+    return more(K, (function () {
   const { pic, stretch, lin, rad, grad, radial, B, band, one } = K;
   const W = 1040, H = 290;
   const f1 = (n) => Math.round(n * 10) / 10;
@@ -1706,7 +1851,8 @@ const { pic, stretch, svgUrl, lin, rad, grad, radial, rng, T } = K;
   ]});
 
   return scenes;
-}, 'gold');
+})());
+  }, 'gold');
 
   // ====================================== new subjects in older collections
   const GROUP = { 161: 'anim1', 166: 'anim2', 168: 'anim2', 181: 'anim5' };
@@ -1832,6 +1978,6 @@ const { pic, stretch, svgUrl, lin, rad, grad, radial, rng, T } = K;
   return scenes;
 })();
     for (const s of scenes) s.group = GROUP[s.id];
-    return scenes;
+    return more(K, scenes);
   });
 })(typeof window !== 'undefined' ? window : globalThis);

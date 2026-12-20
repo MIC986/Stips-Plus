@@ -289,3 +289,87 @@
 @media (prefers-reduced-motion: reduce) {
   .stx-anim [class*='stx-a-kx-'], .stx-anim [class*='stx-ch-kx-'] { animation: none !important; }
 }
+
+/* ---- 1.4.1: livelier. (A drawing is cut at its own edges, so anything that
+   slides sideways is also a little larger than the box.) Stronger versions of motions that could hardly be
+   seen (same names, so they replace the ones above), and the motions of the
+   things added in lively/extras.js. Still only transform and opacity. */
+
+/* lights */
+@keyframes stx-k1-firefly { 0% { transform: translate(-5cqh,4cqh); opacity: .1; } 30% { opacity: 1; } 50% { opacity: .35; } 75% { opacity: 1; } 100% { transform: translate(6cqh,-5cqh); opacity: .2; } }
+@keyframes stx-k1-breathe { from { opacity: .3; } to { opacity: 1; } }
+@keyframes stx-k1-flame { 0% { transform: scale(.9,.86) rotate(-4deg); opacity: .8; } 30% { transform: scale(1.04,1.08) rotate(2deg); opacity: 1; } 55% { transform: scale(.94,.92) rotate(-1deg); opacity: .86; } 80% { transform: scale(1.02,1.1) rotate(3deg); opacity: 1; } 100% { transform: scale(.96,.95) rotate(4deg); opacity: .9; } }
+@keyframes stx-k1-wire { from { transform: translateY(-1.4%) rotate(-.6deg) scale(1.04); } to { transform: translateY(1.4%) rotate(.6deg) scale(1.04); } }
+@keyframes stx-k1-rays { from { transform: scale(1.08) skewX(-5deg); opacity: .3; } to { transform: scale(1.08) skewX(5deg); opacity: 1; } }
+@keyframes stx-k1-far { from { transform: scale(1.04) translateX(-1.5%); } to { transform: scale(1.04) translateX(1.5%); } }
+.stx-a-k1-far { animation-duration: 24s !important; }
+.stx-a-k1-rays { animation-duration: 10s !important; }
+.stx-a-k1-breathe { animation-duration: 5s !important; }
+
+/* sky */
+@keyframes stx-k2-cloud { from { transform: translateX(-4%) scale(1.1); } to { transform: translateX(4%) scale(1.1); } }
+@keyframes stx-k2-cloud-near { from { transform: translateX(-5%) scale(1.12); } to { transform: translateX(5%) scale(1.12); } }
+@keyframes stx-k2-land { from { transform: translateX(-1.5%) scale(1.04); } to { transform: translateX(1.5%) scale(1.04); } }
+@keyframes stx-k2-breathe { from { opacity: .25; } to { opacity: 1; } }
+@keyframes stx-k2-water { from { transform: translateX(-2.5%) scaleX(1.06); opacity: .3; } to { transform: translateX(2.5%) scaleX(1.06); opacity: 1; } }
+@keyframes stx-k2-hover { from { transform: translateY(-2.2cqh) rotate(-3deg); } to { transform: translateY(2.2cqh) rotate(3deg); } }
+@keyframes stx-k2-orbit { from { transform: translate(-3cqh,2.5cqh) rotate(-6deg); } to { transform: translate(3cqh,-2.5cqh) rotate(6deg); } }
+@keyframes stx-k2-dawn { from { transform: translateY(5cqh); } to { transform: translateY(-4cqh); } }
+@keyframes stx-k2-wing { from { transform: translateY(-1.2cqh) scaleY(1); } to { transform: translateY(1.2cqh) scaleY(.3); } }
+.stx-a-k2-cloud { animation-duration: 22s !important; }
+.stx-a-k2-cloud-near { animation-duration: 16s !important; }
+.stx-a-k2-land { animation-duration: 26s !important; }
+.stx-a-k2-breathe { animation-duration: 4.5s !important; }
+.stx-a-k2-water { animation-duration: 4s !important; }
+.stx-ch-k2-hover { animation-duration: 8s; }
+.stx-ch-k2-orbit { animation-duration: 20s; }
+.stx-ch-k2-dawn { animation-duration: 14s; }
+
+/* nature */
+@keyframes stx-k5-cloud { from { transform: translateX(-7%); } to { transform: translateX(7%); } }
+@keyframes stx-k5-mist { from { transform: translateX(-4%) scale(1.1); opacity: .4; } to { transform: translateX(4%) scale(1.1); opacity: 1; } }
+@keyframes stx-k5-grass { from { transform: skewX(-2.5deg); } to { transform: skewX(2.5deg); } }
+@keyframes stx-k5-water { from { transform: translateX(-3%); opacity: .3; } to { transform: translateX(3%); opacity: 1; } }
+@keyframes stx-k5-leaf { from { transform: translate(-5cqh,-6cqh) rotate(-40deg); } to { transform: translate(6cqh,7cqh) rotate(50deg); } }
+@keyframes stx-k5-swim { from { transform: translate(-9cqh,2cqh) rotate(-4deg); } to { transform: translate(8cqh,-2cqh) rotate(4deg); } }
+@keyframes stx-k5-breathe { from { transform: translateY(0); } to { transform: translateY(-1.4cqh); } }
+.stx-a-k5-cloud { animation-duration: 20s !important; }
+.stx-a-k5-mist { animation-duration: 14s !important; }
+.stx-a-k5-grass { animation-duration: 4.5s !important; }
+.stx-a-k5-water { animation-duration: 6s !important; }
+
+/* the added things (lively/extras.js) */
+.stx-ch-lv-tw, .stx-ch-lv-shoot, .stx-ch-lv-flap, .stx-ch-lv-tumble, .stx-ch-lv-dust, .stx-ch-lv-bubble,
+.stx-ch-lv-glint, .stx-ch-lv-glow, .stx-ch-lv-halo, .stx-ch-lv-flick, .stx-ch-lv-wind, .stx-ch-lv-sun { left: 0; }
+.stx-ch-lv-tw { animation-name: stx-lv-tw; }
+.stx-anim .stx-ch-lv-shoot { animation-name: stx-lv-shoot; animation-direction: normal; animation-timing-function: linear; }
+.stx-ch-lv-flap { animation-name: stx-lv-flap; }
+.stx-ch-lv-tumble { animation-name: stx-lv-tumble; }
+.stx-ch-lv-dust { animation-name: stx-lv-dust; }
+.stx-ch-lv-bubble { animation-name: stx-lv-bubble; }
+.stx-ch-lv-glint { animation-name: stx-lv-glint; }
+.stx-ch-lv-glow { animation-name: stx-lv-glow; }
+.stx-ch-lv-halo { animation-name: stx-lv-halo; }
+.stx-ch-lv-flick { animation-name: stx-lv-flick; animation-timing-function: linear; }
+.stx-ch-lv-wind { animation-name: stx-lv-wind; }
+.stx-ch-lv-sun { animation: stx-lv-sun 9s ease-in-out infinite alternate; }
+.stx-a-lv-glide { animation: stx-lv-glide 14s ease-in-out infinite alternate; }
+.stx-a-lv-mist { animation: stx-lv-mist 18s ease-in-out infinite alternate; }
+@keyframes stx-lv-tw { from { opacity: .1; transform: scale(.45) rotate(0deg); } to { opacity: 1; transform: scale(1.1) rotate(20deg); } }
+@keyframes stx-lv-shoot { 0%, 76% { transform: translate(-28cqh,-8cqh); opacity: 0; } 79% { opacity: .95; } 90%, 100% { transform: translate(26cqh,7.5cqh); opacity: 0; } }
+@keyframes stx-lv-flap { from { transform: scaleY(1); } to { transform: scaleY(.3) translateY(.5cqh); } }
+@keyframes stx-lv-tumble { from { transform: translateX(-5cqh) rotate(-35deg) scaleX(1); } to { transform: translateX(6cqh) rotate(55deg) scaleX(.55); } }
+@keyframes stx-lv-dust { 0% { transform: translate(-3cqh,3cqh); opacity: 0; } 35% { opacity: .9; } 70% { opacity: .45; } 100% { transform: translate(4cqh,-5cqh); opacity: 0; } }
+@keyframes stx-lv-bubble { from { transform: translateX(-1.5cqh) scale(.9); } to { transform: translateX(1.5cqh) scale(1.08); } }
+@keyframes stx-lv-glint { from { opacity: 0; transform: scaleX(.3); } to { opacity: 1; transform: scaleX(1); } }
+@keyframes stx-lv-glow { from { opacity: .2; transform: scale(.8); } to { opacity: 1; transform: scale(1.12); } }
+@keyframes stx-lv-halo { from { opacity: .25; transform: scale(.94); } to { opacity: .8; transform: scale(1.05); } }
+@keyframes stx-lv-flick { 0% { opacity: .55; transform: scale(.92); } 18% { opacity: .9; } 30% { opacity: .62; transform: scale(1.04); } 52% { opacity: 1; } 66% { opacity: .7; transform: scale(.96); } 84% { opacity: .95; transform: scale(1.06); } 100% { opacity: .6; transform: scale(.94); } }
+@keyframes stx-lv-wind { from { opacity: 0; } to { opacity: 1; } }
+@keyframes stx-lv-sun { from { transform: translateY(-1.2cqh) scale(.98); } to { transform: translateY(1.2cqh) scale(1.03); } }
+@keyframes stx-lv-glide { from { transform: translate(-6%,3%); } to { transform: translate(6%,-4%); } }
+@keyframes stx-lv-mist { from { transform: translateX(-6%) scale(1.16); opacity: .45; } to { transform: translateX(6%) scale(1.16); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .stx-anim [class*='stx-a-lv-'], .stx-anim [class*='stx-ch-lv-'] { animation: none !important; }
+  .stx-anim .stx-ch-lv-shoot, .stx-anim .stx-ch-lv-glint { opacity: 0; }
+}

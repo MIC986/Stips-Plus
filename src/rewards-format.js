@@ -107,6 +107,14 @@
     pattern: [[1, 40, 'patterns'], [41, 100, 'patterns2'], [101, 140, 'gold']],
     sparkle: [[1, 60, 'gold']],
   };
+  /**
+   * A live background's number that, up to 1.4.0, was also a still background
+   * (chosen before live ones existed): that still one, under its new number.
+   */
+  function legacyStill(id) {
+    const n = Number(id);
+    return (n >= 101 && n <= 111) || (n >= 120 && n <= 127) ? { kind: 'bg', id: n + 100 } : null;
+  }
   function owner(kind, id) {
     const n = Number(id);
     for (const [a, b, r] of RANGES[kind] || []) if (n >= a && n <= b) return r;
@@ -150,7 +158,7 @@
     const s = JSON.parse(JSON.stringify(style));
     const removed = new Set();
     const drop = (r) => r && !ok(r) && (removed.add(r), true);
-    if (s.header && s.header.kind === 'bg' && drop(owner('bg', s.header.id))) s.header = null;
+    if (s.header && s.header.kind === 'bg' && drop(owner('bg', s.header.id))) s.header = legacyStill(s.header.id);
     if (s.frame && drop(owner('frame', s.frame))) s.frame = null;
     if (s.name && s.name.kind === 'grad' && drop(owner('grad', s.name.id))) s.name = null;
     if (s.pattern && drop(owner('pattern', s.pattern.id) || 'patterns')) s.pattern = null;

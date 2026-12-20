@@ -602,7 +602,10 @@
 
   function itemsLayer(L) {
     const g = document.createElement('i');
-    g.className = 'stx-anim-l stx-anim-items';
+    // the group itself can move too (a flock that glides while its wings beat)
+    g.className = 'stx-anim-l stx-anim-items' + (L.anim ? ' stx-a-' + L.anim : '');
+    if (L.anim && L.dur) g.style.animationDuration = L.dur + 's';
+    if (L.anim && L.delay) g.style.animationDelay = L.delay + 's';
     common(g, L);
     for (const it of L.items) {
       const w = document.createElement('i');

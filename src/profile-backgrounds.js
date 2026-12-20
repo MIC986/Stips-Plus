@@ -8,6 +8,12 @@
  * A background drawn better in a new version keeps its number, so whoever
  * chose it gets the new drawing without doing anything.
  *
+ * 101–200 belong to the live backgrounds (profile-anim.js), which share this
+ * number in the profile. Up to 1.4.0 the "abstract" and "texture" ones here
+ * had 101–111 and 120–127 too, so choosing one picked a live background as
+ * well; from 1.4.1 they are 201–211 and 220–227 (rewards-format.js shows an
+ * old 101–127 choice as the still one when its owner can't use the live one).
+ *
  *   light: the top of the background is light, so icons on it go dark.
  */
 (function (root) {
@@ -938,19 +944,19 @@
     L(26, 'glow', 'נאון', false, mesh('#08021c', ['0% 105%', 'rgba(255,31,191,.75)'], ['100% -5%', 'rgba(0,225,255,.65)'], ['50% 50%', 'rgba(58,12,163,.55)'])),
     // abstract (new in 1.2)
     L(100, 'abstract', 'גלי משי', false, () => scene(waveLayers([[0, '#1b1542'], [1, '#3b2a7a']], [[90, 26, '#5b3fc4', '#8a5cf0'], [122, 24, '#7a4fd8', '#c26ad8'], [152, 20, '#9a5ee0', '#f08ab8'], [184, 14, '#c477e0', '#ffb0c8']], 100), '#1b1542')),
-    L(101, 'abstract', 'זרימה', false, () => scene(waveLayers([[0, '#06303a'], [1, '#0c4a52']], [[96, 24, '#0e6b6b', '#1aa38f'], [128, 22, '#14857a', '#45c29a'], [160, 18, '#22a08a', '#8fdcb0'], [190, 12, '#5cc2a0', '#d4f2c8']], 101), '#06303a')),
-    L(102, 'abstract', 'שכבות נייר', true, () => scene(waveLayers([[0, '#fdf1ea'], [1, '#fbe3da']], [[100, 22, '#fbd3c4', '#f9c1b6'], [130, 22, '#f7b4a8', '#f1a0a8'], [160, 18, '#ee909c', '#e27a97'], [190, 12, '#d9688f', '#c45488']], 102), '#fdf1ea')),
-    L(103, 'abstract', 'קווי משי', false, drawn(flowLines)),
-    L(104, 'abstract', 'פוליגונים', false, () => scene(lowPoly('#1e3a8a', '#7c3aed', 104), '#1e3a8a')),
-    L(105, 'abstract', 'פוליגונים בשקיעה', false, () => scene(lowPoly('#f59e0b', '#be185d', 105), '#be185d')),
-    L(106, 'abstract', 'באוהאוס', true, drawn(bauhaus)),
-    L(107, 'abstract', 'שקיעה מופשטת', true, drawn(archSunset)),
-    L(108, 'abstract', 'עיגולי ריזו', true, drawn(risoCircles)),
-    L(109, 'abstract', 'קרני אור', false,
+    L(201, 'abstract', 'זרימה', false, () => scene(waveLayers([[0, '#06303a'], [1, '#0c4a52']], [[96, 24, '#0e6b6b', '#1aa38f'], [128, 22, '#14857a', '#45c29a'], [160, 18, '#22a08a', '#8fdcb0'], [190, 12, '#5cc2a0', '#d4f2c8']], 101), '#06303a')),
+    L(202, 'abstract', 'שכבות נייר', true, () => scene(waveLayers([[0, '#fdf1ea'], [1, '#fbe3da']], [[100, 22, '#fbd3c4', '#f9c1b6'], [130, 22, '#f7b4a8', '#f1a0a8'], [160, 18, '#ee909c', '#e27a97'], [190, 12, '#d9688f', '#c45488']], 102), '#fdf1ea')),
+    L(203, 'abstract', 'קווי משי', false, drawn(flowLines)),
+    L(204, 'abstract', 'פוליגונים', false, () => scene(lowPoly('#1e3a8a', '#7c3aed', 104), '#1e3a8a')),
+    L(205, 'abstract', 'פוליגונים בשקיעה', false, () => scene(lowPoly('#f59e0b', '#be185d', 105), '#be185d')),
+    L(206, 'abstract', 'באוהאוס', true, drawn(bauhaus)),
+    L(207, 'abstract', 'שקיעה מופשטת', true, drawn(archSunset)),
+    L(208, 'abstract', 'עיגולי ריזו', true, drawn(risoCircles)),
+    L(209, 'abstract', 'קרני אור', false,
       finish(`repeating-conic-gradient(from 0deg at 88% -30%, rgba(255,255,255,.07) 0 5deg, rgba(255,255,255,0) 5deg 11deg), ${lin('160deg', '#1a2a6c', '#3b2f80 55%', '#5a3a8a')}`)),
-    L(110, 'abstract', 'אדוות', false,
+    L(210, 'abstract', 'אדוות', false,
       finish(`repeating-radial-gradient(circle at 82% 50%, rgba(255,255,255,.07) 0 1.5px, rgba(255,255,255,0) 2px 20px), ${lin('135deg', '#0f3d3e', '#1f6f64')}`)),
-    L(111, 'abstract', 'חצי גוון', false,
+    L(211, 'abstract', 'חצי גוון', false,
       finish(`${lin('90deg', '#14324a 15%', 'rgba(20,50,74,0) 85%')}, radial-gradient(rgba(140,220,255,.45) 1.6px, transparent 2.1px) 0 0 / 11px 11px, ${lin('90deg', '#14324a', '#1e5b7a')}`)),
     // scenes
     L(40, 'scene', 'רכסים בשקיעה', false, () => scene(SCENES.dusk(), '#2e1a5c')),
@@ -970,18 +976,18 @@
     L(51, 'scene', 'כוכב לכת', false, drawn(posterPlanet)),
     L(55, 'scene', 'ערפילית', false, () => scene(NEW_SCENES.nebula(), '#05030f')),
     // textures (new in 1.2)
-    L(120, 'texture', 'שיש לבן', true, () => scene(marble('#f4f2ee', '#8f949c', [0.86, 0.85, 0.83], 17), '#f4f2ee')),
-    L(121, 'texture', 'שיש שחור', false, () => scene(marble('#1c1d21', '#cdb27a', [0.2, 0.21, 0.24], 12), '#1c1d21')),
-    L(122, 'texture', 'בטון', true, () => scene(noisy('#b9bcc0', '.5', 3, 0.33, '.85 0 0 0 -.2'), '#b9bcc0')),
-    L(123, 'texture', 'פשתן', true,
+    L(220, 'texture', 'שיש לבן', true, () => scene(marble('#f4f2ee', '#8f949c', [0.86, 0.85, 0.83], 17), '#f4f2ee')),
+    L(221, 'texture', 'שיש שחור', false, () => scene(marble('#1c1d21', '#cdb27a', [0.2, 0.21, 0.24], 12), '#1c1d21')),
+    L(222, 'texture', 'בטון', true, () => scene(noisy('#b9bcc0', '.5', 3, 0.33, '.85 0 0 0 -.2'), '#b9bcc0')),
+    L(223, 'texture', 'פשתן', true,
       finish(`repeating-linear-gradient(0deg, rgba(110,90,60,.06) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(110,90,60,.05) 0 1px, transparent 1px 4px), ${lin('160deg', '#f1ebe0', '#e4dbcc')}`)),
-    L(124, 'texture', 'סיבי פחמן', false, () =>
+    L(224, 'texture', 'סיבי פחמן', false, () =>
       'linear-gradient(27deg, #151515 5px, transparent 5px) 0 5px / 20px 20px, linear-gradient(207deg, #151515 5px, transparent 5px) 10px 0 / 20px 20px, ' +
       'linear-gradient(27deg, #232323 5px, transparent 5px) 0 10px / 20px 20px, linear-gradient(207deg, #232323 5px, transparent 5px) 10px 5px / 20px 20px, ' +
       'linear-gradient(90deg, #1b1b1b 10px, transparent 10px) 0 0 / 20px 20px, linear-gradient(#1d1d1d 25%, #1a1a1a 25% 50%, transparent 50% 75%, #262626 75%) 0 0 / 20px 20px, #131313'),
-    L(125, 'texture', 'טרצו', true, drawn(terrazzo)),
-    L(126, 'texture', 'עץ', false, drawn(wood)),
-    L(127, 'texture', 'מתכת מוברשת', true, () =>
+    L(225, 'texture', 'טרצו', true, drawn(terrazzo)),
+    L(226, 'texture', 'עץ', false, drawn(wood)),
+    L(227, 'texture', 'מתכת מוברשת', true, () =>
       scene(
         noisy('#c9ced4', '.002 .9', 2, 0.22, '1.2 0 0 0 -.3', `<rect width='600' height='220' fill='url(#lt)'/>`,
           `<linearGradient id='lt' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='.4'/><stop offset='.5' stop-color='#fff' stop-opacity='0'/><stop offset='1' stop-color='#000' stop-opacity='.12'/></linearGradient>`),
