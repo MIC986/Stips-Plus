@@ -83,6 +83,30 @@ app-user-profile .content .nickname.stx-pf-badged { padding-inline-start: calc(1
 .stx-pf-light .stx-pf-btn:hover { background: #fff; color: rgba(0, 0, 0, 0.88); }
 .stx-pf-light .stx-pf-btn:focus-visible { outline-color: rgba(0, 0, 0, 0.7); }
 .stx-pf-btn:not(.stx-pf-menu-btn) > .stx-rw-dot { top: -5px; left: -5px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+/* Over a chosen header (a picture or a color, in any theme) Stips's own message
+   button and back arrow get the same glass circle as the button above, so
+   they show on any picture: dark glass and a white icon, or light glass and a
+   dark icon on a light header */
+app-user-profile .profile-avatar-card > .background[data-stx-look] .send-message-button button.send-msg,
+.elastic-layer-wrapper:has(app-user-profile .profile-avatar-card > .background[data-stx-look]) .elastic-layer-toolbar .close-modal mat-icon {
+  border-radius: 50% !important;
+  background: rgba(16, 18, 22, 0.5) !important; /* themes clear Stips's icon buttons */
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 2px 6px rgba(0, 0, 0, 0.28) !important;
+  transition: background-color 0.15s;
+}
+.elastic-layer-wrapper:has(app-user-profile .profile-avatar-card > .background[data-stx-look]) .elastic-layer-toolbar .close-modal mat-icon {
+  padding: 6px;
+  margin: -6px;
+  color: #fff !important;
+}
+app-user-profile .profile-avatar-card > .background[data-stx-look].stx-pf-light .send-message-button button.send-msg,
+.elastic-layer-wrapper:has(app-user-profile .profile-avatar-card > .background[data-stx-look].stx-pf-light) .elastic-layer-toolbar .close-modal mat-icon {
+  background: rgba(255, 255, 255, 0.82) !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+}
+.elastic-layer-wrapper:has(app-user-profile .profile-avatar-card > .background[data-stx-look].stx-pf-light) .elastic-layer-toolbar .close-modal mat-icon { color: rgba(0, 0, 0, 0.74) !important; }
 /* phones: Stips's back arrow (.elastic-layer-toolbar, 58px, fixed on the right)
    sits over the top-right corner of the header, so the button goes beside it */
 @media only screen and (max-width: 899px) {
@@ -221,18 +245,27 @@ html.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }
 }
 .stx-pf-tab {
   flex: 1;
-  height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 56px;
   border: 0;
   background: transparent;
   color: var(--st-text, rgba(0, 0, 0, 0.87));
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: pointer;
-  transition: opacity 0.15s, background-color 0.15s;
+  transition: opacity 0.15s, background-color 0.15s, color 0.15s;
 }
+.stx-pf-tab svg { width: 21px; height: 21px; fill: currentColor; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.stx-pf-tab.stx-on { color: var(--st-accent, #09c286); }
+.stx-pf-tab.stx-on svg { transform: translateY(-1px) scale(1.06); }
+.stx-pf-tab-t { line-height: 1.1; }
 .stx-pf-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }
-.stx-pf-tab.stx-on { opacity: 1; }
+.stx-pf-tab.stx-on { opacity: 1; font-weight: bold; }
 .stx-pf-ink {
   position: absolute;
   right: 0;
@@ -250,8 +283,29 @@ html.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }
 .stx-pf-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin-bottom: 10px; }
 .stx-pf-sec-t { font-size: 14px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.75)); }
 
-/* choice chips */
+/* a pane fades in when its tab is chosen */
+.stx-pf-pane:not([hidden]) { animation: stx-pf-pane-in 0.22s ease-out; }
+@keyframes stx-pf-pane-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* choice chips: they stay at the top while you scroll the choices under them */
 .stx-pf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.stx-pf-sec > .stx-pf-chips {
+  position: sticky;
+  top: -8px;
+  z-index: 2;
+  margin-inline: -16px;
+  padding: 8px 16px;
+  background: var(--st-surface, #fff);
+  box-shadow: 0 6px 6px -6px rgba(0, 0, 0, 0.12);
+}
+
+/* live backgrounds: a heading for each collection */
+.stx-pf-grid-h { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-bottom: 4px; border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }
+.stx-pf-grid-ht { font-size: 13.5px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.8)); }
+.stx-pf-grid-hs { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border: 0; border-radius: 12px; background: transparent; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); font-size: 12px; cursor: default; }
+.stx-pf-grid-hs svg { width: 13px; height: 13px; fill: currentColor; }
+.stx-pf-grid-hs.stx-pf-grid-locked { background: var(--st-surface-2, #ededed); color: var(--st-text, rgba(0, 0, 0, 0.75)); cursor: pointer; }
+.stx-pf-grid-hs.stx-pf-grid-locked:hover { filter: brightness(0.96); }
 .stx-pf-chip {
   height: 30px;
   padding: 0 12px;
@@ -574,7 +628,6 @@ html.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }
   .stx-pf-preview .stx-pf-pv-pic { top: 60px; width: 74px; height: 74px; margin: -37px 0 0 -37px; }
   .stx-pf-pv-name { bottom: 6px; font-size: 16px; }
   .stx-pf-pv-label { top: 6px; right: 6px; font-size: 11px; }
-  .stx-pf-tab { height: 42px; font-size: 13.5px; }
   .stx-pf-panes { padding: 6px 0; }
   .stx-pf-sec { padding: 10px 12px 12px; }
   .stx-pf-sec + .stx-pf-sec { margin-top: 6px; }
@@ -591,6 +644,11 @@ html.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }
   .stx-pf-chips::-webkit-scrollbar, .stx-pf-swatches::-webkit-scrollbar { display: none; }
   .stx-pf-chips { margin-bottom: 10px; }
   .stx-pf-chip { flex: none; }
+  .stx-pf-sec > .stx-pf-chips { top: -6px; padding: 6px 12px; }
+  /* more chips past the edge: a soft fade at the far end says so */
+  .stx-pf-chips::after { content: ''; position: sticky; left: 0; flex: none; width: 28px; margin-left: -22px; background: linear-gradient(to right, var(--st-surface, #fff), transparent); pointer-events: none; }
+  .stx-pf-tab { height: 52px; font-size: 12.5px; }
+  .stx-pf-tab svg { width: 20px; height: 20px; }
   .stx-pf-swatches { gap: 10px; padding-top: 4px; padding-bottom: 4px; }
   .stx-pf-swatch { flex: none; width: 32px; height: 32px; }
   .stx-pf-grid { gap: 8px 6px; }
@@ -635,6 +693,7 @@ html.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }
 
 /* a small frame drawn around a small picture */
 app-profile-avatar.stx-pf-has-mini { position: relative; display: inline-block; }
+.stx-pf-mini-host { position: relative; }
 .stx-pf-mini {
   position: absolute;
   z-index: 1;

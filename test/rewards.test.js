@@ -3,6 +3,7 @@ const assert = require('assert');
 const RF = require('../src/rewards-format.js');
 const FR = require('../src/profile-frames.js');
 const AN = require('../src/profile-anim.js');
+require('../src/profile-scenes.js');
 const PT = require('../src/profile-patterns.js');
 const PF = require('../src/profile-format.js');
 const SP = require('../src/profile-sparkles.js');
@@ -62,10 +63,21 @@ assert.strictEqual(RF.owner('sparkle', 3), 'gold');
 for (const f of FR.list) assert.strictEqual(f.reward || null, RF.owner('frame', f.id), 'frame ' + f.id);
 for (const g of FR.NAME_GRADS) assert.strictEqual(g.reward || null, RF.owner('grad', g.id), 'name style ' + g.id);
 for (const b of AN.list) assert.strictEqual(b.group, RF.owner('bg', b.id), 'animated background ' + b.id);
-assert.ok(['frames1', 'frames2', 'gold'].every((r) => FR.list.filter((f) => f.reward === r).length >= 6), 'frame collections');
+assert.strictEqual(AN.list.length, 90, 'six collections of 15 live backgrounds');
+for (const g of AN.GROUPS) assert.strictEqual(AN.list.filter((b) => b.group === g.id).length, 15, 'collection ' + g.id);
+assert.strictEqual(new Set(AN.list.map((b) => b.name)).size, 90, 'no two live backgrounds share a name');
+for (const b of AN.list) {
+  assert.ok(b.layers.length <= 7, 'layers in ' + b.id);
+  assert.ok(b.layers.reduce((n, L) => n + (L.items ? L.items.length : 0), 0) <= 40, 'things in ' + b.id);
+  assert.ok(JSON.stringify(b).length < 160000, 'size of ' + b.id);
+}
+assert.strictEqual(RF.owner('bg', 161), 'anim1');
+assert.strictEqual(RF.owner('bg', 190), 'gold');
+assert.strictEqual(AN.byId(176).name, 'מנגנון שעון');
+assert.ok(['frames1', 'frames2', 'gold'].every((r) => FR.list.filter((f) => f.reward === r).length === 10), 'ten frames in each collection');
+assert.strictEqual(new Set(FR.list.map((f) => f.name)).size, FR.list.length, 'frame names unique');
 // reward frames sit in the ordinary groups (no group of their own)
 assert.ok(FR.list.every((f) => FR.GROUPS.some((g) => g.id === f.group)) && FR.GROUPS.every((g) => !g.reward));
-for (const g of ['anim1', 'anim2', 'anim3', 'anim4', 'anim5', 'gold']) assert.strictEqual(AN.list.filter((b) => b.group === g).length, 10, 'ten in ' + g);
 assert.ok(FR.NAME_GRADS.filter((g) => g.reward === 'grads').length >= 10 && FR.NAME_GRADS.filter((g) => g.reward === 'gold').length >= 6, 'new name styles');
 for (const r of ['patterns', 'patterns2', 'gold']) assert.ok(PT.list.filter((p) => RF.owner('pattern', p.id) === r).length >= 8, 'wallpapers ' + r);
 assert.ok(PT.list.filter((p) => PT.isLive(p.id)).every((p) => RF.owner('pattern', p.id) === 'gold'), 'live wallpapers are gold');

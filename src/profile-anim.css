@@ -177,6 +177,10 @@
 .stx-pf-tile:hover .stx-anim *,
 .stx-pf-tile:focus-visible .stx-anim *,
 .stx-pf-tile.stx-on .stx-anim * { animation-play-state: running; }
+/* a touch screen keeps :hover on the last tile touched: only the chosen one moves there */
+@media (hover: none) {
+  .stx-pf-tile:not(.stx-on):hover .stx-anim * { animation-play-state: paused; }
+}
 
 /* without size units (old browsers) only the still picture shows */
 @supports not (height: 1cqh) {

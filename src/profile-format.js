@@ -19,6 +19,8 @@
  *                                                     bit 2 = the golden Stips++ tag (1.3.1)
  *                                                     bit 3 = the developer's "every reward" is off (1.3.1)
  *   7 pattern        its number, color<<2 | level   (1.3: behind the profile)
+ *                    [, spots] where it shows (1.4): bit 0 the top (name and
+ *                    numbers), 1 קיר התודות, 2 פעילות, 3 אודות; none = all
  *   8 claimed        which flower path rewards were collected: bits by each
  *                    reward's `bit` (rewards-format.js), lowest byte first (1.3.1)
  *   9 theme          the theme visitors see this profile in (1.3.1)
@@ -36,7 +38,7 @@
  *   { header: null | {kind:'color', color:'#rrggbb'} | {kind:'bg', id},
  *     frame:  null | id,
  *     name:   null | {kind:'color', color:'#rrggbb'} | {kind:'grad', id},
- *     pattern: null | {id, color: 0-15 (0 = the theme's), level: 1-3},
+ *     pattern: null | {id, color: 0-15 (0 = the theme's), level: 1-3, spots: 1-15},
  *     sparkle: null | {id, color: 0-15 (0 = its own colors)},
  *     theme: 0 (none) | a theme's number, claims: 0 (bits), hideBadge: false,
  *     spotify: false, gold: false, devOff: false }
@@ -58,6 +60,9 @@
   const VERSION = 1;
   const T = { HEADER_COLOR: 1, HEADER_BG: 2, FRAME: 3, NAME_COLOR: 4, NAME_GRAD: 5, FLAGS: 6, PATTERN: 7, CLAIMS: 8, THEME: 9, SPARKLE: 10 };
   const MAX_CLAIMS = 0xffffff; // 3 bytes: 24 rewards
+  // where a pattern shows: the top, then the tabs (1.4); before 1.4 it was all of them
+  const SPOTS = { top: 1, thanks: 2, activity: 4, about: 8 };
+  const SPOTS_ALL = 15;
   const MAX_TEXT = 1000; // Stips' limit for a description
 
   // A whole block at the start; or what's left of one that lost its end.
@@ -121,7 +126,9 @@
     if (pt && okId(pt.id)) {
       const color = Number(pt.color) >= 0 && Number(pt.color) < 16 ? Math.floor(Number(pt.color)) : 0;
       const level = [1, 2, 3].includes(Number(pt.level)) ? Number(pt.level) : 2;
-      out.pattern = { id: Number(pt.id), color, level };
+      const sp = Number(pt.spots);
+      const spots = Number.isInteger(sp) && sp >= 1 && sp <= 15 ? sp : SPOTS_ALL;
+      out.pattern = { id: Number(pt.id), color, level, spots };
     }
     const sp = s.sparkle;
     if (sp && okId(sp.id)) out.sparkle = { id: Number(sp.id), color: Number(sp.color) >= 0 && Number(sp.color) < 16 ? Math.floor(Number(sp.color)) : 0 };
@@ -146,7 +153,7 @@
     if (s.frame) field(T.FRAME, [s.frame]);
     if (s.name && s.name.kind === 'color') field(T.NAME_COLOR, rgbOf(s.name.color));
     if (s.name && s.name.kind === 'grad') field(T.NAME_GRAD, [s.name.id]);
-    if (s.pattern) field(T.PATTERN, [s.pattern.id, (s.pattern.color << 2) | s.pattern.level]);
+    if (s.pattern) field(T.PATTERN, [s.pattern.id, (s.pattern.color << 2) | s.pattern.level].concat(s.pattern.spots !== SPOTS_ALL ? [s.pattern.spots] : []));
     if (s.sparkle) field(T.SPARKLE, [s.sparkle.id, s.sparkle.color]);
     if (s.theme) field(T.THEME, [s.theme]);
     if (s.claims) {
@@ -198,7 +205,7 @@
         s.spotify = !!(d[0] & 2);
         s.gold = !!(d[0] & 4);
         s.devOff = !!(d[0] & 8);
-      } else if (tag === T.PATTERN && len >= 2 && d[0]) s.pattern = { id: d[0], color: (d[1] >> 2) & 15, level: [1, 2, 3].includes(d[1] & 3) ? d[1] & 3 : 2 };
+      } else if (tag === T.PATTERN && len >= 2 && d[0]) s.pattern = { id: d[0], color: (d[1] >> 2) & 15, level: [1, 2, 3].includes(d[1] & 3) ? d[1] & 3 : 2, spots: (len >= 3 && d[2] & 15) || SPOTS_ALL };
       else if (tag === T.CLAIMS && len >= 1) s.claims = (d[0] | ((d[1] || 0) << 8) | ((d[2] || 0) << 16)) & MAX_CLAIMS;
       else if (tag === T.THEME && len >= 1 && d[0]) s.theme = d[0];
       else if (tag === T.SPARKLE && len >= 2 && d[0]) s.sparkle = { id: d[0], color: d[1] & 15 };
@@ -224,7 +231,7 @@
     return !s.header && !s.frame && !s.name && !s.pattern && !s.spotify && !s.sparkle && !s.theme && !s.gold;
   }
 
-  const api = { encode, parse, strip, same, normalize, isPlain, rgbOf, hexOf, crc8, MAX_TEXT, TAGS: T };
+  const api = { encode, parse, strip, same, normalize, isPlain, rgbOf, hexOf, crc8, MAX_TEXT, TAGS: T, SPOTS, SPOTS_ALL };
   root.StipsProfileFormat = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

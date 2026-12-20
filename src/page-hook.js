@@ -43,6 +43,7 @@
   const R = root.StipsRepeat || null; // "(a*5)" <-> "aaaaa" (repeat.js)
   const NET = root.StipsNet || { fetch: (u, o) => fetch(u, o) };
   const PF = root.StipsProfileFormat || null;
+  const SF = root.StipsSyncFormat || null; // saved settings, right after the look (sync-format.js)
 
   /** Read an API answer, with emoji codes turned back into emoji. */
   function readJson(r) {
@@ -981,6 +982,49 @@
     }
   }
 
+  /**
+   * My description in its three parts: the look (p), the saved settings (s) and
+   * the text people see. A look that is cut can swallow the first mark of the
+   * saved settings: they are looked for there too.
+   */
+  function splitMine(raw) {
+    const text = typeof raw === 'string' ? raw : '';
+    const p = PF.parse(text);
+    const lookOk = p.status === 'ok' || p.status === 'unsupported';
+    if (!SF) return { p, s: { status: 'none', block: '', rest: p.clean }, visible: p.clean, lookOk };
+    let s = SF.parse(lookOk ? p.clean : text);
+    if (!lookOk && s.status === 'none') {
+      s = SF.parse(p.clean);
+      if (s.status === 'none' && p.status === 'corrupt') {
+        const again = SF.parse('\ufeff' + p.clean);
+        if (again.status === 'ok') s = again;
+      }
+    }
+    return { p, s, visible: s.rest, lookOk };
+  }
+  const syncOk = (s) => s.status === 'ok' || s.status === 'unsupported';
+
+  /**
+   * What to do with my saved settings as the server has them: 'adopt' them,
+   * 'restore' my copy (they were lost by accident), or 'keep' what is there.
+   * Gone with the look, or gone while the description was edited: an accident.
+   * Gone with the look and the text untouched: deleted on another device.
+   */
+  function syncDecision(sp, st) {
+    if (!SF) return 'keep';
+    if (syncOk(sp.s)) return 'adopt';
+    const had = st && typeof st.sync === 'string' && st.sync;
+    if (!had) return sp.s.status === 'none' ? 'adopt' : 'keep';
+    if (sp.s.status === 'corrupt') return 'restore';
+    if (!sp.lookOk || (typeof st.vis === 'string' && st.vis !== sp.visible)) return 'restore';
+    return 'adopt';
+  }
+
+  /** Keep my copy: the look block, my look, the saved settings block, the visible text. */
+  function saveMine(me, block, style, sync, vis) {
+    writeMine(me, { block, style, clean: (sync || '') + vis, sync: sync || '', vis });
+  }
+
   function tell(type, detail) {
     try {
       root.dispatchEvent(new CustomEvent(type, { detail: JSON.stringify(detail) }));
@@ -1018,8 +1062,8 @@
     return st && st.block ? 'restore' : 'mark';
   }
 
-  function adoptMine(me, p) {
-    writeMine(me, { block: p.block, clean: p.clean, style: p.style });
+  function adoptMine(me, sp) {
+    saveMine(me, sp.p.block, sp.p.style, syncOk(sp.s) ? sp.s.block : '', sp.visible);
   }
 
   /** profile.page_data: take the look out of the description. */
@@ -1029,23 +1073,28 @@
     const page = j.data && j.data.user_profile_page;
     const d = page && page.data;
     const text = d && typeof d.text_status === 'string' ? d.text_status : '';
-    const p = PF.parse(text);
+    const sp = splitMine(text);
+    const p = sp.p;
     const me = myId();
     let style = p.style;
     if (uid && me && uid === me) {
       const st = readMine(me);
       const what = mineDecision(p, st);
-      if (what === 'adopt') adoptMine(me, p);
-      else {
-        style = what === 'restore' ? st.style || PF.normalize(null) : PF.normalize(null);
+      const sw = syncDecision(sp, st);
+      if (what === 'adopt' && sw !== 'restore') {
+        adoptMine(me, sp);
+        if (sw === 'keep') saveMine(me, p.block, p.style, (st && st.sync) || '', sp.visible);
+      } else {
+        if (what !== 'adopt') style = what === 'restore' ? st.style || PF.normalize(null) : PF.normalize(null);
         fixMine(me);
       }
+      tellSync(me, sp);
     }
     const flowers = d ? flowersIn(j.data.flowers) : null;
     if (uid && me && uid === me && flowers != null) rememberMyFlowers(flowers);
     if (uid) publishLook(uid, style, flowers);
-    if (p.status === 'none') return false;
-    if (d) d.text_status = p.clean;
+    if (p.status === 'none' && sp.s.status === 'none') return false;
+    if (d) d.text_status = sp.visible;
     return true;
   }
 
@@ -1072,12 +1121,16 @@
     if (!d || typeof d.text_status !== 'string') return qs;
     const me = myId();
     if (!me || Number(d.userid) !== me) return qs;
-    const p = PF.parse(d.text_status);
-    if (p.status === 'ok' || p.status === 'unsupported') return qs;
+    const sp = splitMine(d.text_status);
     const st = readMine(me) || {};
-    const block = st.block || PF.encode({});
-    d.text_status = block + p.clean;
-    writeMine(me, { block, style: st.style || PF.normalize(null), clean: p.clean });
+    const kept = typeof st.sync === 'string' ? st.sync : '';
+    // the site sends what it showed (the visible text): the look and the saved settings go back in front
+    if (sp.lookOk && (syncOk(sp.s) || !kept)) return qs;
+    const block = sp.lookOk ? sp.p.block : st.block || PF.encode({});
+    const style = sp.lookOk ? sp.p.style : st.style || PF.normalize(null);
+    const sync = syncOk(sp.s) ? sp.s.block : kept || sp.s.block;
+    d.text_status = block + sync + sp.visible;
+    saveMine(me, block, style, sync, sp.visible);
     parts[at] = 'omniobj=' + encodeURIComponent(JSON.stringify(om).replace(/\+/g, '~MODU_PLUS_SIGN~'));
     return parts.join('&');
   }
@@ -1190,7 +1243,8 @@
         throw new Error('verify');
       }
     }
-    writeMine(me, { block, clean: p.clean, style: s });
+    const sp = splitMine(next);
+    saveMine(me, block, s, syncOk(sp.s) ? sp.s.block : sp.s.block || '', sp.visible);
     publishLook(me, s);
     return s;
   }
@@ -1213,7 +1267,7 @@
       const s = PF.normalize({ ...base, claims: (base.claims | (Number(patch && patch.claims) || 0)) >>> 0 });
       if (patch && typeof patch.devOff === 'boolean') s.devOff = patch.devOff;
       if (p.status === 'ok' && PF.same(s, p.style)) {
-        adoptMine(me, p);
+        adoptMine(me, splitMine(before));
         return s;
       }
       return writeMyLook(me, s, before, p);
@@ -1222,27 +1276,159 @@
 
   /** My block is missing or damaged: put back my look, or the Stips++ mark. */
   let lastFix = 0;
-  function fixMine(me) {
-    if (Date.now() - lastFix < RESTORE_GAP || (NET.pausedFor && NET.pausedFor())) return;
+  function fixMine(me, now) {
+    if ((!now && Date.now() - lastFix < RESTORE_GAP) || (NET.pausedFor && NET.pausedFor())) return;
     lastFix = Date.now();
     queued(async () => {
       const st = readMine(me);
-      const p = PF.parse(await readMyRaw(me));
-      const what = mineDecision(p, st);
-      if (what === 'adopt') {
-        adoptMine(me, p);
-        publishLook(me, p.style);
-        return;
+      const raw = await readMyRaw(me);
+      const sp = splitMine(raw);
+      const what = mineDecision(sp.p, st);
+      const sw = syncDecision(sp, st);
+      const style = what === 'adopt' ? sp.p.style : what === 'restore' ? PF.normalize(st.style) : PF.normalize(null);
+      const block = what === 'adopt' ? sp.p.block : what === 'restore' ? st.block : PF.encode(style);
+      // the saved settings: brought back, or as the server has them (a damaged block without a copy stays)
+      const sync = sw === 'restore' ? st.sync : sp.s.block;
+      const next = block + sync + sp.visible;
+      if (next !== raw) {
+        if (next.length > PF.MAX_TEXT) return;
+        await writeMyRaw(me, next);
       }
-      const style = what === 'restore' ? PF.normalize(st.style) : PF.normalize(null);
-      const block = what === 'restore' ? st.block : PF.encode(style);
-      const next = block + p.clean;
-      if (next.length > PF.MAX_TEXT) return;
-      await writeMyRaw(me, next);
-      writeMine(me, { block, clean: p.clean, style });
+      saveMine(me, block, style, syncOk(sp.s) || sw === 'restore' ? sync : '', sp.visible);
       publishLook(me, style);
-      if (!PF.isPlain(style)) tell('stx:profile-restored', { style });
+      if (what !== 'adopt' && !PF.isPlain(style)) tell('stx:profile-restored', { style });
+      if (sw === 'restore') tellSync(me, splitMine(next), true);
     }).catch(() => {});
+  }
+
+  // ------------------------------------------- saved settings (sync-format.js) ---
+  //
+  // The settings screen saves, updates, renames and deletes configurations here.
+  // Each change goes through the same queue as the look, is made on top of what
+  // the server has right now (so another device's change is never undone), and
+  // is read back after it is written. If the server ever changes our characters,
+  // the block is written again with the look block's four (and kept that way).
+
+  const BASE4_KEY = 'stipsPlusSyncBase4';
+  const SYNC_MAX = 24; // configurations
+
+  function syncState(me, sp, restored) {
+    const s = sp.s;
+    const look = sp.lookOk ? sp.p.block.length : PF.encode({}).length;
+    return {
+      me,
+      status: s.status,
+      store: s.status === 'ok' ? SF.toJson(s.store) : null,
+      used: s.status === 'none' ? 0 : s.block.length,
+      room: PF.MAX_TEXT - look - sp.visible.length,
+      restored: !!restored,
+    };
+  }
+  function tellSync(me, sp, restored) {
+    if (SF) tell('stx:sync-state', syncState(me, sp, restored));
+  }
+
+  /** One change to the store (a copy). */
+  function applySync(store, op, a) {
+    const list = store.configs.map((c) => Object.assign({}, c, { values: new Map(c.values) }));
+    const find = (id) => {
+      const c = list.find((x) => x.id === Number(id));
+      if (!c) throw new Error('gone');
+      return c;
+    };
+    const plat = SF.normPlat(a && a.plat);
+    const values = () => SF.fromJson({ configs: [{ values: (a && a.values) || [] }] }).configs[0].values;
+    if (op === 'save') {
+      if (list.length >= SYNC_MAX) throw new Error('full');
+      const id = list.reduce((m, c) => Math.max(m, c.id + 1), 0);
+      list.push({ id, name: a && a.name ? SF.cleanName(a.name) || null : null, plat, day: SF.today(), values: values() });
+      return { store: { configs: list }, id };
+    }
+    if (op === 'update') {
+      const c = find(a.id);
+      const next = values();
+      // what this device can't say anything about stays as it was: settings this
+      // version doesn't know, and the app's own settings when this isn't the app
+      for (const [id, v] of c.values) {
+        const s = SF.BY_ID.get(id);
+        if (!s || (s.app && plat.kind !== 'app')) next.set(id, v);
+      }
+      c.values = next;
+      c.plat = plat;
+      c.day = SF.today();
+      return { store: { configs: list }, id: c.id };
+    }
+    if (op === 'rename') {
+      const c = find(a.id);
+      c.name = SF.cleanName(a.name) || null;
+      return { store: { configs: list }, id: c.id };
+    }
+    if (op === 'delete') {
+      find(a.id);
+      return { store: { configs: list.filter((c) => c.id !== Number(a.id)) }, id: Number(a.id) };
+    }
+    if (op === 'clear') return { store: { configs: [] }, id: -1 };
+    throw new Error('op');
+  }
+
+  function syncOp(op, args) {
+    return queued(async () => {
+      if (!SF) throw new Error('op');
+      await ensureMe();
+      const me = myId();
+      if (!me) throw new Error('signin');
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const before = await readMyRaw(me);
+        const sp = splitMine(before);
+        const st = readMine(me);
+        if (op === 'get') {
+          const sw = syncDecision(sp, st);
+          if (sw === 'restore' || mineDecision(sp.p, st) !== 'adopt') fixMine(me, true);
+          else adoptMine(me, sp);
+          return syncState(me, sp);
+        }
+        if (sp.s.status === 'unsupported') throw new Error('newer');
+        if (sp.s.status === 'corrupt' && op !== 'clear') throw new Error('corrupt');
+        const store = sp.s.status === 'ok' ? sp.s.store : { configs: [] };
+        const done = applySync(store, op, args || {});
+        const base4 = (() => {
+          try {
+            return localStorage.getItem(BASE4_KEY) === '1';
+          } catch (e) {
+            return false;
+          }
+        })();
+        const sync = SF.encode(done.store, { base4 });
+        const block = sp.lookOk ? sp.p.block : (st && st.block) || PF.encode({});
+        const style = sp.lookOk ? sp.p.style : PF.normalize(st && st.style);
+        const next = block + sync + sp.visible;
+        if (next.length > PF.MAX_TEXT) throw new Error('too_long');
+        if (next !== before) {
+          await writeMyRaw(me, next);
+          await pause(600);
+          const after = await readMyRaw(me);
+          if (after !== next) {
+            if (after === before) throw new Error('save');
+            const asp = splitMine(after);
+            if (!base4 && asp.visible === sp.visible && asp.p.block === block && !syncOk(asp.s)) {
+              // our characters came back changed: put it back, and use the four safe ones from now on
+              await writeMyRaw(me, before).catch(() => {});
+              try {
+                localStorage.setItem(BASE4_KEY, '1');
+              } catch (e) {
+                /* then it tries again next time */
+              }
+            }
+            continue; // or another device changed it meanwhile: again, on top of that
+          }
+        }
+        const nsp = splitMine(next);
+        saveMine(me, block, style, sync, sp.visible);
+        tellSync(me, nsp);
+        return Object.assign(syncState(me, nsp), { id: done.id });
+      }
+      throw new Error('busy');
+    });
   }
 
   /** Once per browser session: does my description still carry my look? */
@@ -1259,8 +1445,9 @@
         const me = myId();
         if (!me) return;
         queued(async () => {
-          const p = PF.parse(await readMyRaw(me));
-          if (mineDecision(p, readMine(me)) === 'adopt') adoptMine(me, p);
+          const sp = splitMine(await readMyRaw(me));
+          const st = readMine(me);
+          if (mineDecision(sp.p, st) === 'adopt' && syncDecision(sp, st) === 'adopt') adoptMine(me, sp);
           else fixMine(me);
         }).catch(() => {});
       });
@@ -1273,7 +1460,7 @@
       module.exports = {
         onMessagesList, onConversation, onNotifications, onCount, load, save, INBOX_KEY, rememberMe,
         findReplies, rememberReplies, asksToScan, replyNotification, onAnswerList, onOmni, mineToScan,
-        onProfile, withMyBlock, withCredit, keepVotes, VOTES_KEY, liveLedger, markLiveRead, LIVE_READ_KEY, pollHead, keepTimes, TIMES_KEY, mineDecision, MINE_KEY,
+        onProfile, withMyBlock, withCredit, splitMine, syncDecision, applySync, syncOp, readMine, keepVotes, VOTES_KEY, liveLedger, markLiveRead, LIVE_READ_KEY, pollHead, keepTimes, TIMES_KEY, mineDecision, MINE_KEY,
       };
     }
     return;
@@ -1352,6 +1539,20 @@
     patchMyLook(ask.patch).then(
       (style) => tell('stx:profile-saved', { req: ask.req, ok: true, style }),
       (err) => tell('stx:profile-saved', { req: ask.req, ok: false, error: String((err && err.message) || err) })
+    );
+  });
+  // the settings screen: saved settings -> stx:sync-done { req, ok, state, error }
+  window.addEventListener('stx:sync', (e) => {
+    let ask = null;
+    try {
+      ask = JSON.parse(String(e.detail));
+    } catch (err) {
+      ask = null;
+    }
+    if (!ask || !PF || !SF) return;
+    syncOp(String(ask.op), ask.args).then(
+      (state) => tell('stx:sync-done', { req: ask.req, ok: true, state }),
+      (err) => tell('stx:sync-done', { req: ask.req, ok: false, error: String((err && err.message) || err) })
     );
   });
   checkMineSoon();
@@ -1676,7 +1877,20 @@
       const work = [];
       if (msgGrew) work.push(refreshInbox());
       if (ntfGrew && Object.keys(b.mine).length) work.push(refreshMine());
-      return work.length ? Promise.all(work) : null;
+      // an answer in the question you're looking at: it rings now, and the
+      // live update would show it a moment later and pair the two only on
+      // Stips's next count; so it looks now, and the pairs are made again
+      const live = ntfGrew && liveSeenReadOn() && root.StipsLive && root.StipsLive.checkNow;
+      if (live) work.push(Promise.resolve(root.StipsLive.checkNow()).catch(() => false));
+      if (!work.length) return null;
+      const all = Promise.all(work);
+      return live
+        ? all.then(() => {
+            const b2 = load();
+            b2.liveRead = liveLedger(b2.liveRead, null, null, liveSeen(), Date.now());
+            save(b2);
+          })
+        : all;
     }
     if (info.name === 'notifications.list' && Number((info.params && info.params.page) || 1) === 1) {
       let list = null;

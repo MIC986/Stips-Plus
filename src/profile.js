@@ -115,6 +115,12 @@
     palette:
       'M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',
     close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+    // the designer's tabs
+    tabBg: 'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',
+    tabFrame: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z',
+    tabName: 'M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z',
+    tabMore: 'M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z',
+    lock: 'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z',
     check: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
     reset:
       'M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z',
@@ -155,7 +161,8 @@
       return n;
     };
     const id = 'stx-badge-' + ++badgeSeq;
-    const grad = add(add(svg, 'defs', {}), 'linearGradient', { id, x1: '0', y1: '0', x2: '0', y2: '1' });
+    const defsEl = add(svg, 'defs', {});
+    const grad = add(defsEl, 'linearGradient', { id, x1: '0', y1: '0', x2: '0', y2: '1' });
     if (gold) {
       // the golden tag (a reward at 1,000 flowers): metal with a light that passes over it
       add(grad, 'stop', { offset: '0', 'stop-color': '#ffe08a' });
@@ -165,8 +172,14 @@
       add(svg, 'rect', { x: '2', y: '1.6', width: '22', height: '5.4', rx: '2.7', fill: '#fff', opacity: '.35' });
       add(svg, 'path', { d: 'M8.6 4.3v7.4M4.9 8h7.4M17.4 4.3v7.4M13.7 8h7.4', stroke: '#6b4300', 'stroke-width': '2.5', 'stroke-linecap': 'round', fill: 'none', opacity: '.35', transform: 'translate(0 .7)' });
       add(svg, 'path', { d: 'M8.6 4.3v7.4M4.9 8h7.4M17.4 4.3v7.4M13.7 8h7.4', stroke: '#fff', 'stroke-width': '2.5', 'stroke-linecap': 'round', fill: 'none' });
+      // the light passing over it, drawn inside the tag itself (cut to its shape)
+      const sg = add(defsEl, 'linearGradient', { id: id + 's', x1: '0', y1: '0', x2: '1', y2: '0' });
+      add(sg, 'stop', { offset: '0', 'stop-color': '#fff', 'stop-opacity': '0' });
+      add(sg, 'stop', { offset: '0.5', 'stop-color': '#fff', 'stop-opacity': '.85' });
+      add(sg, 'stop', { offset: '1', 'stop-color': '#fff', 'stop-opacity': '0' });
+      add(add(defsEl, 'clipPath', { id: id + 'c' }), 'rect', { x: '0.5', y: '0.5', width: '25', height: '15', rx: '7.5' });
+      add(add(svg, 'g', { 'clip-path': `url(#${id}c)` }), 'rect', { class: 'stx-pf-gold-shine', x: '0', y: '-2', width: '9', height: '20', fill: `url(#${id}s)` });
       b.appendChild(svg);
-      b.appendChild(el('i', 'stx-pf-gold-shine'));
       return b;
     }
     add(grad, 'stop', { offset: '0', 'stop-color': '#1bd598' });
@@ -270,7 +283,7 @@
     if (style) {
       node.style.setProperty('background', style.css, 'important');
       node.setAttribute('data-stx-look', key);
-      node.classList.toggle('stx-pf-light', style.light);
+      node.classList.toggle('stx-pf-light', !!style.light);
     } else {
       node.style.removeProperty('background');
       node.removeAttribute('data-stx-look');
@@ -448,10 +461,12 @@
   }
 
   /**
-   * Sparkles over the whole profile page (a reward at 1,000 flowers): a layer
-   * as wide as the profile (on a computer only the profile's column, not the
-   * page behind it) that stays on screen while the profile scrolls.
+   * Sparkles along the whole profile page (a reward at 1,000 flowers), as wide
+   * as the profile (on a computer only the profile's column). They're part of
+   * the page and scroll with it: blocks one screen tall, one under the other,
+   * each with its own layout; blocks off screen aren't drawn at all.
    */
+  const SPK_MAX_BLOCKS = 14;
   function pageSparkle(root, sp) {
     if (!root) return;
     let host = root.querySelector(':scope > .stx-spk-page');
@@ -468,8 +483,27 @@
     }
     root.classList.add('stx-spk-host');
     const light = !isDark(root);
-    const L = setSparkle(host, sp, { n: 1.4, size: 1.1, dur: 2.2 }, light ? 'l' : 'd');
-    if (L) L.classList.toggle('stx-spk-onlight', light);
+    const key = [sp.id, sp.color, light ? 'l' : 'd'].join('.');
+    if (host.getAttribute('data-stx-spk') !== key) {
+      host.textContent = '';
+      host.setAttribute('data-stx-spk', key);
+    }
+    const bh = Math.max(480, Math.round(innerHeight || 800));
+    const total = root.offsetHeight || bh;
+    const n = Math.min(SPK_MAX_BLOCKS, Math.max(1, Math.ceil(total / bh)));
+    if (host.getAttribute('data-stx-h') !== String(bh)) {
+      host.setAttribute('data-stx-h', String(bh));
+      host.style.setProperty('--stx-spk-h', bh + 'px');
+      [...host.children].forEach((b, i) => (b.style.top = i * bh + 'px'));
+    }
+    while (host.children.length > n) host.lastElementChild.remove();
+    for (let i = host.children.length; i < n; i++) {
+      const L = SP.layersFor(sp.id, sp.color, { n: 1.4, size: 1.1, dur: 2.2, seed: i });
+      if (!L) return;
+      L.classList.toggle('stx-spk-onlight', light);
+      L.style.top = i * bh + 'px';
+      host.appendChild(L);
+    }
   }
 
   /** Is the page behind a node dark (the theme)? */
@@ -505,11 +539,35 @@
     h.set(pattern.id, pattern.color, pattern.level, dark);
     return true;
   }
+  // The tabs under the profile, by their names (the order could change).
+  const TAB_SPOTS = [
+    [/תודות/, 'thanks'],
+    [/פעילות/, 'activity'],
+    [/אודות/, 'about'],
+  ];
+  /** Where a pattern can show: [node, spot bit], the top first. */
+  function patternSpots(card, root) {
+    const out = [];
+    const top = card.querySelector(':scope > .content');
+    if (top) out.push([top, PF.SPOTS.top]);
+    const g = root && root.querySelector('mat-tab-group.profile-page-tabs');
+    if (!g) return out;
+    // before 1.4 it lay behind all the tabs at once: take that off
+    const wrap = g.querySelector('.mat-tab-body-wrapper');
+    if (wrap && wrap.hasAttribute('data-stx-pat')) out.push([wrap, 0]);
+    const labels = [...g.querySelectorAll('.mat-tab-label')];
+    const bodies = [...g.querySelectorAll('mat-tab-body')];
+    labels.forEach((l, i) => {
+      const t = TAB_SPOTS.find(([rx]) => rx.test(l.textContent || ''));
+      if (t && bodies[i]) out.push([bodies[i], PF.SPOTS[t[1]]]);
+    });
+    return out;
+  }
   function paintPattern(card, root, pattern) {
-    const spots = [card.querySelector(':scope > .content'), root && root.querySelector('mat-tab-group.profile-page-tabs .mat-tab-body-wrapper')].filter(Boolean);
-    for (const n of spots) {
-      const dark = pattern ? isDark(n) : false;
-      const key = pattern && PT ? [pattern.id, pattern.color, pattern.level, dark ? 'd' : 'l'].join('.') : '';
+    for (const [n, bit] of patternSpots(card, root)) {
+      const here = !!pattern && !!(bit & (pattern.spots || PF.SPOTS_ALL));
+      const dark = here ? isDark(n) : false;
+      const key = here && PT ? [pattern.id, pattern.color, pattern.level, dark ? 'd' : 'l'].join('.') : '';
       if ((n.getAttribute('data-stx-pat') || '') === key && (!key || !PT.isLive(pattern.id) || n.querySelector(':scope > .stx-pat-cv'))) continue;
       const img = key ? PT.imageOf(pattern.id, pattern.color, pattern.level, dark) : '';
       const live = setLive(n, img ? pattern : null, dark);
@@ -760,7 +818,15 @@
   function fitTextarea() {
     const ta = document.querySelector('app-user-profile .profile-text-status textarea');
     if (!ta) return;
-    const room = PF.MAX_TEXT - PF.encode(myStyle()).length;
+    // and for the saved settings (sync.js), which ride right after it
+    let kept = 0;
+    try {
+      const st = JSON.parse(localStorage.getItem(MINE_KEY + ':' + myId()) || 'null');
+      kept = st && typeof st.sync === 'string' ? st.sync.length : 0;
+    } catch (e) {
+      kept = 0;
+    }
+    const room = PF.MAX_TEXT - PF.encode(myStyle()).length - kept;
     if (ta.maxLength !== room) ta.maxLength = room;
   }
 
@@ -1092,18 +1158,19 @@
 
     // tabs, like the site's own
     const TABS = [
-      { id: 'bg', name: 'רקע' },
-      { id: 'frame', name: 'מסגרת' },
-      { id: 'name', name: 'שם' },
-      { id: 'more', name: 'עוד' },
+      { id: 'bg', name: 'רקע', icon: 'tabBg' },
+      { id: 'frame', name: 'מסגרת', icon: 'tabFrame' },
+      { id: 'name', name: 'שם', icon: 'tabName' },
+      { id: 'more', name: 'אפקטים', icon: 'tabMore' },
     ];
     const tabs = el('div', 'stx-pf-tabs');
     tabs.setAttribute('role', 'tablist');
     const ink = el('span', 'stx-pf-ink');
     const tabEls = TABS.map((t) => {
-      const b = el('button', 'stx-pf-tab', t.name);
+      const b = el('button', 'stx-pf-tab');
       b.type = 'button';
       b.setAttribute('role', 'tab');
+      b.append(icon(t.icon), el('span', 'stx-pf-tab-t', t.name));
       b.addEventListener('click', () => {
         tab = t.id;
         render();
@@ -1136,6 +1203,27 @@
       seen.set(node, paint);
       io.observe(node);
     };
+    // A live background's scene is kept only while its tile is near the view:
+    // with all 90 drawn at once a phone runs out of room for them, and the
+    // preview and the top of the window flicker as you scroll.
+    const nearFns = new WeakMap();
+    const nearObs =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver(
+            (list) => {
+              for (const e of list) {
+                const f = nearFns.get(e.target);
+                if (f) f(e.isIntersecting);
+              }
+            },
+            { root: panes, rootMargin: '160px 0px' }
+          )
+        : null;
+    const whileNear = (node, fn) => {
+      if (!nearObs) return fn(true);
+      nearFns.set(node, fn);
+      nearObs.observe(node);
+    };
 
     // --- background: one color, or one of the backgrounds
     const paneBg = el('div', 'stx-pf-pane');
@@ -1152,10 +1240,14 @@
       t.title = name;
       t.setAttribute('aria-label', name);
       const sw = el('span', 'stx-pf-tile-bg');
-      whenSeen(t, () => {
-        sw.style.background = typeof css === 'function' ? css() : css;
-        if (anim) setAnim(sw, anim);
-      });
+      if (anim) {
+        sw.style.background = css;
+        whileNear(t, (on) => setAnim(sw, on ? anim : 0));
+      } else {
+        whenSeen(t, () => {
+          sw.style.background = typeof css === 'function' ? css() : css;
+        });
+      }
       const ck = el('span', 'stx-pf-tile-ck');
       ck.appendChild(icon('check'));
       t.append(sw, ck, el('span', 'stx-pf-tile-name', name));
@@ -1168,9 +1260,24 @@
     const tiles = BG.list.map((b) => ({ b, t: tileOf(b.name, () => b.css, () => choose({ header: { kind: 'bg', id: b.id } })) }));
     // the animated backgrounds (rewards of the flower path), those you have first
     const animTiles = [];
+    const animHeads = [];
     if (AN && RF) {
+      let lastGroup = null;
       for (const b of AN.list) {
         const reward = ownerOf('bg', b.id);
+        // a heading for each collection: its name, and what opens it
+        if (b.group !== lastGroup) {
+          lastGroup = b.group;
+          const g = (AN.GROUPS || []).find((x) => x.id === b.group);
+          const h = el('div', 'stx-pf-grid-h');
+          h.appendChild(el('span', 'stx-pf-grid-ht', 'רקעים חיים: ' + (g ? g.name : '')));
+          const side = el('button', 'stx-pf-grid-hs');
+          side.type = 'button';
+          side.addEventListener('click', () => !canUse(reward) && openPath(reward));
+          h.appendChild(side);
+          grid.appendChild(h);
+          animHeads.push({ h, side, reward, n: AN.list.filter((x) => x.group === b.group).length });
+        }
         const pick = () => (canUse(reward) ? choose({ header: { kind: 'bg', id: b.id } }) : openPath(reward));
         animTiles.push({ b, reward, t: tileOf(b.name, b.css, pick, b.id) });
       }
@@ -1272,15 +1379,17 @@
 
     // --- more: a wallpaper behind the profile, sparkles, the profile's theme and Spotify players
     const paneMore = el('div', 'stx-pf-pane');
-    const patSec = section('טפט לפרופיל');
-    patSec.appendChild(el('div', 'stx-pf-note-sm', 'טפט עדין מאחורי השם, הנתונים והתוכן שמתחת ללשוניות (לא מאחורי הרקע העליון והתיאור). טפטים חיים זזים עם העכבר, ובטלפון עם הגלילה.'));
+    const patSec = section('דפוס חוזר');
+    patSec.appendChild(el('div', 'stx-pf-note-sm', 'דפוס עדין שחוזר על עצמו, מאחורי השם והנתונים, ואם תרצו גם בלשוניות שמתחת. דפוסים חיים זזים עם העכבר, ובטלפון עם הגלילה.'));
+    const SPOT = PF.SPOTS;
+    const spotsOf = () => (draft.pattern && draft.pattern.spots) || SPOT.top; // a new one: only the top
     const pgrid = el('div', 'stx-pf-pgrid');
     const darkMenu = () => isDark(box);
     const pvVars = [];
     const patTile = (p) => {
       const t = el('button', 'stx-pf-ptile');
       t.type = 'button';
-      const name = p ? p.name : 'בלי טפט';
+      const name = p ? p.name : 'בלי דפוס';
       t.title = name;
       t.setAttribute('aria-label', name);
       if (!p) {
@@ -1297,7 +1406,7 @@
       t.addEventListener('click', () => {
         if (reward && !canUse(reward)) return openPath(reward);
         const cur = draft.pattern || { color: 0, level: 2 };
-        choose({ pattern: p ? { id: p.id, color: cur.color, level: cur.level } : null });
+        choose({ pattern: p ? { id: p.id, color: cur.color, level: cur.level, spots: spotsOf() } : null });
       });
       pgrid.appendChild(t);
       return { p, t, key: '', reward };
@@ -1316,7 +1425,7 @@
       b.addEventListener('click', () => {
         if (!patOk()) return openPath('patterns');
         const cur = draft.pattern || { id: PT.list[0].id, level: 2 };
-        choose({ pattern: { id: cur.id, color: i, level: cur.level } });
+        choose({ pattern: { id: cur.id, color: i, level: cur.level, spots: spotsOf() } });
       });
       pcolors.appendChild(b);
       return b;
@@ -1330,16 +1439,44 @@
       b.addEventListener('click', () => {
         if (!patOk()) return openPath('patterns');
         const cur = draft.pattern || { id: PT.list[0].id, color: 0 };
-        choose({ pattern: { id: cur.id, color: cur.color, level: i + 1 } });
+        choose({ pattern: { id: cur.id, color: cur.color, level: i + 1, spots: spotsOf() } });
       });
       plevel.appendChild(b);
       return b;
     });
     patSec.appendChild(plevel);
+    // where it shows: each place on or off on its own (one at least)
+    patSec.appendChild(el('div', 'stx-pf-sub', 'איפה הדפוס יופיע'));
+    const pspots = el('div', 'stx-pf-plevel stx-pf-pspots');
+    const pspotEls = [
+      [SPOT.top, 'למעלה', 'מאחורי השם והנתונים'],
+      [SPOT.thanks, 'קיר התודות', 'בלשונית קיר התודות'],
+      [SPOT.activity, 'פעילות', 'בלשונית פעילות'],
+      [SPOT.about, 'אודות', 'בלשונית אודות'],
+    ].map(([bit, name, hint]) => {
+      const b = el('button', '', name);
+      b.type = 'button';
+      b.title = hint;
+      b.addEventListener('click', () => {
+        if (!draft.pattern) return;
+        const now = spotsOf() ^ bit;
+        if (!now) {
+          // the last place on: it stays (no pattern = "בלי דפוס" above)
+          b.classList.remove('stx-pf-nudge');
+          void b.offsetWidth;
+          b.classList.add('stx-pf-nudge');
+          return;
+        }
+        choose({ pattern: Object.assign({}, draft.pattern, { spots: now }) });
+      });
+      pspots.appendChild(b);
+      return { b, bit };
+    });
+    patSec.appendChild(pspots);
 
     // sparkles over your header (1,000 flowers)
     const spkSec = section('ניצוצות');
-    spkSec.appendChild(el('div', 'stx-pf-note-sm', 'ניצוצות קטנים שמרחפים על כל הפרופיל, גם כשגוללים.'));
+    spkSec.appendChild(el('div', 'stx-pf-note-sm', 'ניצוצות קטנים שמרחפים לאורך כל הפרופיל, כחלק מהעמוד.'));
     const sgrid = el('div', 'stx-pf-sgrid');
     const spkTile = (k) => {
       const t = el('button', 'stx-pf-stile');
@@ -1543,7 +1680,7 @@
       } else if (tab === 'more') {
         const p = draft.pattern && PT ? PT.byId(draft.pattern.id) : null;
         const k = draft.sparkle && SP ? SP.byId(draft.sparkle.id) : null;
-        label = [p ? 'טפט: ' + p.name : '', k ? 'ניצוצות: ' + k.name : ''].filter(Boolean).join(' · ') || (draft.spotify ? 'נגן Spotify בתיאור' : 'בלי טפט');
+        label = [p ? 'דפוס: ' + p.name : '', k ? 'ניצוצות: ' + k.name : ''].filter(Boolean).join(' · ') || (draft.spotify ? 'נגן Spotify בתיאור' : 'בלי דפוס');
       } else label = look ? look.name : 'רקע רגיל';
       pvLabel.textContent = label;
       pvLabel.dir = /^#/.test(label) ? 'ltr' : 'rtl';
@@ -1578,14 +1715,18 @@
         t.setAttribute('aria-pressed', String(on));
         lockTile(t, reward);
       }
-      // the ones you can choose come first
-      if (animTiles.length && bgGroup === 'anim') {
-        const order = animTiles.slice().sort((a, b2) => (canUse(a.reward) ? 0 : 1) - (canUse(b2.reward) ? 0 : 1));
-        const sig = order.map((x) => x.b.id).join(',');
-        if (grid.getAttribute('data-stx-order') !== sig) {
-          grid.setAttribute('data-stx-order', sig);
-          for (const x of order) grid.appendChild(x.t);
+      for (const { h, side, reward, n } of animHeads) {
+        h.hidden = bgGroup !== 'all' && bgGroup !== 'anim';
+        const open = canUse(reward);
+        const r = RF.REWARDS.find((x) => x.id === reward);
+        const txt = open ? n + ' רקעים' : 'נפתח ב-' + (r ? r.at.toLocaleString('en-US') : '') + ' פרחים';
+        if (side.textContent !== txt) {
+          side.textContent = '';
+          if (!open) side.appendChild(icon('lock'));
+          side.appendChild(document.createTextNode(txt));
         }
+        side.classList.toggle('stx-pf-grid-locked', !open);
+        side.disabled = open;
       }
 
       // frames
@@ -1627,6 +1768,12 @@
       }
       pcolorEls.forEach((b, i) => b.classList.toggle('stx-on', !!draft.pattern && draft.pattern.color === i));
       plevelEls.forEach((b, i) => b.classList.toggle('stx-on', !!draft.pattern && draft.pattern.level === i + 1));
+      for (const { b, bit } of pspotEls) {
+        const on = !!draft.pattern && !!(spotsOf() & bit);
+        b.classList.toggle('stx-on', on);
+        b.setAttribute('aria-pressed', String(on));
+        b.disabled = !draft.pattern;
+      }
       for (const it of stiles) {
         const on = it.k ? !!draft.sparkle && draft.sparkle.id === it.k.id : !draft.sparkle;
         it.t.classList.toggle('stx-on', on);
@@ -1909,26 +2056,54 @@
     return r.bottom > -400 && r.top < innerHeight + 600 && (r.width || r.height);
   };
 
+  // A frame sticks out of its picture, and Stips cuts some boxes around small
+  // pictures (a post's name area is as tall as the picture and hides what
+  // overflows it). So the frame goes in the nearest box above them that
+  // doesn't cut; never past a box that scrolls, so it still scrolls along.
+  const MINI = new WeakMap();
+  const SIZED = new WeakSet();
+  const sized = typeof ResizeObserver === 'function' ? new ResizeObserver(() => schedule()) : null;
+  function miniHost(av) {
+    let host = av;
+    let n = av.parentElement;
+    for (let k = 0; n && n !== document.body && k < 6; k++, n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      const ov = cs.overflowX + ' ' + cs.overflowY;
+      if (/auto|scroll/.test(ov)) break;
+      if (/hidden|clip/.test(ov) && n.parentElement) host = n.parentElement;
+    }
+    if (host !== av && getComputedStyle(host).position === 'static') host.classList.add('stx-pf-mini-host');
+    return host;
+  }
+
   /** A small frame around a picture (in a post or the side menu). */
   function paintMini(av, id) {
     const f = id ? FR.frameById(id) : null;
-    let fr = av.querySelector(':scope > .stx-pf-mini');
+    let fr = MINI.get(av) || av.querySelector(':scope > .stx-pf-mini');
     av.classList.toggle('stx-pf-has-mini', !!f);
     if (!f) {
       if (fr) fr.remove();
+      MINI.delete(av);
       return;
     }
     if (!fr) {
       fr = el('span', 'stx-pf-mini');
       fr.setAttribute('aria-hidden', 'true');
-      av.appendChild(fr);
     }
+    if (!fr.isConnected || !fr.parentElement.contains(av)) miniHost(av).appendChild(fr);
+    MINI.set(av, fr);
     if (fr.getAttribute('data-stx-frame') !== String(f.id)) {
       fr.style.setProperty('background-image', f.css, 'important');
       fr.setAttribute('data-stx-frame', String(f.id));
     }
     const pic = av.querySelector('.img') || av.querySelector('img');
-    const at = pic && offsetIn(pic, av);
+    // a picture can be hidden when painted (the side menu, closed) and get its
+    // size later without anything added to the page: measure again then
+    if (pic && sized && !SIZED.has(pic)) {
+      SIZED.add(pic);
+      sized.observe(pic);
+    }
+    const at = pic && offsetIn(pic, fr.parentElement);
     if (!at || !pic.offsetWidth) return;
     const w = pic.offsetWidth;
     const h = pic.offsetHeight;

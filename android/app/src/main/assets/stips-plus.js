@@ -1,9 +1,9 @@
-/* Stips++ 1.3.2 for the Stips++ app and the userscript. Made by tools/build.js from src/: don't edit. */
+/* Stips++ 1.4.0 for the Stips++ app and the userscript. Made by tools/build.js from src/: don't edit. */
 (function () {
   'use strict';
   if (window.top !== window || window.__stipsPlusWeb) return;
   if (!/^(?:www\.)?stips\.co\.il$/.test(location.hostname)) return;
-  window.__stipsPlusWeb = "1.3.2";
+  window.__stipsPlusWeb = "1.4.0";
 
   // ------------------------------------------------- the app's part (Android) ---
   // The app gives "StipsPlusNative" to stips.co.il only. Messages are JSON.
@@ -112,7 +112,7 @@
   }
 
   // ------------------------------------------------------------------- CSS ---
-  const CSS = "/* src/threads.css */\n/* Stips++ — threaded replies. Colors and type follow the site (Arial, #09c286). */\n\napp-item-list.stx-threaded {\n  --stx-accent: #09c286;\n  --stx-accent-dark: #07a571;\n  --stx-muted: #5e5e5e;\n  --stx-icon: #b5b5b5; /* between the site's vote arrows (#e5e5e5) and score (#bbb) */\n  --stx-line: #dcdcdc;\n  --stx-indent: 22px;\n  display: flex !important;\n  flex-direction: column !important;\n}\n@media (max-width: 600px) {\n  app-item-list.stx-threaded { --stx-indent: 14px; }\n}\n\n/* Things in the list that aren't answers keep their place. */\napp-item-list.stx-threaded > .response-count-title { order: -2; }\napp-item-list.stx-threaded > .stx-new-summary { order: -1; }\napp-item-list.stx-threaded > :not(app-item):not(.stx-toggle):not(.response-count-title):not(.stx-new-summary) { order: 999999; }\n\n.stx-hidden { display: none !important; }\n\n/* ---- replies: indent + thread line ---- */\n\napp-item.stx-reply {\n  position: relative;\n  margin-right: calc(var(--stx-depth, 1) * var(--stx-indent));\n}\napp-item.stx-reply::before {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: -10px;\n  bottom: 6px;\n  border-right: 2px solid var(--stx-line);\n}\napp-item.stx-reply::after {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: 22px;\n  width: 9px;\n  border-top: 2px solid var(--stx-line);\n}\n@media (max-width: 600px) {\n  app-item.stx-reply::before, app-item.stx-reply::after { right: -9px; }\n  app-item.stx-reply::after { width: 6px; }\n}\napp-item.stx-reply .item-card { margin-bottom: 6px; }\napp-item.stx-reply .item-card .content { padding-top: 10px; padding-bottom: 10px; }\n\n/* \"replying to\" chip at the top of a reply */\n.stx-replyto {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  max-width: 100%;\n  margin: -2px 0 5px;\n  padding: 0;\n  border: 0;\n  background: none;\n  font: 12.5px/16px Arial, sans-serif;\n  color: #8a8a8a;\n  text-align: right;\n  white-space: nowrap;\n  overflow: hidden;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-replyto svg { flex: none; width: 14px; height: 14px; transform: scaleX(-1); color: #c0c0c0; }\n.stx-replyto b { flex: none; color: var(--stx-accent-dark); font-weight: bold; }\n.stx-replyto .stx-snip { overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.stx-replyto .stx-snip::before { content: \"·\"; margin: 0 4px; color: #c4c4c4; }\n.stx-replyto:hover b { text-decoration: underline; }\n\n/* ---- show / hide replies row (TikTok style) ---- */\n\n.stx-toggle {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: -2px calc(var(--stx-depth, 1) * var(--stx-indent)) 10px 0;\n  min-height: 24px;\n  font: bold 13px Arial, sans-serif;\n  color: var(--stx-muted);\n}\n.stx-toggle .stx-dash {\n  flex: none;\n  width: 22px;\n  border-top: 1px solid #c4c4c4;\n}\n.stx-link {\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 2px;\n  border: 0;\n  background: none;\n  font: inherit;\n  color: inherit;\n  cursor: pointer;\n  border-radius: 4px;\n}\n.stx-link svg { width: 18px; height: 18px; }\n.stx-link:hover { color: var(--stx-accent-dark); }\n.stx-link.stx-hide { color: #9a9a9a; font-weight: normal; }\n.stx-link.stx-hide:hover { color: var(--stx-accent-dark); }\n.stx-link + .stx-link { margin-right: 8px; }\n\n/* ---- new since your last visit ---- */\n\n/* badge on a folded thread: \"הצג 7 תגובות (3 חדשות)\" */\n.stx-new-count {\n  display: inline-flex;\n  align-items: center;\n  height: 18px;\n  margin-right: 6px;\n  padding: 0 7px;\n  border-radius: 9px;\n  background: var(--stx-accent);\n  color: #fff;\n  font: bold 11.5px/1 Arial, sans-serif;\n  white-space: nowrap;\n}\n.stx-toggle.stx-has-new { color: var(--stx-accent-dark); }\n.stx-toggle.stx-has-new .stx-dash { border-top-color: var(--stx-accent); }\n.stx-toggle.stx-has-new .stx-link:not(.stx-hide):hover { color: #058a5e; }\n\n/* \"חדש\" next to the time of answers you haven't seen before */\n.stx-new-pill {\n  display: inline-block;\n  margin-right: 6px;\n  padding: 1px 6px;\n  border-radius: 8px;\n  background: #e3f8f0;\n  color: #07a571;\n  font: bold 11px/14px Arial, sans-serif;\n  vertical-align: 1px;\n}\n/* green edge on the right of a new answer's card */\napp-item.stx-new .item-card { box-shadow: inset -3px 0 0 #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\napp-item.stx-new.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\n\n/* bar under \"N תשובות\" when new replies wait inside folded threads */\n.stx-new-summary {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 0 0 10px;\n  padding: 7px 12px;\n  border-radius: 2px;\n  background: #effaf6;\n  box-shadow: inset -3px 0 0 #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #3d3d3d;\n  direction: rtl;\n}\n.stx-new-dot {\n  flex: none;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: #09c286;\n  box-shadow: 0 0 0 3px rgba(9, 194, 134, 0.2);\n}\n.stx-ns-text { flex: 1; min-width: 0; }\n.stx-ns-open {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 6px 3px 2px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  font: bold 13px Arial, sans-serif;\n  color: #07a571;\n  cursor: pointer;\n}\n.stx-ns-open svg { width: 18px; height: 18px; }\n.stx-ns-open:hover { background: rgba(9, 194, 134, 0.1); }\n.stx-ns-open:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- reply button: sits right after the votes, on their center line ---- */\n\n.item-card .bottom > .stx-reply-btn {\n  position: absolute;\n  left: calc(12px + var(--stx-votes-w, 92px)); /* the votes start 6px in (votes.js measures them) */\n  top: 50%;\n  transform: translateY(-50%);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 30px;\n  margin: 0;\n  padding: 0 9px 0 11px;\n  border: 0;\n  border-radius: 15px;\n  background: transparent;\n  font: 13px/1 Arial, sans-serif;\n  color: var(--stx-icon, #b5b5b5);\n  white-space: nowrap;\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n  transition: color 0.15s, background-color 0.15s;\n}\n/* hairline between the votes and the button */\n.item-card .bottom > .stx-reply-btn::before {\n  content: \"\";\n  position: absolute;\n  left: -3px;\n  top: 8px;\n  bottom: 8px;\n  border-left: 1px solid #e4e4e4;\n}\n.item-card .bottom > .stx-reply-btn svg {\n  width: 19px;\n  height: 19px;\n  transform: scaleX(-1); /* points back, right-to-left */\n}\n.item-card .bottom > .stx-reply-btn:hover,\n.item-card .bottom > .stx-reply-btn:focus-visible {\n  color: var(--stx-accent-dark, #07a571);\n  background: rgba(9, 194, 134, 0.09);\n  outline: none;\n}\n.item-card .bottom > .stx-reply-btn:active { background: rgba(9, 194, 134, 0.16); }\n/* a finger is wider than a mouse: more room between the minus and \"הגב\",\n   so a tap on the minus doesn't land on \"הגב\" (the gap itself does nothing) */\n@media (pointer: coarse) {\n  .item-card .bottom > .stx-reply-btn { left: calc(26px + var(--stx-votes-w, 92px)); }\n  .item-card .bottom > .stx-reply-btn::before { left: -10px; }\n}\n/* answers without votes (e.g. your own): start at the edge */\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn { left: 6px; }\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn::before { display: none; }\n/* the answer being replied to */\napp-item.stx-target .item-card .bottom > .stx-reply-btn { color: var(--stx-accent-dark, #07a571); }\n\n/* keyboard focus for our other buttons */\n.stx-link:focus-visible, .stx-replyto:focus-visible, .stx-cb-close:focus-visible {\n  outline: 2px solid rgba(9, 194, 134, 0.5);\n  outline-offset: 1px;\n}\n\n/* ---- highlights ---- */\n\napp-item.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\napp-item.stx-flash .item-card { animation: stx-flash 1.6s ease-out; }\n@keyframes stx-flash {\n  0%, 30% { box-shadow: 0 0 0 2px #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); background: #f0fbf7; }\n  100% { box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\n}\n\n/* ---- composer banner ---- */\n\n.stx-compose-banner {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #effaf6;\n  border-right: 3px solid #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #444;\n  direction: rtl;\n}\n.stx-compose-banner > svg { flex: none; width: 16px; height: 16px; transform: scaleX(-1); color: #09c286; }\n.stx-cb-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-cb-text b { color: #07a571; }\n.stx-cb-text .stx-snip { color: #888; }\n.stx-cb-text .stx-snip::before { content: \"·\"; margin: 0 5px; color: #c4c4c4; }\n/* Shown the way the site's right-to-left text shows it (\"^34\" reads as \"34^\"). */\n.stx-marker {\n  flex: none;\n  direction: rtl;\n  unicode-bidi: isolate;\n  padding: 1px 6px;\n  border: 1px solid #cdeee2;\n  border-radius: 4px;\n  background: #fff;\n  font: bold 12px/16px Consolas, monospace;\n  color: #07a571;\n}\n.stx-marker:empty { display: none; }\n.stx-cb-close {\n  flex: none;\n  display: inline-flex;\n  padding: 3px;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: #888;\n  cursor: pointer;\n}\n.stx-cb-close svg { width: 16px; height: 16px; }\n.stx-cb-close:hover { background: rgba(0, 0, 0, 0.06); color: #333; }\n\n/* ---- toast ---- */\n\n/* like Stips's own messages (Material's snack bar): a dark bar at the bottom */\n.stx-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 2147483647;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(288px, calc(100vw - 24px));\n  max-width: min(568px, calc(100vw - 24px));\n  min-height: 48px;\n  transform: translate(-50%, 16px);\n  padding: 8px 16px;\n  border-radius: 4px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font: 14px/1.4 Arial, sans-serif;\n  direction: rtl;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.2s, transform 0.2s;\n}\n.stx-toast.stx-show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }\n.stx-toast-text { flex: 1; }\n.stx-toast-act {\n  flex: none;\n  margin: -4px 0 -4px -8px;\n  padding: 8px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-toast-act:hover { background: rgba(255, 255, 255, 0.08); }\n@media (max-width: 599px) { .stx-toast { bottom: 12px; } }\n\n/* src/mentions.css */\n/* Stips++ — @mentions. Same type and greens as the rest of Stips++ (Arial, #09c286). */\n\n/* ---- \"@name\" in an answer ---- */\na.stx-mention {\n  color: #07a571;\n  font-weight: bold;\n  text-decoration: none;\n  border-radius: 3px;\n  cursor: pointer;\n  unicode-bidi: isolate;\n}\na.stx-mention:hover { text-decoration: underline; }\na.stx-mention:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- autocomplete list (looks like the site's material menus) ---- */\n.stx-mention-menu {\n  position: fixed;\n  z-index: 2147483000;\n  max-height: 290px;\n  overflow-y: auto;\n  padding: 6px 0;\n  border-radius: 4px;\n  background: #fff;\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);\n  direction: rtl;\n  font: 14px Arial, sans-serif;\n  animation: stx-mm-in 0.12s ease-out;\n}\n@keyframes stx-mm-in {\n  from { opacity: 0; transform: translateY(4px); }\n  to { opacity: 1; transform: none; }\n}\n.stx-mm-item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 44px;\n  padding: 5px 14px;\n  box-sizing: border-box;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-mm-item.stx-active { background: rgba(9, 194, 134, 0.09); }\n.stx-mm-avatar {\n  position: relative;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 50%;\n  overflow: hidden;\n  color: #fff;\n  font: bold 15px Arial, sans-serif;\n}\n.stx-mm-avatar img {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mm-text { display: flex; flex-direction: column; min-width: 0; }\n.stx-mm-name {\n  font-weight: bold;\n  color: #333;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-mm-item.stx-active .stx-mm-name { color: #07a571; }\n.stx-mm-src { font-size: 12px; color: #8a8a8a; line-height: 15px; }\n.stx-mm-empty { padding: 10px 14px; font-size: 13px; color: #8a8a8a; }\n\n/* ---- \"they will get an update\" bar above the answer box ---- */\n.stx-mention-bar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #fafafa;\n  border-right: 3px solid #dcdcdc;\n  font: 13px/17px Arial, sans-serif;\n  color: #555;\n  direction: rtl;\n}\n.stx-mention-bar.stx-on { background: #effaf6; border-right-color: #09c286; }\n.stx-mention-bar > svg { flex: none; width: 16px; height: 16px; color: #b5b5b5; }\n.stx-mention-bar.stx-on > svg { color: #09c286; }\n.stx-mb-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }\n.stx-mb-main { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-mb-help { font-size: 12px; line-height: 15px; color: #8a8a8a; }\n\n/* material-like slide toggle */\n.stx-switch {\n  position: relative;\n  flex: none;\n  width: 36px;\n  height: 20px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  cursor: pointer;\n}\n.stx-switch::before {\n  content: \"\";\n  position: absolute;\n  top: 3px;\n  right: 0;\n  left: 0;\n  height: 14px;\n  border-radius: 7px;\n  background: rgba(0, 0, 0, 0.38);\n  transition: background-color 0.15s;\n}\n.stx-switch > span {\n  position: absolute;\n  top: 0;\n  right: 0;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fafafa;\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\n  transition: transform 0.15s, background-color 0.15s;\n}\n.stx-switch[aria-checked=\"true\"]::before { background: rgba(9, 194, 134, 0.5); }\n.stx-switch[aria-checked=\"true\"] > span { background: #09c286; transform: translateX(-16px); }\n/* anonymous answer: locked off */\n.stx-mention-bar.stx-anon { background: #f6f6f6; border-right-color: #d0d0d0; }\n.stx-mention-bar.stx-anon .stx-mb-main { color: #888; }\n.stx-switch:disabled { cursor: not-allowed; opacity: 0.45; }\n.stx-switch:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 2px; border-radius: 10px; }\n\n/* ---- mention in Stips' notifications screen ---- */\n.stx-ntf-at {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  font: bold 12px/1 Arial, sans-serif;\n  vertical-align: 1px;\n}\n\n/* ---- \"X replied to your answer\" notification ---- */\n.stx-ntf-re {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  vertical-align: -4px;\n}\n.stx-ntf-re svg { width: 13px; height: 13px; }\n.stx-ntf-quote {\n  display: block;\n  margin-top: 3px;\n  color: #777;\n  font-size: 13px;\n  font-style: normal;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.stx-ntf-quote::before { content: '\"'; }\n.stx-ntf-quote::after { content: '\"'; }\n\n/* src/media.css */\n/* Stips++ — pictures and videos inside posts. Site look: Arial, #09c286, soft cards.\n   Colors read the theme variables (--st-*) when a theme is on. */\n\na.stx-mlink {\n  color: var(--st-link, #07a571);\n  text-decoration: none;\n  word-break: break-all;\n  unicode-bidi: isolate;\n}\na.stx-mlink:hover { text-decoration: underline; }\n\n.stx-media-box {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 10px 0 4px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-mi {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  max-width: min(100%, 520px);\n  border-radius: 10px;\n  overflow: hidden;\n  background: var(--st-surface-2, #f6f6f6);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-media-box.stx-multi {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  max-width: 520px;\n  gap: 8px;\n}\n.stx-multi .stx-mi { max-width: none; }\n.stx-multi .stx-mi-img .stx-mi-frame { height: 190px; aspect-ratio: auto !important; }\n.stx-multi .stx-mi-img .stx-mi-frame img { width: 100%; height: 100%; max-height: none; object-fit: cover; }\n.stx-compact.stx-multi .stx-mi-img .stx-mi-frame { height: 120px; }\n.stx-multi .stx-mi-video { grid-column: 1 / -1; width: auto; }\n.stx-mi.stx-failed { display: none; }\n\n/* the picture / poster area */\n.stx-mi-frame {\n  position: relative;\n  display: block;\n  width: 100%;\n  min-width: 160px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: var(--st-surface-3, #ececec);\n  cursor: zoom-in;\n  overflow: hidden;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-mi-img .stx-mi-frame img {\n  display: block;\n  max-width: 100%;\n  max-height: 420px;\n  width: auto;\n  height: auto;\n  margin: 0 auto;\n  object-fit: contain;\n  transition: opacity 0.25s;\n}\n.stx-compact .stx-mi-img .stx-mi-frame img { max-height: 260px; }\n.stx-mi-img.stx-loading .stx-mi-frame { min-height: 150px; }\n.stx-mi-img.stx-loading .stx-mi-frame img { opacity: 0; }\n.stx-mi-img.stx-loading .stx-mi-frame::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);\n  background-size: 200% 100%;\n  animation: stx-shimmer 1.2s linear infinite;\n}\n@keyframes stx-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }\n\n.stx-mi-zoom {\n  position: absolute;\n  top: 8px;\n  left: 8px;\n  display: flex;\n  width: 30px;\n  height: 30px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.45);\n  color: #fff;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-mi-zoom svg { width: 18px; height: 18px; }\n.stx-mi-frame:hover .stx-mi-zoom, .stx-mi-frame:focus-visible .stx-mi-zoom { opacity: 1; }\n.stx-mi-frame:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n\n/* video */\n.stx-mi-video { width: min(100%, 520px); }\n.stx-compact .stx-mi-video { width: min(100%, 280px); }\n.stx-mi-play { cursor: pointer; background: #111; }\n.stx-mi-poster {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mi-playbtn {\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  display: flex;\n  width: 62px;\n  height: 62px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  background: rgba(255, 255, 255, 0.95);\n  color: var(--st-accent, #09c286);\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);\n  transition: transform 0.15s;\n}\n.stx-mi-playbtn svg { width: 34px; height: 34px; margin-left: 4px; }\n.stx-mi-play:hover .stx-mi-playbtn { transform: translate(-50%, -50%) scale(1.08); }\n.stx-compact .stx-mi-playbtn { width: 48px; height: 48px; }\n.stx-compact .stx-mi-playbtn svg { width: 26px; height: 26px; }\n.stx-mi-player { cursor: default; background: #000; }\n.stx-mi-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }\n\n/* source line under the picture / video */\n.stx-mi-cap {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  padding: 7px 10px;\n  color: var(--st-text-dim, #8a8a8a) !important;\n  text-decoration: none !important;\n  font-size: 12.5px;\n}\n.stx-mi-cap:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-cap:hover .stx-mi-label { text-decoration: underline; }\n.stx-mi-cap svg { flex: none; width: 14px; height: 14px; margin-right: auto; opacity: 0.7; }\n.stx-mi-host {\n  flex: none;\n  padding: 2px 7px;\n  border-radius: 9px;\n  font-weight: bold;\n  font-size: 11px;\n  line-height: 14px;\n  color: #fff;\n  direction: ltr;\n}\n.stx-h-imgbb { background: #2a7ae2; }\n.stx-h-postimages { background: #6d4ad8; }\n.stx-h-streamable { background: #0f90fa; }\n.stx-mi-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n\n/* enlarged picture */\n.stx-lightbox {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 48px 16px 64px;\n  box-sizing: border-box;\n  background: rgba(10, 10, 10, 0.9);\n  opacity: 0;\n  transition: opacity 0.18s;\n  cursor: zoom-out;\n}\n.stx-lightbox.stx-show { opacity: 1; }\n.stx-lightbox img {\n  max-width: 100%;\n  max-height: 100%;\n  border-radius: 6px;\n  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);\n  cursor: default;\n}\n.stx-lb-close {\n  position: absolute;\n  top: 12px;\n  left: 12px;\n  display: flex;\n  width: 40px;\n  height: 40px;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff;\n  cursor: pointer;\n}\n.stx-lb-close:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-close svg { width: 24px; height: 24px; }\n.stx-lb-open {\n  position: absolute;\n  bottom: 18px;\n  left: 50%;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 16px;\n  border-radius: 20px;\n  transform: translateX(-50%);\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff !important;\n  font: bold 13px Arial, sans-serif;\n  text-decoration: none !important;\n  direction: rtl;\n  white-space: nowrap;\n}\n.stx-lb-open:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-open svg { width: 15px; height: 15px; }\n\n/* ---- more sites ---- */\n.stx-h-imgur { background: #1bb76e; }\n.stx-h-reddit { background: #ff4500; }\n.stx-h-x { background: #0f1419; }\n.stx-h-discord { background: #5865f2; }\n.stx-h-wikimedia { background: #36c; }\n.stx-h-pinterest { background: #e60023; }\n.stx-h-tumblr { background: #001935; }\n.stx-h-imgbox { background: #2b6cb0; }\n.stx-h-gyazo { background: #1e88e5; }\n.stx-h-googlephotos { background: #4285f4; }\n.stx-h-unsplash { background: #111; }\n.stx-h-youtube { background: #f00; }\n.stx-h-vimeo { background: #1ab7ea; }\n.stx-h-tiktok { background: #111; }\n.stx-h-instagram { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }\n.stx-h-twitch { background: #9146ff; }\n.stx-h-dailymotion { background: #0d0d0d; }\n.stx-h-spotify { background: #1db954; }\n.stx-h-soundcloud { background: #ff5500; }\n\n/* tall videos (Shorts, TikTok, Instagram): not wider than a phone screen */\n.stx-mi-video.stx-mi-tall { width: min(100%, 300px); }\n.stx-compact .stx-mi-video.stx-mi-tall { width: min(100%, 210px); }\n@media only screen and (max-width: 899px) {\n  /* on a phone a tall video would fill the whole screen: like a phone held in the hand */\n  .stx-mi-video.stx-mi-tall { width: min(62%, 240px); }\n}\n/* a video site with no preview picture: its name on a soft dark backdrop */\n.stx-mi-sitemark {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  align-items: flex-end;\n  padding: 12px 14px;\n  color: rgba(255, 255, 255, 0.78);\n  font: bold 15px/1 system-ui, sans-serif;\n  direction: ltr;\n  background: radial-gradient(circle at 50% 45%, #3a3a3a, #121212 70%);\n}\n/* once the site's picture came: just the picture */\n.stx-mi-has-poster .stx-mi-sitemark { display: none; }\n.stx-mi-poster { z-index: 1; }\n.stx-mi-poster:not([src]) { display: none; }\n.stx-mi-playbtn { z-index: 2; }\n.stx-mi-site-twitch .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #6b3fd6, #1d1035 75%); }\n.stx-mi-site-tiktok .stx-mi-sitemark {\n  background: radial-gradient(circle at 30% 25%, rgba(37, 244, 238, 0.45), transparent 45%), radial-gradient(circle at 75% 80%, rgba(254, 44, 85, 0.5), transparent 50%), #111;\n  justify-content: center;\n  align-items: flex-end;\n  padding-bottom: 22px;\n  font-size: 18px;\n}\n.stx-mi-site-instagram .stx-mi-sitemark { background: linear-gradient(160deg, #833ab4, #c13584 45%, #e1306c 70%, #fd8d32); }\n.stx-mi-site-vimeo .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #1f6f8f, #0b2833 75%); }\n\n/* short clips play like a GIF */\n.stx-mi-clip .stx-mi-frame { background: #000; }\n.stx-mi-clip video { display: block; width: 100%; max-height: 420px; }\n.stx-compact .stx-mi-clip video { max-height: 260px; }\n\n/* music: the cover, the name and the artist (a card like the pictures), then the site's own player */\n.stx-mi-audio { width: min(100%, 440px); }\n.stx-mi-audiobar {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  padding: 10px;\n  border: 0;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: inherit;\n  text-align: start;\n  cursor: pointer;\n}\n.stx-mi-audiobar:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-audiobar:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-mi-cover {\n  position: relative;\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 64px;\n  height: 64px;\n  border-radius: 8px;\n  overflow: hidden;\n  background: #1db954;\n  color: rgba(255, 255, 255, 0.9);\n}\n.stx-mi-site-soundcloud .stx-mi-cover { background: linear-gradient(135deg, #ff7700, #ff3300); }\n.stx-mi-cover svg { width: 30px; height: 30px; }\n.stx-mi-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }\n.stx-mi-cover:not(.stx-mi-has-cover) img { display: none; }\n.stx-mi-audiowords { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }\n.stx-mi-audiotxt {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font: bold 15px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n}\n.stx-mi-audioby {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.55));\n}\n.stx-mi-audioplay {\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 42px;\n  height: 42px;\n  border-radius: 50%;\n  color: #fff;\n  background: var(--st-accent, #09c286);\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);\n  transition: transform 0.15s;\n}\n.stx-mi-audiobar:hover .stx-mi-audioplay { transform: scale(1.06); }\n.stx-mi-audioplay svg { width: 24px; height: 24px; margin-left: 3px; }\n.stx-mi-audioplayer { position: relative; background: var(--st-surface-2, #f4f4f4); }\n.stx-mi-audioplayer iframe { display: block; width: 100%; height: 100%; border: 0; }\n\n/* src/gifs.css */\n/* Stips++ — GIFs and stickers: the button by each text box, the previews of what\n   was added, and the place a GIF or sticker takes in a post (its look is drawn\n   inside it, see gifs.js). Colors read the theme variables (--st-*). */\n\n/* ---------------------------------------------------------- in posts --- */\n\n/* Until it is drawn, the label and link inside it don't show. */\nstx-gif {\n  display: block;\n  max-width: 100%;\n  margin: 6px 0;\n  font-size: 0 !important;\n  line-height: 0 !important;\n  color: transparent !important;\n  white-space: normal;\n}\nstx-gif[data-kind=\"sticker\"] { width: 124px; height: 124px; }\n.chat-message-area stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\nstx-gif[data-kind=\"gif\"] { min-height: 60px; }\n@media (max-width: 599px) {\n  stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\n}\n/* in the middle of a sentence: a big emoji in the line */\nstx-gif[data-kind=\"sticker\"][data-inline] { display: inline-block; vertical-align: middle; width: 64px; height: 64px; margin: 0 2px; }\n\n/* ------------------------------------------------- the answer / question box --- */\n\n.stx-gf-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin: 4px 0 2px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-gf-row[hidden] { display: none; }\n.stx-gf-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 32px;\n  padding: 0 10px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-text-dim, #757575);\n  font: 500 14px Arial, sans-serif;\n  cursor: pointer;\n  transition: background 0.15s, color 0.15s, border-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-chip svg { width: 18px; height: 18px; flex: none; }\n.stx-gf-chip:hover,\n.stx-gf-chip[aria-expanded=\"true\"] {\n  color: var(--st-accent, #09c286);\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n}\n.stx-gf-chip:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n.stx-gf-strip { display: flex; flex-wrap: wrap; gap: 6px; }\n.stx-gf-strip:empty { display: none; }\n.stx-gf-att {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 46px;\n  height: 46px;\n  border-radius: 9px;\n  background: var(--st-surface-2, #f3f3f3);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n  overflow: visible;\n  animation: stx-gf-in 0.18s ease-out;\n}\n.stx-gf-att img { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; }\n.stx-gf-att-sticker img { width: 82%; height: 82%; object-fit: contain; }\n.stx-gf-att-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  width: 20px;\n  height: 20px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: var(--st-text, #3d3d3d);\n  color: var(--st-surface, #fff);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n}\n.stx-gf-att-x svg { width: 13px; height: 13px; }\n@keyframes stx-gf-in { from { transform: scale(0.85); opacity: 0; } }\n\n/* ---------------------------------------------------- the chat bar --- */\n\n.stx-gf-chatbar .message-input { padding-right: 94px !important; }\n.stx-gf-btn-chat {\n  position: absolute;\n  top: 14px;\n  right: 52px;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #aaa);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  z-index: 2;\n  transition: color 0.15s, background 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-btn-chat[hidden],\n.stx-gf-row[hidden] { display: none !important; }\n.stx-gf-btn-chat svg { width: 25px; height: 25px; }\n.stx-gf-btn-chat:hover,\n.stx-gf-btn-chat[aria-expanded=\"true\"] { color: var(--st-accent, #09c286); background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-gf-btn-chat:focus-visible { outline: 2px solid var(--st-accent, #09c286); }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-gf-att { animation: none; }\n  .stx-gf-chip, .stx-gf-btn-chat { transition: none; }\n}\n\n/* The \"סטיפס++\" link Stips++ adds under an answer with a GIF or sticker is for\n   people without Stips++: with Stips++ the GIF itself shows, so the link is\n   hidden (but not while the answer is being edited). */\n.item-links:not(.in-edit-view) li:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"]) { display: none; }\n.item-links:not(.in-edit-view):not(:has(li:not(:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"])))) { display: none; }\n\n/* src/rich-box.css */\n/* Stips++ — GIFs and stickers as pictures in the box (rich-box.js). The editor\n   takes the look of Stips's own box (its font, padding, border are copied). */\n\n/* out of sight, but as wide as before: Stips's autosize measures it on each\n   input, and at 1px wide it would make it thousands of pixels tall */\ntextarea.stx-rb-hidden {\n  position: absolute !important;\n  height: 1px !important;\n  clip-path: inset(50%) !important;\n  min-height: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n  overflow: hidden !important;\n}\n\n.stx-rb {\n  display: block;\n  width: 100%;\n  max-height: 60vh;\n  overflow-y: auto;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  outline: none;\n  cursor: text;\n}\n.stx-rb[data-placeholder]:empty::before { content: attr(data-placeholder); color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }\n\n.stx-rb-chip {\n  position: relative;\n  /* on a line of its own, as it will be in the post */\n  display: table;\n  margin: 6px 0;\n  line-height: 0;\n  border-radius: 8px;\n  cursor: grab;\n  user-select: none;\n  -webkit-user-select: none;\n  transition: opacity 0.15s, box-shadow 0.15s;\n}\n.stx-rb-chip img { display: block; border-radius: 8px; pointer-events: none; }\n.stx-rb-gif img { height: 96px; max-width: 200px; object-fit: cover; background: var(--st-surface-2, #f3f3f3); }\n.stx-rb-sticker img { width: 64px; height: 64px; }\n.stx-rb-chip:hover, .stx-rb-chip:focus-within { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\n.stx-rb-dragging { opacity: 0.35; }\n.stx-rb-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  display: grid;\n  place-items: center;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  border: 2px solid var(--st-surface, #fff);\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.72);\n  color: #fff;\n  cursor: pointer;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-rb-x svg { width: 14px; height: 14px; fill: currentColor; }\n.stx-rb-chip:hover .stx-rb-x, .stx-rb-focus .stx-rb-chip .stx-rb-x { opacity: 1; }\n@media (hover: none) { .stx-rb-x { opacity: 1; } }\n\n/* the small previews under the box aren't needed while the box shows the pictures */\n.stx-gf-row.stx-rb-on .stx-gf-strip { display: none; }\n\n/* src/export.css */\n/* Stips++ — the question's export button. The window itself is styled inside its own shadow root (export.js). */\n\n/* beside the pin button, drawn like it */\n.page-item-card .bottom > .stx-ex-btn {\n  flex: none;\n  align-self: center;\n  width: 40px;\n  height: 40px;\n  margin: 0 2px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #999);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.page-item-card .bottom > .stx-ex-btn svg {\n  width: 22px;\n  height: 22px;\n  display: block;\n}\n.page-item-card .bottom > .stx-ex-btn:hover {\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-accent, #09c286);\n}\n.page-item-card .bottom > .stx-ex-btn:focus-visible {\n  outline: 2px solid var(--st-accent, #09c286);\n  outline-offset: 1px;\n}\n\n/* where the question has no such row: a small chip under it */\n.stx-ex-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  margin: 2px 16px 12px;\n  height: 36px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-text-dim, #757575);\n  font: 500 14px/1 Arial, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n}\n.stx-ex-chip svg {\n  width: 17px;\n  height: 17px;\n}\n.stx-ex-chip:hover {\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-accent, #09c286);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ex-btn,\n  .stx-ex-chip {\n    transition: none;\n  }\n}\n\n/* src/votes.css */\n/* Stips++ — answer votes (see votes.js). Stips's own pieces are left as they\n   are; the numbers we add sit in the same row, in the same gray as Stips's\n   number, and take the theme's colors. */\n\napp-item-votes .votesArea > .stx-vc { display: none; }\n\n/* likes and dislikes, each next to its arrow */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .score { display: none !important; }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 7px;\n  min-width: 10px;\n  margin: 0 9px 0 3px; /* Stips's arrow reaches 10px past its own box */\n  font-size: 17px;\n  line-height: 22px;\n  color: var(--st-text-dim, #bbb);\n  text-align: center;\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  transition: color .15s;\n}\n/* the number of the arrow you chose takes its color */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-up[data-selected] { color: var(--st-accent, rgba(9, 194, 134, 0.85)); }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-down[data-selected] { color: #e2537a; }\n\n/* the share of likes */\napp-item-votes .votesArea > .stx-vpct {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 11px;\n  margin-right: 8px;\n  font-size: 12px;\n  line-height: 16px;\n  color: var(--st-text-faint, #c4c4c4);\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  white-space: nowrap;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  app-item-votes .votesArea > .stx-vc { transition: none; }\n}\n\n/* a long name stops (with \"…\") before the votes, which can be wider now */\n/* (!important: Stips's own width rule for this area is more specific) */\n.item-card .bottom[data-stx-fit] .profile-area { width: calc(100% - var(--stx-side-w) - 6px) !important; min-width: 0; flex-wrap: nowrap !important; }\n.item-card .bottom[data-stx-fit] .profile-area > *,\n.item-card .bottom[data-stx-fit] .profile-area .item-profile,\n.item-card .bottom[data-stx-fit] .profile-area .name-area { min-width: 0; max-width: 100%; }\n\n/* Stips's \"שלח פרח\" in a full row: its own pill with only the flower (votes.js decides) */\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button { width: 38px; padding: 2px 0; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .send-text { display: none; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .answer-flower { right: 7px; }\n/* the flower keeps its size; the name and the time give way */\n.item-card .bottom[data-stx-fit] .profile-area > app-item-flower { flex: none; min-width: auto; }\n.item-card .bottom[data-stx-fit] .profile-area > app-item-profile { flex: 0 1 auto; overflow: hidden; }\n\n/* narrow screens: the reply button keeps only its arrow */\n.item-card .bottom[data-stx-tight] > .stx-reply-btn { padding: 0 8px; }\n.item-card .bottom[data-stx-tight] > .stx-reply-btn > span {\n  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;\n}\n.item-card .bottom[data-stx-tight] app-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc { margin: 0 8px 0 1px; }\n.item-card .bottom[data-stx-tight] app-item-votes .votesArea > .stx-vpct { margin-right: 5px; }\n\n/* src/times.css */\n/* Stips++ — exact times and the daily question limit (see times.js). */\r\n\r\n/* the exact time: part of Stips's own time text, in its font and color (\"9 דקות · 21:05\") */\r\n.stx-time {\r\n  display: inline;\r\n  margin: 0;\r\n  padding: 0;\r\n  background: none;\r\n  color: inherit;\r\n  font: inherit;\r\n  white-space: nowrap;\r\n  font-variant-numeric: tabular-nums;\r\n  cursor: default;\r\n}\r\n.stx-time::before {\r\n  content: '·';\r\n  margin: 0 0.35em;\r\n  opacity: 0.7;\r\n}\r\n.stx-time svg { display: none; }\r\n\r\n/* how many questions are left today: a line under your name in the question form */\r\n.add-item-profile > .stx-limit,\r\n.form-user-profile > .stx-limit {\r\n  --used: 0;\r\n  --c: var(--st-accent, #09c286);\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  width: max-content;\r\n  max-width: 100%;\r\n  box-sizing: border-box;\r\n  margin: -6px 0 6px;\r\n  padding: 0 9px 0 7px;\r\n  height: 22px;\r\n  border-radius: 11px;\r\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\r\n  color: var(--st-text-dim, #777);\r\n  font-size: 12.5px;\r\n  white-space: nowrap;\r\n  cursor: default;\r\n  clear: none;\r\n}\r\n.add-item-profile > .stx-limit[data-avatar] {\r\n  margin-right: 51px; /* lined up with the name, after Stips's picture */\r\n}\r\n.add-item-profile > .stx-limit[data-level='low'],\r\n.form-user-profile > .stx-limit[data-level='low'] {\r\n  --c: #f29b1d;\r\n  color: #b86e00;\r\n}\r\n.add-item-profile > .stx-limit[data-level='none'],\r\n.form-user-profile > .stx-limit[data-level='none'] {\r\n  --c: #e2537a;\r\n  color: #c43562;\r\n  font-weight: bold;\r\n}\r\n.stx-limit-ring {\r\n  width: 13px;\r\n  height: 13px;\r\n  flex: none;\r\n  border-radius: 50%;\r\n  background: conic-gradient(var(--c) calc(var(--used) * 360deg), var(--st-border, rgba(0, 0, 0, 0.14)) 0);\r\n  -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px);\r\n  mask: radial-gradient(circle, transparent 3.5px, #000 4px);\r\n}\r\n\r\n/* no name row in the form: the counter gets a line of its own under the box */\r\n.item-card > .content > .stx-limit[data-own] { margin: 4px 12px 10px; }\r\n\r\n/* Stips's new-question screen: on the left of the name row, level with the name */\r\n.form-user-profile > .stx-limit { position: absolute; left: 12px; top: 17px; margin: 0; }\r\n.form-user-profile:has(> .stx-limit) .user-nickname { width: auto; max-width: calc(100% - 230px); }\r\n\n/* src/thanks.css */\n/* Stips++ — \"delete all\" bar on your own wall of thanks. Same card look as the notes under it. */\n\n.stx-tw-bar {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 50px;\n  margin: 14px 0 10px;\n  padding: 7px 14px 7px 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: var(--st-shadow, 0 1px 1px 0 rgba(0, 0, 0, 0.23));\n  font: 14px/1.35 Arial, sans-serif;\n  color: var(--st-text-dim, #5e5e5e);\n  direction: rtl;\n  overflow: hidden;\n  box-sizing: border-box;\n}\n.stx-tw-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }\n.stx-tw-lines { min-width: 0; display: flex; flex-direction: column; }\n.stx-tw-sub { display: none; font-size: 12px; opacity: 0.8; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-sub { display: block; }\n.stx-tw-info svg { flex: none; width: 19px; height: 19px; color: var(--st-accent, #09c286); }\n.stx-tw-bar[data-state=\"done\"] .stx-tw-info { color: var(--st-accent, #07a571); font-weight: bold; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-text { font-variant-numeric: tabular-nums; }\n\n.stx-tw-btn {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  margin: 0;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  font: 14px/1 Arial, sans-serif;\n  color: var(--st-error, #d93a3a);\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-tw-btn[hidden] { display: none; }\n.stx-tw-btn svg { width: 19px; height: 19px; }\n.stx-tw-btn:hover { background: rgba(217, 58, 58, 0.09); }\n.stx-tw-btn:active { background: rgba(217, 58, 58, 0.16); }\n.stx-tw-btn.stx-neutral { color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-btn.stx-neutral:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-btn:disabled { opacity: 0.6; cursor: default; background: transparent; }\n.stx-tw-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n.stx-tw-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(127, 127, 127, 0.15); }\n.stx-tw-progress[hidden] { display: none; }\n.stx-tw-progress i { position: absolute; right: 0; top: 0; bottom: 0; width: 0; background: var(--st-error, #d93a3a); transition: width 0.2s ease-out; }\n\n.stx-tw-spin {\n  width: 14px;\n  height: 14px;\n  border: 2px solid currentColor;\n  border-left-color: transparent;\n  border-radius: 50%;\n  animation: stx-tw-spin 0.7s linear infinite;\n}\n@keyframes stx-tw-spin { to { transform: rotate(360deg); } }\n\n/* a deleted note folds away */\n.item-wrapper.stx-tw-gone {\n  overflow: hidden;\n  max-height: 0 !important;\n  opacity: 0;\n  transition: max-height 0.3s ease, opacity 0.2s ease;\n}\n\n/* ---- confirmation (looks like the site's material dialogs) ---- */\n.stx-tw-back {\n  position: fixed;\n  inset: 0;\n  z-index: 3000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  background: rgba(0, 0, 0, 0.32);\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-tw-back.stx-show { opacity: 1; }\n.stx-tw-dialog {\n  width: min(430px, 100%);\n  box-sizing: border-box;\n  padding: 22px 24px 14px;\n  border-radius: 6px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, #3d3d3d);\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  font: 15px/1.5 Arial, sans-serif;\n  direction: rtl;\n  text-align: right;\n  transform: scale(0.96);\n  transition: transform 0.15s;\n}\n.stx-tw-back.stx-show .stx-tw-dialog { transform: none; }\n.stx-tw-dhead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }\n.stx-tw-dicon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(217, 58, 58, 0.1); color: var(--st-error, #d93a3a); }\n.stx-tw-dicon svg { width: 22px; height: 22px; }\n.stx-tw-dtitle { font-size: 19px; font-weight: bold; color: var(--st-text, #222); }\n.stx-tw-dbody { margin-bottom: 8px; }\n.stx-tw-dlist { margin: 0 0 6px; padding: 0 18px 0 0; color: var(--st-text-dim, #5e5e5e); font-size: 14px; }\n.stx-tw-dlist li { margin: 3px 0; }\n.stx-tw-dlist b { color: var(--st-text, #222); }\n.stx-tw-dtime {\n  display: flex;\n  gap: 10px;\n  margin: 12px 0 2px;\n  padding: 10px 12px;\n  border-radius: 6px;\n  background: rgba(9, 194, 134, 0.09);\n  color: var(--st-text-dim, #5e5e5e);\n  font-size: 13.5px;\n  line-height: 1.45;\n}\n.stx-tw-dtime > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--st-accent, #09c286); }\n.stx-tw-dtime b { display: block; margin-bottom: 2px; font-size: 14.5px; color: var(--st-text, #222); }\n.stx-tw-dactions { display: flex; justify-content: flex-start; flex-direction: row-reverse; gap: 8px; margin-top: 16px; }\n.stx-tw-dactions button {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 4px;\n  font: bold 14px/1 Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-tw-dactions button svg { width: 18px; height: 18px; }\n.stx-tw-dno { background: transparent; color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-dno:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-dyes { background: var(--st-error, #d93a3a); color: #fff; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2); }\n.stx-tw-dyes:hover { filter: brightness(0.94); }\n.stx-tw-dactions button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* src/brand.css */\n/* Stips++ — a small \"++\" chip after the Stips logo in the top bar (on its left,\n   since Hebrew reads right to left): yellow, like a sticker on the logo. */\n\n.logo-image > a[href=\"/\"] {\n  position: relative;\n  display: inline-block;\n  vertical-align: middle;\n}\n.logo-image > a[href=\"/\"]::after {\n  content: '';\n  position: absolute;\n  left: -21px;\n  top: -3px;\n  width: 21px;\n  height: 13px;\n  background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Crect x='.5' y='.5' width='25' height='15' rx='7.5' fill='%23ffd23f'/%3E%3Cpath d='M8.6 4.9v6.2M5.5 8h6.2M17.4 4.9v6.2M14.3 8h6.2' stroke='%23077a55' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E\") center / contain no-repeat;\n  transform: rotate(-8deg);\n  filter: drop-shadow(0 1px 1.5px rgba(0, 60, 40, 0.3));\n  pointer-events: none;\n}\n\n/* src/emoji.css */\n/* Stips++ — emoji in a question title over a photo: a light shadow instead of the title's heavy black glow. */\n.item-image .title .stx-emo {\n  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);\n}\n\n/* src/profile.css */\n/*\r\n * Stips++ — profile looks (header, picture frame, name, badge) and their menu.\r\n * The menu is built like the site's own panels: flat white cards on the\r\n * light gray page color, Arial, green tabs and buttons.\r\n */\r\n\r\napp-user-profile .profile-avatar-card > .background { position: relative; }\r\napp-user-profile .profile-avatar-card > .background[data-stx-look] { animation: stx-pf-in 0.35s ease-out; }\r\n@keyframes stx-pf-in { from { filter: saturate(0.6) brightness(1.08); } to { filter: none; } }\r\n\r\n/* the frame around the picture: placed and sized by profile.js from the picture itself */\r\napp-user-profile .stx-pf-frame {\r\n  position: absolute;\r\n  z-index: 1;\r\n  background: center / 100% 100% no-repeat;\r\n  pointer-events: none;\r\n}\r\napp-user-profile .stx-pf-framed .content .nickname { margin-top: 8px !important; }\r\n\r\n/* a Stips++ user's name: sized to the text (the gradient fits it) */\r\napp-user-profile .content .nickname.stx-pf-member {\r\n  width: fit-content !important;\r\n  max-width: calc(100% - 64px);\r\n  box-sizing: content-box !important;\r\n  margin-left: auto !important;\r\n  margin-right: auto !important;\r\n}\r\n/* room for the badge on the other side too, so the name stays centered */\r\napp-user-profile .content .nickname.stx-pf-badged { padding-inline-start: calc(12px + 1.6em) !important; }\r\n.stx-pf-grad { animation: stx-pf-shine 6s linear infinite; }\r\n@keyframes stx-pf-shine { to { background-position: 200% 0; } }\r\n\r\n/* the Stips++ tag: a small green \"++\" chip right after the name */\r\n.stx-pf-badge {\r\n  display: inline-block;\r\n  width: 1.3em;\r\n  height: 0.8em;\r\n  margin-inline-start: 0.3em;\r\n  vertical-align: 0.02em;\r\n  line-height: 0;\r\n  cursor: default;\r\n  -webkit-text-fill-color: initial;\r\n  filter: drop-shadow(0 1px 1px rgba(0, 70, 45, 0.18));\r\n  transition: filter 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-pf-badge svg { display: block; width: 100%; height: 100%; overflow: visible; }\r\n/* Only a mouse gets a hover effect, and it never moves the badge: on phones a\r\n   tap leaves \"hover\" stuck, and Firefox stops drawing a moved badge inside a\r\n   gradient name until the page scrolls. */\r\n@media (hover: hover) and (pointer: fine) {\r\n  .stx-pf-badge:hover { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)) brightness(1.1) saturate(1.15); }\r\n}\r\n.stx-pf-badge[hidden] { display: none; }\r\n\r\n/* the palette button on your own header: a round chip of its own, so it shows\r\n   on any cover and in any theme (a dark glass chip; a light one on light covers) */\r\n.stx-pf-btn {\r\n  position: absolute;\r\n  top: 0;\r\n  right: 0;\r\n  z-index: 2;\r\n  width: 38px;\r\n  height: 38px;\r\n  margin: 9px;\r\n  padding: 7px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: rgba(16, 18, 22, 0.5);\r\n  -webkit-backdrop-filter: blur(6px);\r\n  backdrop-filter: blur(6px);\r\n  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 2px 6px rgba(0, 0, 0, 0.28);\r\n  color: #fff;\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s, transform 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-pf-btn svg { display: block; width: 24px; height: 24px; }\r\n.stx-pf-btn:hover { background: rgba(16, 18, 22, 0.66); }\r\n.stx-pf-btn:active { transform: scale(0.94); }\r\n.stx-pf-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }\r\n.stx-pf-light .stx-pf-btn { background: rgba(255, 255, 255, 0.82); color: rgba(0, 0, 0, 0.74); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.2); }\r\n.stx-pf-light .stx-pf-btn:hover { background: #fff; color: rgba(0, 0, 0, 0.88); }\r\n.stx-pf-light .stx-pf-btn:focus-visible { outline-color: rgba(0, 0, 0, 0.7); }\r\n.stx-pf-btn:not(.stx-pf-menu-btn) > .stx-rw-dot { top: -5px; left: -5px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }\r\n/* phones: Stips's back arrow (.elastic-layer-toolbar, 58px, fixed on the right)\r\n   sits over the top-right corner of the header, so the button goes beside it */\r\n@media only screen and (max-width: 899px) {\r\n  .user-profile-toolbar > .stx-pf-btn, .profile-avatar-card > .background > .stx-pf-btn { right: 50px; }\r\n}\r\n\r\n/* --------------------------------------------------------------- the panel --- */\r\n\r\nhtml.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }\r\n\r\n.stx-pf-back {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 3000;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  padding: 24px;\r\n  background: rgba(0, 0, 0, 0.6);\r\n  opacity: 0;\r\n  transition: opacity 0.2s;\r\n}\r\n.stx-pf-back.stx-show { opacity: 1; }\r\n.stx-pf-dialog {\r\n  display: flex;\r\n  flex-direction: column;\r\n  width: 520px;\r\n  max-width: 100%;\r\n  height: min(780px, calc(100vh - 48px));\r\n  height: min(780px, calc(100dvh - 48px)); /* phones: not under the address bar */\r\n  box-sizing: border-box;\r\n  background: var(--st-bg, #f6f6f6);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  box-shadow: rgba(0, 0, 0, 0.57) 0 2px 10px 0, rgba(0, 0, 0, 0.44) 0 0 15px 0;\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  text-align: right;\r\n  overflow: hidden;\r\n  transform: translateY(10px);\r\n  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-pf-back.stx-show .stx-pf-dialog { transform: none; }\r\n.stx-pf-dialog button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }\r\n.stx-pf-dialog [hidden] { display: none !important; }\r\n\r\n/* title bar */\r\n.stx-pf-head {\r\n  flex: none;\r\n  display: flex;\r\n  align-items: center;\r\n  height: 56px;\r\n  padding: 0 16px 0 6px;\r\n  background: var(--st-surface, #fff);\r\n}\r\n.stx-pf-title { flex: 1; font-size: 20px; font-weight: 500; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-pf-x {\r\n  flex: none;\r\n  width: 40px;\r\n  height: 40px;\r\n  padding: 8px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  cursor: pointer;\r\n}\r\n.stx-pf-x svg { width: 24px; height: 24px; display: block; }\r\n.stx-pf-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n\r\n/* live preview: the top of your profile, smaller */\r\n.stx-pf-preview {\r\n  position: relative;\r\n  flex: none;\r\n  height: 170px;\r\n  background: var(--st-surface, #fff);\r\n  overflow: hidden;\r\n}\r\n.stx-pf-pv-bg { height: 80px; background-color: rgb(89, 107, 208); }\r\n.stx-pf-pv-bg.stx-pf-swap { animation: stx-pf-swap 0.25s ease-out; }\r\n@keyframes stx-pf-swap { from { opacity: 0.55; } to { opacity: 1; } }\r\n.stx-pf-preview .stx-pf-pv-pic { position: absolute; top: 80px; left: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; }\r\n.stx-pf-pv-pic .stx-pf-pic-img { box-shadow: 0 0 0 3px var(--st-surface, #fff); }\r\n.stx-pf-has-frame .stx-pf-pv-pic .stx-pf-pic-img { box-shadow: none; }\r\n.stx-pf-pv-name {\r\n  position: absolute;\r\n  bottom: 10px;\r\n  left: 0;\r\n  right: 0;\r\n  text-align: center;\r\n  font-size: 18px;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\r\n  white-space: nowrap;\r\n}\r\n.stx-pf-pv-nm { display: inline-block; max-width: 70%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; line-height: 1.3; }\r\n.stx-pf-pv-label {\r\n  position: absolute;\r\n  top: 8px;\r\n  right: 8px;\r\n  max-width: 60%;\r\n  padding: 2px 10px;\r\n  border-radius: 12px;\r\n  background: rgba(0, 0, 0, 0.35);\r\n  color: #fff;\r\n  font-size: 12px;\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.stx-pf-preview.stx-pf-light .stx-pf-pv-label { background: rgba(255, 255, 255, 0.7); color: rgba(0, 0, 0, 0.75); }\r\n\r\n/* a picture with room for its frame: picture = the middle 70% */\r\n.stx-pf-pic { position: relative; display: block; }\r\n.stx-pf-pic-img {\r\n  position: absolute;\r\n  inset: 15%;\r\n  border-radius: 50%;\r\n  overflow: hidden;\r\n  background: #ffc107;\r\n  color: #fff;\r\n  font: bold 20px/1 Arial, sans-serif;\r\n  display: grid;\r\n  place-items: center;\r\n}\r\n.stx-pf-pic-img img { width: 100%; height: 100%; object-fit: cover; display: block; }\r\n.stx-pf-pic-frame { position: absolute; inset: 0; background: center / 100% 100% no-repeat; pointer-events: none; }\r\n\r\n/* tabs, exactly like the profile's own tabs */\r\n.stx-pf-tabs {\r\n  position: relative;\r\n  flex: none;\r\n  display: flex;\r\n  background: var(--st-surface, #fff);\r\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\r\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);\r\n  z-index: 1;\r\n}\r\n.stx-pf-tab {\r\n  flex: 1;\r\n  height: 48px;\r\n  border: 0;\r\n  background: transparent;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-size: 14px;\r\n  font-weight: 500;\r\n  opacity: 0.6;\r\n  cursor: pointer;\r\n  transition: opacity 0.15s, background-color 0.15s;\r\n}\r\n.stx-pf-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\r\n.stx-pf-tab.stx-on { opacity: 1; }\r\n.stx-pf-ink {\r\n  position: absolute;\r\n  right: 0;\r\n  bottom: 0;\r\n  width: calc(100% / 3);\r\n  height: 2px;\r\n  background: var(--st-accent, #09c286);\r\n  transition: transform 0.5s cubic-bezier(0.35, 0, 0.25, 1);\r\n}\r\n\r\n/* the scrolling area under the tabs: white sections on the page gray */\r\n.stx-pf-panes { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 8px 0; }\r\n.stx-pf-sec { background: var(--st-surface, #fff); padding: 12px 16px 14px; }\r\n.stx-pf-sec + .stx-pf-sec { margin-top: 8px; }\r\n.stx-pf-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin-bottom: 10px; }\r\n.stx-pf-sec-t { font-size: 14px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.75)); }\r\n\r\n/* choice chips */\r\n.stx-pf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }\r\n.stx-pf-chip {\r\n  height: 30px;\r\n  padding: 0 12px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: var(--st-surface-2, #ededed);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\r\n  font-size: 13px;\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s;\r\n}\r\n.stx-pf-chip:hover { filter: brightness(0.96); }\r\n.stx-pf-chip.stx-on { background: var(--st-accent, #09c286); color: #fff; font-weight: bold; }\r\n\r\n/* backgrounds */\r\n.stx-pf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }\r\n.stx-pf-tile {\r\n  position: relative;\r\n  display: block;\r\n  min-width: 0;\r\n  padding: 0;\r\n  border: 0;\r\n  background: transparent;\r\n  cursor: pointer;\r\n  text-align: center;\r\n}\r\n.stx-pf-tile-bg {\r\n  display: block;\r\n  aspect-ratio: 2.4;\r\n  border-radius: 4px;\r\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\r\n  transition: transform 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-pf-tile:hover .stx-pf-tile-bg { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18); }\r\n.stx-pf-tile.stx-on .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\r\n.stx-pf-tile-name {\r\n  display: block;\r\n  margin-top: 5px;\r\n  font-size: 12px;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.stx-pf-tile.stx-on .stx-pf-tile-name, .stx-pf-ftile.stx-on .stx-pf-tile-name { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\r\n.stx-pf-tile-ck {\r\n  position: absolute;\r\n  top: 5px;\r\n  right: 5px;\r\n  width: 20px;\r\n  height: 20px;\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: var(--st-accent, #09c286);\r\n  color: #fff;\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\r\n  opacity: 0;\r\n  transform: scale(0.5);\r\n  transition: opacity 0.15s, transform 0.15s;\r\n}\r\n.stx-pf-tile-ck svg { width: 14px; height: 14px; }\r\n.stx-pf-tile.stx-on .stx-pf-tile-ck { opacity: 1; transform: none; }\r\n.stx-pf-tile:focus-visible { outline: none; }\r\n.stx-pf-tile:focus-visible .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\r\n\r\n/* colors */\r\n.stx-pf-swatches { display: grid; grid-template-columns: repeat(var(--stx-cols, 12), 1fr); gap: 8px; }\r\n.stx-pf-swatch {\r\n  position: relative;\r\n  aspect-ratio: 1;\r\n  min-width: 0;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  cursor: pointer;\r\n  color: #fff;\r\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\r\n  transition: transform 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-pf-swatch.stx-pf-light { color: rgba(0, 0, 0, 0.7); }\r\n.stx-pf-swatch svg { width: 62%; height: 62%; opacity: 0; transform: scale(0.5); transition: opacity 0.15s, transform 0.15s; }\r\n.stx-pf-swatch:hover { transform: scale(1.1); }\r\n.stx-pf-swatch.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\r\n.stx-pf-swatch.stx-on svg { opacity: 1; transform: none; }\r\n.stx-pf-swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\r\n\r\n/* \"your own color\": a small button that opens the color picker */\r\n.stx-pf-own {\r\n  position: relative;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 30px;\r\n  padding: 0 6px 0 12px;\r\n  border-radius: 15px;\r\n  background: var(--st-surface-2, #ededed);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\r\n  font-size: 13px;\r\n  cursor: pointer;\r\n  transition: box-shadow 0.15s, filter 0.15s;\r\n}\r\n.stx-pf-own:hover { filter: brightness(0.96); }\r\n.stx-pf-own-dot {\r\n  width: 22px;\r\n  height: 22px;\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: conic-gradient(#f44336, #ffeb3b, #4caf50, #00bcd4, #3f51b5, #e91e63, #f44336);\r\n  color: #444;\r\n}\r\n.stx-pf-own-dot svg { width: 13px; height: 13px; padding: 2px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); }\r\n.stx-pf-own.stx-on { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\r\n.stx-pf-own.stx-on .stx-pf-own-dot { background: var(--stx-own); }\r\n.stx-pf-own-txt[dir='ltr'] { font-family: monospace; font-size: 13px; }\r\n.stx-pf-own input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }\r\n.stx-pf-own:focus-within { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n/* frames */\r\n.stx-pf-fgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }\r\n.stx-pf-ftile {\r\n  position: relative;\r\n  display: block;\r\n  min-width: 0;\r\n  padding: 4px 2px 6px;\r\n  border: 0;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  cursor: pointer;\r\n  text-align: center;\r\n  transition: background-color 0.15s;\r\n}\r\n.stx-pf-ftile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\r\n.stx-pf-ftile.stx-on { background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\r\n.stx-pf-ftile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\r\n.stx-pf-ftile .stx-pf-pic { width: 86%; margin: 0 auto; aspect-ratio: 1; }\r\n.stx-pf-ft-none {\r\n  position: absolute;\r\n  top: 4%;\r\n  left: 4%;\r\n  width: 26%;\r\n  height: 26%;\r\n  border-radius: 50%;\r\n  display: grid;\r\n  place-items: center;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, #9e9e9e);\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n}\r\n.stx-pf-ft-none svg { width: 80%; height: 80%; }\r\n\r\n/* name */\r\n.stx-pf-ngrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }\r\n.stx-pf-ntile {\r\n  min-width: 0;\r\n  padding: 9px 6px 7px;\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.1));\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  cursor: pointer;\r\n  text-align: center;\r\n  transition: background-color 0.15s, border-color 0.15s;\r\n}\r\n.stx-pf-ntile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\r\n.stx-pf-ntile.stx-on { border-color: transparent; background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\r\n.stx-pf-ntile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n.stx-pf-nt-sample {\r\n  display: inline-block;\r\n  max-width: 100%;\r\n  vertical-align: top;\r\n  font: bold 16px/1.35 Arial, sans-serif;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\r\n  white-space: nowrap;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n}\r\n.stx-pf-nt-grad {\r\n  background-size: 200% 100%;\r\n  -webkit-background-clip: text;\r\n  background-clip: text;\r\n  color: transparent;\r\n  -webkit-text-fill-color: transparent;\r\n  animation: stx-pf-shine 6s linear infinite;\r\n}\r\n.stx-pf-nt-label { display: block; margin-top: 2px; font-size: 11.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\r\n.stx-pf-ntile.stx-on .stx-pf-nt-label { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\r\n\r\n/* a switch, like the site's slide toggles */\r\n.stx-pf-switch { display: flex; align-items: center; gap: 14px; cursor: pointer; }\r\n.stx-pf-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }\r\n.stx-pf-switch-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }\r\n.stx-pf-switch-txt b { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-size: 14px; }\r\n.stx-pf-switch-txt b .stx-pf-badge { margin: 0 2px; }\r\n.stx-pf-switch-txt span { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); font-size: 12.5px; }\r\n.stx-pf-switch-ui {\r\n  position: relative;\r\n  flex: none;\r\n  width: 36px;\r\n  height: 14px;\r\n  margin: 0 4px;\r\n  border-radius: 7px;\r\n  background: rgba(0, 0, 0, 0.38);\r\n  transition: background-color 0.15s;\r\n}\r\n.stx-pf-switch-ui::after {\r\n  content: '';\r\n  position: absolute;\r\n  top: -3px;\r\n  right: -2px;\r\n  width: 20px;\r\n  height: 20px;\r\n  border-radius: 50%;\r\n  background: #fafafa;\r\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\r\n  transition: transform 0.15s, background-color 0.15s;\r\n}\r\n.stx-pf-switch input:checked + .stx-pf-switch-ui { background: rgba(9, 194, 134, 0.54); }\r\n.stx-pf-switch input:checked + .stx-pf-switch-ui::after { transform: translateX(-20px); background: var(--st-accent, #09c286); }\r\n.stx-pf-switch input:focus-visible + .stx-pf-switch-ui { outline: 2px solid var(--st-accent, #09c286); outline-offset: 5px; }\r\n\r\n/* bottom: note, error, buttons */\r\n.stx-pf-foot { flex: none; background: var(--st-surface, #fff); box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.08); z-index: 1; }\r\n.stx-pf-note {\r\n  display: flex;\r\n  gap: 8px;\r\n  padding: 10px 16px 0;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font-size: 12.5px;\r\n  line-height: 1.45;\r\n}\r\n.stx-pf-note svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--st-accent, #09c286); }\r\n.stx-pf-err {\r\n  margin: 10px 16px 0;\r\n  padding: 8px 12px;\r\n  border-radius: 4px;\r\n  background: rgba(217, 58, 58, 0.09);\r\n  color: var(--st-error, #c62828);\r\n  font-size: 13px;\r\n}\r\n.stx-pf-actions { display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; }\r\n.stx-pf-spacer { flex: 1; }\r\n.stx-pf-actions button {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 36px;\r\n  min-width: 64px;\r\n  justify-content: center;\r\n  padding: 0 16px;\r\n  border: 0;\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  font: 500 14px/1 Arial, sans-serif;\r\n  cursor: pointer;\r\n  white-space: nowrap;\r\n  transition: background-color 0.15s, opacity 0.15s, filter 0.15s;\r\n}\r\n.stx-pf-actions button:disabled { cursor: default; opacity: 0.4; }\r\n.stx-pf-reset { padding: 0 8px !important; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\r\n.stx-pf-reset svg { width: 18px; height: 18px; }\r\n.stx-pf-short { display: none; }\r\n.stx-pf-reset:not(:disabled):hover, .stx-pf-cancel:not(:disabled):hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n.stx-pf-cancel { color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-pf-save { background: var(--st-accent, #09c286) !important; color: #fff; }\r\n.stx-pf-save:not(:disabled):hover { filter: brightness(0.94); }\r\n.stx-pf-actions button:focus-visible, .stx-pf-chip:focus-visible, .stx-pf-tab:focus-visible, .stx-pf-x:focus-visible {\r\n  outline: 2px solid var(--st-accent, #09c286);\r\n  outline-offset: 1px;\r\n}\r\n.stx-pf-busy .stx-pf-panes, .stx-pf-busy .stx-pf-tabs, .stx-pf-busy .stx-pf-reset { pointer-events: none; }\r\n.stx-pf-spin {\r\n  width: 14px;\r\n  height: 14px;\r\n  border: 2px solid currentColor;\r\n  border-left-color: transparent;\r\n  border-radius: 50%;\r\n  animation: stx-pf-spin 0.7s linear infinite;\r\n}\r\n@keyframes stx-pf-spin { to { transform: rotate(360deg); } }\r\n\r\n/* toast, like the site's snack bar */\r\n.stx-pf-toast {\r\n  position: fixed;\r\n  left: 50%;\r\n  bottom: 24px;\r\n  z-index: 3100;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n  max-width: min(420px, calc(100vw - 32px));\r\n  padding: 11px 16px;\r\n  border-radius: 4px;\r\n  background: #323232;\r\n  color: #fff;\r\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  opacity: 0;\r\n  transform: translate(-50%, 16px);\r\n  transition: opacity 0.2s, transform 0.2s;\r\n  pointer-events: none;\r\n}\r\n.stx-pf-toast.stx-show { opacity: 1; transform: translate(-50%, 0); }\r\n.stx-pf-toast-ic { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #09c286; }\r\n.stx-pf-toast-ic svg { width: 15px; height: 15px; }\r\n.stx-pf-toast-txt { display: flex; flex-direction: column; }\r\n.stx-pf-toast-txt span { font-size: 12.5px; opacity: 0.8; }\r\n\r\n/* phones: full screen like the site's own pages there, and quieter: less\r\n   height up top, one swipeable row for chips and colors instead of walls of\r\n   choices, smaller tiles, and the name samples stand still */\r\n@media (max-width: 600px) {\r\n  .stx-pf-back { padding: 0; }\r\n  .stx-pf-dialog { width: 100%; height: 100%; box-shadow: none; transform: translateY(24px); }\r\n  .stx-pf-head { height: 48px; padding: 0 14px 0 4px; }\r\n  .stx-pf-title { font-size: 17px; }\r\n  .stx-pf-preview { height: 128px; }\r\n  .stx-pf-pv-bg { height: 60px; }\r\n  .stx-pf-preview .stx-pf-pv-pic { top: 60px; width: 74px; height: 74px; margin: -37px 0 0 -37px; }\r\n  .stx-pf-pv-name { bottom: 6px; font-size: 16px; }\r\n  .stx-pf-pv-label { top: 6px; right: 6px; font-size: 11px; }\r\n  .stx-pf-tab { height: 42px; font-size: 13.5px; }\r\n  .stx-pf-panes { padding: 6px 0; }\r\n  .stx-pf-sec { padding: 10px 12px 12px; }\r\n  .stx-pf-sec + .stx-pf-sec { margin-top: 6px; }\r\n  .stx-pf-sec-h { margin-bottom: 8px; }\r\n  .stx-pf-chips, .stx-pf-swatches {\r\n    display: flex;\r\n    flex-wrap: nowrap;\r\n    overflow-x: auto;\r\n    overscroll-behavior-x: contain;\r\n    scrollbar-width: none;\r\n    margin-inline: -12px;\r\n    padding-inline: 12px;\r\n  }\r\n  .stx-pf-chips::-webkit-scrollbar, .stx-pf-swatches::-webkit-scrollbar { display: none; }\r\n  .stx-pf-chips { margin-bottom: 10px; }\r\n  .stx-pf-chip { flex: none; }\r\n  .stx-pf-swatches { gap: 10px; padding-top: 4px; padding-bottom: 4px; }\r\n  .stx-pf-swatch { flex: none; width: 32px; height: 32px; }\r\n  .stx-pf-grid { gap: 8px 6px; }\r\n  .stx-pf-tile-name { font-size: 11px; margin-top: 3px; }\r\n  .stx-pf-ngrid { gap: 6px; }\r\n  .stx-pf-ntile { padding: 7px 4px 6px; }\r\n  .stx-pf-nt-sample { font-size: 14px; }\r\n  .stx-pf-nt-grad { animation: none; }\r\n  .stx-pf-note { display: none; }\r\n  .stx-pf-actions { padding: 8px 10px 10px; }\r\n  .stx-pf-long { display: none; }\r\n  .stx-pf-short { display: inline; }\r\n}\r\n@media (max-width: 340px) {\r\n  .stx-pf-fgrid { grid-template-columns: repeat(3, 1fr); }\r\n  .stx-pf-grid { grid-template-columns: repeat(2, 1fr); }\r\n}\r\n/* touch screens: a tap leaves \"hover\" stuck, so no hover looks there */\r\n@media (hover: none) {\r\n  .stx-pf-swatch:hover { transform: none; }\r\n  .stx-pf-tile:not(.stx-on):hover .stx-pf-tile-bg { transform: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }\r\n  .stx-pf-tile.stx-on:hover .stx-pf-tile-bg { transform: none; }\r\n  .stx-pf-ftile:not(.stx-on):hover, .stx-pf-ntile:not(.stx-on):hover, .stx-pf-tab:hover, .stx-pf-x:hover { background: transparent; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-pf-back, .stx-pf-dialog, .stx-pf-toast, .stx-pf-ink, .stx-pf-tile-bg, .stx-pf-swatch, .stx-pf-badge { transition: none; }\r\n  .stx-pf-grad, .stx-pf-nt-grad { animation: none; }\r\n  app-user-profile .profile-avatar-card > .background[data-stx-look] { animation: none; }\r\n}\r\n\r\n/* ---- looks around the site: posts and the side menu (profile.js) ---- */\r\n\r\n/* the ++ tag after a name in a post or the menu: small, like Stips's own labels */\r\n.stx-pf-small .stx-pf-badge {\r\n  width: max(1.3em, 18px);\r\n  height: max(0.8em, 11px);\r\n  margin-inline-start: 0.3em;\r\n  vertical-align: -0.05em;\r\n}\r\n.stx-pf-small.stx-pf-grad { display: inline-block; }\r\n\r\n/* a small frame drawn around a small picture */\r\napp-profile-avatar.stx-pf-has-mini { position: relative; display: inline-block; }\r\n.stx-pf-mini {\r\n  position: absolute;\r\n  z-index: 1;\r\n  pointer-events: none;\r\n  background: center / contain no-repeat;\r\n}\r\n\r\n/* the side menu: a small round palette button on your picture */\r\napp-profile-avatar.stx-pf-menu-av { position: relative; }\r\n.stx-pf-menu-btn {\r\n  position: absolute !important;\r\n  top: auto !important;\r\n  right: auto !important;\r\n  bottom: 2px !important;\r\n  left: 2px !important;\r\n  margin: 0 !important;\r\n  z-index: 2;\r\n  width: 30px !important;\r\n  height: 30px !important;\r\n  padding: 0 !important;\r\n  display: grid !important;\r\n  place-items: center;\r\n  border: 2px solid #fff !important;\r\n  border-radius: 50% !important;\r\n  background: var(--st-accent, #09c286) !important;\r\n  color: #fff !important;\r\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);\r\n  cursor: pointer;\r\n  transition: transform 0.15s;\r\n}\r\n.stx-pf-menu-btn:hover, .stx-pf-menu-btn:focus-visible { transform: scale(1.08); outline: none; background: var(--st-accent, #09c286) !important; }\r\n.stx-pf-menu-btn svg { width: 17px; height: 17px; filter: none; }\r\n\r\n/* אנשי קשר: the name under the picture keeps its own line */\r\napp-contacts a.list-contact .nickname.stx-pf-small { display: block; }\r\napp-contacts a.list-contact .nickname.stx-pf-small.stx-pf-grad { display: inline-block; }\r\n/* the bar on top of a chat: only the tag, in the bar's own colors */\r\n.stx-pf-tagonly .stx-pf-badge { vertical-align: -2px; }\r\n\n/* src/profile-anim.css */\n/* Stips++ — the live profile backgrounds' layers (profile-anim.js). Only transform and opacity move. */\r\n\r\n.stx-anim {\r\n  position: absolute;\r\n  inset: 0;\r\n  overflow: hidden;\r\n  pointer-events: none;\r\n  z-index: -1;\r\n  border-radius: inherit;\r\n  contain: strict;\r\n  /* bands and things are sized by the header's height (cqh), so a small tile looks like the header */\r\n  container-type: size;\r\n}\r\n.stx-anim-l {\r\n  position: absolute;\r\n  display: block;\r\n  will-change: transform;\r\n  animation-timing-function: linear;\r\n  animation-iteration-count: infinite;\r\n  backface-visibility: hidden;\r\n}\r\n/* a tile, one tile larger on every side: moving it by one tile loops without a seam */\r\n.stx-anim-tile {\r\n  top: calc(-1 * var(--th));\r\n  bottom: calc(-1 * var(--th));\r\n  left: calc(-1 * var(--tw));\r\n  right: calc(-1 * var(--tw));\r\n  background-repeat: repeat;\r\n}\r\n/* a floor running toward you */\r\n.stx-anim-persp {\r\n  position: absolute;\r\n  top: 62.5%;\r\n  bottom: -40%;\r\n  left: -60%;\r\n  right: -60%;\r\n  overflow: hidden;\r\n  transform: perspective(40cqh) rotateX(62deg);\r\n  transform-origin: 50% 0;\r\n  -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%);\r\n  mask-image: linear-gradient(180deg, transparent, #000 22%);\r\n}\r\n/* a strip of scenery: as tall as --bh % of the header, one picture is --ar times as wide */\r\n.stx-anim-band {\r\n  --bw: calc(var(--bh) * var(--ar) * 1cqh);\r\n  --tx: calc(var(--bw) * var(--dir));\r\n  --ty: 0px;\r\n  left: calc(-1 * var(--bw));\r\n  width: calc(100% + 2 * var(--bw));\r\n  height: calc(var(--bh) * 1cqh);\r\n  background-repeat: repeat-x;\r\n  background-size: var(--bw) 100%;\r\n  background-position: 0 100%;\r\n}\r\n.stx-anim-items { inset: 0; will-change: auto; }\r\n.stx-anim-big { inset: -30%; background-repeat: no-repeat; background-position: center; background-size: cover; }\r\n.stx-anim-full { inset: 0; background-repeat: no-repeat; background-size: 100% 100%; will-change: auto; }\r\n.stx-anim-wide { top: 0; bottom: 0; left: 0; width: 300%; background-repeat: no-repeat; }\r\n.stx-anim-wide.stx-anim-fix-bottom { top: 62.5%; width: 100%; background-size: 100% 100%; }\r\n.stx-anim-round { left: 50%; top: 50%; width: max(160%, 620px); aspect-ratio: 1; transform: translate(-50%, -50%); background-repeat: no-repeat; background-size: 100% 100%; border-radius: 50%; }\r\n.stx-anim-tilt { position: absolute; width: 0; height: 0; }\r\n.stx-anim-streak { left: -35%; top: 14%; width: 32%; height: 2px; border-radius: 2px; opacity: 0; background-repeat: no-repeat; }\r\n\r\n.stx-a-none { animation: none; }\r\n.stx-a-pan { animation-name: stx-a-pan; }\r\n.stx-a-pan.stx-a-tw, .stx-a-pan.stx-a2-twinkle { animation-name: stx-a-pan, stx-a-twinkle; animation-timing-function: linear, ease-in-out; animation-direction: normal, alternate; }\r\n.stx-a-twinkle { animation-name: stx-a-twinkle; animation-timing-function: ease-in-out; animation-direction: alternate; will-change: opacity; }\r\n.stx-a-drift { animation-name: stx-a-drift; animation-timing-function: ease-in-out; animation-direction: alternate; }\r\n.stx-a-sway { animation-name: stx-a-sway; animation-timing-function: ease-in-out; animation-direction: alternate; }\r\n.stx-a-swayb { animation-name: stx-a-swayb; animation-timing-function: ease-in-out; animation-direction: alternate; transform-origin: 50% 100%; }\r\n.stx-a-slide { animation-name: stx-a-slide; animation-timing-function: ease-in-out; animation-direction: alternate; }\r\n.stx-a-sheen { animation-name: stx-a-sheen; animation-timing-function: ease-in-out; }\r\n.stx-a-spin { animation-name: stx-a-spin; }\r\n.stx-a-shoot { animation-name: stx-a-shoot; animation-timing-function: ease-in; }\r\n.stx-a-shoot2 { animation-name: stx-a-shoot2; animation-timing-function: ease-in; }\r\n.stx-a-dash { animation-name: stx-a-dash; }\r\n.stx-a-drift2 { animation-name: stx-a-drift2; animation-timing-function: ease-in-out; animation-direction: alternate; }\r\n\r\n@keyframes stx-a-pan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--tx), var(--ty), 0); } }\r\n@keyframes stx-a-twinkle { from { opacity: 0.35; } to { opacity: 1; } }\r\n@keyframes stx-a-drift { from { transform: translate3d(-4%, 2%, 0); } to { transform: translate3d(4%, -2%, 0); } }\r\n@keyframes stx-a-sway { from { transform: translate3d(-4%, 0, 0) skewX(-3deg); } to { transform: translate3d(4%, 0, 0) skewX(3deg); } }\r\n@keyframes stx-a-swayb { from { transform: skewX(-4deg); } to { transform: skewX(4deg); } }\r\n@keyframes stx-a-slide { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-62%, 0, 0); } }\r\n@keyframes stx-a-sheen { 0% { transform: translate3d(-66.6%, 0, 0); } 55%, 100% { transform: translate3d(0, 0, 0); } }\r\n@keyframes stx-a-spin { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }\r\n@keyframes stx-a-shoot {\r\n  0% { transform: translate3d(0, 0, 0) rotate(18deg); opacity: 0; }\r\n  4% { opacity: 1; }\r\n  22% { transform: translate3d(420%, 90px, 0) rotate(18deg); opacity: 0; }\r\n  100% { transform: translate3d(420%, 90px, 0) rotate(18deg); opacity: 0; }\r\n}\r\n@keyframes stx-a-shoot2 {\r\n  0% { transform: translate3d(60%, 30px, 0) rotate(14deg); opacity: 0; }\r\n  5% { opacity: 0.9; }\r\n  20% { transform: translate3d(400%, 110px, 0) rotate(14deg); opacity: 0; }\r\n  100% { transform: translate3d(400%, 110px, 0) rotate(14deg); opacity: 0; }\r\n}\r\n@keyframes stx-a-drift2 { from { transform: translate3d(-14%, 8%, 0) scale(1); } to { transform: translate3d(12%, -8%, 0) scale(1.15); } }\r\n@keyframes stx-a-dash { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate3d(450%, 0, 0); opacity: 0; } }\r\n\r\n/* things: a holder that travels (as tall or as wide as the box, so % is the box), the thing inside */\r\n.stx-anim-sp { position: absolute; display: block; animation-timing-function: linear; animation-iteration-count: infinite; }\r\n.stx-anim-sp > b {\r\n  position: absolute;\r\n  display: block;\r\n  background: no-repeat center / 100% 100%;\r\n  animation-iteration-count: infinite;\r\n  animation-timing-function: ease-in-out;\r\n  animation-direction: alternate;\r\n}\r\n.stx-mv-stay { width: 0; height: 0; }\r\n.stx-mv-rise, .stx-mv-fall, .stx-mv-lava, .stx-mv-bar { top: 0; height: 100%; width: 0; }\r\n.stx-mv-rise { animation-name: stx-mv-rise; }\r\n.stx-mv-rise > b { top: 100%; }\r\n.stx-mv-fall { animation-name: stx-mv-fall; }\r\n.stx-mv-fall > b { bottom: 100%; }\r\n.stx-mv-lava { animation-name: stx-mv-lava; animation-timing-function: ease-in-out; animation-direction: alternate; }\r\n.stx-mv-lava > b { top: var(--y0); border-radius: 50%; }\r\n.stx-mv-bar > b { bottom: 0; }\r\n.stx-mv-cross, .stx-mv-crossr { left: 0 !important; width: 100%; height: 0; }\r\n.stx-mv-cross { animation-name: stx-mv-cross; }\r\n.stx-mv-cross > b { left: 100%; }\r\n.stx-mv-crossr { animation-name: stx-mv-crossr; }\r\n.stx-mv-crossr > b { right: 100%; }\r\n@keyframes stx-mv-rise { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(-100% - 50cqh), 0); } }\r\n@keyframes stx-mv-fall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(100% + 50cqh), 0); } }\r\n@keyframes stx-mv-lava { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -48%, 0); } }\r\n@keyframes stx-mv-cross { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(-100% - 60cqh), 0, 0); } }\r\n@keyframes stx-mv-crossr { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(100% + 60cqh), 0, 0); } }\r\n\r\n.stx-ch-sway { animation-name: stx-ch-sway; }\r\n.stx-ch-flutter { animation-name: stx-ch-flutter; }\r\n.stx-ch-flap { animation-name: stx-ch-flap; }\r\n.stx-ch-bob { animation-name: stx-ch-bob; }\r\n.stx-ch-wander { animation-name: stx-ch-wander; }\r\n.stx-ch-tw { animation-name: stx-ch-tw; }\r\n.stx-ch-pulse { animation-name: stx-ch-pulse; }\r\n.stx-ch-sink { animation-name: stx-ch-sink; }\r\n.stx-ch-rise2 { animation-name: stx-ch-rise2; }\r\n.stx-ch-eq { animation-name: stx-ch-eq; transform-origin: 50% 100%; }\r\n.stx-ch-ripple { animation-name: stx-ch-ripple; animation-direction: normal; animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }\r\n.stx-ch-burst { animation-name: stx-ch-burst; animation-direction: normal; animation-timing-function: ease-out; }\r\n.stx-ch-blip { animation-name: stx-ch-blip; animation-direction: normal; animation-timing-function: linear; }\r\n.stx-ch-drift { animation-name: stx-ch-drift; }\r\n.stx-ch-float { animation-name: stx-ch-float; }\r\n.stx-ch-glow { animation-name: stx-ch-glow; }\r\n.stx-ch-swayt { animation-name: stx-ch-swayt; transform-origin: 50% 0; }\r\n.stx-ch-sway2 { animation-name: stx-ch-sway2; transform-origin: 50% 100%; }\r\n@keyframes stx-ch-sway { from { transform: translateX(-3cqh) rotate(-10deg); } to { transform: translateX(3cqh) rotate(10deg); } }\r\n@keyframes stx-ch-flutter { from { transform: translateX(-6cqh) rotate(-30deg) scaleX(1); } to { transform: translateX(6cqh) rotate(40deg) scaleX(0.55); } }\r\n@keyframes stx-ch-flap { from { transform: scaleY(1); } to { transform: scaleY(0.25); } }\r\n@keyframes stx-ch-bob { from { transform: translateY(-3cqh); } to { transform: translateY(3cqh); } }\r\n@keyframes stx-ch-wander {\r\n  0% { transform: translate(0, 0); opacity: 0.35; }\r\n  30% { opacity: 1; }\r\n  50% { transform: translate(9cqh, -7cqh); opacity: 0.6; }\r\n  75% { opacity: 1; }\r\n  100% { transform: translate(-8cqh, 5cqh); opacity: 0.4; }\r\n}\r\n@keyframes stx-ch-tw { 0%, 20% { opacity: 0; transform: scale(0.3) rotate(0deg); } 100% { opacity: 1; transform: scale(1) rotate(45deg); } }\r\n@keyframes stx-ch-pulse { from { transform: scale(0.94); opacity: 0.85; } to { transform: scale(1.06); opacity: 1; } }\r\n@keyframes stx-ch-sink { from { transform: translateY(-6cqh); } to { transform: translateY(16cqh); } }\r\n@keyframes stx-ch-rise2 { from { transform: translateY(10cqh); } to { transform: translateY(-8cqh); } }\r\n@keyframes stx-ch-eq { from { transform: scaleY(0.12); } to { transform: scaleY(1); } }\r\n@keyframes stx-ch-ripple { from { transform: scale(0.04); opacity: 1; } to { transform: scale(1); opacity: 0; } }\r\n@keyframes stx-ch-burst { 0% { transform: scale(0.1); opacity: 0; } 8% { opacity: 1; } 55% { transform: scale(1); opacity: 0.9; } 80%, 100% { transform: scale(1.1); opacity: 0; } }\r\n@keyframes stx-ch-drift { 0% { transform: translate(0, 0); opacity: 0.55; } 50% { opacity: 1; } 100% { transform: translate(5cqh, -6cqh); opacity: 0.7; } }\r\n@keyframes stx-ch-float { from { transform: translateY(-2.5cqh) rotate(-10deg); } to { transform: translateY(2.5cqh) rotate(10deg); } }\r\n@keyframes stx-ch-glow { from { opacity: 0.25; } to { opacity: 1; } }\r\n@keyframes stx-ch-swayt { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }\r\n@keyframes stx-ch-sway2 { from { transform: skewX(-6deg); } to { transform: skewX(6deg); } }\r\n@keyframes stx-ch-blip { 0% { opacity: 0; transform: scale(0.6); } 6% { opacity: 1; transform: scale(1.4); } 45% { opacity: 0.25; transform: scale(1); } 100% { opacity: 0; } }\r\n\r\n/* in the picker, a background moves only while you point at it or it is chosen */\r\n.stx-pf-tile .stx-anim * { animation-play-state: paused; }\r\n.stx-pf-tile:hover .stx-anim *,\r\n.stx-pf-tile:focus-visible .stx-anim *,\r\n.stx-pf-tile.stx-on .stx-anim * { animation-play-state: running; }\r\n\r\n/* without size units (old browsers) only the still picture shows */\r\n@supports not (height: 1cqh) {\r\n  .stx-anim-band, .stx-anim-items, .stx-anim-tilt, .stx-anim-persp { display: none; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-anim * { animation: none !important; }\r\n  .stx-anim-streak, .stx-mv-rise, .stx-mv-fall, .stx-mv-cross, .stx-mv-crossr { display: none; }\r\n}\r\n\n/* src/rewards.css */\n/*\n * Stips++ — the flower path (rewards.js): the path window, locked items in\n * the menus, the red \"waiting to claim\" number, profile patterns and the\n * Spotify players in descriptions.\n */\n\nhtml.stx-rw-lock, html.stx-rw-lock body { overflow: hidden !important; }\n\n/* ------------------------------------------------------------ red number --- */\n\n.stx-rw-dot {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  min-width: 17px;\n  height: 17px;\n  padding: 0 4px;\n  box-sizing: border-box;\n  border-radius: 9px;\n  background: #f0373b;\n  color: #fff;\n  font: bold 11px/17px Arial, sans-serif;\n  text-align: center;\n  box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 1px 3px rgba(0, 0, 0, 0.3);\n  pointer-events: none;\n  animation: stx-rw-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);\n  z-index: 3;\n}\n.stx-rw-dot[hidden] { display: none; }\n@keyframes stx-rw-pop { from { transform: scale(0.3); } to { transform: none; } }\n\n/* ---------------------------------------------------------------- window --- */\n/* Stips's own look: a green bar on top, gray page, white cards, the theme's colors in every theme. */\n\n.stx-rw-back {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483100; /* over everything of ours, the settings panel too */\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  background: rgba(0, 0, 0, 0.5);\n  opacity: 0;\n  transition: opacity 0.2s;\n}\n.stx-rw-back.stx-show { opacity: 1; }\n.stx-rw {\n  --rw-accent: var(--st-accent, #09c286);\n  --rw-bar: var(--st-header-bg, #09c286);\n  --rw-bar-ink: var(--st-header-text, #fff);\n  display: flex;\n  flex-direction: column;\n  width: 700px;\n  max-width: 100%;\n  max-height: min(860px, calc(100vh - 48px));\n  max-height: min(860px, calc(100dvh - 48px));\n  box-sizing: border-box;\n  background: var(--st-bg, #f5f5f5);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  border-radius: 8px;\n  overflow: hidden;\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  font: 14px/1.45 Arial, Helvetica, sans-serif;\n  text-align: right;\n  transform: translateY(18px);\n  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);\n}\n.stx-rw-back.stx-show .stx-rw { transform: none; }\n.stx-rw button { font-family: Arial, Helvetica, sans-serif; -webkit-tap-highlight-color: transparent; }\n.stx-rw svg { flex: none; }\n\n.stx-rw-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  height: 56px;\n  padding: 0 16px 0 4px;\n  background: var(--rw-bar);\n  color: var(--rw-bar-ink);\n}\n.stx-rw-title { flex: 1; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; font-weight: bold; color: inherit; }\n.stx-rw-title-ic { width: 26px; height: 26px; color: #ff8fb4; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)); }\n.stx-rw-x {\n  width: 48px;\n  height: 48px;\n  display: grid;\n  place-items: center;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-rw-x:hover { background: rgba(255, 255, 255, 0.16); }\n.stx-rw-x svg { width: 24px; height: 24px; }\n.stx-rw-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 6px; }\n\n/* you: one quiet card with your flowers and the way to the next reward */\n.stx-rw-sum {\n  margin: 14px 16px 0;\n  padding: 14px 16px 16px;\n  background: var(--st-surface, #fff);\n  border-radius: 8px;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);\n}\n.stx-rw-sum-top { display: flex; align-items: center; gap: 10px; }\n.stx-rw-sum-num { flex: 1; display: flex; align-items: baseline; gap: 6px; min-width: 0; }\n.stx-rw-sum-num b { font-size: 30px; line-height: 1; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-rw-sum-num span { font-size: 15px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-rw-sum-ic { width: 24px; height: 24px; align-self: center; color: #ff7aa6; }\n.stx-rw-sum-next { margin-top: 8px; font-size: 13.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-rw-sum .stx-rw-meter { margin-top: 10px; }\n.stx-rw-meter { position: relative; height: 6px; border-radius: 3px; overflow: hidden; background: var(--st-surface-2, #e8eaed); }\n.stx-rw-meter[hidden] { display: none; }\n.stx-rw-meter-fill {\n  position: absolute;\n  inset: 0 0 0 auto;\n  border-radius: inherit;\n  background: var(--rw-accent);\n  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);\n}\n.stx-rw-claimall {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 17px;\n  background: #09c286;\n  color: #fff;\n  font-size: 13.5px;\n  font-weight: bold;\n  cursor: pointer;\n}\n.stx-rw-claimall:hover { filter: brightness(1.06); }\n.stx-rw-claimall[hidden] { display: none; }\n.stx-rw-claimall svg { width: 17px; height: 17px; }\n\n/* the rewards, one under the other, like a settings list */\n.stx-rw-list {\n  margin: 12px 16px 0;\n  background: var(--st-surface, #fff);\n  border-radius: 8px;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);\n  overflow: hidden;\n}\n.stx-rw-row { position: relative; }\n.stx-rw-row + .stx-rw-row { border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.07)); }\n.stx-rw-rowhead {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  min-height: 60px;\n  padding: 8px 14px;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  text-align: right;\n  cursor: pointer;\n}\n.stx-rw-rowhead:hover { background: color-mix(in srgb, var(--st-text, #000) 4%, transparent); }\n.stx-rw-rowhead:focus-visible { outline: 2px solid var(--rw-accent); outline-offset: -2px; }\n.stx-rw-mark {\n  position: relative;\n  flex: none;\n  width: 40px;\n  height: 40px;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: linear-gradient(135deg, var(--c1), var(--c2));\n  color: #fff;\n}\n.stx-rw-mark-ic { width: 21px; height: 21px; }\n.stx-rw-locked .stx-rw-mark { background: var(--st-surface-2, #eceef1); color: var(--st-text-faint, #9aa0a6); }\n.stx-rw-rowtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }\n.stx-rw-rtitle { font-size: 14.5px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-rw-locked .stx-rw-rtitle { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-rw-rsub { font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.5)); }\n.stx-rw-rowend { flex: none; display: flex; align-items: center; }\n.stx-rw-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 28px;\n  padding: 0 11px;\n  border-radius: 14px;\n  font-size: 12.5px;\n  font-weight: bold;\n  white-space: nowrap;\n}\n.stx-rw-chip svg { width: 14px; height: 14px; }\n.stx-rw-chip-go { background: color-mix(in srgb, #09c286 14%, transparent); color: color-mix(in srgb, #09c286 72%, var(--st-text, #000)); cursor: pointer; }\n.stx-rw-chip-go:hover { background: color-mix(in srgb, #09c286 22%, transparent); }\n.stx-rw-chip-lock { color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); padding: 0 2px; }\n.stx-rw-ok { width: 22px; height: 22px; color: #09c286; }\n/* the next one you're working towards */\n.stx-rw-next .stx-rw-chip-lock { background: color-mix(in srgb, var(--rw-accent) 12%, transparent); color: color-mix(in srgb, var(--rw-accent) 80%, var(--st-text, #000)); padding: 0 11px; }\n.stx-rw-next .stx-rw-mark { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px color-mix(in srgb, var(--rw-accent) 55%, transparent); }\n.stx-rw-row.stx-on { background: color-mix(in srgb, var(--st-text, #000) 3%, transparent); }\n.stx-rw-rowbody { padding: 2px 14px 16px 14px; padding-inline-start: 66px; display: flex; flex-direction: column; gap: 10px; animation: stx-rw-in 0.22s ease-out; }\n.stx-rw-rowbody[hidden] { display: none; }\n@keyframes stx-rw-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }\n.stx-rw-desc { margin: 0; font-size: 13.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.62)); }\n.stx-rw-stage {\n  position: relative;\n  max-width: 340px;\n  display: grid;\n  place-items: center;\n  padding: 12px;\n  border-radius: 8px;\n  overflow: hidden;\n  background: var(--st-surface-2, #f1f3f5);\n}\n.stx-rw-veil {\n  position: absolute;\n  top: 8px;\n  left: 8px;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 22px;\n  padding: 0 8px;\n  border-radius: 11px;\n  background: rgba(30, 32, 36, 0.72);\n  color: #fff;\n  font-size: 11.5px;\n  font-weight: bold;\n}\n.stx-rw-veil svg { width: 12px; height: 12px; }\n.stx-rw-flash { animation: stx-rw-flash 1.4s ease-out; }\n@keyframes stx-rw-flash { 0%, 50% { background: color-mix(in srgb, var(--rw-accent) 14%, transparent); } }\n.stx-rw-burst .stx-rw-mark { animation: stx-rw-unlock 0.6s cubic-bezier(0.2, 1.4, 0.4, 1); }\n@keyframes stx-rw-unlock { 40% { transform: scale(1.2); } }\n.stx-rw-burst-fx { position: absolute; inset: 50% auto auto 50%; pointer-events: none; }\n.stx-rw-burst-fx i {\n  position: absolute;\n  width: 8px;\n  height: 8px;\n  margin: -4px;\n  border-radius: 50% 0;\n  animation: stx-rw-petal 0.8s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;\n}\n@keyframes stx-rw-petal {\n  0% { opacity: 1; transform: translate(0, 0) scale(0.4) rotate(0); }\n  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(200deg); }\n}\n.stx-rw-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }\n.stx-rw-confetti i {\n  position: absolute;\n  top: -10px;\n  width: 7px;\n  height: 11px;\n  border-radius: 2px;\n  animation: stx-rw-fall 1.2s cubic-bezier(0.3, 0.6, 0.5, 1) forwards;\n}\n@keyframes stx-rw-fall {\n  0% { opacity: 1; transform: translate(0, 0) rotate(var(--r)); }\n  100% { opacity: 0; transform: translate(var(--x), 260px) rotate(calc(var(--r) + 540deg)); }\n}\n.stx-rw-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }\n.stx-rw-claim {\n  position: relative;\n  overflow: hidden;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  height: 38px;\n  padding: 0 18px;\n  border: 0;\n  border-radius: 19px;\n  background: #09c286;\n  color: #fff;\n  font-size: 15px;\n  font-weight: bold;\n  cursor: pointer;\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px rgba(0, 0, 0, 0.14), 0 1px 5px rgba(0, 0, 0, 0.12);\n  transition: transform 0.15s, box-shadow 0.15s;\n}\n.stx-rw-claim:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px rgba(0, 0, 0, 0.14), 0 1px 10px rgba(0, 0, 0, 0.12); }\n.stx-rw-claim:active { transform: scale(0.97); }\n.stx-rw-claim:disabled { opacity: 0.7; cursor: default; }\n.stx-rw-claim svg { width: 20px; height: 20px; }\n.stx-rw-got, .stx-rw-nope {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 14px;\n  border-radius: 17px;\n  font-size: 13.5px;\n  font-weight: bold;\n}\n.stx-rw-got { background: rgba(9, 194, 134, 0.13); color: #08a271; }\n.stx-rw-nope { background: var(--st-surface-2, #eef0f2); color: var(--st-text-dim, rgba(0, 0, 0, 0.58)); }\n.stx-rw-got svg, .stx-rw-nope svg { width: 17px; height: 17px; }\n.stx-rw-use {\n  height: 34px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 4px;\n  background: transparent;\n  color: var(--rw-accent);\n  font-size: 14px;\n  font-weight: bold;\n  cursor: pointer;\n}\n.stx-rw-use:hover:not(:disabled) { background: color-mix(in srgb, var(--rw-accent) 10%, transparent); }\n.stx-rw-use:disabled { opacity: 0.6; cursor: default; }\n\n/* the developer's switch */\n.stx-rw-dev {\n  margin: 12px 16px 0;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 12px 16px;\n  background: var(--st-surface, #fff);\n  border-radius: 6px;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);\n  cursor: pointer;\n}\n.stx-rw-dev-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-rw-dev-txt b { font-size: 14.5px; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-rw-dev input { position: absolute; opacity: 0; pointer-events: none; }\n.stx-rw-switch { position: relative; flex: none; width: 36px; height: 14px; border-radius: 7px; background: rgba(0, 0, 0, 0.26); transition: background 0.2s; }\n.stx-rw-switch::after {\n  content: '';\n  position: absolute;\n  top: -3px;\n  right: -2px;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fafafa;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);\n  transition: transform 0.2s, background 0.2s;\n}\n.stx-rw-dev input:checked + .stx-rw-switch { background: color-mix(in srgb, #09c286 50%, transparent); }\n.stx-rw-dev input:checked + .stx-rw-switch::after { transform: translateX(-20px); background: #09c286; }\n.stx-rw-dev input:focus-visible + .stx-rw-switch { outline: 2px solid #09c286; outline-offset: 4px; }\n.stx-rw-foot { padding: 14px 18px 12px; font-size: 12px; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n\n/* previews */\n.stx-rw-pv {\n  width: 100%;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n}\n.stx-rw-pv-swap > :first-child { animation: stx-rw-in 0.35s ease-out; }\n.stx-rw-pv-cap { font-size: 12px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); text-align: center; }\n.stx-rw-av {\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: #0d47a1;\n  color: #fff;\n  font-weight: bold;\n}\n.stx-rw-pv-pic { position: relative; width: 120px; height: 120px; }\n.stx-rw-pv-pic .stx-rw-av { position: absolute; inset: 15%; font-size: 34px; }\n.stx-rw-pv-fr { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }\n.stx-rw-pv-card { position: relative; width: 100%; border-radius: 6px; overflow: hidden; background: var(--st-surface, #fff); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14); }\n.stx-rw-pv-head { position: relative; height: 80px; isolation: isolate; overflow: hidden; }\n.stx-rw-pv-body { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 10px; margin-top: -16px; }\n.stx-rw-av-sm { width: 40px; height: 40px; font-size: 16px; box-shadow: 0 0 0 3px var(--st-surface, #fff); flex: none; }\n.stx-rw-pv-name { margin-top: 14px; font-weight: bold; font-size: 13px; }\n.stx-rw-pv-body .stx-pf-badge { margin-top: 14px; }\n.stx-rw-pv-card > .stx-rw-pv-lines { padding: 8px 10px 10px; }\n.stx-rw-pv-pat {\n  width: 100%;\n  min-height: 110px;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 16px;\n  box-sizing: border-box;\n  border-radius: 6px;\n  background-color: var(--st-surface, #fff);\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);\n}\n.stx-rw-pv-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; }\n.stx-rw-pv-lines span { display: block; height: 8px; border-radius: 4px; background: var(--st-text, #000); opacity: 0.16; }\n.stx-rw-pv-lines span:nth-child(2) { width: 75%; }\n.stx-rw-pv-lines span:nth-child(3) { width: 50%; }\n.stx-rw-pv-themed .stx-rw-pv-lines span { opacity: 0.5; }\n.stx-rw-pv-themed, .stx-rw-pv-themed .stx-rw-pv-head { transition: background 0.4s, color 0.4s; }\n.stx-rw-pv-goldcard { background-color: var(--st-surface, #fff); }\n.stx-rw-pv-grad {\n  font-size: 30px;\n  font-weight: bold;\n  background-size: 200% 100%;\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent;\n  -webkit-text-fill-color: transparent;\n  animation: stx-rw-shimmer 4s linear infinite;\n  padding: 6px 4px;\n}\n@keyframes stx-rw-shimmer { to { background-position: -200% 0; } }\n.stx-rw-pv-votes {\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  padding: 10px 16px;\n  border-radius: 22px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);\n  font-size: 16px;\n  font-weight: bold;\n}\n.stx-rw-pv-up { color: #09a674; }\n.stx-rw-pv-down { color: #e0484d; }\n.stx-rw-pv-pct {\n  padding: 2px 9px;\n  border-radius: 11px;\n  background: rgba(9, 194, 134, 0.14);\n  color: #08a271;\n  animation: stx-rw-pulse 2s ease-in-out infinite;\n}\n@keyframes stx-rw-pulse { 50% { transform: scale(1.08); } }\n.stx-rw-pv-sp {\n  width: 100%;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px;\n  box-sizing: border-box;\n  border-radius: 10px;\n  background: #1f3b2b;\n  color: #fff;\n  direction: ltr;\n}\n.stx-rw-pv-art { width: 50px; height: 50px; flex: none; display: grid; place-items: center; border-radius: 6px; background: linear-gradient(135deg, #1ed760, #0c8a3e); }\n.stx-rw-pv-art svg { width: 28px; height: 28px; }\n.stx-rw-pv-sptxt { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: right; direction: rtl; font-size: 12px; }\n.stx-rw-pv-sptxt b { font-size: 13.5px; }\n.stx-rw-pv-sptxt span { opacity: 0.7; }\n.stx-rw-pv-eq { display: flex; align-items: flex-end; gap: 2px; height: 18px; }\n.stx-rw-pv-eq i { width: 3px; height: 100%; border-radius: 2px; background: #1ed760; transform-origin: bottom; animation: stx-rw-eq 0.9s ease-in-out infinite alternate; }\n.stx-rw-pv-eq i:nth-child(2) { animation-delay: -0.3s; }\n.stx-rw-pv-eq i:nth-child(3) { animation-delay: -0.6s; }\n.stx-rw-pv-eq i:nth-child(4) { animation-delay: -0.15s; }\n@keyframes stx-rw-eq { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }\n.stx-rw-pv-play { width: 30px; height: 30px; flex: none; border-radius: 50%; background: #fff; position: relative; }\n.stx-rw-pv-play::after { content: ''; position: absolute; left: 11px; top: 9px; border-left: 10px solid #121212; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }\n\n/* phones: the whole screen, like one of Stips's pages */\n@media (max-width: 600px) {\n  .stx-rw-back { padding: 0; align-items: stretch; }\n  .stx-rw { width: 100%; max-height: none; height: 100%; border-radius: 0; transform: translateY(40px); }\n  .stx-rw-sum, .stx-rw-list, .stx-rw-dev { margin-left: 10px; margin-right: 10px; }\n  .stx-rw-rowbody { padding-inline-start: 14px; }\n  .stx-rw-stage { max-width: none; }\n  .stx-rw-claim { width: 100%; justify-content: center; }\n}\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-rw *, .stx-rw *::before, .stx-rw *::after { animation: none !important; transition: none !important; }\n  .stx-rw-burst-fx, .stx-rw-confetti { display: none; }\n}\n\n/* ------------------------------------------- locked items in the menus --- */\n\n.stx-pf-locked { position: relative; }\n.stx-pf-locked .stx-pf-tile-bg, .stx-pf-locked .stx-pf-pic, .stx-pf-locked .stx-pf-nt-sample { filter: saturate(0.55) brightness(0.97); opacity: 0.72; }\n.stx-rw-lockchip {\n  position: absolute;\n  top: 5px;\n  left: 5px;\n  z-index: 2;\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  height: 20px;\n  padding: 0 6px 0 5px;\n  border-radius: 10px;\n  background: rgba(20, 22, 28, 0.78);\n  color: #fff;\n  font: bold 11px/1 Arial, sans-serif;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n  pointer-events: none;\n  direction: rtl;\n}\n.stx-rw-lockchip svg { width: 12px; height: 12px; }\n.stx-rw-lockchip .stx-rw-fl { color: #ff8fb4; }\n.stx-pf-claimable .stx-rw-lockchip { background: #f0373b; }\n.stx-pf-ftile .stx-rw-lockchip { top: 2px; left: 50%; transform: translateX(-50%); }\n.stx-pf-ntile .stx-rw-lockchip { top: 6px; left: 6px; }\n\n/* a warning in the menu, and on your profile: a part of your look others can't see */\n.stx-rw-warn {\n  display: flex;\n  align-items: flex-start;\n  gap: 10px;\n  padding: 10px 14px;\n  background: #fff4e0;\n  color: #6b4500;\n  font-size: 13px;\n  line-height: 1.45;\n}\n.stx-rw-warn svg { width: 20px; height: 20px; flex: none; margin-top: 1px; color: #d98a00; }\n.stx-rw-warn button {\n  flex: none;\n  height: 30px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 15px;\n  background: #d98a00;\n  color: #fff;\n  font: bold 12.5px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-rw-warn-txt { flex: 1; }\n.stx-rw-warn-page { position: fixed; z-index: 3050; inset: auto 12px 12px; max-width: 560px; margin: 0 auto; border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }\n.stx-rw-warn-x { background: transparent !important; color: #6b4500 !important; padding: 0 6px !important; }\n\n/* ---------------------------------------------------- profile patterns --- */\n\napp-user-profile .profile-avatar-card > .content.stx-pat,\napp-user-profile .mat-tab-body-wrapper.stx-pat {\n  background-repeat: repeat !important;\n  background-position: center top !important;\n}\n\n/* --------------------------------------------- Spotify in descriptions --- */\n/* Stips's own text stays (hidden); a copy with players where the links were is shown */\n\n.stx-sp-src { display: none !important; }\n.stx-sp-item { position: relative; display: block; width: 100%; max-width: 560px; margin: 8px auto; border-radius: 12px; overflow: hidden; background: rgba(127, 127, 127, 0.14); }\n.stx-sp-item iframe { display: block; width: 100%; border: 0; border-radius: 12px; color-scheme: normal; opacity: 0; transition: opacity 0.3s; }\n.stx-sp-item.stx-sp-ready iframe { opacity: 1; }\n.stx-sp-short, .stx-sp-short iframe { height: 152px; }\n.stx-sp-tall, .stx-sp-tall iframe { height: 352px; }\n@media (max-width: 600px) { .stx-sp-tall, .stx-sp-tall iframe { height: 232px; } }\n.stx-sp-item:not(.stx-sp-ready)::before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.25) 50%, transparent 70%);\n  animation: stx-sp-wait 1.4s linear infinite;\n}\n@keyframes stx-sp-wait { from { transform: translateX(-100%); } to { transform: translateX(100%); } }\n.stx-sp-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; background: #1f2a24; z-index: 1; }\n.stx-sp-fallback a, .stx-sp-fallback button { height: 32px; padding: 0 14px; border: 0; border-radius: 16px; font: bold 13px/32px Arial, sans-serif; cursor: pointer; text-decoration: none; }\n.stx-sp-fallback a { background: #1ed760; color: #062b14; }\n.stx-sp-fallback button { background: rgba(255, 255, 255, 0.15); color: #fff; }\n\n/* ------------------------------------------- the menu's \"more\" tab bits --- */\n\n.stx-pf-pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\n.stx-pf-ptile {\n  position: relative;\n  aspect-ratio: 1.3;\n  border: 0;\n  border-radius: 6px;\n  background-color: var(--st-bg, #f6f6f6);\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\n  cursor: pointer;\n  padding: 0;\n  overflow: hidden;\n}\n.stx-pf-ptile span.stx-pf-pt-name {\n  position: absolute;\n  inset: auto 0 0;\n  padding: 2px 4px;\n  background: color-mix(in srgb, var(--st-surface, #fff) 85%, transparent);\n  font-size: 11px;\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n}\n.stx-pf-ptile.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-ptile .stx-pf-ft-none { position: absolute; inset: 0; display: grid; place-items: center; color: var(--st-text-dim, rgba(0, 0, 0, 0.4)); }\n.stx-pf-ptile .stx-pf-ft-none svg { width: 26px; height: 26px; }\n.stx-pf-pcolors { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }\n.stx-pf-pcolor {\n  width: 26px;\n  height: 26px;\n  border: 0;\n  border-radius: 50%;\n  cursor: pointer;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);\n}\n.stx-pf-pcolor.stx-auto { background: conic-gradient(#222 0 50%, #eee 50% 100%); }\n.stx-pf-pcolor.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-plevel { display: flex; gap: 6px; margin-top: 12px; }\n.stx-pf-plevel button {\n  flex: 1;\n  height: 32px;\n  border: 0;\n  border-radius: 16px;\n  background: var(--st-surface-2, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font-size: 13px;\n  cursor: pointer;\n}\n.stx-pf-plevel button.stx-on { background: var(--st-accent, #09c286); color: #fff; font-weight: bold; }\n.stx-pf-sub { font-size: 12.5px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); margin-top: 14px; }\n\n/* the path button in the menu's title bar */\n.stx-pf-pathbtn {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 12px;\n  margin-inline-end: 4px;\n  border: 0;\n  border-radius: 17px;\n  background: linear-gradient(135deg, rgba(9, 194, 134, 0.14), rgba(255, 111, 156, 0.14));\n  color: var(--st-text, rgba(0, 0, 0, 0.82));\n  font: bold 13px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-pf-pathbtn svg { width: 18px; height: 18px; color: #ff6f9c; }\n.stx-pf-pathbtn .stx-rw-dot { top: -4px; left: -4px; }\n.stx-pf-pathbtn:hover { filter: brightness(0.97); }\n\n/* the header's animated background sits under the header's own buttons */\napp-user-profile .profile-avatar-card > .background.stx-has-anim { isolation: isolate; overflow: hidden; }\n.stx-pf-pv-bg, .stx-pf-tile-bg { position: relative; isolation: isolate; overflow: hidden; }\n.stx-pf-tile-live {\n  position: absolute;\n  top: 5px;\n  left: 5px;\n  z-index: 1;\n  width: 18px;\n  height: 18px;\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.45);\n  display: grid;\n  place-items: center;\n}\n.stx-pf-tile-live::after { content: ''; margin-left: 2px; border-left: 7px solid #fff; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }\n.stx-pf-locked .stx-pf-tile-live { display: none; }\n\n.stx-pf-ftile, .stx-pf-ntile { position: relative; }\n.stx-pf-note-sm { margin: 0 0 10px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-pf-switch.stx-pf-locked { opacity: 0.6; }\n.stx-pf-preview { background-repeat: repeat; }\n\n/* the settings panel: the path's row, and a setting that is a reward */\n.stx-s-path .stx-s-ico { position: relative; color: #ff6f9c !important; }\n.stx-s-path .stx-rw-dot { top: -6px; left: -8px; }\n.stx-s-path { width: 100%; border: 0; background: transparent; font: inherit; color: inherit; text-align: right; cursor: pointer; }\n.stx-s-chev { margin-inline-start: auto; color: var(--st-text-dim, rgba(0, 0, 0, 0.4)); }\n.stx-s-lock {\n  display: inline-block;\n  margin-inline-start: 8px;\n  padding: 1px 8px;\n  border-radius: 10px;\n  background: var(--st-surface-2, #eceef1);\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font-size: 11.5px;\n  font-weight: bold;\n  vertical-align: 1px;\n}\n.stx-s-lock-go { background: #f0373b; color: #fff; }\nlabel.stx-s-row.stx-s-locked { cursor: pointer; }\nlabel.stx-s-row.stx-s-locked .stx-switch { opacity: 0.45; }\n\n/* the menu covers the page's note about your look (the menu has its own) */\nhtml.stx-pf-lock .stx-rw-warn-page { display: none; }\n\n/* ------------------------------------------------- live wallpapers (1,000) --- */\n/* drawn on a canvas behind the content (profile-patterns.js live()): its own shapes react */\n\n.stx-pat-live { isolation: isolate; }\napp-user-profile .profile-avatar-card > .content.stx-pat-live, app-user-profile .mat-tab-body-wrapper.stx-pat-live,\n.stx-pf-ptile.stx-pat-live, .stx-pf-preview.stx-pat-live { position: relative; }\n.stx-pat-cv { position: absolute; left: 0; top: 0; z-index: -1; display: block; pointer-events: none; }\n.stx-rw-pv-pat, .stx-rw-pv-goldcard { position: relative; isolation: isolate; }\n.stx-rw-pv-goldcard.stx-pat-live > * { position: relative; }\n\n/* ---------------------------------------------------- sparkles (1,000) --- */\n\n.stx-spk { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }\n/* over the whole profile page: as wide and tall as the profile, and the\n   sparkles themselves stay on screen while it scrolls (sticky inside a box that\n   clips without becoming a scroll box, so sticky still works) */\napp-user-profile.stx-spk-host { position: relative; }\n.stx-spk-page { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; overflow: clip; }\n.stx-spk-page > .stx-spk { position: sticky; inset: auto; top: 0; display: block; width: 100%; height: 100vh; max-height: 100%; }\n.stx-pf-preview > .stx-spk { z-index: 3; }\n.stx-spk > i { position: absolute; top: 0; height: 100%; width: 0; animation: var(--d) linear var(--w) infinite; will-change: transform; }\n.stx-spk > i > b { position: absolute; left: 0; display: block; background: var(--c); opacity: var(--o, 0.9); transform: translateX(-50%); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }\n/* on a light page: deeper colors instead of white, and only a whisper of shadow */\n.stx-spk.stx-spk-onlight > i > b { background: var(--cl, var(--c)); }\n.stx-spk.stx-spk-onlight > i { filter: drop-shadow(0 0.5px 1px rgba(0, 0, 0, 0.18)); }\n.stx-spk.stx-spk-onlight.stx-spk-wander > i > b { mix-blend-mode: normal; }\n/* twinkle: in place, a short soft flash, then a long rest */\n.stx-spk-twinkle > i { animation: none; }\n.stx-spk-twinkle > i > b { top: var(--y); opacity: 0; animation: stx-spk-tw var(--d) ease-in-out var(--w) infinite; }\n@keyframes stx-spk-tw {\n  0%, 55%, 100% { opacity: 0; transform: translateX(-50%) scale(0.3); }\n  70% { opacity: var(--o, 0.9); transform: translateX(-50%) scale(1); }\n  80% { opacity: calc(var(--o, 0.9) * 0.8); transform: translateX(-50%) scale(0.9); }\n}\n/* rise: from the bottom to the top, fading in and out */\n.stx-spk-rise > i { animation-name: stx-spk-rise; }\n.stx-spk-rise > i > b { top: 0; animation: stx-spk-sway calc(var(--d) / 2.5) ease-in-out var(--w) infinite alternate; }\n@keyframes stx-spk-rise { 0% { transform: translateY(102%); opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(-8%); opacity: 0; } }\n@keyframes stx-spk-sway { from { margin-left: calc(var(--x) * -0.5); } to { margin-left: calc(var(--x) * 0.5); } }\n/* fall: snow */\n.stx-spk-fall > i { animation-name: stx-spk-fall; }\n.stx-spk-fall > i > b { top: 0; animation: stx-spk-sway calc(var(--d) / 3) ease-in-out var(--w) infinite alternate; }\n@keyframes stx-spk-fall { 0% { transform: translateY(-8%); opacity: 0; } 10% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateY(102%); opacity: 0; } }\n/* flutter: falls while turning (confetti, petals) */\n.stx-spk-flutter > i { animation-name: stx-spk-fall; }\n.stx-spk-flutter > i > b { top: 0; animation: stx-spk-flip calc(var(--d) / 3) ease-in-out var(--w) infinite alternate; }\n@keyframes stx-spk-flip { from { transform: translateX(-50%) rotate(var(--r)) rotateY(0deg); margin-left: calc(var(--x) * -0.5); } to { transform: translateX(-50%) rotate(calc(var(--r) + 120deg)) rotateY(150deg); margin-left: calc(var(--x) * 0.5); } }\n/* wander: fireflies drift slowly and breathe */\n.stx-spk-wander > i { animation: none; }\n.stx-spk-wander > i > b { top: var(--y); animation: stx-spk-wander var(--d) ease-in-out var(--w) infinite alternate; mix-blend-mode: screen; }\n@keyframes stx-spk-wander {\n  0% { transform: translate(-50%, 0); opacity: 0.1; }\n  35% { opacity: var(--o, 0.9); }\n  55% { transform: translate(calc(-50% + var(--x)), -12px); opacity: calc(var(--o, 0.9) * 0.4); }\n  80% { opacity: var(--o, 0.9); }\n  100% { transform: translate(calc(-50% - var(--x)), 8px); opacity: 0.15; }\n}\n.stx-pf-tile:not(:hover):not(.stx-on) .stx-spk > i, .stx-pf-tile:not(:hover):not(.stx-on) .stx-spk > i > b,\n.stx-pf-stile:not(:hover):not(.stx-on) .stx-spk > i, .stx-pf-stile:not(:hover):not(.stx-on) .stx-spk > i > b { animation-play-state: paused; }\napp-user-profile .profile-avatar-card > .background { isolation: isolate; }\n\n/* ------------------------------------------------------- the golden tag --- */\n\n.stx-pf-gold { position: relative; overflow: hidden; border-radius: 999px; filter: drop-shadow(0 1px 1.5px rgba(150, 95, 0, 0.35)); }\n.stx-pf-gold-shine {\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.85) 50%, transparent 65%);\n  transform: translateX(-130%);\n  animation: stx-pf-goldshine 3.6s ease-in-out infinite;\n  pointer-events: none;\n}\n@keyframes stx-pf-goldshine { 0%, 55% { transform: translateX(-130%); } 85%, 100% { transform: translateX(130%); } }\n\n/* ------------------------------------------- the menu: sparkles, themes --- */\n\n.stx-pf-sgrid, .stx-pf-tgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\n.stx-pf-stile, .stx-pf-ttile {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  align-items: stretch;\n  gap: 4px;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n  font: inherit;\n}\n.stx-pf-stile-bg, .stx-pf-ttile-sw {\n  position: relative;\n  display: block;\n  aspect-ratio: 1.5;\n  border-radius: 6px;\n  overflow: hidden;\n  isolation: isolate;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\n}\n.stx-pf-stile-bg { background: linear-gradient(160deg, #2c3550, #141a2b); }\n.stx-pf-stile .stx-pf-ft-none, .stx-pf-ttile .stx-pf-ft-none { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, 0.6); }\n.stx-pf-ttile .stx-pf-ft-none { color: var(--st-text-dim, rgba(0, 0, 0, 0.4)); background: var(--st-bg, #f5f5f5); }\n.stx-pf-stile .stx-pf-ft-none svg, .stx-pf-ttile .stx-pf-ft-none svg { width: 24px; height: 24px; }\n.stx-pf-stile.stx-on .stx-pf-stile-bg, .stx-pf-ttile.stx-on .stx-pf-ttile-sw { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-stile .stx-pf-tile-name, .stx-pf-ttile .stx-pf-tile-name { text-align: center; }\n.stx-pf-tt-bar { position: absolute; inset: 0 0 auto; height: 24%; }\n.stx-pf-tt-card { position: absolute; inset: 36% 12% 12%; border-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }\n.stx-pf-tt-line { position: absolute; top: 28%; right: 12%; width: 55%; height: 14%; border-radius: 3px; opacity: 0.55; }\n.stx-pf-tt-dot { position: absolute; bottom: 18%; left: 12%; width: 22%; height: 22%; border-radius: 50%; }\n.stx-pf-goldrow { margin-top: 10px; }\n.stx-pf-switch.stx-pf-locked { position: relative; padding-top: 26px; }\n.stx-pf-switch.stx-pf-locked > .stx-rw-lockchip { top: 2px; right: 0; left: auto; }\n\n@media (max-width: 600px) {\n  .stx-pf-sgrid, .stx-pf-tgrid, .stx-pf-pgrid { grid-template-columns: repeat(3, 1fr); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-spk, .stx-pf-gold-shine { display: none; }\n}\n.stx-pf-locked .stx-pf-stile-bg, .stx-pf-locked .stx-pf-ttile-sw { filter: saturate(0.55) brightness(0.97); opacity: 0.72; }\n\n/* src/settings.css */\n/* Stips++ — the settings screen (settings-ui.js), drawn like Stips's settings page:\n   the green bar, rows 46px high with a grey icon on the right, a thin line\n   between rows, Stips's green switches. Theme colors when a theme is on. */\n\nhtml.stx-s-open, html.stx-s-open body { overflow: hidden !important; }\n\n.stx-s-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.18s;\n  font-family: Arial, Helvetica, sans-serif;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-s-scrim.stx-s-in { background: rgba(0, 0, 0, 0.32); }\n\n.stx-s {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  width: min(560px, calc(100vw - 32px));\n  max-height: min(820px, calc(100vh - 48px));\n  border-radius: 2px;\n  overflow: hidden;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-s-in .stx-s { opacity: 1; transform: none; }\n\n/* phones: a full screen, like Stips's own pages */\n@media only screen and (max-width: 899px) {\n  .stx-s-scrim { align-items: stretch; }\n  .stx-s { width: 100%; max-height: none; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-s-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  height: 56px;\n  padding: 0 8px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-s-bar h2 {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: 0;\n  font: 500 20px/1 Arial, Helvetica, sans-serif;\n  color: inherit;\n}\n.stx-s-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-s-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-s-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n\n.stx-s-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding-bottom: env(safe-area-inset-bottom, 0);\n}\n\n.stx-s-sec { padding: 0; }\n.stx-s-sec + .stx-s-sec { border-top: 8px solid var(--st-bg, #ededed); }\n.stx-s-sec h3 {\n  margin: 0;\n  padding: 16px 16px 6px;\n  font: bold 13px/1.2 Arial, Helvetica, sans-serif;\n  color: var(--st-accent, #09c286);\n}\n.stx-s-sechint { margin: -2px 16px 6px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n\n.stx-s-row {\n  display: flex;\n  align-items: center;\n  gap: 0;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 48px;\n  margin: 0;\n  padding: 8px 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 15px/1.3 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  user-select: none;\n}\nlabel.stx-s-row:hover, .stx-s-link:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-s-row:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-s-themes, .stx-s-choice { border-bottom: 0; cursor: default; padding-bottom: 2px; }\n.stx-s-ico {\n  flex: none;\n  width: 24px;\n  margin-left: 24px;\n  font-size: 24px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n}\n.stx-s-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 2px; }\n.stx-s-title { color: var(--st-text, rgba(0, 0, 0, 0.6)); }\n.stx-s-hint { font-size: 12.5px; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n.stx-s-row .stx-switch { margin-right: 12px; }\n.stx-s-row.stx-s-dis { cursor: default; }\n.stx-s-row.stx-s-dis .stx-s-txt, .stx-s-row.stx-s-dis .stx-s-ico { opacity: 0.45; }\n\n/* a choice of two or three (Stips has none; drawn like its tabs: green underline) */\n.stx-s-seg {\n  display: flex;\n  gap: 8px;\n  padding: 4px 64px 12px 16px;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-seg button {\n  flex: 0 1 auto;\n  height: 32px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 16px;\n  background: var(--st-hover, rgba(0, 0, 0, 0.07));\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font: 14px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;\n}\n.stx-s-seg button:hover { background: var(--st-border, rgba(0, 0, 0, 0.12)); }\n.stx-s-seg button[aria-checked=\"true\"] {\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);\n}\n.stx-s-seg button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n/* themes: small previews of each */\n.stx-s-tg {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));\n  gap: 12px 10px;\n  padding: 6px 64px 4px 16px;\n}\n@media only screen and (max-width: 420px) { .stx-s-tg { padding-left: 16px; padding-right: 16px; grid-template-columns: repeat(3, 1fr); } }\n.stx-s-credit {\n  padding: 8px 16px 12px 16px;\n  font-size: 11.5px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.4));\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-credit a { color: inherit !important; text-decoration: underline; }\n\n.stx-s-link { border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\n.stx-s-ver { margin: 0; padding: 14px 16px 22px; font-size: 12px; color: var(--st-text-faint, rgba(0, 0, 0, 0.4)); }\n\n.stx-s-reload {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 48px;\n  padding: 6px 16px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font-size: 14px;\n  animation: stx-s-up 0.2s ease-out;\n}\n.stx-s-reload span { flex: 1; }\n.stx-s-reload button {\n  padding: 8px 10px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-s-reload button:hover { background: rgba(255, 255, 255, 0.08); }\n@keyframes stx-s-up { from { transform: translateY(100%); } }\n\n/* our row in Stips's settings page and side menu */\n.stx-s-entry { cursor: pointer; }\n\n/* the parts that are off (settings.js) */\nhtml[data-stx-off~=\"logoMark\"] .logo-image > a[href=\"/\"]::after { display: none !important; }\nhtml[data-stx-off~=\"times\"] .stx-time { display: none !important; }\nhtml[data-stx-off~=\"limit\"] .stx-limit { display: none !important; }\nhtml[data-stx-off~=\"exportButton\"] .stx-ex-btn { display: none !important; }\nhtml[data-stx-off~=\"thanksTools\"] .stx-tw-bar { display: none !important; }\nhtml[data-stx-off~=\"gifButton\"] .stx-gf-btn, html[data-stx-off~=\"gifButton\"] .stx-gf-chip { display: none !important; }\nhtml[data-stx-off~=\"votesShare\"] .stx-vpct { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] .stx-new-pill, html[data-stx-off~=\"newMarks\"] .stx-new-count,\nhtml[data-stx-off~=\"newMarks\"] .stx-new-dot, html[data-stx-off~=\"newMarks\"] .stx-new-summary { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] app-item.stx-new .item-card { box-shadow: var(--st-shadow, 0 1px 2px rgba(0, 0, 0, 0.1)) !important; }\n\n/* \"גרסה · לבדוק עכשיו\": a Material text button at the end of the row */\n.stx-s-upd { cursor: default; }\n.stx-s-btn {\n  flex: none;\n  height: 36px;\n  min-width: 64px;\n  margin-inline-start: 8px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-accent, #09c286);\n  font: 500 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-s-btn:hover { background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); }\n.stx-s-btn:disabled { color: var(--st-text-dim, rgba(0, 0, 0, 0.38)); cursor: default; background: transparent; }\n.stx-s-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* src/live.css */\n/* Stips++ — live updates (live.js): the \"new\" button and the soft flash on new items. */\n\n.stx-live-pill {\n  position: fixed;\n  top: 72px;\n  left: 50%;\n  z-index: 1001;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px 0 14px;\n  border: 0;\n  border-radius: 18px;\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-accent, #fff);\n  font: bold 14px/1 Arial, Helvetica, sans-serif;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  cursor: pointer;\n  opacity: 0;\n  transform: translate(-50%, -12px);\n  transition: opacity 0.2s, transform 0.2s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-live-pill.stx-show { opacity: 1; transform: translate(-50%, 0); }\n/* the ☰ menu, search or a window is open: out of the way until it closes */\n.stx-live-pill.stx-live-covered { opacity: 0 !important; pointer-events: none; visibility: hidden; }\n.stx-live-pill:hover { filter: brightness(1.06); }\n.stx-live-pill:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }\n.stx-live-pill svg { width: 18px; height: 18px; flex: none; }\n/* new answers are below you: the button sits at the bottom */\n.stx-live-pill.stx-live-down { top: auto; bottom: 84px; transform: translate(-50%, 12px); }\n.stx-live-pill.stx-live-down.stx-show { transform: translate(-50%, 0); }\n@media (min-width: 900px) { .stx-live-pill { top: 80px; } }\n\n/* a new item fades in with a soft tint */\napp-item.stx-live-new { animation: stx-live-in 2.6s ease-out; }\n@keyframes stx-live-in {\n  0% { opacity: 0; transform: translateY(-6px); background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  12% { opacity: 1; transform: none; }\n  40% { background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  100% { background-color: transparent; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-live-pill { transition: none; }\n  app-item.stx-live-new { animation: none; }\n}\n\n/* a number that changed by itself (answers, pins, likes): the new one fades in\n   softly, in Stips's own colors (no flash, nothing that moves) */\n.stx-live-bump { animation: stx-live-bump 0.5s ease-out; }\n@keyframes stx-live-bump { from { opacity: 0.25; } to { opacity: 1; } }\n@media (prefers-reduced-motion: reduce) { .stx-live-bump { animation: none; } }\n\n/* src/pen-history.css */\n/* Stips++ — \"המסרים שלי\" (pen-history.js): Stips's own pieces, in the theme's colors */\n\n/* ---- the bar on top of חברים לעט: a card like the posts under it ---- */\n.stx-ph-entry {\n  /* above the phone's pull-to-refresh strip (an invisible layer at z-index 2 that took the tap) */\n  position: relative;\n  z-index: 3;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 52px;\n  margin: 0 0 10px;\n  padding: 0 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: 16px/1 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23);\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ph-entry:hover { background: var(--st-surface-2, #f8f8f8); }\n.stx-ph-entry:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-ph-entry-icon { width: 24px; height: 24px; flex: none; margin-left: 14px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-ph-entry-text { flex: 1; }\n.stx-ph-entry-count {\n  min-width: 22px;\n  height: 22px;\n  padding: 0 7px;\n  box-sizing: border-box;\n  border-radius: 11px;\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  font: bold 12.5px/22px Arial, Helvetica, sans-serif;\n  text-align: center;\n}\n.stx-ph-entry-count[hidden] { display: none; }\n.stx-ph-entry-chev { width: 22px; height: 22px; flex: none; color: var(--st-text-faint, rgba(0, 0, 0, 0.35)); }\n\n/* ---- the page: a dialog on a computer, the whole screen on a phone ---- */\nhtml.stx-ph-open { overflow: hidden; }\n.stx-ph-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n}\n.stx-ph-scrim.stx-ph-in { background: rgba(0, 0, 0, 0.32); }\n.stx-ph {\n  display: flex;\n  flex-direction: column;\n  width: min(600px, calc(100vw - 32px));\n  height: min(820px, calc(100vh - 48px));\n  border-radius: 4px;\n  overflow: hidden;\n  background: var(--st-bg, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-ph-in .stx-ph { opacity: 1; transform: none; }\n@media only screen and (max-width: 899px) {\n  .stx-ph-scrim { align-items: stretch; }\n  .stx-ph { width: 100%; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-ph-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 56px;\n  padding: 0 8px 0 16px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-ph-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-ph-back svg { width: 24px; height: 24px; transform: scaleX(-1); }\n.stx-ph-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-ph-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n.stx-ph-head h2 { margin: 0; font: 400 20px/1.1 Arial, Helvetica, sans-serif; color: inherit; }\n.stx-ph-sub { margin-top: 2px; font-size: 12.5px; opacity: 0.85; }\n.stx-ph-sub:empty { display: none; }\n\n.stx-ph-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px));\n}\n\n/* the filters: Stips's tabs (a line under the chosen one) */\n.stx-ph-tabs {\n  position: sticky;\n  top: 0;\n  z-index: 1;\n  display: flex;\n  margin-bottom: 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.stx-ph-tabs[hidden] { display: none; }\n.stx-ph-tab {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  flex: 1 0 auto;\n  min-width: 72px;\n  height: 48px;\n  padding: 0 16px;\n  border: 0;\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 500 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: color 0.15s, background-color 0.15s;\n}\n.stx-ph-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-ph-tab::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  height: 2px;\n  background: var(--st-accent, #09c286);\n  transform: scaleX(0);\n  transition: transform 0.2s;\n}\n.stx-ph-tab-n { font-size: 12.5px; opacity: 0.7; }\n.stx-ph-tab[aria-selected=\"true\"] { color: var(--st-accent, #09c286); }\n.stx-ph-tab[aria-selected=\"true\"]::after { transform: none; }\n.stx-ph-tab:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n\n.stx-ph-note {\n  margin: 10px 16px 8px;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n}\n.stx-ph-note[hidden] { display: none; }\n.stx-ph-note::before {\n  content: \"\";\n  display: inline-block;\n  width: 10px;\n  height: 10px;\n  margin-left: 7px;\n  border: 2px solid var(--st-accent, #09c286);\n  border-left-color: transparent;\n  border-radius: 50%;\n  vertical-align: -1px;\n  animation: stx-ph-spin 0.8s linear infinite;\n}\n@keyframes stx-ph-spin { to { transform: rotate(360deg); } }\n\n/* ---- a post: like Stips's own card (text on white, a grey strip under it) ---- */\n.stx-ph-card {\n  margin: 0 0 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);\n}\n.stx-ph-text {\n  padding: 16px 16px 14px;\n  font: 18px/1.45 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.stx-ph-foot {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px 16px;\n  background: var(--st-surface-2, #f8f8f8);\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\n}\n.stx-ph-when { flex: 1; min-width: 0; }\n.stx-ph-date {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  font: bold 14px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n}\n.stx-ph-date svg { width: 15px; height: 15px; flex: none; opacity: 0.75; }\n.stx-ph-meta {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 2px 12px;\n  margin-top: 3px;\n  font-size: 13px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.45));\n}\n.stx-ph-jumps { display: inline-flex; align-items: center; gap: 3px; }\n.stx-ph-jumps svg { width: 13px; height: 13px; color: var(--st-accent, #09c286); }\n\n.stx-ph-side { display: flex; align-items: center; gap: 6px; flex: none; }\n.stx-ph-badge {\n  padding: 3px 8px;\n  border-radius: 2px;\n  font: bold 12px/1.3 Arial, Helvetica, sans-serif;\n  white-space: nowrap;\n}\n.stx-ph-badge-board { background: var(--st-accent-tint, rgba(9, 194, 134, 0.12)); color: var(--st-accent, #09c286); }\n.stx-ph-badge-off { background: rgba(127, 127, 127, 0.12); color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-badge-deleted { background: rgba(229, 57, 53, 0.1); color: #d32f2f; }\n.stx-ph-deleted .stx-ph-text { color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n\n.stx-ph-copy {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 34px;\n  height: 34px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: var(--st-icon, #b5b5b5);\n  cursor: pointer;\n  transition: color 0.15s, background-color 0.15s;\n}\n.stx-ph-copy svg { width: 18px; height: 18px; }\n.stx-ph-copy:hover,\n.stx-ph-copy:focus-visible { color: var(--st-accent, #09c286); background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); outline: none; }\n.stx-ph-copy.stx-ph-copied { color: var(--st-accent, #09c286); }\n\n/* nothing yet */\n.stx-ph-empty { padding: 56px 32px; text-align: center; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-empty-icon { width: 56px; height: 56px; color: var(--st-accent, #09c286); opacity: 0.5; }\n.stx-ph-empty-title { margin-top: 12px; font: bold 18px/1.3 Arial, Helvetica, sans-serif; color: var(--st-text, rgba(0, 0, 0, 0.8)); }\n.stx-ph-empty-text { max-width: 320px; margin: 8px auto 0; font-size: 14.5px; line-height: 1.5; }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ph, .stx-ph-scrim { transition: none; }\n  .stx-ph-note::before { animation: none; }\n}\n\n/* src/poll.css */\n/* Stips++ — polls (poll.js). Colors come from the theme (theme-base.js), with Stips's own as the fallback. */\r\n\r\nhtml[data-stx-off~=\"polls\"] .stx-poll,\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-att,\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-mi { display: none !important; }\r\n\r\n.stx-poll-src[hidden] { display: none !important; }\r\n\r\n/* ---------------------------------------------------------- the poll --- */\r\n\r\n.stx-poll {\r\n  --stx-pa: var(--st-accent, #09c286);\r\n  display: block;\r\n  box-sizing: border-box;\r\n  max-width: 560px;\r\n  margin: 4px 0 12px;\r\n  padding: 14px 14px 12px;\r\n  border-radius: 12px;\r\n  background: var(--st-surface-2, #f5f6f7);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.07));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font: 14px/1.45 Arial, sans-serif;\r\n  white-space: normal;\r\n  text-align: right;\r\n  direction: rtl;\r\n}\r\n.stx-poll-head { display: flex; align-items: center; gap: 8px; }\r\n.stx-poll-badge {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  color: var(--stx-pa);\r\n  font-size: 12px;\r\n  font-weight: bold;\r\n  letter-spacing: 0.2px;\r\n}\r\n.stx-poll-badge svg { width: 16px; height: 16px; }\r\n.stx-poll-kind { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-kind::before { content: '·'; margin-left: 8px; }\r\n.stx-poll-q { margin: 6px 0 10px; font-size: 15.5px; font-weight: bold; line-height: 1.4; overflow-wrap: anywhere; }\r\n\r\n.stx-poll-opts { display: flex; flex-direction: column; gap: 6px; }\r\n.stx-poll-opt {\r\n  --stx-p: 0%;\r\n  position: relative;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n  min-height: 44px;\r\n  box-sizing: border-box;\r\n  padding: 9px 12px;\r\n  border-radius: 9px;\r\n  background: var(--st-surface, #fff);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.09));\r\n  cursor: pointer;\r\n  overflow: hidden;\r\n  isolation: isolate;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-poll-still .stx-poll-opt { cursor: default; }\r\n.stx-poll:not(.stx-poll-still) .stx-poll-opt:hover { border-color: color-mix(in srgb, var(--stx-pa) 55%, transparent); }\r\n.stx-poll-opt:has(input:checked) { border-color: var(--stx-pa); box-shadow: 0 0 0 1px var(--stx-pa) inset; }\r\n.stx-poll-opt:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--stx-pa); }\r\n\r\n/* the result: a quiet bar behind the option, from the right */\r\n.stx-poll-bar {\r\n  position: absolute;\r\n  top: 0;\r\n  bottom: 0;\r\n  right: 0;\r\n  width: 0;\r\n  z-index: -1;\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.13));\r\n  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-poll-has .stx-poll-bar { width: var(--stx-p); }\r\n.stx-poll-top .stx-poll-bar { background: color-mix(in srgb, var(--stx-pa) 22%, transparent); }\r\n\r\n.stx-poll-opt input {\r\n  appearance: none;\r\n  -webkit-appearance: none;\r\n  flex: none;\r\n  width: 20px;\r\n  height: 20px;\r\n  margin: 0;\r\n  border: 2px solid var(--st-text-faint, rgba(0, 0, 0, 0.38));\r\n  border-radius: 50%;\r\n  background: var(--st-surface, #fff);\r\n  cursor: inherit;\r\n  outline: none;\r\n  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-multi .stx-poll-opt input { border-radius: 5px; }\r\n.stx-poll-opt input:checked { border-color: var(--stx-pa); background: var(--stx-pa); box-shadow: inset 0 0 0 3px var(--st-surface, #fff); }\r\n.stx-poll-multi .stx-poll-opt input:checked {\r\n  box-shadow: none;\r\n  background: var(--stx-pa) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E\") center / 16px no-repeat;\r\n}\r\n.stx-poll-opt input:disabled { opacity: 0.75; }\r\n.stx-poll-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }\r\n/* each option and question reads in its own direction (\"C++\"), still on the right like the rest */\r\n.stx-poll-text, .stx-poll-q, .stx-poll-att-q, .stx-poll-att-opts span { text-align: right; }\r\n.stx-poll-pct { flex: none; min-width: 32px; text-align: left; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 13px; font-weight: bold; font-variant-numeric: tabular-nums; }\r\n.stx-poll-top .stx-poll-pct { color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-poll-mine .stx-poll-text::after {\r\n  content: 'הבחירה שלך';\r\n  display: inline-block;\r\n  margin-right: 8px;\r\n  padding: 1px 7px;\r\n  border-radius: 10px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font-size: 11px;\r\n  font-weight: bold;\r\n  vertical-align: 1px;\r\n}\r\n\r\n.stx-poll-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 22px; margin-top: 10px; }\r\n.stx-poll-count { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12.5px; }\r\n.stx-poll-go {\r\n  flex: none;\r\n  min-width: 88px;\r\n  height: 34px;\r\n  padding: 0 18px;\r\n  border: 0;\r\n  border-radius: 17px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n  transition: opacity 0.15s, filter 0.15s;\r\n}\r\n.stx-poll-go:hover:not(:disabled) { filter: brightness(1.06); }\r\n.stx-poll-go:disabled { opacity: 0.4; cursor: default; }\r\n.stx-poll-still .stx-poll-go { pointer-events: none; }\r\n.stx-poll-hint {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  max-height: 0;\r\n  overflow: hidden;\r\n  color: var(--stx-pa);\r\n  font-size: 12.5px;\r\n  font-weight: bold;\r\n  opacity: 0;\r\n  transition: max-height 0.25s, opacity 0.25s, margin 0.25s;\r\n}\r\n.stx-poll-hint svg { flex: none; width: 16px; height: 16px; }\r\n.stx-poll-hint.stx-show { max-height: 64px; margin-top: 8px; opacity: 1; }\r\n\r\n/* ------------------------------------------------- published results --- */\r\n\r\n/* the button on your own poll question: beside the export button, drawn like it */\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-pub { display: none !important; }\r\n.page-item-card .bottom > .stx-poll-pub {\r\n  flex: none;\r\n  align-self: center;\r\n  width: 40px;\r\n  height: 40px;\r\n  margin: 0 2px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-faint, #999);\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.page-item-card .bottom > .stx-poll-pub svg { width: 22px; height: 22px; display: block; }\r\n.page-item-card .bottom > .stx-poll-pub:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); color: var(--st-accent, #09c286); }\r\n.page-item-card .bottom > .stx-poll-pub:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n.page-item-card .bottom > .stx-poll-pub:disabled { opacity: 0.5; cursor: progress; }\r\n\r\n/* a results answer */\r\n.stx-poll-res {\r\n  border-color: color-mix(in srgb, var(--stx-pa) 35%, transparent);\r\n  background:\r\n    linear-gradient(to bottom, color-mix(in srgb, var(--stx-pa) 8%, transparent), transparent 70px),\r\n    var(--st-surface-2, #f5f6f7);\r\n}\r\n.stx-poll-res .stx-poll-opt { gap: 8px; }\r\n.stx-poll-n { flex: none; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-res .stx-poll-top .stx-poll-text { font-weight: bold; }\r\n.stx-poll-open {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  margin-top: 10px;\r\n  padding: 9px 10px;\r\n  border-radius: 9px;\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.13));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-size: 13px;\r\n  line-height: 1.4;\r\n}\r\n.stx-poll-open > svg { flex: none; width: 18px; height: 18px; color: var(--stx-pa); }\r\n.stx-poll-open > span { flex: 1; min-width: 0; }\r\n.stx-poll-tovote {\r\n  flex: none;\r\n  height: 30px;\r\n  padding: 0 14px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font: bold 13px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-tovote:hover { filter: brightness(1.06); }\r\n.stx-poll-tovote:focus-visible { outline: 2px solid var(--stx-pa); outline-offset: 2px; }\r\n\r\n/* ------------------------------------- the card above the details box --- */\r\n\r\n.stx-poll-att {\r\n  box-sizing: border-box;\r\n  margin: 8px 12px 4px;\r\n  padding: 10px 12px 10px;\r\n  border-radius: 10px;\r\n  background: var(--st-surface-2, #f5f6f7);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.07));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  text-align: right;\r\n  direction: rtl;\r\n  cursor: pointer;\r\n  animation: stx-poll-in 0.18s ease-out;\r\n}\r\n.stx-poll-att:hover { border-color: color-mix(in srgb, var(--st-accent, #09c286) 45%, transparent); }\r\n.stx-poll-att-head { display: flex; align-items: center; gap: 8px; }\r\n.stx-poll-att-head .stx-poll-kind { flex: 1; }\r\n.stx-poll-att .stx-poll-badge { color: var(--st-accent, #09c286); }\r\n.stx-poll-att-edit, .stx-poll-att-del {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  height: 30px;\r\n  padding: 0 8px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 13px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-att-del { width: 30px; padding: 0; justify-content: center; }\r\n.stx-poll-att-edit svg, .stx-poll-att-del svg { width: 17px; height: 17px; }\r\n.stx-poll-att-edit:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); color: var(--st-accent, #09c286); }\r\n.stx-poll-att-del:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); color: var(--st-error, #d32f2f); }\r\n.stx-poll-att-q { margin: 4px 0 6px; font-weight: bold; overflow-wrap: anywhere; }\r\n.stx-poll-att-opts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }\r\n.stx-poll-att-opts li { display: flex; align-items: center; gap: 8px; color: var(--st-text-dim, rgba(0, 0, 0, 0.7)); overflow-wrap: anywhere; }\r\n.stx-poll-att-mark { flex: none; width: 12px; height: 12px; box-sizing: border-box; border: 1.5px solid var(--st-text-faint, rgba(0, 0, 0, 0.38)); border-radius: 50%; }\r\n.stx-poll-att-mark.stx-sq { border-radius: 3px; }\r\n@keyframes stx-poll-in { from { opacity: 0; transform: translateY(-4px); } }\r\n\r\n/* ------------------------------------------------------------ the editor --- */\r\n\r\nhtml.stx-poll-lock, html.stx-poll-lock body { overflow: hidden !important; }\r\n\r\n.stx-poll-back {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 3000;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  padding: 24px;\r\n  background: rgba(0, 0, 0, 0.55);\r\n  opacity: 0;\r\n  transition: opacity 0.18s;\r\n}\r\n.stx-poll-back.stx-show { opacity: 1; }\r\n.stx-poll-dialog {\r\n  display: flex;\r\n  flex-direction: column;\r\n  width: 480px;\r\n  max-width: 100%;\r\n  max-height: calc(100vh - 48px);\r\n  max-height: calc(100dvh - 48px);\r\n  box-sizing: border-box;\r\n  border-radius: 4px;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  text-align: right;\r\n  overflow: hidden;\r\n  transform: translateY(10px) scale(0.98);\r\n  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-poll-back.stx-show .stx-poll-dialog { transform: none; }\r\n.stx-poll-dialog button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }\r\n.stx-poll-dialog [hidden] { display: none !important; }\r\n\r\n.stx-poll-dhead { flex: none; display: flex; align-items: center; height: 56px; padding: 0 20px 0 8px; }\r\n.stx-poll-dtitle { flex: 1; margin: 0; font-size: 20px; font-weight: 500; }\r\n.stx-poll-x {\r\n  width: 40px;\r\n  height: 40px;\r\n  padding: 8px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  cursor: pointer;\r\n}\r\n.stx-poll-x svg { display: block; width: 24px; height: 24px; }\r\n.stx-poll-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n\r\n.stx-poll-dbody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 12px; }\r\n.stx-poll-field { display: block; }\r\n.stx-poll-label { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); font-size: 12.5px; font-weight: bold; }\r\n.stx-poll-sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 0 6px; }\r\n.stx-poll-counter { color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); font-size: 12px; font-variant-numeric: tabular-nums; }\r\n.stx-poll-input {\r\n  display: block;\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n  height: 40px;\r\n  padding: 0 2px;\r\n  border: 0;\r\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.2));\r\n  border-radius: 0;\r\n  background: transparent;\r\n  color: inherit;\r\n  font: 15px Arial, sans-serif;\r\n  outline: none;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-input::placeholder { color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n.stx-poll-input:focus { border-bottom-color: var(--st-accent, #09c286); box-shadow: 0 1px 0 var(--st-accent, #09c286); }\r\n.stx-poll-qin { margin-top: 2px; font-size: 16px; }\r\n\r\n.stx-poll-olist { margin: 0; padding: 0; list-style: none; }\r\n.stx-poll-orow { position: relative; display: flex; align-items: center; gap: 4px; background: var(--st-surface, #fff); }\r\n.stx-poll-orow + .stx-poll-orow { margin-top: 2px; }\r\n.stx-poll-orow .stx-poll-input { flex: 1; min-width: 0; }\r\n.stx-poll-grip, .stx-poll-orm {\r\n  flex: none;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  width: 32px;\r\n  height: 36px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.38));\r\n  cursor: pointer;\r\n}\r\n.stx-poll-grip { cursor: grab; touch-action: none; }\r\n.stx-poll-grip svg, .stx-poll-orm svg { width: 20px; height: 20px; }\r\n.stx-poll-orm svg { width: 18px; height: 18px; }\r\n.stx-poll-grip:hover, .stx-poll-grip:focus-visible { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); background: var(--st-hover, rgba(0, 0, 0, 0.05)); outline: none; }\r\n.stx-poll-orm:hover:not(:disabled) { color: var(--st-error, #d32f2f); background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-orm:disabled { visibility: hidden; }\r\n.stx-poll-sorting .stx-poll-orow { transition: none; }\r\n.stx-poll-dragging {\r\n  z-index: 2;\r\n  border-radius: 6px;\r\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);\r\n}\r\n.stx-poll-dragging .stx-poll-grip { cursor: grabbing; color: var(--st-accent, #09c286); }\r\n\r\n.stx-poll-add {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 36px;\r\n  margin-top: 6px;\r\n  padding: 0 10px 0 14px;\r\n  border: 0;\r\n  border-radius: 18px;\r\n  background: transparent;\r\n  color: var(--st-accent, #09c286);\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-add svg { width: 20px; height: 20px; }\r\n.stx-poll-add:hover:not(:disabled) { background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); }\r\n.stx-poll-add:disabled { opacity: 0.4; cursor: default; }\r\n\r\n.stx-poll-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\r\n.stx-poll-segb {\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: flex-start;\r\n  gap: 2px;\r\n  padding: 10px 12px;\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.14));\r\n  border-radius: 8px;\r\n  background: transparent;\r\n  color: inherit;\r\n  text-align: right;\r\n  cursor: pointer;\r\n  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-segl { font-size: 14px; font-weight: bold; }\r\n.stx-poll-segs { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-segb:hover { border-color: color-mix(in srgb, var(--st-accent, #09c286) 50%, transparent); }\r\n.stx-poll-segb[aria-checked='true'] {\r\n  border-color: var(--st-accent, #09c286);\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.08));\r\n  box-shadow: 0 0 0 1px var(--st-accent, #09c286) inset;\r\n}\r\n.stx-poll-segb[aria-checked='true'] .stx-poll-segl { color: var(--st-accent, #09c286); }\r\n.stx-poll-segb:focus-visible, .stx-poll-ptab:focus-visible, .stx-poll-btn:focus-visible, .stx-poll-add:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n.stx-poll-ptabs { display: inline-flex; padding: 2px; border-radius: 16px; background: var(--st-surface-2, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-ptab {\r\n  height: 26px;\r\n  padding: 0 12px;\r\n  border: 0;\r\n  border-radius: 13px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 12px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-ptab[aria-selected='true'] { background: var(--st-surface, #fff); color: var(--st-text, rgba(0, 0, 0, 0.87)); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }\r\n.stx-poll-prev { padding: 12px; border-radius: 8px; background: var(--st-bg, #ededed); }\r\n.stx-poll-prev .stx-poll { margin: 0; max-width: none; background: var(--st-surface, #fff); }\r\n.stx-poll-prev .stx-poll-opt { background: var(--st-surface-2, #f7f7f7); }\r\n.stx-poll-plain {\r\n  padding: 12px 14px;\r\n  border-radius: 2px;\r\n  background: var(--st-surface, #fff);\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);\r\n  white-space: pre-wrap;\r\n  font-size: 13.5px;\r\n  line-height: 1.5;\r\n  overflow-wrap: anywhere;\r\n}\r\n.stx-poll-empty { padding: 18px 0; text-align: center; color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n\r\n.stx-poll-err { flex: none; padding: 0 20px; color: var(--st-error, #d32f2f); font-size: 13px; font-weight: bold; }\r\n.stx-poll-err:not(:empty) { padding-top: 8px; }\r\n.stx-poll-dfoot { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\r\n.stx-poll-grow { flex: 1; }\r\n.stx-poll-btn {\r\n  min-width: 64px;\r\n  height: 36px;\r\n  padding: 0 14px;\r\n  border: 0;\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-btn:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-del { color: var(--st-error, #d32f2f); }\r\n.stx-poll-save { background: var(--st-accent, #09c286); color: var(--st-on-accent, #fff); padding: 0 18px; }\r\n.stx-poll-save:hover { background: var(--st-accent, #09c286); filter: brightness(1.06); }\r\n.stx-poll-save:disabled { opacity: 0.6; cursor: default; }\r\n\r\n/* phones: the editor fills the screen */\r\n@media (max-width: 600px) {\r\n  .stx-poll-back { padding: 0; align-items: stretch; }\r\n  .stx-poll-dialog { width: 100%; max-height: none; height: 100%; border-radius: 0; transform: translateY(24px); }\r\n  .stx-poll-dbody { padding: 4px 16px 12px; }\r\n  .stx-poll-seg { grid-template-columns: 1fr; }\r\n  .stx-poll-dfoot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }\r\n  .stx-poll { padding: 12px 12px 10px; }\r\n  .stx-poll-opt { min-height: 46px; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-poll-back, .stx-poll-dialog, .stx-poll-bar, .stx-poll-hint, .stx-poll-opt, .stx-poll-att { transition: none; animation: none; }\r\n}\r\n\r\n/* ------------------------------------------- Stips's own dialog look ------ */\r\n/* like Stips's \"צירוף קישור\" window: Material dialog, bold title, underlined\r\n   fields, round radio buttons, \"ביטול\" and a raised green \"אישור\" on the left */\r\n.stx-poll-back { background: rgba(0, 0, 0, 0.32); }\r\n.stx-poll-dialog { width: 440px; }\r\n.stx-poll-dhead { height: auto; padding: 24px 24px 6px; }\r\n.stx-poll-dtitle { font-size: 16px; font-weight: bold; }\r\n.stx-poll-x { display: none; }\r\n.stx-poll-dbody { padding: 4px 24px 8px; }\r\n.stx-poll-label { font-size: 12px; font-weight: normal; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\r\n.stx-poll-sec { margin: 20px 0 4px; }\r\n.stx-poll-input { border-bottom-color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }\r\n.stx-poll-input:focus { box-shadow: 0 1px 0 var(--st-accent, #09c286); }\r\n.stx-poll-grip, .stx-poll-orm { border-radius: 50%; width: 32px; height: 32px; }\r\n.stx-poll-add { border-radius: 4px; padding: 0 8px; font-weight: bold; }\r\n\r\n.stx-poll-seg { display: flex; flex-direction: column; gap: 0; }\r\n.stx-poll-segb {\r\n  position: relative;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  align-items: baseline;\r\n  gap: 0 8px;\r\n  padding: 8px 32px 8px 0;\r\n  border: 0;\r\n  border-radius: 0;\r\n  background: none;\r\n  box-shadow: none !important;\r\n}\r\n.stx-poll-segb::before {\r\n  content: '';\r\n  position: absolute;\r\n  right: 2px;\r\n  top: 9px;\r\n  width: 16px;\r\n  height: 16px;\r\n  box-sizing: border-box;\r\n  border: 2px solid var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  border-radius: 50%;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-segb[aria-checked='true']::before { border-color: var(--st-accent, #09c286); box-shadow: inset 0 0 0 3px var(--st-surface, #fff), inset 0 0 0 8px var(--st-accent, #09c286); }\r\n.stx-poll-segb:hover, .stx-poll-segb[aria-checked='true'] { background: none; }\r\n.stx-poll-segl { font-weight: normal; font-size: 14px; }\r\n.stx-poll-segb[aria-checked='true'] .stx-poll-segl { color: inherit; }\r\n\r\n.stx-poll-ptabs { padding: 0; border-radius: 0; background: none; gap: 4px; }\r\n.stx-poll-ptab { height: 30px; border-radius: 0; padding: 0 8px; border-bottom: 2px solid transparent; font-weight: bold; }\r\n.stx-poll-ptab[aria-selected='true'] { background: none; box-shadow: none; color: var(--st-accent, #09c286); border-bottom-color: var(--st-accent, #09c286); }\r\n.stx-poll-prev { border-radius: 4px; }\r\n\r\n.stx-poll-err { padding: 0 24px; }\r\n.stx-poll-dfoot { border-top: 0; padding: 8px 16px 16px; gap: 4px; }\r\n.stx-poll-btn { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; padding: 0 16px; }\r\n.stx-poll-del { color: var(--st-error, #d32f2f); }\r\n.stx-poll-save {\r\n  color: var(--st-on-accent, #fff);\r\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\r\n}\r\n.stx-poll-save:active { box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12); }\r\n\r\n/* phones: a dialog too, with a margin, like Stips's */\r\n@media (max-width: 600px) {\r\n  .stx-poll-back { padding: 16px; align-items: center; }\r\n  .stx-poll-dialog { width: 100%; height: auto; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); border-radius: 4px; transform: translateY(10px) scale(0.98); }\r\n  .stx-poll-dhead { padding: 20px 20px 4px; }\r\n  .stx-poll-dbody { padding: 4px 20px 8px; }\r\n  .stx-poll-dfoot { padding: 8px 12px 12px; }\r\n}\r\n\r\n/* the poll's purpose (optional) */\r\n.stx-poll-why { margin: -6px 0 10px; font-size: 13px; line-height: 1.45; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); overflow-wrap: anywhere; text-align: right; }\r\n.stx-poll-att-why { margin: -2px 0 6px; font-size: 12.5px; line-height: 1.45; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); overflow-wrap: anywhere; text-align: right; }\r\n.stx-poll-wfield { margin-top: 16px; }\r\n.stx-poll-input.stx-poll-win { height: auto; min-height: 44px; padding: 8px 2px 6px; resize: vertical; font-size: 14.5px; line-height: 1.4; }\r\n.stx-poll-whint { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.4; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\r\n\n/* src/updates.css */\n/* Stips++ — \"what's new\" and the new-version bar (updates.js).\n   Drawn with Stips's own parts: a dialog with its green bar and 2px corners,\n   and Material's snackbar (dark, one line, a text button) for the new version. */\n\n.stx-up-scrim,\n.stx-up-bar {\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-up-scrim .material-icons,\n.stx-up-bar .material-icons {\n  font-family: 'Material Icons';\n  font-weight: normal;\n  font-style: normal;\n  line-height: 1;\n  letter-spacing: normal;\n  text-transform: none;\n  white-space: nowrap;\n  direction: ltr;\n  -webkit-font-smoothing: antialiased;\n  overflow: hidden;\n  max-width: 1em;\n}\n\n/* ---- what's new: a dialog ---- */\n.stx-up-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100001;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px 16px;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n}\n.stx-up-scrim.stx-up-in { background: rgba(0, 0, 0, 0.32); }\n.stx-up-card {\n  display: flex;\n  flex-direction: column;\n  width: min(420px, 100%);\n  max-height: calc(100vh - 48px);\n  overflow: hidden;\n  box-sizing: border-box;\n  border-radius: 2px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  transform: scale(0.96);\n  opacity: 0;\n  transition: transform 0.2s cubic-bezier(0, 0, 0.2, 1), opacity 0.2s;\n}\n.stx-up-in .stx-up-card { transform: none; opacity: 1; }\n.stx-up-head {\n  flex: none;\n  padding: 18px 24px 16px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n}\n.stx-up-title { font: 500 20px/1.2 Arial, Helvetica, sans-serif; }\n.stx-up-sub { margin-top: 4px; font-size: 14px; opacity: 0.85; }\n.stx-up-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 8px 0; list-style: none; }\n.stx-up-list li { display: flex; align-items: flex-start; padding: 10px 24px; }\n.stx-up-list li .material-icons { flex: none; width: 24px; margin: 1px 0 0 24px; font-size: 24px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-up-list b { display: block; font-size: 16px; font-weight: normal; line-height: 1.3; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-up-list span:not(.material-icons) { display: block; margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-up-actions {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 8px;\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n}\n.stx-up-more,\n.stx-up-ok {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  height: 36px;\n  min-width: 64px;\n  box-sizing: border-box;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 2px;\n  font: 500 15px/1 Arial, Helvetica, sans-serif;\n  text-decoration: none;\n  cursor: pointer;\n  transition: background-color 0.15s, box-shadow 0.15s;\n}\n.stx-up-more { background: transparent; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-up-more:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\n.stx-up-ok {\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\n}\n.stx-up-ok:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12); }\n.stx-up-ok:focus-visible,\n.stx-up-more:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* ---- a new version: Material's snackbar ---- */\n.stx-up-bar {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 99990;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: max-content;\n  min-width: 288px;\n  max-width: min(568px, calc(100vw - 24px));\n  min-height: 48px;\n  box-sizing: border-box;\n  padding: 6px 8px 6px 4px;\n  padding-inline-start: 24px;\n  border-radius: 2px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  transform: translate(-50%, calc(100% + 32px));\n  transition: transform 0.25s cubic-bezier(0, 0, 0.2, 1);\n}\n.stx-up-bar.stx-up-in { transform: translate(-50%, 0); }\n.stx-up-bar-text { flex: 1; min-width: 0; padding: 6px 0; }\n.stx-up-bar-text b { display: block; font-size: 14px; font-weight: normal; line-height: 1.35; }\n.stx-up-bar-text span { display: block; margin-top: 2px; font-size: 12.5px; color: rgba(255, 255, 255, 0.6); }\n.stx-up-go {\n  flex: none;\n  height: 36px;\n  min-width: 64px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: #4ee6b0;\n  font: bold 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-up-go:hover { background: rgba(255, 255, 255, 0.08); }\n.stx-up-go:disabled { opacity: 0.5; cursor: default; }\n.stx-up-later {\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: rgba(255, 255, 255, 0.6);\n  cursor: pointer;\n}\n.stx-up-later:hover { background: rgba(255, 255, 255, 0.08); }\n.stx-up-later .material-icons { font-size: 20px; }\n.stx-up-bar button:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n/* phones: the whole width, above Stips's bottom bar, like Stips's own snackbars */\n@media (max-width: 599px) {\n  .stx-up-bar {\n    left: 8px;\n    right: 8px;\n    width: auto;\n    min-width: 0;\n    max-width: none;\n    bottom: calc(72px + env(safe-area-inset-bottom, 0px));\n    transform: translateY(calc(100% + 80px));\n  }\n  .stx-up-bar.stx-up-in { transform: none; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-up-card, .stx-up-bar { transition: none; }\n}\n\n/* ---- installing from the app: one window until Android's question ---- */\n.stx-up-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 24px 8px; font-size: 15px; line-height: 1.5; }\n.stx-up-body p { margin: 0 0 12px; }\n.stx-up-body b { font-weight: bold; }\n.stx-up-path { padding: 8px 12px; border-radius: 2px; background: var(--st-hover, rgba(0, 0, 0, 0.05)); font-size: 14px; }\n.stx-up-note { font-size: 13px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-up-wait { display: flex; align-items: flex-start; gap: 16px; }\n.stx-up-wait p { flex: 1; }\n.stx-up-spin {\n  flex: none;\n  width: 28px;\n  height: 28px;\n  box-sizing: border-box;\n  border: 3px solid var(--st-accent, #09c286);\n  border-top-color: transparent;\n  border-radius: 50%;\n  animation: stx-up-spin 0.9s linear infinite;\n}\n@keyframes stx-up-spin { to { transform: rotate(360deg); } }\n.stx-up-actions[hidden] { display: none; }\n.stx-up-body bdi { white-space: nowrap; }\n\n/* src/onboarding.css */\n/* Stips++ — the app's welcome (onboarding.js).\n * Built from Stips's own parts: its green bar (56px, white 20px title), flat\n * white cards with its one-pixel shadow on its light grey, two-line rows with a\n * grey 24px icon, Material buttons (2px corners) and Arial; the big title in\n * Varela Round, the font Stips uses for its titles. Theme colors throughout. */\n\n.stx-ob {\n  --ob-bg: var(--st-bg, #f6f6f6);\n  --ob-card: var(--st-surface, #fff);\n  --ob-text: var(--st-text, rgba(0, 0, 0, 0.87));\n  --ob-dim: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n  --ob-faint: var(--st-text-faint, rgba(0, 0, 0, 0.38));\n  --ob-line: var(--st-border, rgba(0, 0, 0, 0.12));\n  --ob-accent: var(--st-accent, #09c286);\n  --ob-tint: var(--st-accent-tint, rgba(9, 194, 134, 0.12));\n  --ob-on: var(--st-on-primary, #fff);\n  --ob-head: var(--st-header-bg, #09c286);\n  --ob-head-text: var(--st-header-text, #fff);\n  --ob-ease: cubic-bezier(0.4, 0, 0.2, 1);\n\n  position: fixed;\n  inset: 0;\n  z-index: 2147483100;\n  display: flex;\n  flex-direction: column;\n  background: var(--ob-bg);\n  color: var(--ob-text);\n  font: 16px/1.4 Arial, Helvetica, sans-serif;\n  opacity: 0;\n  transition: opacity 0.22s var(--ob-ease), background-color 0.3s, color 0.3s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ob.stx-ob-in { opacity: 1; }\n.stx-ob * { box-sizing: border-box; }\nhtml.stx-ob-open, html.stx-ob-open body { overflow: hidden !important; }\nhtml.stx-ob-open .stx-up-bar, html.stx-ob-open .stx-live-pill { visibility: hidden !important; }\n.stx-ob .material-icons { font-family: 'Material Icons'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-smoothing: antialiased; }\n\n/* ------------------------------------------------------------ the bar --- */\n\n.stx-ob-bar {\n  flex: none;\n  position: relative;\n  z-index: 2;\n  padding-top: env(safe-area-inset-top);\n  background: var(--ob-head);\n  color: var(--ob-head-text);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);\n  transition: background-color 0.3s;\n}\n.stx-ob-bar-in {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  height: 56px;\n  padding: 0 16px 0 8px;\n}\n.stx-ob-title { margin: 0; font: 500 20px/1 Arial, Helvetica, sans-serif; color: inherit; }\n.stx-ob-skip {\n  height: 36px;\n  min-width: 64px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: none;\n  color: inherit;\n  font: 500 15px Arial, Helvetica, sans-serif;\n  opacity: 0.9;\n  cursor: pointer;\n  transition: background-color 0.15s, opacity 0.2s;\n}\n.stx-ob-skip:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-ob-skip.stx-ob-hide { opacity: 0; pointer-events: none; }\n\n/* ------------------------------------------------------------ the pages --- */\n\n.stx-ob-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }\n.stx-ob-page {\n  position: absolute;\n  inset: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 16px 0 24px;\n  outline: none;\n  transition: transform 0.24s var(--ob-ease), opacity 0.2s var(--ob-ease);\n}\n/* right to left: the next page comes in from the left */\n.stx-ob-page.stx-ob-from-next { transform: translateX(-24px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-from-back { transform: translateX(24px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-leave { pointer-events: none; opacity: 0; }\n.stx-ob-page.stx-ob-to-back { transform: translateX(24px); }\n.stx-ob-page.stx-ob-to-next { transform: translateX(-24px); }\n.stx-ob-inner { max-width: 600px; margin: 0 auto; }\n\n/* Stips's card: white, square, one pixel of shadow */\n.stx-ob-card {\n  margin: 0 0 8px;\n  overflow: hidden;\n  border-radius: 2px;\n  background: var(--ob-card);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23);\n  transition: background-color 0.3s;\n}\n.stx-ob-label { margin: 0; padding: 16px 16px 8px; font: 500 14px/1.2 Arial, Helvetica, sans-serif; color: var(--ob-accent); }\n.stx-ob-intro { margin: 0; padding: 4px 16px 16px; font-size: 15px; line-height: 1.5; color: var(--ob-dim); }\n\n/* two-line rows, as in Stips's lists */\n.stx-ob-row {\n  display: flex;\n  align-items: center;\n  min-height: 64px;\n  padding: 10px 16px;\n  border-bottom: 1px solid var(--ob-line);\n  animation: stx-ob-in 0.3s var(--ob-ease) both;\n  animation-delay: calc(var(--i, 0) * 40ms + 60ms);\n}\n.stx-ob-row:last-child { border-bottom: 0; }\n.stx-ob-ico { flex: none; width: 24px; margin-left: 32px; font-size: 24px !important; color: var(--ob-dim); }\n.stx-ob-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }\n.stx-ob-t { font-size: 16px; color: var(--ob-text); }\n.stx-ob-s { font-size: 14px; line-height: 1.35; color: var(--ob-dim); }\n.stx-ob-inl { font-size: 16px !important; vertical-align: -3px; }\n\n/* --- hello --- */\n.stx-ob-hero { display: flex; flex-direction: column; align-items: center; padding: 28px 24px 24px; text-align: center; }\n.stx-ob-icon { width: 76px; height: 76px; margin-bottom: 14px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18)); }\n.stx-ob-name { margin: 0 0 6px; font: 400 30px/1.15 'Varela Round', Arial, sans-serif; color: var(--ob-text); }\n.stx-ob-name-sm { font-size: 24px; }\n.stx-ob-tag { max-width: 380px; margin: 0; font-size: 15px; line-height: 1.5; color: var(--ob-dim); }\n.stx-ob-tag b { color: var(--ob-text); font-weight: bold; }\n.stx-ob-note { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 16px 16px 0; font-size: 13px; line-height: 1.45; color: var(--ob-faint); }\n.stx-ob-note .material-icons { flex: none; font-size: 16px; margin-top: 1px; }\n\n/* --- theme: the settings screen's own cards --- */\n.stx-ob-tg { padding: 16px !important; }\n\n/* --- settings: the settings screen's own rows --- */\n.stx-ob-set .stx-s-row:last-child, .stx-ob-set .stx-s-seg:last-child { border-bottom: 0; }\n\n/* --- account --- */\n.stx-ob-av {\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 88px;\n  height: 88px;\n  margin-bottom: 14px;\n  border-radius: 50%;\n  background: var(--ob-tint);\n  color: var(--ob-accent);\n}\n.stx-ob-av > .material-icons { font-size: 52px; }\n.stx-ob-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }\n.stx-ob-ok {\n  position: absolute;\n  bottom: -2px;\n  left: -2px;\n  display: grid;\n  place-items: center;\n  width: 30px;\n  height: 30px;\n  border: 3px solid var(--ob-card);\n  border-radius: 50%;\n  background: var(--ob-accent);\n  color: var(--ob-on);\n}\n.stx-ob-ok .material-icons { font-size: 17px; }\n.stx-ob-auth { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 300px; margin-top: 20px; }\n.stx-ob-auth .stx-ob-btn { height: 44px; font-size: 16px; }\n.stx-ob-lock { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 16px 14px; border-top: 1px solid var(--ob-line); font-size: 13px; line-height: 1.45; color: var(--ob-dim); }\n.stx-ob-lock .material-icons { flex: none; font-size: 18px; }\n.stx-ob-path { min-height: 56px; animation: none; }\n\n/* ------------------------------------------------- buttons (Material) --- */\n\n.stx-ob-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  height: 36px;\n  min-width: 88px;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 2px;\n  font: 500 15px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.2s, box-shadow 0.2s, color 0.2s, opacity 0.2s;\n}\n.stx-ob-raised {\n  background: var(--ob-accent);\n  color: var(--ob-on);\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\n}\n.stx-ob-raised:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12); }\n.stx-ob-raised:active { box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12); }\n.stx-ob-flat { background: transparent; color: var(--ob-accent); box-shadow: none; }\n.stx-ob-flat:hover { background: var(--ob-tint); }\n\n/* ------------------------------------------------------------ the foot --- */\n\n.stx-ob-foot {\n  flex: none;\n  position: relative;\n  z-index: 2;\n  padding-bottom: env(safe-area-inset-bottom);\n  background: var(--ob-card);\n  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.1);\n  transition: background-color 0.3s;\n}\n.stx-ob-foot-in { position: relative; display: flex; align-items: center; justify-content: space-between; height: 60px; max-width: 600px; margin: 0 auto; padding: 0 8px; }\n.stx-ob-back.stx-ob-hide { visibility: hidden; }\n.stx-ob-next { min-width: 104px; }\n.stx-ob-dots { position: absolute; left: 50%; display: flex; gap: 8px; transform: translateX(-50%); }\n.stx-ob-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--ob-line); transition: background-color 0.2s, transform 0.2s; }\n.stx-ob-dots i.stx-on { background: var(--ob-accent); transform: scale(1.15); }\n\n.stx-ob button:focus-visible { outline: 2px solid var(--ob-accent); outline-offset: 2px; }\n.stx-ob-bar button:focus-visible { outline-color: var(--ob-head-text); outline-offset: -2px; }\n\n/* ------------------------------------------------------------ motion --- */\n\n@keyframes stx-ob-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }\n\n@media (min-width: 900px) {\n  .stx-ob-bar-in { height: 64px; padding: 0 24px 0 16px; }\n  .stx-ob-page { padding-top: 24px; }\n}\n@media (max-height: 620px) {\n  .stx-ob-hero { padding: 18px 20px 16px; }\n  .stx-ob-icon { width: 60px; height: 60px; margin-bottom: 10px; }\n  .stx-ob-row { min-height: 56px; padding: 8px 16px; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-ob, .stx-ob-page, .stx-ob-btn, .stx-ob-dots i { transition: none; }\n  .stx-ob * { animation: none !important; }\n}\n\n/* src/lists.css */\n/* Stips++ — saved items, your pins, quick gestures and chat replies (lists.js, quick.js, chat-reply.js).\r\n   Colors come from the theme (theme-base.js), with Stips's own as the fallback. */\r\n\r\nhtml[data-stx-off~=\"savedItems\"] .stx-saved-tabs,\r\nhtml[data-stx-off~=\"savedItems\"] .stx-saved-q,\r\nhtml[data-stx-off~=\"chatReply\"] .stx-cr-btn,\r\nhtml[data-stx-off~=\"chatReply\"] .stx-cr-bar { display: none !important; }\r\n\r\n/* ------------------------------------------------------------ your pins --- */\r\n\r\n/* only the pin turns green; the count next to it stays as it was */\r\nhtml:not([data-stx-off~=\"pinnedMark\"]) i.app-icon-pin.pinned,\r\nhtml:not([data-stx-off~=\"pinnedMark\"]) i.app-icon-pin.stx-pinned {\r\n  color: var(--st-accent, #09c286) !important;\r\n}\r\n\r\n/* ------------------------------------------- \"שמרתי\": שאלות / תשובות --- */\r\n\r\n.stx-saved-tabs {\r\n  display: flex;\r\n  justify-content: center;\r\n  gap: 8px;\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n  padding: 2px 12px 12px;\r\n  direction: rtl;\r\n  font-family: Roboto, Arial, sans-serif;\r\n}\r\n.stx-st {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 32px;\r\n  padding: 0 16px;\r\n  border: 0;\r\n  border-radius: 16px;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), inset 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.06));\r\n  font: inherit;\r\n  font-size: 14px;\r\n  cursor: pointer;\r\n  transition: background 0.15s, color 0.15s;\r\n}\r\n.stx-st:hover { background: var(--st-hover, #f3f3f3); }\r\n.stx-st.stx-on {\r\n  background: var(--st-accent, #09c286);\r\n  color: var(--st-on-accent, #fff);\r\n  box-shadow: none;\r\n  font-weight: 500;\r\n}\r\n.stx-st-n:empty { display: none; }\r\n.stx-st-n { font-size: 12px; opacity: 0.75; }\r\n.stx-st:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n/* a saved answer: which question it answers */\r\n/* the answer's question, on top of the card: the height of Stips's arrow (40px), so\r\n   the arrow sits in this row; the text starts where the answer's text starts (16px\r\n   from the side, 38px clear of the arrow) */\r\n.stx-saved-q {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  box-sizing: border-box;\r\n  min-height: 40px;\r\n  margin: 0;\r\n  padding: 8px 16px 8px 38px;\r\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54)) !important;\r\n  font-size: 13px;\r\n  line-height: 1.35;\r\n  text-decoration: none !important;\r\n  direction: rtl;\r\n  min-width: 0;\r\n}\r\n.stx-saved-q .material-icons { font-size: 18px; line-height: 1; color: var(--st-accent, #09c286); flex: none; }\r\n.stx-saved-ql { flex: none; }\r\n.stx-saved-qt {\r\n  flex: 1 1 auto;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-weight: bold;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  white-space: nowrap;\r\n  min-width: 0;\r\n}\r\n.stx-saved-q:hover .stx-saved-qt { text-decoration: underline; }\r\n/* the answer under it: a little less air on top, the header already gives it */\r\napp-item.stx-saved-ans .stx-saved-q + .content { padding-top: 10px; }\r\napp-item.stx-saved-ans .item-card { cursor: pointer; }\r\n\r\n/* --------------------------------------------------------- swipe to reply --- */\r\n\r\n.stx-sw-moving { transition: none !important; will-change: transform; position: relative; z-index: 2; }\r\n.stx-sw-back { transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) !important; }\r\n.stx-sw-ico {\r\n  position: fixed;\r\n  z-index: 2147483000;\r\n  width: 36px;\r\n  height: 36px;\r\n  border-radius: 50%;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  background: var(--st-surface-3, #e9ecef);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n  opacity: var(--p, 0);\r\n  transform: scale(calc(0.5 + var(--p, 0) * 0.5));\r\n  pointer-events: none;\r\n  transition: background 0.12s, color 0.12s;\r\n}\r\n.stx-sw-ico svg { width: 20px; height: 20px; }\r\n.stx-sw-ico.stx-ready { background: var(--st-accent, #09c286); color: var(--st-on-accent, #fff); }\r\n\r\n/* ------------------------------------------------- double tap: the pin --- */\r\n\r\n.stx-qp {\r\n  position: fixed;\r\n  z-index: 2147483000;\r\n  width: 0;\r\n  height: 0;\r\n  pointer-events: none;\r\n  --pc: var(--st-accent, #09c286);\r\n}\r\n.stx-qp i.app-icon-pin {\r\n  position: absolute;\r\n  left: -40px;\r\n  top: -40px;\r\n  width: 80px;\r\n  height: 80px;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  font-size: 64px;\r\n  line-height: 1;\r\n  color: var(--pc);\r\n  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));\r\n  animation: stx-qp-pop 0.95s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;\r\n}\r\n.stx-qp-ring {\r\n  position: absolute;\r\n  left: -34px;\r\n  top: -34px;\r\n  width: 68px;\r\n  height: 68px;\r\n  border-radius: 50%;\r\n  border: 3px solid var(--pc);\r\n  opacity: 0;\r\n  animation: stx-qp-ring 0.6s ease-out 0.05s forwards;\r\n}\r\n.stx-qp-ring2 { animation-delay: 0.16s; border-width: 2px; }\r\n.stx-qp-dot {\r\n  position: absolute;\r\n  left: -4px;\r\n  top: -4px;\r\n  width: 8px;\r\n  height: 8px;\r\n  border-radius: 50%;\r\n  background: var(--pc);\r\n  opacity: 0;\r\n  transform: rotate(var(--a)) translateY(0);\r\n  animation: stx-qp-dot 0.55s ease-out 0.08s forwards;\r\n}\r\n@keyframes stx-qp-pop {\r\n  0% { transform: scale(0) rotate(calc(var(--tilt) - 25deg)); opacity: 0; }\r\n  16% { transform: scale(1.3) rotate(calc(var(--tilt) + 8deg)); opacity: 1; }\r\n  30% { transform: scale(0.92) rotate(calc(var(--tilt) - 3deg)); }\r\n  44% { transform: scale(1.06) rotate(var(--tilt)); }\r\n  70% { transform: translateY(-8px) scale(1) rotate(var(--tilt)); opacity: 1; }\r\n  100% { transform: translateY(-110px) scale(0.55) rotate(var(--tilt)); opacity: 0; }\r\n}\r\n@keyframes stx-qp-ring {\r\n  0% { transform: scale(0.3); opacity: 0.9; }\r\n  100% { transform: scale(1.9); opacity: 0; }\r\n}\r\n@keyframes stx-qp-dot {\r\n  0% { transform: rotate(var(--a)) translateY(-10px) scale(1); opacity: 1; }\r\n  100% { transform: rotate(var(--a)) translateY(-58px) scale(0.2); opacity: 0; }\r\n}\r\n.stx-qp-calm i.app-icon-pin { animation: stx-qp-calm 0.9s ease forwards; }\r\n.stx-qp-calm .stx-qp-ring, .stx-qp-calm .stx-qp-dot { display: none; }\r\n@keyframes stx-qp-calm {\r\n  0% { opacity: 0; }\r\n  20%, 70% { opacity: 1; }\r\n  100% { opacity: 0; }\r\n}\r\n\r\n/* ----------------------------------------------------------- chat replies --- */\r\n\r\n/* the reply arrow next to a message (on hover, on a computer) */\r\napp-messages .chat-message { position: relative; }\r\n.stx-cr-btn {\r\n  position: absolute;\r\n  top: 50%;\r\n  margin-top: -15px;\r\n  width: 30px;\r\n  height: 30px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n  cursor: pointer;\r\n  opacity: 0;\r\n  pointer-events: none;\r\n  transition: opacity 0.15s;\r\n  z-index: 1;\r\n}\r\n.stx-cr-btn svg { width: 18px; height: 18px; }\r\n/* beside the bubble, on the side toward the middle of the chat */\r\napp-messages .chat-message-area:not(.user-msg) .stx-cr-btn { left: -38px; }\r\napp-messages .chat-message-area.user-msg .stx-cr-btn { right: -38px; }\r\n@media (hover: hover) {\r\n  app-messages .msg:hover .stx-cr-btn,\r\n  .stx-cr-btn:focus-visible { opacity: 1; pointer-events: auto; }\r\n}\r\n.stx-cr-btn:hover { color: var(--st-accent, #09c286); }\r\n\r\n/* a quote: in a message and in the bar above the box */\r\n.stx-cq {\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 1px;\r\n  margin: 0 0 6px;\r\n  padding: 5px 10px 6px;\r\n  border-radius: 8px;\r\n  border-inline-start: 4px solid var(--st-accent, #09c286);\r\n  background: rgba(0, 0, 0, 0.06);\r\n  background: color-mix(in srgb, currentColor 9%, transparent);\r\n  cursor: pointer;\r\n  text-align: right;\r\n  direction: rtl;\r\n  min-width: 120px;\r\n  max-width: 100%;\r\n  box-sizing: border-box;\r\n  white-space: normal;\r\n  line-height: 1.35;\r\n}\r\n.stx-cq.stx-cq-mine { border-inline-start-color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n.stx-cq-who {\r\n  font-size: 12.5px;\r\n  font-weight: bold;\r\n  color: var(--st-accent, #09c286);\r\n}\r\n.stx-cq.stx-cq-mine .stx-cq-who { color: inherit; opacity: 0.75; }\r\n.stx-cq-who:empty { display: none; }\r\n.stx-cq-text {\r\n  font-size: 13px;\r\n  opacity: 0.8;\r\n  overflow: hidden;\r\n  display: -webkit-box;\r\n  -webkit-line-clamp: 2;\r\n  -webkit-box-orient: vertical;\r\n  overflow-wrap: anywhere;\r\n}\r\n.stx-cq:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n\r\n.stx-cr-bar {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  padding: 8px 10px 4px;\r\n  direction: rtl;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\r\n  animation: stx-cr-in 0.16s ease-out;\r\n}\r\n.stx-cr-bar .stx-cq { flex: 1; margin: 0; cursor: default; min-width: 0; }\r\n.stx-cr-ico { display: flex; color: var(--st-accent, #09c286); flex: none; }\r\n.stx-cr-ico svg { width: 20px; height: 20px; }\r\n.stx-cr-x {\r\n  flex: none;\r\n  width: 32px;\r\n  height: 32px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  cursor: pointer;\r\n}\r\n.stx-cr-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n.stx-cr-x svg { width: 20px; height: 20px; }\r\n@keyframes stx-cr-in {\r\n  from { transform: translateY(8px); opacity: 0; }\r\n  to { transform: none; opacity: 1; }\r\n}\r\n\r\n/* the quoted message, when its quote is tapped */\r\n.stx-cq-flash { animation: stx-cq-flash 1.5s ease; }\r\n@keyframes stx-cq-flash {\r\n  0%, 30% { box-shadow: 0 0 0 3px var(--st-accent, #09c286); }\r\n  100% { box-shadow: 0 0 0 3px transparent; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-cr-bar, .stx-cq-flash { animation: none; }\r\n  .stx-sw-back { transition: none !important; }\r\n}\r\n";
+  const CSS = "/* src/threads.css */\n/* Stips++ — threaded replies. Colors and type follow the site (Arial, #09c286). */\n\napp-item-list.stx-threaded {\n  --stx-accent: #09c286;\n  --stx-accent-dark: #07a571;\n  --stx-muted: #5e5e5e;\n  --stx-icon: #b5b5b5; /* between the site's vote arrows (#e5e5e5) and score (#bbb) */\n  --stx-line: #dcdcdc;\n  --stx-indent: 22px;\n  display: flex !important;\n  flex-direction: column !important;\n}\n@media (max-width: 600px) {\n  app-item-list.stx-threaded { --stx-indent: 14px; }\n}\n\n/* Things in the list that aren't answers keep their place. */\napp-item-list.stx-threaded > .response-count-title { order: -2; }\napp-item-list.stx-threaded > .stx-new-summary { order: -1; }\napp-item-list.stx-threaded > :not(app-item):not(.stx-toggle):not(.response-count-title):not(.stx-new-summary) { order: 999999; }\n\n.stx-hidden { display: none !important; }\n\n/* ---- replies: indent + thread line ---- */\n\napp-item.stx-reply {\n  position: relative;\n  margin-right: calc(var(--stx-depth, 1) * var(--stx-indent));\n}\napp-item.stx-reply::before {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: -10px;\n  bottom: 6px;\n  border-right: 2px solid var(--stx-line);\n}\napp-item.stx-reply::after {\n  content: \"\";\n  position: absolute;\n  right: -13px;\n  top: 22px;\n  width: 9px;\n  border-top: 2px solid var(--stx-line);\n}\n@media (max-width: 600px) {\n  app-item.stx-reply::before, app-item.stx-reply::after { right: -9px; }\n  app-item.stx-reply::after { width: 6px; }\n}\napp-item.stx-reply .item-card { margin-bottom: 6px; }\napp-item.stx-reply .item-card .content { padding-top: 10px; padding-bottom: 10px; }\n\n/* \"replying to\" chip at the top of a reply */\n.stx-replyto {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  max-width: 100%;\n  margin: -2px 0 5px;\n  padding: 0;\n  border: 0;\n  background: none;\n  font: 12.5px/16px Arial, sans-serif;\n  color: #8a8a8a;\n  text-align: right;\n  white-space: nowrap;\n  overflow: hidden;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-replyto svg { flex: none; width: 14px; height: 14px; transform: scaleX(-1); color: #c0c0c0; }\n.stx-replyto b { flex: none; color: var(--stx-accent-dark); font-weight: bold; }\n.stx-replyto .stx-snip { overflow: hidden; text-overflow: ellipsis; min-width: 0; }\n.stx-replyto .stx-snip::before { content: \"·\"; margin: 0 4px; color: #c4c4c4; }\n.stx-replyto:hover b { text-decoration: underline; }\n\n/* ---- show / hide replies row (TikTok style) ---- */\n\n.stx-toggle {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: -2px calc(var(--stx-depth, 1) * var(--stx-indent)) 10px 0;\n  min-height: 24px;\n  font: bold 13px Arial, sans-serif;\n  color: var(--stx-muted);\n}\n.stx-toggle .stx-dash {\n  flex: none;\n  width: 22px;\n  border-top: 1px solid #c4c4c4;\n}\n.stx-link {\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 2px;\n  border: 0;\n  background: none;\n  font: inherit;\n  color: inherit;\n  cursor: pointer;\n  border-radius: 4px;\n}\n.stx-link svg { width: 18px; height: 18px; }\n.stx-link:hover { color: var(--stx-accent-dark); }\n.stx-link.stx-hide { color: #9a9a9a; font-weight: normal; }\n.stx-link.stx-hide:hover { color: var(--stx-accent-dark); }\n.stx-link + .stx-link { margin-right: 8px; }\n\n/* ---- new since your last visit ---- */\n\n/* badge on a folded thread: \"הצג 7 תגובות (3 חדשות)\" */\n.stx-new-count {\n  display: inline-flex;\n  align-items: center;\n  height: 18px;\n  margin-right: 6px;\n  padding: 0 7px;\n  border-radius: 9px;\n  background: var(--stx-accent);\n  color: #fff;\n  font: bold 11.5px/1 Arial, sans-serif;\n  white-space: nowrap;\n}\n.stx-toggle.stx-has-new { color: var(--stx-accent-dark); }\n.stx-toggle.stx-has-new .stx-dash { border-top-color: var(--stx-accent); }\n.stx-toggle.stx-has-new .stx-link:not(.stx-hide):hover { color: #058a5e; }\n\n/* \"חדש\" next to the time of answers you haven't seen before */\n.stx-new-pill {\n  display: inline-block;\n  margin-right: 6px;\n  padding: 1px 6px;\n  border-radius: 8px;\n  background: #e3f8f0;\n  color: #07a571;\n  font: bold 11px/14px Arial, sans-serif;\n  vertical-align: 1px;\n}\n/* green edge on the right of a new answer's card */\napp-item.stx-new .item-card { box-shadow: inset -3px 0 0 #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\napp-item.stx-new.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\n\n/* bar under \"N תשובות\" when new replies wait inside folded threads */\n.stx-new-summary {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  margin: 0 0 10px;\n  padding: 7px 12px;\n  border-radius: 2px;\n  background: #effaf6;\n  box-shadow: inset -3px 0 0 #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #3d3d3d;\n  direction: rtl;\n}\n.stx-new-dot {\n  flex: none;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: #09c286;\n  box-shadow: 0 0 0 3px rgba(9, 194, 134, 0.2);\n}\n.stx-ns-text { flex: 1; min-width: 0; }\n.stx-ns-open {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 1px;\n  padding: 3px 6px 3px 2px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  font: bold 13px Arial, sans-serif;\n  color: #07a571;\n  cursor: pointer;\n}\n.stx-ns-open svg { width: 18px; height: 18px; }\n.stx-ns-open:hover { background: rgba(9, 194, 134, 0.1); }\n.stx-ns-open:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- reply button: sits right after the votes, on their center line ---- */\n\n.item-card .bottom > .stx-reply-btn {\n  position: absolute;\n  left: calc(12px + var(--stx-votes-w, 92px)); /* the votes start 6px in (votes.js measures them) */\n  top: 50%;\n  transform: translateY(-50%);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 30px;\n  margin: 0;\n  padding: 0 9px 0 11px;\n  border: 0;\n  border-radius: 15px;\n  background: transparent;\n  font: 13px/1 Arial, sans-serif;\n  color: var(--stx-icon, #b5b5b5);\n  white-space: nowrap;\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n  transition: color 0.15s, background-color 0.15s;\n}\n/* hairline between the votes and the button */\n.item-card .bottom > .stx-reply-btn::before {\n  content: \"\";\n  position: absolute;\n  left: -3px;\n  top: 8px;\n  bottom: 8px;\n  border-left: 1px solid #e4e4e4;\n}\n.item-card .bottom > .stx-reply-btn svg {\n  width: 19px;\n  height: 19px;\n  transform: scaleX(-1); /* points back, right-to-left */\n}\n.item-card .bottom > .stx-reply-btn:hover,\n.item-card .bottom > .stx-reply-btn:focus-visible {\n  color: var(--stx-accent-dark, #07a571);\n  background: rgba(9, 194, 134, 0.09);\n  outline: none;\n}\n.item-card .bottom > .stx-reply-btn:active { background: rgba(9, 194, 134, 0.16); }\n/* a finger is wider than a mouse: more room between the minus and \"הגב\",\n   so a tap on the minus doesn't land on \"הגב\" (the gap itself does nothing) */\n@media (pointer: coarse) {\n  .item-card .bottom > .stx-reply-btn { left: calc(26px + var(--stx-votes-w, 92px)); }\n  .item-card .bottom > .stx-reply-btn::before { left: -10px; }\n}\n/* answers without votes (e.g. your own): start at the edge */\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn { left: 6px; }\n.item-card .bottom:not(:has(.votesArea)) > .stx-reply-btn::before { display: none; }\n/* the answer being replied to */\napp-item.stx-target .item-card .bottom > .stx-reply-btn { color: var(--stx-accent-dark, #07a571); }\n\n/* keyboard focus for our other buttons */\n.stx-link:focus-visible, .stx-replyto:focus-visible, .stx-cb-close:focus-visible {\n  outline: 2px solid rgba(9, 194, 134, 0.5);\n  outline-offset: 1px;\n}\n\n/* ---- highlights ---- */\n\napp-item.stx-target .item-card { box-shadow: 0 0 0 2px #09c286; }\napp-item.stx-flash .item-card { animation: stx-flash 1.6s ease-out; }\n@keyframes stx-flash {\n  0%, 30% { box-shadow: 0 0 0 2px #09c286, 0 1px 1px 0 rgba(0, 0, 0, 0.23); background: #f0fbf7; }\n  100% { box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.23); }\n}\n\n/* ---- composer banner ---- */\n\n.stx-compose-banner {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #effaf6;\n  border-right: 3px solid #09c286;\n  font: 13px/17px Arial, sans-serif;\n  color: #444;\n  direction: rtl;\n}\n.stx-compose-banner > svg { flex: none; width: 16px; height: 16px; transform: scaleX(-1); color: #09c286; }\n.stx-cb-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-cb-text b { color: #07a571; }\n.stx-cb-text .stx-snip { color: #888; }\n.stx-cb-text .stx-snip::before { content: \"·\"; margin: 0 5px; color: #c4c4c4; }\n/* Shown the way the site's right-to-left text shows it (\"^34\" reads as \"34^\"). */\n.stx-marker {\n  flex: none;\n  direction: rtl;\n  unicode-bidi: isolate;\n  padding: 1px 6px;\n  border: 1px solid #cdeee2;\n  border-radius: 4px;\n  background: #fff;\n  font: bold 12px/16px Consolas, monospace;\n  color: #07a571;\n}\n.stx-marker:empty { display: none; }\n.stx-cb-close {\n  flex: none;\n  display: inline-flex;\n  padding: 3px;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: #888;\n  cursor: pointer;\n}\n.stx-cb-close svg { width: 16px; height: 16px; }\n.stx-cb-close:hover { background: rgba(0, 0, 0, 0.06); color: #333; }\n\n/* ---- toast ---- */\n\n/* like Stips's own messages (Material's snack bar): a dark bar at the bottom */\n.stx-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 2147483647;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  box-sizing: border-box;\n  width: max-content;\n  min-width: min(288px, calc(100vw - 24px));\n  max-width: min(568px, calc(100vw - 24px));\n  min-height: 48px;\n  transform: translate(-50%, 16px);\n  padding: 8px 16px;\n  border-radius: 4px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font: 14px/1.4 Arial, sans-serif;\n  direction: rtl;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.2s, transform 0.2s;\n}\n.stx-toast.stx-show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }\n.stx-toast-text { flex: 1; }\n.stx-toast-act {\n  flex: none;\n  margin: -4px 0 -4px -8px;\n  padding: 8px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-toast-act:hover { background: rgba(255, 255, 255, 0.08); }\n@media (max-width: 599px) { .stx-toast { bottom: 12px; } }\n\n/* src/mentions.css */\n/* Stips++ — @mentions. Same type and greens as the rest of Stips++ (Arial, #09c286). */\n\n/* ---- \"@name\" in an answer ---- */\na.stx-mention {\n  color: #07a571;\n  font-weight: bold;\n  text-decoration: none;\n  border-radius: 3px;\n  cursor: pointer;\n  unicode-bidi: isolate;\n}\na.stx-mention:hover { text-decoration: underline; }\na.stx-mention:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 1px; }\n\n/* ---- autocomplete list (looks like the site's material menus) ---- */\n.stx-mention-menu {\n  position: fixed;\n  z-index: 2147483000;\n  max-height: 290px;\n  overflow-y: auto;\n  padding: 6px 0;\n  border-radius: 4px;\n  background: #fff;\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);\n  direction: rtl;\n  font: 14px Arial, sans-serif;\n  animation: stx-mm-in 0.12s ease-out;\n}\n@keyframes stx-mm-in {\n  from { opacity: 0; transform: translateY(4px); }\n  to { opacity: 1; transform: none; }\n}\n.stx-mm-item {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 44px;\n  padding: 5px 14px;\n  box-sizing: border-box;\n  cursor: pointer;\n  user-select: none;\n}\n.stx-mm-item.stx-active { background: rgba(9, 194, 134, 0.09); }\n.stx-mm-avatar {\n  position: relative;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 32px;\n  height: 32px;\n  border-radius: 50%;\n  overflow: hidden;\n  color: #fff;\n  font: bold 15px Arial, sans-serif;\n}\n.stx-mm-avatar img {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mm-text { display: flex; flex-direction: column; min-width: 0; }\n.stx-mm-name {\n  font-weight: bold;\n  color: #333;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-mm-item.stx-active .stx-mm-name { color: #07a571; }\n.stx-mm-src { font-size: 12px; color: #8a8a8a; line-height: 15px; }\n.stx-mm-empty { padding: 10px 14px; font-size: 13px; color: #8a8a8a; }\n\n/* ---- \"they will get an update\" bar above the answer box ---- */\n.stx-mention-bar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 7px 12px;\n  background: #fafafa;\n  border-right: 3px solid #dcdcdc;\n  font: 13px/17px Arial, sans-serif;\n  color: #555;\n  direction: rtl;\n}\n.stx-mention-bar.stx-on { background: #effaf6; border-right-color: #09c286; }\n.stx-mention-bar > svg { flex: none; width: 16px; height: 16px; color: #b5b5b5; }\n.stx-mention-bar.stx-on > svg { color: #09c286; }\n.stx-mb-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }\n.stx-mb-main { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.stx-mb-help { font-size: 12px; line-height: 15px; color: #8a8a8a; }\n\n/* material-like slide toggle */\n.stx-switch {\n  position: relative;\n  flex: none;\n  width: 36px;\n  height: 20px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  cursor: pointer;\n}\n.stx-switch::before {\n  content: \"\";\n  position: absolute;\n  top: 3px;\n  right: 0;\n  left: 0;\n  height: 14px;\n  border-radius: 7px;\n  background: rgba(0, 0, 0, 0.38);\n  transition: background-color 0.15s;\n}\n.stx-switch > span {\n  position: absolute;\n  top: 0;\n  right: 0;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fafafa;\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\n  transition: transform 0.15s, background-color 0.15s;\n}\n.stx-switch[aria-checked=\"true\"]::before { background: rgba(9, 194, 134, 0.5); }\n.stx-switch[aria-checked=\"true\"] > span { background: #09c286; transform: translateX(-16px); }\n/* anonymous answer: locked off */\n.stx-mention-bar.stx-anon { background: #f6f6f6; border-right-color: #d0d0d0; }\n.stx-mention-bar.stx-anon .stx-mb-main { color: #888; }\n.stx-switch:disabled { cursor: not-allowed; opacity: 0.45; }\n.stx-switch:focus-visible { outline: 2px solid rgba(9, 194, 134, 0.5); outline-offset: 2px; border-radius: 10px; }\n\n/* ---- mention in Stips' notifications screen ---- */\n.stx-ntf-at {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  font: bold 12px/1 Arial, sans-serif;\n  vertical-align: 1px;\n}\n\n/* ---- \"X replied to your answer\" notification ---- */\n.stx-ntf-re {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 20px;\n  height: 20px;\n  margin-left: 6px;\n  border-radius: 50%;\n  background: #09c286;\n  color: #fff;\n  vertical-align: -4px;\n}\n.stx-ntf-re svg { width: 13px; height: 13px; }\n.stx-ntf-quote {\n  display: block;\n  margin-top: 3px;\n  color: #777;\n  font-size: 13px;\n  font-style: normal;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.stx-ntf-quote::before { content: '\"'; }\n.stx-ntf-quote::after { content: '\"'; }\n\n/* src/media.css */\n/* Stips++ — pictures and videos inside posts. Site look: Arial, #09c286, soft cards.\n   Colors read the theme variables (--st-*) when a theme is on. */\n\na.stx-mlink {\n  color: var(--st-link, #07a571);\n  text-decoration: none;\n  word-break: break-all;\n  unicode-bidi: isolate;\n}\na.stx-mlink:hover { text-decoration: underline; }\n\n.stx-media-box {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  margin: 10px 0 4px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-mi {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  max-width: min(100%, 520px);\n  border-radius: 10px;\n  overflow: hidden;\n  background: var(--st-surface-2, #f6f6f6);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-media-box.stx-multi {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  max-width: 520px;\n  gap: 8px;\n}\n.stx-multi .stx-mi { max-width: none; }\n.stx-multi .stx-mi-img .stx-mi-frame { height: 190px; aspect-ratio: auto !important; }\n.stx-multi .stx-mi-img .stx-mi-frame img { width: 100%; height: 100%; max-height: none; object-fit: cover; }\n.stx-compact.stx-multi .stx-mi-img .stx-mi-frame { height: 120px; }\n.stx-multi .stx-mi-video { grid-column: 1 / -1; width: auto; }\n.stx-mi.stx-failed { display: none; }\n\n/* the picture / poster area */\n.stx-mi-frame {\n  position: relative;\n  display: block;\n  width: 100%;\n  min-width: 160px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: var(--st-surface-3, #ececec);\n  cursor: zoom-in;\n  overflow: hidden;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-mi-img .stx-mi-frame img {\n  display: block;\n  max-width: 100%;\n  max-height: 420px;\n  width: auto;\n  height: auto;\n  margin: 0 auto;\n  object-fit: contain;\n  transition: opacity 0.25s;\n}\n.stx-compact .stx-mi-img .stx-mi-frame img { max-height: 260px; }\n.stx-mi-img.stx-loading .stx-mi-frame { min-height: 150px; }\n.stx-mi-img.stx-loading .stx-mi-frame img { opacity: 0; }\n.stx-mi-img.stx-loading .stx-mi-frame::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);\n  background-size: 200% 100%;\n  animation: stx-shimmer 1.2s linear infinite;\n}\n@keyframes stx-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }\n\n.stx-mi-zoom {\n  position: absolute;\n  top: 8px;\n  left: 8px;\n  display: flex;\n  width: 30px;\n  height: 30px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.45);\n  color: #fff;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-mi-zoom svg { width: 18px; height: 18px; }\n.stx-mi-frame:hover .stx-mi-zoom, .stx-mi-frame:focus-visible .stx-mi-zoom { opacity: 1; }\n.stx-mi-frame:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n\n/* video */\n.stx-mi-video { width: min(100%, 520px); }\n.stx-compact .stx-mi-video { width: min(100%, 280px); }\n.stx-mi-play { cursor: pointer; background: #111; }\n.stx-mi-poster {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n.stx-mi-playbtn {\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  display: flex;\n  width: 62px;\n  height: 62px;\n  align-items: center;\n  justify-content: center;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  background: rgba(255, 255, 255, 0.95);\n  color: var(--st-accent, #09c286);\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);\n  transition: transform 0.15s;\n}\n.stx-mi-playbtn svg { width: 34px; height: 34px; margin-left: 4px; }\n.stx-mi-play:hover .stx-mi-playbtn { transform: translate(-50%, -50%) scale(1.08); }\n.stx-compact .stx-mi-playbtn { width: 48px; height: 48px; }\n.stx-compact .stx-mi-playbtn svg { width: 26px; height: 26px; }\n.stx-mi-player { cursor: default; background: #000; }\n.stx-mi-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }\n\n/* source line under the picture / video */\n.stx-mi-cap {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n  padding: 7px 10px;\n  color: var(--st-text-dim, #8a8a8a) !important;\n  text-decoration: none !important;\n  font-size: 12.5px;\n}\n.stx-mi-cap:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-cap:hover .stx-mi-label { text-decoration: underline; }\n.stx-mi-cap svg { flex: none; width: 14px; height: 14px; margin-right: auto; opacity: 0.7; }\n.stx-mi-host {\n  flex: none;\n  padding: 2px 7px;\n  border-radius: 9px;\n  font-weight: bold;\n  font-size: 11px;\n  line-height: 14px;\n  color: #fff;\n  direction: ltr;\n}\n.stx-h-imgbb { background: #2a7ae2; }\n.stx-h-postimages { background: #6d4ad8; }\n.stx-h-streamable { background: #0f90fa; }\n.stx-mi-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n\n/* enlarged picture */\n.stx-lightbox {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 48px 16px 64px;\n  box-sizing: border-box;\n  background: rgba(10, 10, 10, 0.9);\n  opacity: 0;\n  transition: opacity 0.18s;\n  cursor: zoom-out;\n}\n.stx-lightbox.stx-show { opacity: 1; }\n.stx-lightbox img {\n  max-width: 100%;\n  max-height: 100%;\n  border-radius: 6px;\n  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);\n  cursor: default;\n}\n.stx-lb-close {\n  position: absolute;\n  top: 12px;\n  left: 12px;\n  display: flex;\n  width: 40px;\n  height: 40px;\n  align-items: center;\n  justify-content: center;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff;\n  cursor: pointer;\n}\n.stx-lb-close:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-close svg { width: 24px; height: 24px; }\n.stx-lb-open {\n  position: absolute;\n  bottom: 18px;\n  left: 50%;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 8px 16px;\n  border-radius: 20px;\n  transform: translateX(-50%);\n  background: rgba(255, 255, 255, 0.12);\n  color: #fff !important;\n  font: bold 13px Arial, sans-serif;\n  text-decoration: none !important;\n  direction: rtl;\n  white-space: nowrap;\n}\n.stx-lb-open:hover { background: rgba(255, 255, 255, 0.22); }\n.stx-lb-open svg { width: 15px; height: 15px; }\n\n/* ---- more sites ---- */\n.stx-h-imgur { background: #1bb76e; }\n.stx-h-reddit { background: #ff4500; }\n.stx-h-x { background: #0f1419; }\n.stx-h-discord { background: #5865f2; }\n.stx-h-wikimedia { background: #36c; }\n.stx-h-pinterest { background: #e60023; }\n.stx-h-tumblr { background: #001935; }\n.stx-h-imgbox { background: #2b6cb0; }\n.stx-h-gyazo { background: #1e88e5; }\n.stx-h-googlephotos { background: #4285f4; }\n.stx-h-unsplash { background: #111; }\n.stx-h-youtube { background: #f00; }\n.stx-h-vimeo { background: #1ab7ea; }\n.stx-h-tiktok { background: #111; }\n.stx-h-instagram { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }\n.stx-h-twitch { background: #9146ff; }\n.stx-h-dailymotion { background: #0d0d0d; }\n.stx-h-spotify { background: #1db954; }\n.stx-h-soundcloud { background: #ff5500; }\n\n/* tall videos (Shorts, TikTok, Instagram): not wider than a phone screen */\n.stx-mi-video.stx-mi-tall { width: min(100%, 300px); }\n.stx-compact .stx-mi-video.stx-mi-tall { width: min(100%, 210px); }\n@media only screen and (max-width: 899px) {\n  /* on a phone a tall video would fill the whole screen: like a phone held in the hand */\n  .stx-mi-video.stx-mi-tall { width: min(62%, 240px); }\n}\n/* a video site with no preview picture: its name on a soft dark backdrop */\n.stx-mi-sitemark {\n  position: absolute;\n  inset: 0;\n  display: flex;\n  align-items: flex-end;\n  padding: 12px 14px;\n  color: rgba(255, 255, 255, 0.78);\n  font: bold 15px/1 system-ui, sans-serif;\n  direction: ltr;\n  background: radial-gradient(circle at 50% 45%, #3a3a3a, #121212 70%);\n}\n/* once the site's picture came: just the picture */\n.stx-mi-has-poster .stx-mi-sitemark { display: none; }\n.stx-mi-poster { z-index: 1; }\n.stx-mi-poster:not([src]) { display: none; }\n.stx-mi-playbtn { z-index: 2; }\n.stx-mi-site-twitch .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #6b3fd6, #1d1035 75%); }\n.stx-mi-site-tiktok .stx-mi-sitemark {\n  background: radial-gradient(circle at 30% 25%, rgba(37, 244, 238, 0.45), transparent 45%), radial-gradient(circle at 75% 80%, rgba(254, 44, 85, 0.5), transparent 50%), #111;\n  justify-content: center;\n  align-items: flex-end;\n  padding-bottom: 22px;\n  font-size: 18px;\n}\n.stx-mi-site-instagram .stx-mi-sitemark { background: linear-gradient(160deg, #833ab4, #c13584 45%, #e1306c 70%, #fd8d32); }\n.stx-mi-site-vimeo .stx-mi-sitemark { background: radial-gradient(circle at 50% 45%, #1f6f8f, #0b2833 75%); }\n\n/* short clips play like a GIF */\n.stx-mi-clip .stx-mi-frame { background: #000; }\n.stx-mi-clip video { display: block; width: 100%; max-height: 420px; }\n.stx-compact .stx-mi-clip video { max-height: 260px; }\n\n/* music: the cover, the name and the artist (a card like the pictures), then the site's own player */\n.stx-mi-audio { width: min(100%, 440px); }\n.stx-mi-audiobar {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  padding: 10px;\n  border: 0;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: inherit;\n  text-align: start;\n  cursor: pointer;\n}\n.stx-mi-audiobar:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-mi-audiobar:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-mi-cover {\n  position: relative;\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 64px;\n  height: 64px;\n  border-radius: 8px;\n  overflow: hidden;\n  background: #1db954;\n  color: rgba(255, 255, 255, 0.9);\n}\n.stx-mi-site-soundcloud .stx-mi-cover { background: linear-gradient(135deg, #ff7700, #ff3300); }\n.stx-mi-cover svg { width: 30px; height: 30px; }\n.stx-mi-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }\n.stx-mi-cover:not(.stx-mi-has-cover) img { display: none; }\n.stx-mi-audiowords { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }\n.stx-mi-audiotxt {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font: bold 15px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n}\n.stx-mi-audioby {\n  overflow: hidden;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.55));\n}\n.stx-mi-audioplay {\n  display: grid;\n  flex: none;\n  place-items: center;\n  width: 42px;\n  height: 42px;\n  border-radius: 50%;\n  color: #fff;\n  background: var(--st-accent, #09c286);\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);\n  transition: transform 0.15s;\n}\n.stx-mi-audiobar:hover .stx-mi-audioplay { transform: scale(1.06); }\n.stx-mi-audioplay svg { width: 24px; height: 24px; margin-left: 3px; }\n.stx-mi-audioplayer { position: relative; background: var(--st-surface-2, #f4f4f4); }\n.stx-mi-audioplayer iframe { display: block; width: 100%; height: 100%; border: 0; }\n\n/* src/gifs.css */\n/* Stips++ — GIFs and stickers: the button by each text box, the previews of what\n   was added, and the place a GIF or sticker takes in a post (its look is drawn\n   inside it, see gifs.js). Colors read the theme variables (--st-*). */\n\n/* ---------------------------------------------------------- in posts --- */\n\n/* Until it is drawn, the label and link inside it don't show. */\nstx-gif {\n  display: block;\n  max-width: 100%;\n  margin: 6px 0;\n  font-size: 0 !important;\n  line-height: 0 !important;\n  color: transparent !important;\n  white-space: normal;\n}\nstx-gif[data-kind=\"sticker\"] { width: 124px; height: 124px; }\n.chat-message-area stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\nstx-gif[data-kind=\"gif\"] { min-height: 60px; }\n@media (max-width: 599px) {\n  stx-gif[data-kind=\"sticker\"] { width: 104px; height: 104px; }\n}\n/* in the middle of a sentence: a big emoji in the line */\nstx-gif[data-kind=\"sticker\"][data-inline] { display: inline-block; vertical-align: middle; width: 64px; height: 64px; margin: 0 2px; }\n\n/* ------------------------------------------------- the answer / question box --- */\n\n.stx-gf-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin: 4px 0 2px;\n  direction: rtl;\n  font: 13px/1.3 Arial, sans-serif;\n}\n.stx-gf-row[hidden] { display: none; }\n.stx-gf-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 32px;\n  padding: 0 10px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-text-dim, #757575);\n  font: 500 14px Arial, sans-serif;\n  cursor: pointer;\n  transition: background 0.15s, color 0.15s, border-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-chip svg { width: 18px; height: 18px; flex: none; }\n.stx-gf-chip:hover,\n.stx-gf-chip[aria-expanded=\"true\"] {\n  color: var(--st-accent, #09c286);\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n}\n.stx-gf-chip:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n.stx-gf-strip { display: flex; flex-wrap: wrap; gap: 6px; }\n.stx-gf-strip:empty { display: none; }\n.stx-gf-att {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 46px;\n  height: 46px;\n  border-radius: 9px;\n  background: var(--st-surface-2, #f3f3f3);\n  box-shadow: 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.08));\n  overflow: visible;\n  animation: stx-gf-in 0.18s ease-out;\n}\n.stx-gf-att img { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; }\n.stx-gf-att-sticker img { width: 82%; height: 82%; object-fit: contain; }\n.stx-gf-att-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  width: 20px;\n  height: 20px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: var(--st-text, #3d3d3d);\n  color: var(--st-surface, #fff);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n}\n.stx-gf-att-x svg { width: 13px; height: 13px; }\n@keyframes stx-gf-in { from { transform: scale(0.85); opacity: 0; } }\n\n/* ---------------------------------------------------- the chat bar --- */\n\n.stx-gf-chatbar .message-input { padding-right: 94px !important; }\n.stx-gf-btn-chat {\n  position: absolute;\n  top: 14px;\n  right: 52px;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #aaa);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  z-index: 2;\n  transition: color 0.15s, background 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-gf-btn-chat[hidden],\n.stx-gf-row[hidden] { display: none !important; }\n.stx-gf-btn-chat svg { width: 25px; height: 25px; }\n.stx-gf-btn-chat:hover,\n.stx-gf-btn-chat[aria-expanded=\"true\"] { color: var(--st-accent, #09c286); background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-gf-btn-chat:focus-visible { outline: 2px solid var(--st-accent, #09c286); }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-gf-att { animation: none; }\n  .stx-gf-chip, .stx-gf-btn-chat { transition: none; }\n}\n\n/* The \"סטיפס++\" link Stips++ adds under an answer with a GIF or sticker is for\n   people without Stips++: with Stips++ the GIF itself shows, so the link is\n   hidden (but not while the answer is being edited). */\n.item-links:not(.in-edit-view) li:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"]) { display: none; }\n.item-links:not(.in-edit-view):not(:has(li:not(:has(> a[href=\"https://github.com/MIC986/Stips-Plus\"])))) { display: none; }\n\n/* src/rich-box.css */\n/* Stips++ — GIFs and stickers as pictures in the box (rich-box.js). The editor\n   takes the look of Stips's own box (its font, padding, border are copied). */\n\n/* out of sight, but as wide as before: Stips's autosize measures it on each\n   input, and at 1px wide it would make it thousands of pixels tall */\ntextarea.stx-rb-hidden {\n  position: absolute !important;\n  height: 1px !important;\n  clip-path: inset(50%) !important;\n  min-height: 0 !important;\n  opacity: 0 !important;\n  pointer-events: none !important;\n  overflow: hidden !important;\n}\n\n.stx-rb {\n  display: block;\n  width: 100%;\n  max-height: 60vh;\n  overflow-y: auto;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  outline: none;\n  cursor: text;\n}\n.stx-rb[data-placeholder]:empty::before { content: attr(data-placeholder); color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }\n\n.stx-rb-chip {\n  position: relative;\n  /* on a line of its own, as it will be in the post */\n  display: table;\n  margin: 6px 0;\n  line-height: 0;\n  border-radius: 8px;\n  cursor: grab;\n  user-select: none;\n  -webkit-user-select: none;\n  transition: opacity 0.15s, box-shadow 0.15s;\n}\n.stx-rb-chip img { display: block; border-radius: 8px; pointer-events: none; }\n.stx-rb-gif img { height: 96px; max-width: 200px; object-fit: cover; background: var(--st-surface-2, #f3f3f3); }\n.stx-rb-sticker img { width: 64px; height: 64px; }\n.stx-rb-chip:hover, .stx-rb-chip:focus-within { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\n.stx-rb-dragging { opacity: 0.35; }\n.stx-rb-x {\n  position: absolute;\n  top: -6px;\n  left: -6px;\n  display: grid;\n  place-items: center;\n  width: 22px;\n  height: 22px;\n  padding: 0;\n  border: 2px solid var(--st-surface, #fff);\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.72);\n  color: #fff;\n  cursor: pointer;\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-rb-x svg { width: 14px; height: 14px; fill: currentColor; }\n.stx-rb-chip:hover .stx-rb-x, .stx-rb-focus .stx-rb-chip .stx-rb-x { opacity: 1; }\n@media (hover: none) { .stx-rb-x { opacity: 1; } }\n\n/* the small previews under the box aren't needed while the box shows the pictures */\n.stx-gf-row.stx-rb-on .stx-gf-strip { display: none; }\n\n/* src/export.css */\n/* Stips++ — the question's export button. The window itself is styled inside its own shadow root (export.js). */\n\n/* beside the pin button, drawn like it */\n.page-item-card .bottom > .stx-ex-btn {\n  flex: none;\n  align-self: center;\n  width: 40px;\n  height: 40px;\n  margin: 0 2px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-faint, #999);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.page-item-card .bottom > .stx-ex-btn svg {\n  width: 22px;\n  height: 22px;\n  display: block;\n}\n.page-item-card .bottom > .stx-ex-btn:hover {\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-accent, #09c286);\n}\n.page-item-card .bottom > .stx-ex-btn:focus-visible {\n  outline: 2px solid var(--st-accent, #09c286);\n  outline-offset: 1px;\n}\n\n/* where the question has no such row: a small chip under it */\n.stx-ex-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  margin: 2px 16px 12px;\n  height: 36px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-text-dim, #757575);\n  font: 500 14px/1 Arial, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n}\n.stx-ex-chip svg {\n  width: 17px;\n  height: 17px;\n}\n.stx-ex-chip:hover {\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\n  color: var(--st-accent, #09c286);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ex-btn,\n  .stx-ex-chip {\n    transition: none;\n  }\n}\n\n/* src/votes.css */\n/* Stips++ — answer votes (see votes.js). Stips's own pieces are left as they\n   are; the numbers we add sit in the same row, in the same gray as Stips's\n   number, and take the theme's colors. */\n\napp-item-votes .votesArea > .stx-vc { display: none; }\n\n/* likes and dislikes, each next to its arrow */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .score { display: none !important; }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 7px;\n  min-width: 10px;\n  margin: 0 9px 0 3px; /* Stips's arrow reaches 10px past its own box */\n  font-size: 17px;\n  line-height: 22px;\n  color: var(--st-text-dim, #bbb);\n  text-align: center;\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  transition: color .15s;\n}\n/* the number of the arrow you chose takes its color */\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-up[data-selected] { color: var(--st-accent, rgba(9, 194, 134, 0.85)); }\napp-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc-down[data-selected] { color: #e2537a; }\n\n/* the share of likes */\napp-item-votes .votesArea > .stx-vpct {\n  display: block;\n  float: right;\n  height: 40px;\n  box-sizing: border-box;\n  padding-top: 11px;\n  margin-right: 8px;\n  font-size: 12px;\n  line-height: 16px;\n  color: var(--st-text-faint, #c4c4c4);\n  direction: ltr;\n  font-variant-numeric: tabular-nums;\n  cursor: default;\n  white-space: nowrap;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  app-item-votes .votesArea > .stx-vc { transition: none; }\n}\n\n/* a long name stops (with \"…\") before the votes, which can be wider now */\n/* (!important: Stips's own width rule for this area is more specific) */\n.item-card .bottom[data-stx-fit] .profile-area { width: calc(100% - var(--stx-side-w) - 6px) !important; min-width: 0; flex-wrap: nowrap !important; }\n.item-card .bottom[data-stx-fit] .profile-area > *,\n.item-card .bottom[data-stx-fit] .profile-area .item-profile,\n.item-card .bottom[data-stx-fit] .profile-area .name-area { min-width: 0; max-width: 100%; }\n\n/* Stips's \"שלח פרח\" in a full row: its own pill with only the flower (votes.js decides) */\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button { width: 38px; padding: 2px 0; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .send-text { display: none; }\n.item-card .bottom[data-stx-flower-tight] app-item-flower .ans-flower-button .answer-flower { right: 7px; }\n/* the flower keeps its size; the name and the time give way */\n.item-card .bottom[data-stx-fit] .profile-area > app-item-flower { flex: none; min-width: auto; }\n.item-card .bottom[data-stx-fit] .profile-area > app-item-profile { flex: 0 1 auto; overflow: hidden; }\n\n/* narrow screens: the reply button keeps only its arrow */\n.item-card .bottom[data-stx-tight] > .stx-reply-btn { padding: 0 8px; }\n.item-card .bottom[data-stx-tight] > .stx-reply-btn > span {\n  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;\n}\n.item-card .bottom[data-stx-tight] app-item-votes[data-stx-votes=\"split\"] .votesArea > .stx-vc { margin: 0 8px 0 1px; }\n.item-card .bottom[data-stx-tight] app-item-votes .votesArea > .stx-vpct { margin-right: 5px; }\n\n/* src/times.css */\n/* Stips++ — exact times and the daily question limit (see times.js). */\r\n\r\n/* the exact time: part of Stips's own time text, in its font and color (\"9 דקות · 21:05\") */\r\n.stx-time {\r\n  display: inline;\r\n  margin: 0;\r\n  padding: 0;\r\n  background: none;\r\n  color: inherit;\r\n  font: inherit;\r\n  white-space: nowrap;\r\n  font-variant-numeric: tabular-nums;\r\n  cursor: default;\r\n}\r\n.stx-time::before {\r\n  content: '·';\r\n  margin: 0 0.35em;\r\n  opacity: 0.7;\r\n}\r\n.stx-time svg { display: none; }\r\n\r\n/* how many questions are left today: a line under your name in the question form */\r\n.add-item-profile > .stx-limit,\r\n.form-user-profile > .stx-limit {\r\n  --used: 0;\r\n  --c: var(--st-accent, #09c286);\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  width: max-content;\r\n  max-width: 100%;\r\n  box-sizing: border-box;\r\n  margin: -6px 0 6px;\r\n  padding: 0 9px 0 7px;\r\n  height: 22px;\r\n  border-radius: 11px;\r\n  background: var(--st-hover, rgba(0, 0, 0, 0.05));\r\n  color: var(--st-text-dim, #777);\r\n  font-size: 12.5px;\r\n  white-space: nowrap;\r\n  cursor: default;\r\n  clear: none;\r\n}\r\n.add-item-profile > .stx-limit[data-avatar] {\r\n  margin-right: 51px; /* lined up with the name, after Stips's picture */\r\n}\r\n.add-item-profile > .stx-limit[data-level='low'],\r\n.form-user-profile > .stx-limit[data-level='low'] {\r\n  --c: #f29b1d;\r\n  color: #b86e00;\r\n}\r\n.add-item-profile > .stx-limit[data-level='none'],\r\n.form-user-profile > .stx-limit[data-level='none'] {\r\n  --c: #e2537a;\r\n  color: #c43562;\r\n  font-weight: bold;\r\n}\r\n.stx-limit-ring {\r\n  width: 13px;\r\n  height: 13px;\r\n  flex: none;\r\n  border-radius: 50%;\r\n  background: conic-gradient(var(--c) calc(var(--used) * 360deg), var(--st-border, rgba(0, 0, 0, 0.14)) 0);\r\n  -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px);\r\n  mask: radial-gradient(circle, transparent 3.5px, #000 4px);\r\n}\r\n\r\n/* no name row in the form: the counter gets a line of its own under the box */\r\n.item-card > .content > .stx-limit[data-own] { margin: 4px 12px 10px; }\r\n\r\n/* Stips's new-question screen: on the left of the name row, level with the name */\r\n.form-user-profile > .stx-limit { position: absolute; left: 12px; top: 17px; margin: 0; }\r\n.form-user-profile:has(> .stx-limit) .user-nickname { width: auto; max-width: calc(100% - 230px); }\r\n\n/* src/thanks.css */\n/* Stips++ — \"delete all\" bar on your own wall of thanks. Same card look as the notes under it. */\n\n.stx-tw-bar {\n  position: relative;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 50px;\n  margin: 14px 0 10px;\n  padding: 7px 14px 7px 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: var(--st-shadow, 0 1px 1px 0 rgba(0, 0, 0, 0.23));\n  font: 14px/1.35 Arial, sans-serif;\n  color: var(--st-text-dim, #5e5e5e);\n  direction: rtl;\n  overflow: hidden;\n  box-sizing: border-box;\n}\n.stx-tw-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }\n.stx-tw-lines { min-width: 0; display: flex; flex-direction: column; }\n.stx-tw-sub { display: none; font-size: 12px; opacity: 0.8; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-sub { display: block; }\n.stx-tw-info svg { flex: none; width: 19px; height: 19px; color: var(--st-accent, #09c286); }\n.stx-tw-bar[data-state=\"done\"] .stx-tw-info { color: var(--st-accent, #07a571); font-weight: bold; }\n.stx-tw-bar[data-state=\"run\"] .stx-tw-text { font-variant-numeric: tabular-nums; }\n\n.stx-tw-btn {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  margin: 0;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  font: 14px/1 Arial, sans-serif;\n  color: var(--st-error, #d93a3a);\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-tw-btn[hidden] { display: none; }\n.stx-tw-btn svg { width: 19px; height: 19px; }\n.stx-tw-btn:hover { background: rgba(217, 58, 58, 0.09); }\n.stx-tw-btn:active { background: rgba(217, 58, 58, 0.16); }\n.stx-tw-btn.stx-neutral { color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-btn.stx-neutral:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-btn:disabled { opacity: 0.6; cursor: default; background: transparent; }\n.stx-tw-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n.stx-tw-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(127, 127, 127, 0.15); }\n.stx-tw-progress[hidden] { display: none; }\n.stx-tw-progress i { position: absolute; right: 0; top: 0; bottom: 0; width: 0; background: var(--st-error, #d93a3a); transition: width 0.2s ease-out; }\n\n.stx-tw-spin {\n  width: 14px;\n  height: 14px;\n  border: 2px solid currentColor;\n  border-left-color: transparent;\n  border-radius: 50%;\n  animation: stx-tw-spin 0.7s linear infinite;\n}\n@keyframes stx-tw-spin { to { transform: rotate(360deg); } }\n\n/* a deleted note folds away */\n.item-wrapper.stx-tw-gone {\n  overflow: hidden;\n  max-height: 0 !important;\n  opacity: 0;\n  transition: max-height 0.3s ease, opacity 0.2s ease;\n}\n\n/* ---- confirmation (looks like the site's material dialogs) ---- */\n.stx-tw-back {\n  position: fixed;\n  inset: 0;\n  z-index: 3000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  background: rgba(0, 0, 0, 0.32);\n  opacity: 0;\n  transition: opacity 0.15s;\n}\n.stx-tw-back.stx-show { opacity: 1; }\n.stx-tw-dialog {\n  width: min(430px, 100%);\n  box-sizing: border-box;\n  padding: 22px 24px 14px;\n  border-radius: 6px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, #3d3d3d);\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  font: 15px/1.5 Arial, sans-serif;\n  direction: rtl;\n  text-align: right;\n  transform: scale(0.96);\n  transition: transform 0.15s;\n}\n.stx-tw-back.stx-show .stx-tw-dialog { transform: none; }\n.stx-tw-dhead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }\n.stx-tw-dicon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(217, 58, 58, 0.1); color: var(--st-error, #d93a3a); }\n.stx-tw-dicon svg { width: 22px; height: 22px; }\n.stx-tw-dtitle { font-size: 19px; font-weight: bold; color: var(--st-text, #222); }\n.stx-tw-dbody { margin-bottom: 8px; }\n.stx-tw-dlist { margin: 0 0 6px; padding: 0 18px 0 0; color: var(--st-text-dim, #5e5e5e); font-size: 14px; }\n.stx-tw-dlist li { margin: 3px 0; }\n.stx-tw-dlist b { color: var(--st-text, #222); }\n.stx-tw-dtime {\n  display: flex;\n  gap: 10px;\n  margin: 12px 0 2px;\n  padding: 10px 12px;\n  border-radius: 6px;\n  background: rgba(9, 194, 134, 0.09);\n  color: var(--st-text-dim, #5e5e5e);\n  font-size: 13.5px;\n  line-height: 1.45;\n}\n.stx-tw-dtime > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--st-accent, #09c286); }\n.stx-tw-dtime b { display: block; margin-bottom: 2px; font-size: 14.5px; color: var(--st-text, #222); }\n.stx-tw-dactions { display: flex; justify-content: flex-start; flex-direction: row-reverse; gap: 8px; margin-top: 16px; }\n.stx-tw-dactions button {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 4px;\n  font: bold 14px/1 Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-tw-dactions button svg { width: 18px; height: 18px; }\n.stx-tw-dno { background: transparent; color: var(--st-text-dim, #5e5e5e); }\n.stx-tw-dno:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-tw-dyes { background: var(--st-error, #d93a3a); color: #fff; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2); }\n.stx-tw-dyes:hover { filter: brightness(0.94); }\n.stx-tw-dactions button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* src/brand.css */\n/* Stips++ — a small \"++\" chip after the Stips logo in the top bar (on its left,\n   since Hebrew reads right to left): yellow, like a sticker on the logo. */\n\n.logo-image > a[href=\"/\"] {\n  position: relative;\n  display: inline-block;\n  vertical-align: middle;\n}\n.logo-image > a[href=\"/\"]::after {\n  content: '';\n  position: absolute;\n  left: -21px;\n  top: -3px;\n  width: 21px;\n  height: 13px;\n  background: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Crect x='.5' y='.5' width='25' height='15' rx='7.5' fill='%23ffd23f'/%3E%3Cpath d='M8.6 4.9v6.2M5.5 8h6.2M17.4 4.9v6.2M14.3 8h6.2' stroke='%23077a55' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E\") center / contain no-repeat;\n  transform: rotate(-8deg);\n  filter: drop-shadow(0 1px 1.5px rgba(0, 60, 40, 0.3));\n  pointer-events: none;\n}\n\n/* src/emoji.css */\n/* Stips++ — emoji in a question title over a photo: a light shadow instead of the title's heavy black glow. */\n.item-image .title .stx-emo {\n  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);\n}\n\n/* src/profile.css */\n/*\n * Stips++ — profile looks (header, picture frame, name, badge) and their menu.\n * The menu is built like the site's own panels: flat white cards on the\n * light gray page color, Arial, green tabs and buttons.\n */\n\napp-user-profile .profile-avatar-card > .background { position: relative; }\napp-user-profile .profile-avatar-card > .background[data-stx-look] { animation: stx-pf-in 0.35s ease-out; }\n@keyframes stx-pf-in { from { filter: saturate(0.6) brightness(1.08); } to { filter: none; } }\n\n/* the frame around the picture: placed and sized by profile.js from the picture itself */\napp-user-profile .stx-pf-frame {\n  position: absolute;\n  z-index: 1;\n  background: center / 100% 100% no-repeat;\n  pointer-events: none;\n}\napp-user-profile .stx-pf-framed .content .nickname { margin-top: 8px !important; }\n\n/* a Stips++ user's name: sized to the text (the gradient fits it) */\napp-user-profile .content .nickname.stx-pf-member {\n  width: fit-content !important;\n  max-width: calc(100% - 64px);\n  box-sizing: content-box !important;\n  margin-left: auto !important;\n  margin-right: auto !important;\n}\n/* room for the badge on the other side too, so the name stays centered */\napp-user-profile .content .nickname.stx-pf-badged { padding-inline-start: calc(12px + 1.6em) !important; }\n.stx-pf-grad { animation: stx-pf-shine 6s linear infinite; }\n@keyframes stx-pf-shine { to { background-position: 200% 0; } }\n\n/* the Stips++ tag: a small green \"++\" chip right after the name */\n.stx-pf-badge {\n  display: inline-block;\n  width: 1.3em;\n  height: 0.8em;\n  margin-inline-start: 0.3em;\n  vertical-align: 0.02em;\n  line-height: 0;\n  cursor: default;\n  -webkit-text-fill-color: initial;\n  filter: drop-shadow(0 1px 1px rgba(0, 70, 45, 0.18));\n  transition: filter 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-pf-badge svg { display: block; width: 100%; height: 100%; overflow: visible; }\n/* Only a mouse gets a hover effect, and it never moves the badge: on phones a\n   tap leaves \"hover\" stuck, and Firefox stops drawing a moved badge inside a\n   gradient name until the page scrolls. */\n@media (hover: hover) and (pointer: fine) {\n  .stx-pf-badge:hover { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)) brightness(1.1) saturate(1.15); }\n}\n.stx-pf-badge[hidden] { display: none; }\n\n/* the palette button on your own header: a round chip of its own, so it shows\n   on any cover and in any theme (a dark glass chip; a light one on light covers) */\n.stx-pf-btn {\n  position: absolute;\n  top: 0;\n  right: 0;\n  z-index: 2;\n  width: 38px;\n  height: 38px;\n  margin: 9px;\n  padding: 7px;\n  border: 0;\n  border-radius: 50%;\n  background: rgba(16, 18, 22, 0.5);\n  -webkit-backdrop-filter: blur(6px);\n  backdrop-filter: blur(6px);\n  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 2px 6px rgba(0, 0, 0, 0.28);\n  color: #fff;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s, transform 0.15s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-pf-btn svg { display: block; width: 24px; height: 24px; }\n.stx-pf-btn:hover { background: rgba(16, 18, 22, 0.66); }\n.stx-pf-btn:active { transform: scale(0.94); }\n.stx-pf-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }\n.stx-pf-light .stx-pf-btn { background: rgba(255, 255, 255, 0.82); color: rgba(0, 0, 0, 0.74); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.2); }\n.stx-pf-light .stx-pf-btn:hover { background: #fff; color: rgba(0, 0, 0, 0.88); }\n.stx-pf-light .stx-pf-btn:focus-visible { outline-color: rgba(0, 0, 0, 0.7); }\n.stx-pf-btn:not(.stx-pf-menu-btn) > .stx-rw-dot { top: -5px; left: -5px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }\n/* Over a chosen header (a picture or a color, in any theme) Stips's own message\n   button and back arrow get the same glass circle as the button above, so\n   they show on any picture: dark glass and a white icon, or light glass and a\n   dark icon on a light header */\napp-user-profile .profile-avatar-card > .background[data-stx-look] .send-message-button button.send-msg,\n.elastic-layer-wrapper:has(app-user-profile .profile-avatar-card > .background[data-stx-look]) .elastic-layer-toolbar .close-modal mat-icon {\n  border-radius: 50% !important;\n  background: rgba(16, 18, 22, 0.5) !important; /* themes clear Stips's icon buttons */\n  -webkit-backdrop-filter: blur(6px);\n  backdrop-filter: blur(6px);\n  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 2px 6px rgba(0, 0, 0, 0.28) !important;\n  transition: background-color 0.15s;\n}\n.elastic-layer-wrapper:has(app-user-profile .profile-avatar-card > .background[data-stx-look]) .elastic-layer-toolbar .close-modal mat-icon {\n  padding: 6px;\n  margin: -6px;\n  color: #fff !important;\n}\napp-user-profile .profile-avatar-card > .background[data-stx-look].stx-pf-light .send-message-button button.send-msg,\n.elastic-layer-wrapper:has(app-user-profile .profile-avatar-card > .background[data-stx-look].stx-pf-light) .elastic-layer-toolbar .close-modal mat-icon {\n  background: rgba(255, 255, 255, 0.82) !important;\n  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.2) !important;\n}\n.elastic-layer-wrapper:has(app-user-profile .profile-avatar-card > .background[data-stx-look].stx-pf-light) .elastic-layer-toolbar .close-modal mat-icon { color: rgba(0, 0, 0, 0.74) !important; }\n/* phones: Stips's back arrow (.elastic-layer-toolbar, 58px, fixed on the right)\n   sits over the top-right corner of the header, so the button goes beside it */\n@media only screen and (max-width: 899px) {\n  .user-profile-toolbar > .stx-pf-btn, .profile-avatar-card > .background > .stx-pf-btn { right: 50px; }\n}\n\n/* --------------------------------------------------------------- the panel --- */\n\nhtml.stx-pf-lock, html.stx-pf-lock body { overflow: hidden !important; }\n\n.stx-pf-back {\n  position: fixed;\n  inset: 0;\n  z-index: 3000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  background: rgba(0, 0, 0, 0.6);\n  opacity: 0;\n  transition: opacity 0.2s;\n}\n.stx-pf-back.stx-show { opacity: 1; }\n.stx-pf-dialog {\n  display: flex;\n  flex-direction: column;\n  width: 520px;\n  max-width: 100%;\n  height: min(780px, calc(100vh - 48px));\n  height: min(780px, calc(100dvh - 48px)); /* phones: not under the address bar */\n  box-sizing: border-box;\n  background: var(--st-bg, #f6f6f6);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: rgba(0, 0, 0, 0.57) 0 2px 10px 0, rgba(0, 0, 0, 0.44) 0 0 15px 0;\n  font: 14px/1.4 Arial, sans-serif;\n  direction: rtl;\n  text-align: right;\n  overflow: hidden;\n  transform: translateY(10px);\n  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);\n}\n.stx-pf-back.stx-show .stx-pf-dialog { transform: none; }\n.stx-pf-dialog button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }\n.stx-pf-dialog [hidden] { display: none !important; }\n\n/* title bar */\n.stx-pf-head {\n  flex: none;\n  display: flex;\n  align-items: center;\n  height: 56px;\n  padding: 0 16px 0 6px;\n  background: var(--st-surface, #fff);\n}\n.stx-pf-title { flex: 1; font-size: 20px; font-weight: 500; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-pf-x {\n  flex: none;\n  width: 40px;\n  height: 40px;\n  padding: 8px;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n  cursor: pointer;\n}\n.stx-pf-x svg { width: 24px; height: 24px; display: block; }\n.stx-pf-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n\n/* live preview: the top of your profile, smaller */\n.stx-pf-preview {\n  position: relative;\n  flex: none;\n  height: 170px;\n  background: var(--st-surface, #fff);\n  overflow: hidden;\n}\n.stx-pf-pv-bg { height: 80px; background-color: rgb(89, 107, 208); }\n.stx-pf-pv-bg.stx-pf-swap { animation: stx-pf-swap 0.25s ease-out; }\n@keyframes stx-pf-swap { from { opacity: 0.55; } to { opacity: 1; } }\n.stx-pf-preview .stx-pf-pv-pic { position: absolute; top: 80px; left: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; }\n.stx-pf-pv-pic .stx-pf-pic-img { box-shadow: 0 0 0 3px var(--st-surface, #fff); }\n.stx-pf-has-frame .stx-pf-pv-pic .stx-pf-pic-img { box-shadow: none; }\n.stx-pf-pv-name {\n  position: absolute;\n  bottom: 10px;\n  left: 0;\n  right: 0;\n  text-align: center;\n  font-size: 18px;\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\n  white-space: nowrap;\n}\n.stx-pf-pv-nm { display: inline-block; max-width: 70%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; line-height: 1.3; }\n.stx-pf-pv-label {\n  position: absolute;\n  top: 8px;\n  right: 8px;\n  max-width: 60%;\n  padding: 2px 10px;\n  border-radius: 12px;\n  background: rgba(0, 0, 0, 0.35);\n  color: #fff;\n  font-size: 12px;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-pf-preview.stx-pf-light .stx-pf-pv-label { background: rgba(255, 255, 255, 0.7); color: rgba(0, 0, 0, 0.75); }\n\n/* a picture with room for its frame: picture = the middle 70% */\n.stx-pf-pic { position: relative; display: block; }\n.stx-pf-pic-img {\n  position: absolute;\n  inset: 15%;\n  border-radius: 50%;\n  overflow: hidden;\n  background: #ffc107;\n  color: #fff;\n  font: bold 20px/1 Arial, sans-serif;\n  display: grid;\n  place-items: center;\n}\n.stx-pf-pic-img img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.stx-pf-pic-frame { position: absolute; inset: 0; background: center / 100% 100% no-repeat; pointer-events: none; }\n\n/* tabs, exactly like the profile's own tabs */\n.stx-pf-tabs {\n  position: relative;\n  flex: none;\n  display: flex;\n  background: var(--st-surface, #fff);\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);\n  z-index: 1;\n}\n.stx-pf-tab {\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 2px;\n  height: 56px;\n  border: 0;\n  background: transparent;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font-size: 13px;\n  font-weight: 500;\n  opacity: 0.55;\n  cursor: pointer;\n  transition: opacity 0.15s, background-color 0.15s, color 0.15s;\n}\n.stx-pf-tab svg { width: 21px; height: 21px; fill: currentColor; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }\n.stx-pf-tab.stx-on { color: var(--st-accent, #09c286); }\n.stx-pf-tab.stx-on svg { transform: translateY(-1px) scale(1.06); }\n.stx-pf-tab-t { line-height: 1.1; }\n.stx-pf-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-pf-tab.stx-on { opacity: 1; font-weight: bold; }\n.stx-pf-ink {\n  position: absolute;\n  right: 0;\n  bottom: 0;\n  width: calc(100% / 3);\n  height: 2px;\n  background: var(--st-accent, #09c286);\n  transition: transform 0.5s cubic-bezier(0.35, 0, 0.25, 1);\n}\n\n/* the scrolling area under the tabs: white sections on the page gray */\n.stx-pf-panes { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 8px 0; }\n.stx-pf-sec { background: var(--st-surface, #fff); padding: 12px 16px 14px; }\n.stx-pf-sec + .stx-pf-sec { margin-top: 8px; }\n.stx-pf-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin-bottom: 10px; }\n.stx-pf-sec-t { font-size: 14px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.75)); }\n\n/* a pane fades in when its tab is chosen */\n.stx-pf-pane:not([hidden]) { animation: stx-pf-pane-in 0.22s ease-out; }\n@keyframes stx-pf-pane-in { from { opacity: 0; transform: translateY(6px); } }\n\n/* choice chips: they stay at the top while you scroll the choices under them */\n.stx-pf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }\n.stx-pf-sec > .stx-pf-chips {\n  position: sticky;\n  top: -8px;\n  z-index: 2;\n  margin-inline: -16px;\n  padding: 8px 16px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 6px 6px -6px rgba(0, 0, 0, 0.12);\n}\n\n/* live backgrounds: a heading for each collection */\n.stx-pf-grid-h { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-bottom: 4px; border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\n.stx-pf-grid-ht { font-size: 13.5px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.8)); }\n.stx-pf-grid-hs { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border: 0; border-radius: 12px; background: transparent; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); font-size: 12px; cursor: default; }\n.stx-pf-grid-hs svg { width: 13px; height: 13px; fill: currentColor; }\n.stx-pf-grid-hs.stx-pf-grid-locked { background: var(--st-surface-2, #ededed); color: var(--st-text, rgba(0, 0, 0, 0.75)); cursor: pointer; }\n.stx-pf-grid-hs.stx-pf-grid-locked:hover { filter: brightness(0.96); }\n.stx-pf-chip {\n  height: 30px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 15px;\n  background: var(--st-surface-2, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font-size: 13px;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s;\n}\n.stx-pf-chip:hover { filter: brightness(0.96); }\n.stx-pf-chip.stx-on { background: var(--st-accent, #09c286); color: #fff; font-weight: bold; }\n\n/* backgrounds */\n.stx-pf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }\n.stx-pf-tile {\n  position: relative;\n  display: block;\n  min-width: 0;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  cursor: pointer;\n  text-align: center;\n}\n.stx-pf-tile-bg {\n  display: block;\n  aspect-ratio: 2.4;\n  border-radius: 4px;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\n  transition: transform 0.15s, box-shadow 0.15s;\n}\n.stx-pf-tile:hover .stx-pf-tile-bg { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18); }\n.stx-pf-tile.stx-on .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-tile-name {\n  display: block;\n  margin-top: 5px;\n  font-size: 12px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-pf-tile.stx-on .stx-pf-tile-name, .stx-pf-ftile.stx-on .stx-pf-tile-name { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\n.stx-pf-tile-ck {\n  position: absolute;\n  top: 5px;\n  right: 5px;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  display: grid;\n  place-items: center;\n  background: var(--st-accent, #09c286);\n  color: #fff;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n  opacity: 0;\n  transform: scale(0.5);\n  transition: opacity 0.15s, transform 0.15s;\n}\n.stx-pf-tile-ck svg { width: 14px; height: 14px; }\n.stx-pf-tile.stx-on .stx-pf-tile-ck { opacity: 1; transform: none; }\n.stx-pf-tile:focus-visible { outline: none; }\n.stx-pf-tile:focus-visible .stx-pf-tile-bg { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\n\n/* colors */\n.stx-pf-swatches { display: grid; grid-template-columns: repeat(var(--stx-cols, 12), 1fr); gap: 8px; }\n.stx-pf-swatch {\n  position: relative;\n  aspect-ratio: 1;\n  min-width: 0;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  cursor: pointer;\n  color: #fff;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\n  transition: transform 0.15s, box-shadow 0.15s;\n}\n.stx-pf-swatch.stx-pf-light { color: rgba(0, 0, 0, 0.7); }\n.stx-pf-swatch svg { width: 62%; height: 62%; opacity: 0; transform: scale(0.5); transition: opacity 0.15s, transform 0.15s; }\n.stx-pf-swatch:hover { transform: scale(1.1); }\n.stx-pf-swatch.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-swatch.stx-on svg { opacity: 1; transform: none; }\n.stx-pf-swatch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px rgba(9, 194, 134, 0.5); }\n\n/* \"your own color\": a small button that opens the color picker */\n.stx-pf-own {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 30px;\n  padding: 0 6px 0 12px;\n  border-radius: 15px;\n  background: var(--st-surface-2, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font-size: 13px;\n  cursor: pointer;\n  transition: box-shadow 0.15s, filter 0.15s;\n}\n.stx-pf-own:hover { filter: brightness(0.96); }\n.stx-pf-own-dot {\n  width: 22px;\n  height: 22px;\n  border-radius: 50%;\n  display: grid;\n  place-items: center;\n  background: conic-gradient(#f44336, #ffeb3b, #4caf50, #00bcd4, #3f51b5, #e91e63, #f44336);\n  color: #444;\n}\n.stx-pf-own-dot svg { width: 13px; height: 13px; padding: 2px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); }\n.stx-pf-own.stx-on { box-shadow: 0 0 0 2px var(--st-accent, #09c286); }\n.stx-pf-own.stx-on .stx-pf-own-dot { background: var(--stx-own); }\n.stx-pf-own-txt[dir='ltr'] { font-family: monospace; font-size: 13px; }\n.stx-pf-own input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }\n.stx-pf-own:focus-within { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* frames */\n.stx-pf-fgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }\n.stx-pf-ftile {\n  position: relative;\n  display: block;\n  min-width: 0;\n  padding: 4px 2px 6px;\n  border: 0;\n  border-radius: 6px;\n  background: transparent;\n  cursor: pointer;\n  text-align: center;\n  transition: background-color 0.15s;\n}\n.stx-pf-ftile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-pf-ftile.stx-on { background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\n.stx-pf-ftile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-pf-ftile .stx-pf-pic { width: 86%; margin: 0 auto; aspect-ratio: 1; }\n.stx-pf-ft-none {\n  position: absolute;\n  top: 4%;\n  left: 4%;\n  width: 26%;\n  height: 26%;\n  border-radius: 50%;\n  display: grid;\n  place-items: center;\n  background: var(--st-surface, #fff);\n  color: var(--st-text-dim, #9e9e9e);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\n}\n.stx-pf-ft-none svg { width: 80%; height: 80%; }\n\n/* name */\n.stx-pf-ngrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }\n.stx-pf-ntile {\n  min-width: 0;\n  padding: 9px 6px 7px;\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.1));\n  border-radius: 4px;\n  background: transparent;\n  cursor: pointer;\n  text-align: center;\n  transition: background-color 0.15s, border-color 0.15s;\n}\n.stx-pf-ntile:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-pf-ntile.stx-on { border-color: transparent; background: rgba(9, 194, 134, 0.1); box-shadow: inset 0 0 0 2px var(--st-accent, #09c286); }\n.stx-pf-ntile:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n.stx-pf-nt-sample {\n  display: inline-block;\n  max-width: 100%;\n  vertical-align: top;\n  font: bold 16px/1.35 Arial, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.7));\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.stx-pf-nt-grad {\n  background-size: 200% 100%;\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent;\n  -webkit-text-fill-color: transparent;\n  animation: stx-pf-shine 6s linear infinite;\n}\n.stx-pf-nt-label { display: block; margin-top: 2px; font-size: 11.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-pf-ntile.stx-on .stx-pf-nt-label { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; }\n\n/* a switch, like the site's slide toggles */\n.stx-pf-switch { display: flex; align-items: center; gap: 14px; cursor: pointer; }\n.stx-pf-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }\n.stx-pf-switch-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }\n.stx-pf-switch-txt b { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-size: 14px; }\n.stx-pf-switch-txt b .stx-pf-badge { margin: 0 2px; }\n.stx-pf-switch-txt span { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); font-size: 12.5px; }\n.stx-pf-switch-ui {\n  position: relative;\n  flex: none;\n  width: 36px;\n  height: 14px;\n  margin: 0 4px;\n  border-radius: 7px;\n  background: rgba(0, 0, 0, 0.38);\n  transition: background-color 0.15s;\n}\n.stx-pf-switch-ui::after {\n  content: '';\n  position: absolute;\n  top: -3px;\n  right: -2px;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fafafa;\n  box-shadow: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12);\n  transition: transform 0.15s, background-color 0.15s;\n}\n.stx-pf-switch input:checked + .stx-pf-switch-ui { background: rgba(9, 194, 134, 0.54); }\n.stx-pf-switch input:checked + .stx-pf-switch-ui::after { transform: translateX(-20px); background: var(--st-accent, #09c286); }\n.stx-pf-switch input:focus-visible + .stx-pf-switch-ui { outline: 2px solid var(--st-accent, #09c286); outline-offset: 5px; }\n\n/* bottom: note, error, buttons */\n.stx-pf-foot { flex: none; background: var(--st-surface, #fff); box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.08); z-index: 1; }\n.stx-pf-note {\n  display: flex;\n  gap: 8px;\n  padding: 10px 16px 0;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font-size: 12.5px;\n  line-height: 1.45;\n}\n.stx-pf-note svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--st-accent, #09c286); }\n.stx-pf-err {\n  margin: 10px 16px 0;\n  padding: 8px 12px;\n  border-radius: 4px;\n  background: rgba(217, 58, 58, 0.09);\n  color: var(--st-error, #c62828);\n  font-size: 13px;\n}\n.stx-pf-actions { display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; }\n.stx-pf-spacer { flex: 1; }\n.stx-pf-actions button {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  min-width: 64px;\n  justify-content: center;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 4px;\n  background: transparent;\n  font: 500 14px/1 Arial, sans-serif;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background-color 0.15s, opacity 0.15s, filter 0.15s;\n}\n.stx-pf-actions button:disabled { cursor: default; opacity: 0.4; }\n.stx-pf-reset { padding: 0 8px !important; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-pf-reset svg { width: 18px; height: 18px; }\n.stx-pf-short { display: none; }\n.stx-pf-reset:not(:disabled):hover, .stx-pf-cancel:not(:disabled):hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\n.stx-pf-cancel { color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-pf-save { background: var(--st-accent, #09c286) !important; color: #fff; }\n.stx-pf-save:not(:disabled):hover { filter: brightness(0.94); }\n.stx-pf-actions button:focus-visible, .stx-pf-chip:focus-visible, .stx-pf-tab:focus-visible, .stx-pf-x:focus-visible {\n  outline: 2px solid var(--st-accent, #09c286);\n  outline-offset: 1px;\n}\n.stx-pf-busy .stx-pf-panes, .stx-pf-busy .stx-pf-tabs, .stx-pf-busy .stx-pf-reset { pointer-events: none; }\n.stx-pf-spin {\n  width: 14px;\n  height: 14px;\n  border: 2px solid currentColor;\n  border-left-color: transparent;\n  border-radius: 50%;\n  animation: stx-pf-spin 0.7s linear infinite;\n}\n@keyframes stx-pf-spin { to { transform: rotate(360deg); } }\n\n/* toast, like the site's snack bar */\n.stx-pf-toast {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 3100;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  max-width: min(420px, calc(100vw - 32px));\n  padding: 11px 16px;\n  border-radius: 4px;\n  background: #323232;\n  color: #fff;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  font: 14px/1.4 Arial, sans-serif;\n  direction: rtl;\n  opacity: 0;\n  transform: translate(-50%, 16px);\n  transition: opacity 0.2s, transform 0.2s;\n  pointer-events: none;\n}\n.stx-pf-toast.stx-show { opacity: 1; transform: translate(-50%, 0); }\n.stx-pf-toast-ic { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #09c286; }\n.stx-pf-toast-ic svg { width: 15px; height: 15px; }\n.stx-pf-toast-txt { display: flex; flex-direction: column; }\n.stx-pf-toast-txt span { font-size: 12.5px; opacity: 0.8; }\n\n/* phones: full screen like the site's own pages there, and quieter: less\n   height up top, one swipeable row for chips and colors instead of walls of\n   choices, smaller tiles, and the name samples stand still */\n@media (max-width: 600px) {\n  .stx-pf-back { padding: 0; }\n  .stx-pf-dialog { width: 100%; height: 100%; box-shadow: none; transform: translateY(24px); }\n  .stx-pf-head { height: 48px; padding: 0 14px 0 4px; }\n  .stx-pf-title { font-size: 17px; }\n  .stx-pf-preview { height: 128px; }\n  .stx-pf-pv-bg { height: 60px; }\n  .stx-pf-preview .stx-pf-pv-pic { top: 60px; width: 74px; height: 74px; margin: -37px 0 0 -37px; }\n  .stx-pf-pv-name { bottom: 6px; font-size: 16px; }\n  .stx-pf-pv-label { top: 6px; right: 6px; font-size: 11px; }\n  .stx-pf-panes { padding: 6px 0; }\n  .stx-pf-sec { padding: 10px 12px 12px; }\n  .stx-pf-sec + .stx-pf-sec { margin-top: 6px; }\n  .stx-pf-sec-h { margin-bottom: 8px; }\n  .stx-pf-chips, .stx-pf-swatches {\n    display: flex;\n    flex-wrap: nowrap;\n    overflow-x: auto;\n    overscroll-behavior-x: contain;\n    scrollbar-width: none;\n    margin-inline: -12px;\n    padding-inline: 12px;\n  }\n  .stx-pf-chips::-webkit-scrollbar, .stx-pf-swatches::-webkit-scrollbar { display: none; }\n  .stx-pf-chips { margin-bottom: 10px; }\n  .stx-pf-chip { flex: none; }\n  .stx-pf-sec > .stx-pf-chips { top: -6px; padding: 6px 12px; }\n  /* more chips past the edge: a soft fade at the far end says so */\n  .stx-pf-chips::after { content: ''; position: sticky; left: 0; flex: none; width: 28px; margin-left: -22px; background: linear-gradient(to right, var(--st-surface, #fff), transparent); pointer-events: none; }\n  .stx-pf-tab { height: 52px; font-size: 12.5px; }\n  .stx-pf-tab svg { width: 20px; height: 20px; }\n  .stx-pf-swatches { gap: 10px; padding-top: 4px; padding-bottom: 4px; }\n  .stx-pf-swatch { flex: none; width: 32px; height: 32px; }\n  .stx-pf-grid { gap: 8px 6px; }\n  .stx-pf-tile-name { font-size: 11px; margin-top: 3px; }\n  .stx-pf-ngrid { gap: 6px; }\n  .stx-pf-ntile { padding: 7px 4px 6px; }\n  .stx-pf-nt-sample { font-size: 14px; }\n  .stx-pf-nt-grad { animation: none; }\n  .stx-pf-note { display: none; }\n  .stx-pf-actions { padding: 8px 10px 10px; }\n  .stx-pf-long { display: none; }\n  .stx-pf-short { display: inline; }\n}\n@media (max-width: 340px) {\n  .stx-pf-fgrid { grid-template-columns: repeat(3, 1fr); }\n  .stx-pf-grid { grid-template-columns: repeat(2, 1fr); }\n}\n/* touch screens: a tap leaves \"hover\" stuck, so no hover looks there */\n@media (hover: none) {\n  .stx-pf-swatch:hover { transform: none; }\n  .stx-pf-tile:not(.stx-on):hover .stx-pf-tile-bg { transform: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }\n  .stx-pf-tile.stx-on:hover .stx-pf-tile-bg { transform: none; }\n  .stx-pf-ftile:not(.stx-on):hover, .stx-pf-ntile:not(.stx-on):hover, .stx-pf-tab:hover, .stx-pf-x:hover { background: transparent; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-pf-back, .stx-pf-dialog, .stx-pf-toast, .stx-pf-ink, .stx-pf-tile-bg, .stx-pf-swatch, .stx-pf-badge { transition: none; }\n  .stx-pf-grad, .stx-pf-nt-grad { animation: none; }\n  app-user-profile .profile-avatar-card > .background[data-stx-look] { animation: none; }\n}\n\n/* ---- looks around the site: posts and the side menu (profile.js) ---- */\n\n/* the ++ tag after a name in a post or the menu: small, like Stips's own labels */\n.stx-pf-small .stx-pf-badge {\n  width: max(1.3em, 18px);\n  height: max(0.8em, 11px);\n  margin-inline-start: 0.3em;\n  vertical-align: -0.05em;\n}\n.stx-pf-small.stx-pf-grad { display: inline-block; }\n\n/* a small frame drawn around a small picture */\napp-profile-avatar.stx-pf-has-mini { position: relative; display: inline-block; }\n.stx-pf-mini-host { position: relative; }\n.stx-pf-mini {\n  position: absolute;\n  z-index: 1;\n  pointer-events: none;\n  background: center / contain no-repeat;\n}\n\n/* the side menu: a small round palette button on your picture */\napp-profile-avatar.stx-pf-menu-av { position: relative; }\n.stx-pf-menu-btn {\n  position: absolute !important;\n  top: auto !important;\n  right: auto !important;\n  bottom: 2px !important;\n  left: 2px !important;\n  margin: 0 !important;\n  z-index: 2;\n  width: 30px !important;\n  height: 30px !important;\n  padding: 0 !important;\n  display: grid !important;\n  place-items: center;\n  border: 2px solid #fff !important;\n  border-radius: 50% !important;\n  background: var(--st-accent, #09c286) !important;\n  color: #fff !important;\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);\n  cursor: pointer;\n  transition: transform 0.15s;\n}\n.stx-pf-menu-btn:hover, .stx-pf-menu-btn:focus-visible { transform: scale(1.08); outline: none; background: var(--st-accent, #09c286) !important; }\n.stx-pf-menu-btn svg { width: 17px; height: 17px; filter: none; }\n\n/* אנשי קשר: the name under the picture keeps its own line */\napp-contacts a.list-contact .nickname.stx-pf-small { display: block; }\napp-contacts a.list-contact .nickname.stx-pf-small.stx-pf-grad { display: inline-block; }\n/* the bar on top of a chat: only the tag, in the bar's own colors */\n.stx-pf-tagonly .stx-pf-badge { vertical-align: -2px; }\n\n/* src/profile-anim.css */\n/* Stips++ — the live profile backgrounds' layers (profile-anim.js). Only transform and opacity move. */\r\n\r\n.stx-anim {\r\n  position: absolute;\r\n  inset: 0;\r\n  overflow: hidden;\r\n  pointer-events: none;\r\n  z-index: -1;\r\n  border-radius: inherit;\r\n  contain: strict;\r\n  /* bands and things are sized by the header's height (cqh), so a small tile looks like the header */\r\n  container-type: size;\r\n}\r\n.stx-anim-l {\r\n  position: absolute;\r\n  display: block;\r\n  will-change: transform;\r\n  animation-timing-function: linear;\r\n  animation-iteration-count: infinite;\r\n  backface-visibility: hidden;\r\n}\r\n/* a tile, one tile larger on every side: moving it by one tile loops without a seam */\r\n.stx-anim-tile {\r\n  top: calc(-1 * var(--th));\r\n  bottom: calc(-1 * var(--th));\r\n  left: calc(-1 * var(--tw));\r\n  right: calc(-1 * var(--tw));\r\n  background-repeat: repeat;\r\n}\r\n/* a floor running toward you */\r\n.stx-anim-persp {\r\n  position: absolute;\r\n  top: 62.5%;\r\n  bottom: -40%;\r\n  left: -60%;\r\n  right: -60%;\r\n  overflow: hidden;\r\n  transform: perspective(40cqh) rotateX(62deg);\r\n  transform-origin: 50% 0;\r\n  -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%);\r\n  mask-image: linear-gradient(180deg, transparent, #000 22%);\r\n}\r\n/* a strip of scenery: as tall as --bh % of the header, one picture is --ar times as wide */\r\n.stx-anim-band {\r\n  --bw: calc(var(--bh) * var(--ar) * 1cqh);\r\n  --tx: calc(var(--bw) * var(--dir));\r\n  --ty: 0px;\r\n  left: calc(-1 * var(--bw));\r\n  width: calc(100% + 2 * var(--bw));\r\n  height: calc(var(--bh) * 1cqh);\r\n  background-repeat: repeat-x;\r\n  background-size: var(--bw) 100%;\r\n  background-position: 0 100%;\r\n}\r\n.stx-anim-items { inset: 0; will-change: auto; }\r\n.stx-anim-big { inset: -30%; background-repeat: no-repeat; background-position: center; background-size: cover; }\r\n.stx-anim-full { inset: 0; background-repeat: no-repeat; background-size: 100% 100%; will-change: auto; }\r\n.stx-anim-wide { top: 0; bottom: 0; left: 0; width: 300%; background-repeat: no-repeat; }\r\n.stx-anim-wide.stx-anim-fix-bottom { top: 62.5%; width: 100%; background-size: 100% 100%; }\r\n.stx-anim-round { left: 50%; top: 50%; width: max(160%, 620px); aspect-ratio: 1; transform: translate(-50%, -50%); background-repeat: no-repeat; background-size: 100% 100%; border-radius: 50%; }\r\n.stx-anim-tilt { position: absolute; width: 0; height: 0; }\r\n.stx-anim-streak { left: -35%; top: 14%; width: 32%; height: 2px; border-radius: 2px; opacity: 0; background-repeat: no-repeat; }\r\n\r\n.stx-a-none { animation: none; }\r\n.stx-a-pan { animation-name: stx-a-pan; }\r\n.stx-a-pan.stx-a-tw, .stx-a-pan.stx-a2-twinkle { animation-name: stx-a-pan, stx-a-twinkle; animation-timing-function: linear, ease-in-out; animation-direction: normal, alternate; }\r\n.stx-a-twinkle { animation-name: stx-a-twinkle; animation-timing-function: ease-in-out; animation-direction: alternate; will-change: opacity; }\r\n.stx-a-drift { animation-name: stx-a-drift; animation-timing-function: ease-in-out; animation-direction: alternate; }\r\n.stx-a-sway { animation-name: stx-a-sway; animation-timing-function: ease-in-out; animation-direction: alternate; }\r\n.stx-a-swayb { animation-name: stx-a-swayb; animation-timing-function: ease-in-out; animation-direction: alternate; transform-origin: 50% 100%; }\r\n.stx-a-slide { animation-name: stx-a-slide; animation-timing-function: ease-in-out; animation-direction: alternate; }\r\n.stx-a-sheen { animation-name: stx-a-sheen; animation-timing-function: ease-in-out; }\r\n.stx-a-spin { animation-name: stx-a-spin; }\r\n.stx-a-shoot { animation-name: stx-a-shoot; animation-timing-function: ease-in; }\r\n.stx-a-shoot2 { animation-name: stx-a-shoot2; animation-timing-function: ease-in; }\r\n.stx-a-dash { animation-name: stx-a-dash; }\r\n.stx-a-drift2 { animation-name: stx-a-drift2; animation-timing-function: ease-in-out; animation-direction: alternate; }\r\n\r\n@keyframes stx-a-pan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--tx), var(--ty), 0); } }\r\n@keyframes stx-a-twinkle { from { opacity: 0.35; } to { opacity: 1; } }\r\n@keyframes stx-a-drift { from { transform: translate3d(-4%, 2%, 0); } to { transform: translate3d(4%, -2%, 0); } }\r\n@keyframes stx-a-sway { from { transform: translate3d(-4%, 0, 0) skewX(-3deg); } to { transform: translate3d(4%, 0, 0) skewX(3deg); } }\r\n@keyframes stx-a-swayb { from { transform: skewX(-4deg); } to { transform: skewX(4deg); } }\r\n@keyframes stx-a-slide { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-62%, 0, 0); } }\r\n@keyframes stx-a-sheen { 0% { transform: translate3d(-66.6%, 0, 0); } 55%, 100% { transform: translate3d(0, 0, 0); } }\r\n@keyframes stx-a-spin { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(360deg); } }\r\n@keyframes stx-a-shoot {\r\n  0% { transform: translate3d(0, 0, 0) rotate(18deg); opacity: 0; }\r\n  4% { opacity: 1; }\r\n  22% { transform: translate3d(420%, 90px, 0) rotate(18deg); opacity: 0; }\r\n  100% { transform: translate3d(420%, 90px, 0) rotate(18deg); opacity: 0; }\r\n}\r\n@keyframes stx-a-shoot2 {\r\n  0% { transform: translate3d(60%, 30px, 0) rotate(14deg); opacity: 0; }\r\n  5% { opacity: 0.9; }\r\n  20% { transform: translate3d(400%, 110px, 0) rotate(14deg); opacity: 0; }\r\n  100% { transform: translate3d(400%, 110px, 0) rotate(14deg); opacity: 0; }\r\n}\r\n@keyframes stx-a-drift2 { from { transform: translate3d(-14%, 8%, 0) scale(1); } to { transform: translate3d(12%, -8%, 0) scale(1.15); } }\r\n@keyframes stx-a-dash { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate3d(450%, 0, 0); opacity: 0; } }\r\n\r\n/* things: a holder that travels (as tall or as wide as the box, so % is the box), the thing inside */\r\n.stx-anim-sp { position: absolute; display: block; animation-timing-function: linear; animation-iteration-count: infinite; }\r\n.stx-anim-sp > b {\r\n  position: absolute;\r\n  display: block;\r\n  background: no-repeat center / 100% 100%;\r\n  animation-iteration-count: infinite;\r\n  animation-timing-function: ease-in-out;\r\n  animation-direction: alternate;\r\n}\r\n.stx-mv-stay { width: 0; height: 0; }\r\n.stx-mv-rise, .stx-mv-fall, .stx-mv-lava, .stx-mv-bar { top: 0; height: 100%; width: 0; }\r\n.stx-mv-rise { animation-name: stx-mv-rise; }\r\n.stx-mv-rise > b { top: 100%; }\r\n.stx-mv-fall { animation-name: stx-mv-fall; }\r\n.stx-mv-fall > b { bottom: 100%; }\r\n.stx-mv-lava { animation-name: stx-mv-lava; animation-timing-function: ease-in-out; animation-direction: alternate; }\r\n.stx-mv-lava > b { top: var(--y0); border-radius: 50%; }\r\n.stx-mv-bar > b { bottom: 0; }\r\n.stx-mv-cross, .stx-mv-crossr { left: 0 !important; width: 100%; height: 0; }\r\n.stx-mv-cross { animation-name: stx-mv-cross; }\r\n.stx-mv-cross > b { left: 100%; }\r\n.stx-mv-crossr { animation-name: stx-mv-crossr; }\r\n.stx-mv-crossr > b { right: 100%; }\r\n@keyframes stx-mv-rise { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(-100% - 50cqh), 0); } }\r\n@keyframes stx-mv-fall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(100% + 50cqh), 0); } }\r\n@keyframes stx-mv-lava { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -48%, 0); } }\r\n@keyframes stx-mv-cross { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(-100% - 60cqh), 0, 0); } }\r\n@keyframes stx-mv-crossr { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(100% + 60cqh), 0, 0); } }\r\n\r\n.stx-ch-sway { animation-name: stx-ch-sway; }\r\n.stx-ch-flutter { animation-name: stx-ch-flutter; }\r\n.stx-ch-flap { animation-name: stx-ch-flap; }\r\n.stx-ch-bob { animation-name: stx-ch-bob; }\r\n.stx-ch-wander { animation-name: stx-ch-wander; }\r\n.stx-ch-tw { animation-name: stx-ch-tw; }\r\n.stx-ch-pulse { animation-name: stx-ch-pulse; }\r\n.stx-ch-sink { animation-name: stx-ch-sink; }\r\n.stx-ch-rise2 { animation-name: stx-ch-rise2; }\r\n.stx-ch-eq { animation-name: stx-ch-eq; transform-origin: 50% 100%; }\r\n.stx-ch-ripple { animation-name: stx-ch-ripple; animation-direction: normal; animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }\r\n.stx-ch-burst { animation-name: stx-ch-burst; animation-direction: normal; animation-timing-function: ease-out; }\r\n.stx-ch-blip { animation-name: stx-ch-blip; animation-direction: normal; animation-timing-function: linear; }\r\n.stx-ch-drift { animation-name: stx-ch-drift; }\r\n.stx-ch-float { animation-name: stx-ch-float; }\r\n.stx-ch-glow { animation-name: stx-ch-glow; }\r\n.stx-ch-swayt { animation-name: stx-ch-swayt; transform-origin: 50% 0; }\r\n.stx-ch-sway2 { animation-name: stx-ch-sway2; transform-origin: 50% 100%; }\r\n@keyframes stx-ch-sway { from { transform: translateX(-3cqh) rotate(-10deg); } to { transform: translateX(3cqh) rotate(10deg); } }\r\n@keyframes stx-ch-flutter { from { transform: translateX(-6cqh) rotate(-30deg) scaleX(1); } to { transform: translateX(6cqh) rotate(40deg) scaleX(0.55); } }\r\n@keyframes stx-ch-flap { from { transform: scaleY(1); } to { transform: scaleY(0.25); } }\r\n@keyframes stx-ch-bob { from { transform: translateY(-3cqh); } to { transform: translateY(3cqh); } }\r\n@keyframes stx-ch-wander {\r\n  0% { transform: translate(0, 0); opacity: 0.35; }\r\n  30% { opacity: 1; }\r\n  50% { transform: translate(9cqh, -7cqh); opacity: 0.6; }\r\n  75% { opacity: 1; }\r\n  100% { transform: translate(-8cqh, 5cqh); opacity: 0.4; }\r\n}\r\n@keyframes stx-ch-tw { 0%, 20% { opacity: 0; transform: scale(0.3) rotate(0deg); } 100% { opacity: 1; transform: scale(1) rotate(45deg); } }\r\n@keyframes stx-ch-pulse { from { transform: scale(0.94); opacity: 0.85; } to { transform: scale(1.06); opacity: 1; } }\r\n@keyframes stx-ch-sink { from { transform: translateY(-6cqh); } to { transform: translateY(16cqh); } }\r\n@keyframes stx-ch-rise2 { from { transform: translateY(10cqh); } to { transform: translateY(-8cqh); } }\r\n@keyframes stx-ch-eq { from { transform: scaleY(0.12); } to { transform: scaleY(1); } }\r\n@keyframes stx-ch-ripple { from { transform: scale(0.04); opacity: 1; } to { transform: scale(1); opacity: 0; } }\r\n@keyframes stx-ch-burst { 0% { transform: scale(0.1); opacity: 0; } 8% { opacity: 1; } 55% { transform: scale(1); opacity: 0.9; } 80%, 100% { transform: scale(1.1); opacity: 0; } }\r\n@keyframes stx-ch-drift { 0% { transform: translate(0, 0); opacity: 0.55; } 50% { opacity: 1; } 100% { transform: translate(5cqh, -6cqh); opacity: 0.7; } }\r\n@keyframes stx-ch-float { from { transform: translateY(-2.5cqh) rotate(-10deg); } to { transform: translateY(2.5cqh) rotate(10deg); } }\r\n@keyframes stx-ch-glow { from { opacity: 0.25; } to { opacity: 1; } }\r\n@keyframes stx-ch-swayt { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }\r\n@keyframes stx-ch-sway2 { from { transform: skewX(-6deg); } to { transform: skewX(6deg); } }\r\n@keyframes stx-ch-blip { 0% { opacity: 0; transform: scale(0.6); } 6% { opacity: 1; transform: scale(1.4); } 45% { opacity: 0.25; transform: scale(1); } 100% { opacity: 0; } }\r\n\r\n/* in the picker, a background moves only while you point at it or it is chosen */\r\n.stx-pf-tile .stx-anim * { animation-play-state: paused; }\r\n.stx-pf-tile:hover .stx-anim *,\r\n.stx-pf-tile:focus-visible .stx-anim *,\r\n.stx-pf-tile.stx-on .stx-anim * { animation-play-state: running; }\n/* a touch screen keeps :hover on the last tile touched: only the chosen one moves there */\n@media (hover: none) {\n  .stx-pf-tile:not(.stx-on):hover .stx-anim * { animation-play-state: paused; }\n}\r\n\r\n/* without size units (old browsers) only the still picture shows */\r\n@supports not (height: 1cqh) {\r\n  .stx-anim-band, .stx-anim-items, .stx-anim-tilt, .stx-anim-persp { display: none; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-anim * { animation: none !important; }\r\n  .stx-anim-streak, .stx-mv-rise, .stx-mv-fall, .stx-mv-cross, .stx-mv-crossr { display: none; }\r\n}\r\n\n/* src/profile-scenes.css */\n/* Stips++ — the live backgrounds' motion (profile-scenes.js). Only transform and opacity animate. */\n\n/* Only compositor properties animate. Full-scene drifts overscan their edges.\n   Alternate easing makes both ends continuous; no reset is visible. */\n.stx-ch-k1-anchor, .stx-ch-k1-optic, .stx-ch-k1-breathe,\n.stx-ch-k1-firefly, .stx-ch-k1-kelp, .stx-ch-k1-lantern,\n.stx-ch-k1-corona, .stx-ch-k1-jelly, .stx-ch-k1-flame { left: 0; }\n.stx-a-k1-aurora { animation: stx-k1-aurora 19s ease-in-out infinite alternate; }\n.stx-a-k1-far { animation: stx-k1-far 48s ease-in-out infinite alternate; }\n.stx-a-k1-water { animation: stx-k1-water 10s ease-in-out infinite alternate; }\n.stx-a-k1-rays { animation: stx-k1-rays 20s ease-in-out infinite alternate; transform-origin: 70% 0; }\n.stx-a-k1-fish { animation: stx-k1-fish 37s ease-in-out infinite alternate; }\n.stx-a-k1-dust { animation: stx-k1-dust 23s ease-in-out infinite alternate; }\n.stx-a-k1-wire { animation: stx-k1-wire 17s ease-in-out infinite alternate; transform-origin: 50% 0; }\n.stx-a-k1-beacon { animation: stx-k1-beacon 18s ease-in-out infinite alternate; transform-origin: 77.01923% 36.55172%; }\n.stx-a-k1-breathe { animation: stx-k1-breathe 12s ease-in-out infinite alternate; }\n.stx-ch-k1-optic { animation-name: stx-k1-optic; }\n.stx-ch-k1-breathe { animation-name: stx-k1-breathe; }\n.stx-ch-k1-firefly { animation-name: stx-k1-firefly; }\n.stx-ch-k1-kelp { animation-name: stx-k1-kelp; transform-origin: 50% 100%; }\n.stx-ch-k1-lantern { animation-name: stx-k1-lantern; }\n.stx-ch-k1-corona { animation-name: stx-k1-corona; }\n.stx-ch-k1-jelly { animation-name: stx-k1-jelly; }\n.stx-ch-k1-flame { animation-name: stx-k1-flame; transform-origin: 50% 73%; }\n@keyframes stx-k1-aurora { from { transform: scale(1.07) translate(-1%,1%) skewX(-2deg); opacity: .78; } to { transform: scale(1.07) translate(1%,-1%) skewX(2deg); opacity: 1; } }\n@keyframes stx-k1-far { from { transform: scale(1.025) translateX(-.5%); } to { transform: scale(1.025) translateX(.5%); } }\n@keyframes stx-k1-water { from { transform: scaleX(1.04) translateX(-.6%); opacity: .7; } to { transform: scaleX(1.04) translateX(.6%); opacity: 1; } }\n@keyframes stx-k1-rays { from { transform: scale(1.07) skewX(-2deg); opacity: .65; } to { transform: scale(1.07) skewX(2deg); opacity: 1; } }\n@keyframes stx-k1-fish { from { transform: translateX(-2%); } to { transform: translateX(5%); } }\n@keyframes stx-k1-dust { from { transform: translate(-.6%,2%); opacity: .5; } to { transform: translate(.6%,-2%); opacity: .85; } }\n@keyframes stx-k1-wire { from { transform: translateY(-.5%) rotate(-.25deg); } to { transform: translateY(.5%) rotate(.25deg); } }\n@keyframes stx-k1-beacon { from { transform: rotate(-10deg) scaleY(.7); opacity: .5; } to { transform: rotate(9deg) scaleY(1.15); opacity: .95; } }\n@keyframes stx-k1-breathe { from { opacity: .65; } to { opacity: 1; } }\n@keyframes stx-k1-optic { from { transform: translate(-1cqh,1.5cqh) scale(.97); opacity: .72; } to { transform: translate(1cqh,-1.5cqh) scale(1.03); opacity: 1; } }\n@keyframes stx-k1-firefly { 0% { transform: translate(-1cqh,1cqh); opacity: .25; } 40% { opacity: .85; } 70% { opacity: .4; } 100% { transform: translate(1.5cqh,-2cqh); opacity: 1; } }\n@keyframes stx-k1-kelp { from { transform: skewX(-3deg); } to { transform: skewX(3deg); } }\n@keyframes stx-k1-lantern { from { transform: translate(-1cqh,1cqh) rotate(-3deg); } to { transform: translate(1cqh,-1cqh) rotate(3deg); } }\n@keyframes stx-k1-corona { from { opacity: .85; transform: rotate(-2deg); } to { opacity: 1; transform: rotate(2deg); } }\n@keyframes stx-k1-jelly { from { transform: translate(-1cqh,2.5cqh) rotate(-3deg); } to { transform: translate(1cqh,-2.5cqh) rotate(3deg); } }\n@keyframes stx-k1-flame { 0% { transform: scaleX(.96) rotate(-2deg); opacity: .88; } 45% { transform: scaleX(1.02) rotate(1deg); opacity: 1; } 100% { transform: scaleX(.97) rotate(2deg); opacity: .94; } }\n@media (prefers-reduced-motion: reduce) {\n  .stx-anim [class*='stx-a-k1-'], .stx-anim [class*='stx-ch-k1-'] { animation: none !important; }\n}\n\n/* All motions are compositor-only. Full scenery has overscan at both ends.\n   Alternating curves have zero velocity at their reversals. */\n/* Explicit anchor avoids the engine's auto static position depending on RTL. */\n.stx-ch-k2-still, .stx-ch-k2-hover, .stx-ch-k2-orbit, .stx-ch-k2-dawn,\n.stx-ch-k2-wing, .stx-ch-k2-balloon, .stx-ch-k2-corona,\n.stx-ch-k2-meteor, .stx-ch-k2-lightning { left: 0; }\n.stx-a-k2-cloud { animation: stx-k2-cloud 48s ease-in-out infinite alternate; }\n.stx-a-k2-cloud-near { animation: stx-k2-cloud-near 32s ease-in-out infinite alternate; }\n.stx-a-k2-land { animation: stx-k2-land 55s ease-in-out infinite alternate; }\n.stx-a-k2-breathe { animation: stx-k2-breathe 10s ease-in-out infinite alternate; }\n.stx-a-k2-water { animation: stx-k2-water 8s ease-in-out infinite alternate; }\n.stx-a-k2-aurora { animation: stx-k2-aurora 24s ease-in-out infinite alternate; transform-origin: 50% 0; }\n.stx-ch-k2-hover { animation: stx-k2-hover 24s ease-in-out infinite alternate; }\n.stx-ch-k2-orbit { animation: stx-k2-orbit 48s ease-in-out infinite alternate; }\n.stx-ch-k2-dawn { animation: stx-k2-dawn 36s ease-in-out infinite alternate; }\n.stx-ch-k2-wing { animation-name: stx-k2-wing; }\n.stx-ch-k2-balloon { animation-name: stx-k2-balloon; }\n.stx-ch-k2-corona { animation: stx-k2-corona 12s ease-in-out infinite alternate; }\n.stx-anim .stx-ch-k2-meteor { animation-name: stx-k2-meteor; animation-direction: normal; animation-timing-function: linear; }\n.stx-anim .stx-ch-k2-lightning { animation-name: stx-k2-lightning; animation-direction: normal; animation-timing-function: ease-in-out; }\n@keyframes stx-k2-cloud { from { transform: translateX(-1.4%) scale(1.045); } to { transform: translateX(1.4%) scale(1.045); } }\n@keyframes stx-k2-cloud-near { from { transform: translateX(-2.6%) scale(1.075); } to { transform: translateX(2.6%) scale(1.075); } }\n@keyframes stx-k2-land { from { transform: translateX(-.5%) scale(1.02); } to { transform: translateX(.5%) scale(1.02); } }\n@keyframes stx-k2-breathe { from { opacity: .55; } to { opacity: .95; } }\n@keyframes stx-k2-water { from { transform: translateX(-.4%); opacity: .5; } to { transform: translateX(.4%); opacity: .85; } }\n@keyframes stx-k2-aurora { from { transform: translateX(-1%) scale(1.06) skewX(-2deg); opacity: .78; } to { transform: translateX(1%) scale(1.06) skewX(2deg); opacity: 1; } }\n@keyframes stx-k2-hover { from { transform: translateY(-.5cqh); } to { transform: translateY(.5cqh); } }\n@keyframes stx-k2-orbit { from { transform: translate(-1cqh,1cqh) rotate(-2deg); } to { transform: translate(1cqh,-1cqh) rotate(2deg); } }\n@keyframes stx-k2-dawn { from { transform: translateY(1.2cqh); } to { transform: translateY(-1.2cqh); } }\n@keyframes stx-k2-wing { from { transform: translateY(-.6cqh) scaleY(1); } to { transform: translateY(.6cqh) scaleY(.5); } }\n@keyframes stx-k2-balloon { from { transform: translate(-1cqh,1.8cqh) rotate(-1.5deg); } to { transform: translate(1cqh,-1.8cqh) rotate(1.5deg); } }\n@keyframes stx-k2-corona { from { opacity: .88; transform: scale(.995); } to { opacity: 1; transform: scale(1.005); } }\n@keyframes stx-k2-meteor {\n  0%, 14% { transform: translate(-36cqh,-10cqh); opacity: 0; }\n  18% { opacity: .9; }\n  30% { transform: translate(34cqh,8cqh); opacity: 0; }\n  100% { transform: translate(34cqh,8cqh); opacity: 0; }\n}\n@keyframes stx-k2-lightning { 0%, 57%, 72%, 100% { opacity: 0; } 63% { opacity: .85; } }\n@media (prefers-reduced-motion: reduce) {\n  .stx-anim [class*='stx-a-k2-'], .stx-anim [class*='stx-ch-k2-'] { animation: none !important; }\n}\n\n/* Energy collection: only transform and opacity animate; every loop is exact. */\n[class*='stx-ch-k3-'] { left: 0; }\n.stx-a-k3-drift { animation: stx-k3-drift 24s ease-in-out infinite alternate; }\n.stx-a-k3-breathe { animation: stx-k3-breathe 6s ease-in-out infinite alternate; }\n.stx-a-k3-shimmer { animation: stx-k3-shimmer 7s ease-in-out infinite alternate; }\n.stx-a-k3-silk1 { animation: stx-k3-silk1 17s ease-in-out infinite alternate; }\n.stx-a-k3-silk2 { animation: stx-k3-silk2 21s ease-in-out infinite alternate; }\n.stx-a-k3-blob1 { animation: stx-k3-blob1 19s ease-in-out infinite alternate; }\n.stx-a-k3-blob2 { animation: stx-k3-blob2 23s ease-in-out infinite alternate; }\n.stx-a-k3-blob3 { animation: stx-k3-blob3 29s ease-in-out infinite alternate; }\n.stx-a-k3-spinr { animation-name: stx-k3-spinr; }\n.stx-ch-k3-ripple { animation-name: stx-k3-ripple; animation-direction: normal; animation-timing-function: cubic-bezier(.2,.6,.4,1); }\n.stx-ch-k3-dropglow { animation-name: stx-k3-dropglow; animation-direction: normal; animation-timing-function: ease-out; }\n.stx-ch-k3-eq { animation-name: stx-k3-eq; transform-origin: 50% 100%; }\n.stx-ch-k3-beat { animation-name: stx-k3-beat; animation-direction: normal; }\n.stx-ch-k3-breathe2 { animation-name: stx-k3-breathe2; }\n.stx-ch-k3-orb1, .stx-ch-k3-orb2, .stx-ch-k3-orb3 { animation-name: stx-k3-orb; animation-direction: normal; animation-timing-function: linear; }\n.stx-ch-k3-orb1 { --rx: 16cqw; --ry: 22cqh; }\n.stx-ch-k3-orb2 { --rx: 26cqw; --ry: 34cqh; }\n.stx-ch-k3-orb3 { --rx: 37cqw; --ry: 46cqh; }\n.stx-ch-k3-blip { animation-name: stx-k3-blip; animation-direction: normal; animation-timing-function: linear; }\n.stx-ch-k3-float { animation-name: stx-k3-float; }\n.stx-ch-k3-swing { animation-name: stx-k3-swing; transform-origin: 50% 0; }\n@keyframes stx-k3-drift { from { transform: scale(1.04) translateX(-1%); } to { transform: scale(1.04) translateX(1%); } }\n@keyframes stx-k3-breathe { from { opacity: .6; } to { opacity: 1; } }\n@keyframes stx-k3-shimmer { from { opacity: .72; transform: scaleY(.97); } to { opacity: 1; transform: scaleY(1.03); } }\n@keyframes stx-k3-silk1 { from { transform: scale(1.08) translate(-1.5%, 3%) rotate(-1deg); } to { transform: scale(1.08) translate(1.5%, -3%) rotate(1deg); } }\n@keyframes stx-k3-silk2 { from { transform: scale(1.08) translate(1.5%, -2%) rotate(1deg); } to { transform: scale(1.08) translate(-1.5%, 3%) rotate(-1.2deg); } }\n@keyframes stx-k3-blob1 { from { transform: translate3d(-8%, 4%, 0) scale(1); } to { transform: translate3d(8%, -5%, 0) scale(1.15); } }\n@keyframes stx-k3-blob2 { from { transform: translate3d(7%, -4%, 0) scale(1.1); } to { transform: translate3d(-9%, 5%, 0) scale(.95); } }\n@keyframes stx-k3-blob3 { from { transform: translate3d(-5%, -6%, 0) scale(.95); } to { transform: translate3d(6%, 4%, 0) scale(1.12); } }\n@keyframes stx-k3-spinr { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(-360deg); } }\n@keyframes stx-k3-ripple { from { transform: scale(.08); opacity: 0; } 8% { opacity: 1; } to { transform: scale(1); opacity: 0; } }\n@keyframes stx-k3-dropglow { from { transform: scale(1); opacity: 1; } 30% { opacity: 0; transform: scale(.4); } to { opacity: 0; transform: scale(.4); } }\n@keyframes stx-k3-eq { from { transform: scaleY(.18); } to { transform: scaleY(1); } }\n@keyframes stx-k3-beat { 0%, 100% { transform: scale(1); } 10% { transform: scale(1.16); } 20% { transform: scale(1); } 30% { transform: scale(1.09); } 42% { transform: scale(1); } }\n@keyframes stx-k3-breathe2 { from { transform: scale(.94); opacity: .85; } to { transform: scale(1.06); opacity: 1; } }\n@keyframes stx-k3-blip { 0% { opacity: 0; } 2% { opacity: 1; } 55% { opacity: .15; } 100% { opacity: 0; } }\n@keyframes stx-k3-float { from { transform: translate(-.8cqh, 1.2cqh) rotate(-6deg); } to { transform: translate(.8cqh, -1.2cqh) rotate(6deg); } }\n@keyframes stx-k3-swing { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }\n@keyframes stx-k3-orb{0%{transform:translate(calc(1 * var(--rx)),calc(0 * var(--ry)));}2.78%{transform:translate(calc(0.98 * var(--rx)),calc(0.17 * var(--ry)));}5.56%{transform:translate(calc(0.94 * var(--rx)),calc(0.34 * var(--ry)));}8.33%{transform:translate(calc(0.87 * var(--rx)),calc(0.5 * var(--ry)));}11.11%{transform:translate(calc(0.77 * var(--rx)),calc(0.64 * var(--ry)));}13.89%{transform:translate(calc(0.64 * var(--rx)),calc(0.77 * var(--ry)));}16.67%{transform:translate(calc(0.5 * var(--rx)),calc(0.87 * var(--ry)));}19.44%{transform:translate(calc(0.34 * var(--rx)),calc(0.94 * var(--ry)));}22.22%{transform:translate(calc(0.17 * var(--rx)),calc(0.98 * var(--ry)));}25%{transform:translate(calc(0 * var(--rx)),calc(1 * var(--ry)));}27.78%{transform:translate(calc(-0.17 * var(--rx)),calc(0.98 * var(--ry)));}30.56%{transform:translate(calc(-0.34 * var(--rx)),calc(0.94 * var(--ry)));}33.33%{transform:translate(calc(-0.5 * var(--rx)),calc(0.87 * var(--ry)));}36.11%{transform:translate(calc(-0.64 * var(--rx)),calc(0.77 * var(--ry)));}38.89%{transform:translate(calc(-0.77 * var(--rx)),calc(0.64 * var(--ry)));}41.67%{transform:translate(calc(-0.87 * var(--rx)),calc(0.5 * var(--ry)));}44.44%{transform:translate(calc(-0.94 * var(--rx)),calc(0.34 * var(--ry)));}47.22%{transform:translate(calc(-0.98 * var(--rx)),calc(0.17 * var(--ry)));}50%{transform:translate(calc(-1 * var(--rx)),calc(0 * var(--ry)));}52.78%{transform:translate(calc(-0.98 * var(--rx)),calc(-0.17 * var(--ry)));}55.56%{transform:translate(calc(-0.94 * var(--rx)),calc(-0.34 * var(--ry)));}58.33%{transform:translate(calc(-0.87 * var(--rx)),calc(-0.5 * var(--ry)));}61.11%{transform:translate(calc(-0.77 * var(--rx)),calc(-0.64 * var(--ry)));}63.89%{transform:translate(calc(-0.64 * var(--rx)),calc(-0.77 * var(--ry)));}66.67%{transform:translate(calc(-0.5 * var(--rx)),calc(-0.87 * var(--ry)));}69.44%{transform:translate(calc(-0.34 * var(--rx)),calc(-0.94 * var(--ry)));}72.22%{transform:translate(calc(-0.17 * var(--rx)),calc(-0.98 * var(--ry)));}75%{transform:translate(calc(0 * var(--rx)),calc(-1 * var(--ry)));}77.78%{transform:translate(calc(0.17 * var(--rx)),calc(-0.98 * var(--ry)));}80.56%{transform:translate(calc(0.34 * var(--rx)),calc(-0.94 * var(--ry)));}83.33%{transform:translate(calc(0.5 * var(--rx)),calc(-0.87 * var(--ry)));}86.11%{transform:translate(calc(0.64 * var(--rx)),calc(-0.77 * var(--ry)));}88.89%{transform:translate(calc(0.77 * var(--rx)),calc(-0.64 * var(--ry)));}91.67%{transform:translate(calc(0.87 * var(--rx)),calc(-0.5 * var(--ry)));}94.44%{transform:translate(calc(0.94 * var(--rx)),calc(-0.34 * var(--ry)));}97.22%{transform:translate(calc(0.98 * var(--rx)),calc(-0.17 * var(--ry)));}100%{transform:translate(calc(1 * var(--rx)),calc(0 * var(--ry)));}}\n@media (prefers-reduced-motion: reduce) {\n  .stx-anim [class*='stx-a-k3-'], .stx-anim [class*='stx-ch-k3-'] { animation: none !important; }\n}\n.stx-a-k3-bob { animation: stx-k3-bob 9s ease-in-out infinite alternate; }\n@keyframes stx-k3-bob { from { transform: translateY(-.6%) scale(1.01); } to { transform: translateY(.6%) scale(1.01); } }\n.stx-ch-k3-glass { animation-name: stx-k3-glass; }\n@keyframes stx-k3-glass { from { transform: translate(-2cqh, 2.5cqh) scale(.97); } to { transform: translate(2cqh, -2.5cqh) scale(1.03); } }\n\n/* Luxury collection: only transform and opacity animate; drifts alternate, so every loop is seamless. */\n.stx-ch-k4-glint, .stx-ch-k4-petal, .stx-ch-k4-gem, .stx-ch-k4-bob, .stx-ch-k4-sway, .stx-ch-k4-fizz,\n.stx-ch-k4-mote, .stx-ch-k4-chand, .stx-ch-k4-chandgl, .stx-ch-k4-chandgl2, .stx-ch-k4-feather { left: 0; }\n.stx-a-k4-tw { animation: stx-k4-tw 7s ease-in-out infinite alternate; }\n.stx-a-k4-drift { animation: stx-k4-drift 26s ease-in-out infinite alternate; }\n.stx-a-k4-breathe { animation: stx-k4-breathe 7s ease-in-out infinite alternate; }\n.stx-a-k4-holo { animation: stx-k4-holo 14s ease-in-out infinite alternate; }\n.stx-a-k4-branch { animation: stx-k4-branch 12s ease-in-out infinite alternate; transform-origin: 0 0; }\n.stx-a-k4-branchr { animation: stx-k4-branch 14s ease-in-out infinite alternate; transform-origin: 100% 0; }\n.stx-a-k4-chrome { animation: stx-k4-chrome 18s ease-in-out infinite alternate; }\n.stx-a-k4-chrome2 { animation: stx-k4-chrome2 22s ease-in-out infinite alternate; }\n.stx-a-k4-silk { animation: stx-k4-silk 20s ease-in-out infinite alternate; }\n.stx-a-k4-pearl { animation: stx-k4-pearl 11s ease-in-out infinite alternate; transform-origin: 50% 0; }\n.stx-a-k4-spinr { animation-name: stx-k4-spinr; }\n.stx-a-k4-balance { animation-name: stx-k4-balance; animation-timing-function: ease-in-out; animation-direction: alternate; }\n.stx-a-k4-curtl { animation: stx-k4-curt 9s ease-in-out infinite alternate; transform-origin: 0 0; }\n.stx-a-k4-curtr { animation: stx-k4-curt 10s ease-in-out infinite alternate-reverse; transform-origin: 100% 0; }\n.stx-ch-k4-glint { animation-name: stx-k4-glint; }\n.stx-ch-k4-petal { animation-name: stx-k4-petal; }\n.stx-ch-k4-gem { animation-name: stx-k4-gem; }\n.stx-ch-k4-bob { animation-name: stx-k4-bob; }\n.stx-ch-k4-sway { animation-name: stx-k4-sway; }\n.stx-ch-k4-fizz { animation-name: stx-k4-fizz; animation-direction: normal; animation-timing-function: ease-in; }\n.stx-ch-k4-mote { animation-name: stx-k4-mote; }\n.stx-ch-k4-chand, .stx-ch-k4-chandgl, .stx-ch-k4-chandgl2 { transform-origin: 50% 0; }\n.stx-ch-k4-chand { animation-name: stx-k4-chand; }\n.stx-ch-k4-chandgl { animation-name: stx-k4-chandgl; }\n.stx-ch-k4-chandgl2 { animation-name: stx-k4-chandgl2; }\n.stx-ch-k4-feather { animation-name: stx-k4-feather; transform-origin: 50% 100%; }\n.stx-ch-k4-flap { animation-name: stx-k4-flap; }\n@keyframes stx-k4-tw { from { opacity: .45; } to { opacity: 1; } }\n@keyframes stx-k4-drift { from { transform: scale(1.04) translate(-1.2%, .8%); } to { transform: scale(1.04) translate(1.2%, -.8%); } }\n@keyframes stx-k4-breathe { from { opacity: .7; } to { opacity: 1; } }\n@keyframes stx-k4-holo { from { transform: translate3d(-12%, -4%, 0); } to { transform: translate3d(12%, 4%, 0); } }\n@keyframes stx-k4-branch { from { transform: rotate(-.7deg); } to { transform: rotate(.7deg); } }\n@keyframes stx-k4-chrome { from { transform: scale(1.06) translate(-1.5%, -2%); } to { transform: scale(1.06) translate(1.5%, 2%); } }\n@keyframes stx-k4-chrome2 { from { transform: scale(1.06) translate(1.5%, 1.5%); } to { transform: scale(1.06) translate(-1.5%, -2%); } }\n@keyframes stx-k4-silk { from { transform: scale(1.08) translate(-1.5%, -1.5%) skewY(-.6deg); } to { transform: scale(1.08) translate(1.5%, 1.5%) skewY(.6deg); } }\n@keyframes stx-k4-pearl { from { transform: rotate(-.5deg) translateY(-.6%); } to { transform: rotate(.5deg) translateY(.6%); } }\n@keyframes stx-k4-spinr { from { transform: translate(-50%, -50%) rotate(0); } to { transform: translate(-50%, -50%) rotate(-360deg); } }\n@keyframes stx-k4-balance { from { transform: translate(-50%, -50%) rotate(-150deg); } to { transform: translate(-50%, -50%) rotate(150deg); } }\n@keyframes stx-k4-curt { from { transform: skewX(-1deg); } to { transform: skewX(1deg); } }\n@keyframes stx-k4-glint { 0% { transform: scale(.35) rotate(0); opacity: .2; } 100% { transform: scale(1) rotate(45deg); opacity: 1; } }\n@keyframes stx-k4-petal { from { transform: translateX(-3cqh) rotate(-35deg) scaleX(.6); } to { transform: translateX(3cqh) rotate(35deg) scaleX(1); } }\n@keyframes stx-k4-gem { from { transform: translateY(1.5cqh) rotate(-1.5deg); } to { transform: translateY(-1.5cqh) rotate(1.5deg); } }\n@keyframes stx-k4-bob { from { transform: translateY(1cqh); } to { transform: translateY(-1cqh); } }\n@keyframes stx-k4-sway { from { transform: translateX(-1.5cqh); } to { transform: translateX(1.5cqh); } }\n@keyframes stx-k4-fizz { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(-22cqh); opacity: 0; } }\n@keyframes stx-k4-mote { from { transform: translate(-2cqh, 3cqh); opacity: .3; } to { transform: translate(2cqh, -3cqh); opacity: 1; } }\n@keyframes stx-k4-chand { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }\n@keyframes stx-k4-chandgl { from { transform: rotate(-1deg); opacity: .1; } to { transform: rotate(1deg); opacity: 1; } }\n@keyframes stx-k4-chandgl2 { from { transform: rotate(-1deg); opacity: 1; } to { transform: rotate(1deg); opacity: .1; } }\n@keyframes stx-k4-feather { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }\n@keyframes stx-k4-flap { from { transform: scaleY(1); } to { transform: scaleY(.45); } }\n@media (prefers-reduced-motion: reduce) {\n  .stx-anim [class*='stx-a-k4-'], .stx-anim [class*='stx-ch-k4-'] { animation: none !important; }\n}\n\n/* Nature collection: only transforms and opacity; every drift alternates. */\n.stx-a-k5-cloud { animation: stx-k5-cloud 36s ease-in-out infinite alternate; }\n.stx-a-k5-mist { animation: stx-k5-mist 30s ease-in-out infinite alternate; }\n.stx-a-k5-grass { animation: stx-k5-grass 12s ease-in-out infinite alternate; transform-origin:50% 100%; }\n.stx-a-k5-water { animation: stx-k5-water 15s ease-in-out infinite alternate; }\n.stx-ch-k5-leaf { animation-name:stx-k5-leaf; }\n.stx-ch-k5-swim { animation-name:stx-k5-swim; }\n.stx-ch-k5-wing { animation-name:stx-k5-wing; }\n.stx-ch-k5-koi { animation-name:stx-k5-koi; }\n.stx-ch-k5-breathe { animation-name:stx-k5-breathe; }\n.stx-ch-k5-water { animation-name:stx-k5-water; }\n@keyframes stx-k5-cloud { from {transform:translateX(-2%);} to {transform:translateX(2%);} }\n@keyframes stx-k5-mist { from {transform:translateX(-2%);opacity:.55;} to {transform:translateX(2%);opacity:.85;} }\n@keyframes stx-k5-grass { from {transform:skewX(-1deg);} to {transform:skewX(1deg);} }\n@keyframes stx-k5-water { from {transform:translateX(-1%);opacity:.55;} to {transform:translateX(1%);opacity:.9;} }\n@keyframes stx-k5-leaf { from {transform:translate(-2cqh,-3cqh) rotate(-20deg);} to {transform:translate(3cqh,4cqh) rotate(25deg);} }\n@keyframes stx-k5-swim { from {transform:translate(-5cqh,1cqh) rotate(-3deg);} to {transform:translate(4cqh,-1cqh) rotate(3deg);} }\n@keyframes stx-k5-wing { from {transform:translateY(-1cqh) scaleX(.58) rotate(-7deg);} to {transform:translateY(1cqh) scaleX(1) rotate(7deg);} }\n@keyframes stx-k5-koi { from {transform:translate(-2cqh,2cqh) rotate(-7deg);} to {transform:translate(2cqh,-2cqh) rotate(7deg);} }\n@keyframes stx-k5-breathe { from {transform:translateY(0);} to {transform:translateY(-.7cqh);} }\n@media (prefers-reduced-motion:reduce) {\n  .stx-anim [class*='stx-a-k5-'], .stx-anim [class*='stx-ch-k5-'] { animation:none!important; }\n}\n\n/* Gold collection: only transform and opacity animate; drifts alternate, so every loop is seamless. */\n.stx-ch-k6-glint, .stx-ch-k6-glintf, .stx-ch-k6-flake, .stx-ch-k6-breathe, .stx-ch-k6-drip, .stx-ch-k6-feather, .stx-ch-k6-mote,\n.stx-ch-k6-burst, .stx-ch-k6-pin, .stx-ch-k6-ring, .stx-ch-k6-ring2, .stx-ch-k6-float, .stx-ch-k6-flip, .stx-ch-k6-wander,\n.stx-ch-k6-bloom, .stx-ch-k6-grain { left: 0; }\n.stx-a-k6-tw { animation: stx-k6-tw 4s ease-in-out infinite alternate; }\n.stx-a-k6-drift { animation: stx-k6-drift 28s ease-in-out infinite alternate; }\n.stx-a-k6-breathe { animation: stx-k6-breathe 6s ease-in-out infinite alternate; }\n.stx-a-k6-ripple { animation: stx-k6-ripple 3s ease-in-out infinite alternate; }\n.stx-ch-k6-glint, .stx-ch-k6-glintf { animation-name: stx-k6-glint; }\n.stx-ch-k6-flake { animation-name: stx-k6-flake; }\n.stx-ch-k6-breathe { animation-name: stx-k6-breathe2; }\n.stx-ch-k6-drip { animation-name: stx-k6-drip; animation-direction: normal; transform-origin: 50% 0; }\n.stx-ch-k6-bee { animation-name: stx-k6-bee; }\n.stx-ch-k6-feather { animation-name: stx-k6-feather; }\n.stx-ch-k6-mote { animation-name: stx-k6-mote; }\n.stx-ch-k6-crane { animation-name: stx-k6-crane; }\n.stx-ch-k6-burst { animation-name: stx-k6-burst; animation-direction: normal; animation-timing-function: cubic-bezier(.15,.7,.3,1); }\n.stx-ch-k6-ring { animation-name: stx-k6-ringflare; }\n.stx-ch-k6-ring2 { animation-name: stx-k6-ring2; animation-direction: normal; animation-timing-function: cubic-bezier(.2,.6,.4,1); }\n.stx-ch-k6-float { animation-name: stx-k6-float; }\n.stx-ch-k6-flip { animation-name: stx-k6-flip; }\n.stx-ch-k6-wander { animation-name: stx-k6-wander; }\n.stx-ch-k6-bloom { animation-name: stx-k6-bloom; transform-origin: 50% 86%; }\n.stx-ch-k6-bird { animation-name: stx-k6-bird; }\n.stx-ch-k6-grain { animation-name: stx-k6-grain; animation-direction: normal; animation-timing-function: ease-in; }\n@keyframes stx-k6-tw { from { opacity: .3; } to { opacity: 1; } }\n@keyframes stx-k6-drift { from { transform: scale(1.04) translate(-1.2%, .8%); } to { transform: scale(1.04) translate(1.2%, -.8%); } }\n@keyframes stx-k6-breathe { from { opacity: .55; } to { opacity: 1; } }\n@keyframes stx-k6-ripple { from { opacity: .45; transform: scaleX(.97); } to { opacity: 1; transform: scaleX(1.03); } }\n@keyframes stx-k6-glint { from { transform: scale(.3) rotate(0); opacity: .15; } to { transform: scale(1) rotate(45deg); opacity: 1; } }\n@keyframes stx-k6-flake { from { transform: translateX(-2cqh) rotate(-40deg) scaleX(1); } to { transform: translateX(2cqh) rotate(50deg) scaleX(.25); } }\n@keyframes stx-k6-breathe2 { from { transform: scale(.94); opacity: .85; } to { transform: scale(1.05); opacity: 1; } }\n@keyframes stx-k6-drip { 0% { transform: scaleY(.15); opacity: 0; } 12% { opacity: 1; } 70% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1.08); opacity: 0; } }\n@keyframes stx-k6-bee { from { transform: translateY(-1.2cqh) rotate(-4deg); } to { transform: translateY(1.2cqh) rotate(4deg); } }\n@keyframes stx-k6-feather { from { transform: translateX(-4cqh) rotate(-28deg); } to { transform: translateX(4cqh) rotate(28deg); } }\n@keyframes stx-k6-mote { from { transform: translateX(-1.5cqh); opacity: .35; } to { transform: translateX(1.5cqh); opacity: 1; } }\n@keyframes stx-k6-crane { from { transform: translateY(-1cqh) scaleY(1); } to { transform: translateY(1cqh) scaleY(.7); } }\n@keyframes stx-k6-burst { 0% { transform: scale(.15); opacity: 0; } 8% { opacity: 1; } 55% { opacity: .9; } 100% { transform: scale(1) translateY(4%); opacity: 0; } }\n@keyframes stx-k6-ringflare { from { opacity: .35; transform: scale(.94); } to { opacity: 1; transform: scale(1.04); } }\n@keyframes stx-k6-ring2 { from { transform: scale(.15); opacity: 0; } 15% { opacity: .9; } to { transform: scale(1); opacity: 0; } }\n@keyframes stx-k6-float { from { transform: translateY(1.5cqh) rotate(-1deg); } to { transform: translateY(-1.5cqh) rotate(1deg); } }\n@keyframes stx-k6-flip { from { transform: scaleX(1) rotate(-12deg); } to { transform: scaleX(.12) rotate(12deg); } }\n@keyframes stx-k6-wander { 0% { transform: translate(-3cqh, 2cqh) rotate(-8deg); } 50% { transform: translate(1cqh, -2cqh) rotate(4deg) scaleX(.82); } 100% { transform: translate(3cqh, 1cqh) rotate(9deg); } }\n@keyframes stx-k6-bloom { from { transform: scale(.96); } to { transform: scale(1.04); } }\n@keyframes stx-k6-bird { from { transform: scaleY(1); } to { transform: scaleY(.4); } }\n@keyframes stx-k6-grain { from { transform: translateY(0); opacity: 1; } 90% { opacity: 1; } to { transform: translateY(18cqh); opacity: 0; } }\n@media (prefers-reduced-motion: reduce) {\n  .stx-anim [class*='stx-a-k6-'], .stx-anim [class*='stx-ch-k6-'] { animation: none !important; }\n}\n\n/* Replacement scenes: only transform and opacity animate. */\n.stx-ch-kx-breathe, .stx-ch-kx-ride, .stx-ch-kx-kite, .stx-ch-kx-leaf { left: 0; }\n.stx-a-kx-shimmer { animation: stx-kx-shimmer 3s ease-in-out infinite alternate; }\n.stx-a-kx-breathe2 { animation: stx-kx-breathe2 14s ease-in-out infinite alternate; }\n.stx-a-kx-tw { animation: stx-kx-tw 4s ease-in-out infinite alternate; }\n.stx-a-kx-sway { animation: stx-kx-sway 11s ease-in-out infinite alternate; transform-origin: 50% 100%; }\n.stx-a-kx-sway2 { animation: stx-kx-sway2 9s ease-in-out infinite alternate; transform-origin: 50% 100%; }\n.stx-ch-kx-breathe { animation-name: stx-kx-breathe; }\n.stx-ch-kx-ride { animation-name: stx-kx-ride; animation-direction: normal; animation-timing-function: linear; }\n.stx-ch-kx-kite { animation-name: stx-kx-kite; transform-origin: 50% 100%; }\n.stx-ch-kx-leaf { animation-name: stx-kx-leaf; }\n@keyframes stx-kx-shimmer { from { opacity: .45; transform: scaleX(.96); } to { opacity: 1; transform: scaleX(1.03); } }\n@keyframes stx-kx-breathe2 { from { opacity: .75; } to { opacity: 1; } }\n@keyframes stx-kx-tw { from { opacity: .3; } to { opacity: 1; } }\n@keyframes stx-kx-sway { from { transform: skewX(-.8deg); } to { transform: skewX(.8deg); } }\n@keyframes stx-kx-sway2 { from { transform: skewX(1deg); } to { transform: skewX(-1deg); } }\n@keyframes stx-kx-breathe { from { transform: scale(.95); opacity: .75; } to { transform: scale(1.05); opacity: 1; } }\n@keyframes stx-kx-kite { from { transform: rotate(-3deg); } to { transform: rotate(3.5deg); } }\n@keyframes stx-kx-leaf { from { transform: translateX(-3cqh) rotate(-30deg) scaleY(1); } to { transform: translateX(3cqh) rotate(40deg) scaleY(.4); } }\n@keyframes stx-kx-ride{0%{transform:translate(calc(1 * 31cqh),calc(0 * 31cqh));}2.5%{transform:translate(calc(0.988 * 31cqh),calc(0.156 * 31cqh));}5%{transform:translate(calc(0.951 * 31cqh),calc(0.309 * 31cqh));}7.5%{transform:translate(calc(0.891 * 31cqh),calc(0.454 * 31cqh));}10%{transform:translate(calc(0.809 * 31cqh),calc(0.588 * 31cqh));}12.5%{transform:translate(calc(0.707 * 31cqh),calc(0.707 * 31cqh));}15%{transform:translate(calc(0.588 * 31cqh),calc(0.809 * 31cqh));}17.5%{transform:translate(calc(0.454 * 31cqh),calc(0.891 * 31cqh));}20%{transform:translate(calc(0.309 * 31cqh),calc(0.951 * 31cqh));}22.5%{transform:translate(calc(0.156 * 31cqh),calc(0.988 * 31cqh));}25%{transform:translate(calc(0 * 31cqh),calc(1 * 31cqh));}27.5%{transform:translate(calc(-0.156 * 31cqh),calc(0.988 * 31cqh));}30%{transform:translate(calc(-0.309 * 31cqh),calc(0.951 * 31cqh));}32.5%{transform:translate(calc(-0.454 * 31cqh),calc(0.891 * 31cqh));}35%{transform:translate(calc(-0.588 * 31cqh),calc(0.809 * 31cqh));}37.5%{transform:translate(calc(-0.707 * 31cqh),calc(0.707 * 31cqh));}40%{transform:translate(calc(-0.809 * 31cqh),calc(0.588 * 31cqh));}42.5%{transform:translate(calc(-0.891 * 31cqh),calc(0.454 * 31cqh));}45%{transform:translate(calc(-0.951 * 31cqh),calc(0.309 * 31cqh));}47.5%{transform:translate(calc(-0.988 * 31cqh),calc(0.156 * 31cqh));}50%{transform:translate(calc(-1 * 31cqh),calc(0 * 31cqh));}52.5%{transform:translate(calc(-0.988 * 31cqh),calc(-0.156 * 31cqh));}55%{transform:translate(calc(-0.951 * 31cqh),calc(-0.309 * 31cqh));}57.5%{transform:translate(calc(-0.891 * 31cqh),calc(-0.454 * 31cqh));}60%{transform:translate(calc(-0.809 * 31cqh),calc(-0.588 * 31cqh));}62.5%{transform:translate(calc(-0.707 * 31cqh),calc(-0.707 * 31cqh));}65%{transform:translate(calc(-0.588 * 31cqh),calc(-0.809 * 31cqh));}67.5%{transform:translate(calc(-0.454 * 31cqh),calc(-0.891 * 31cqh));}70%{transform:translate(calc(-0.309 * 31cqh),calc(-0.951 * 31cqh));}72.5%{transform:translate(calc(-0.156 * 31cqh),calc(-0.988 * 31cqh));}75%{transform:translate(calc(0 * 31cqh),calc(-1 * 31cqh));}77.5%{transform:translate(calc(0.156 * 31cqh),calc(-0.988 * 31cqh));}80%{transform:translate(calc(0.309 * 31cqh),calc(-0.951 * 31cqh));}82.5%{transform:translate(calc(0.454 * 31cqh),calc(-0.891 * 31cqh));}85%{transform:translate(calc(0.588 * 31cqh),calc(-0.809 * 31cqh));}87.5%{transform:translate(calc(0.707 * 31cqh),calc(-0.707 * 31cqh));}90%{transform:translate(calc(0.809 * 31cqh),calc(-0.588 * 31cqh));}92.5%{transform:translate(calc(0.891 * 31cqh),calc(-0.454 * 31cqh));}95%{transform:translate(calc(0.951 * 31cqh),calc(-0.309 * 31cqh));}97.5%{transform:translate(calc(0.988 * 31cqh),calc(-0.156 * 31cqh));}100%{transform:translate(calc(1 * 31cqh),calc(0 * 31cqh));}}\n@media (prefers-reduced-motion: reduce) {\n  .stx-anim [class*='stx-a-kx-'], .stx-anim [class*='stx-ch-kx-'] { animation: none !important; }\n}\n\n/* src/rewards.css */\n/*\n * Stips++ — the flower path (rewards.js): the path window, locked items in\n * the menus, the red \"waiting to claim\" number, profile patterns and the\n * Spotify players in descriptions.\n */\n\nhtml.stx-rw-lock, html.stx-rw-lock body { overflow: hidden !important; }\n\n/* ------------------------------------------------------------ red number --- */\n\n.stx-rw-dot {\n  position: absolute;\n  top: 2px;\n  left: 2px;\n  min-width: 17px;\n  height: 17px;\n  padding: 0 4px;\n  box-sizing: border-box;\n  border-radius: 9px;\n  background: #f0373b;\n  color: #fff;\n  font: bold 11px/17px Arial, sans-serif;\n  text-align: center;\n  box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 1px 3px rgba(0, 0, 0, 0.3);\n  pointer-events: none;\n  animation: stx-rw-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);\n  z-index: 3;\n}\n.stx-rw-dot[hidden] { display: none; }\n@keyframes stx-rw-pop { from { transform: scale(0.3); } to { transform: none; } }\n\n/* ---------------------------------------------------------------- window --- */\n/* Stips's own look: a green bar on top, gray page, white cards, the theme's colors in every theme. */\n\n.stx-rw-back {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483100; /* over everything of ours, the settings panel too */\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  background: rgba(0, 0, 0, 0.5);\n  opacity: 0;\n  transition: opacity 0.2s;\n}\n.stx-rw-back.stx-show { opacity: 1; }\n.stx-rw {\n  --rw-accent: var(--st-accent, #09c286);\n  --rw-bar: var(--st-header-bg, #09c286);\n  --rw-bar-ink: var(--st-header-text, #fff);\n  display: flex;\n  flex-direction: column;\n  width: 700px;\n  max-width: 100%;\n  max-height: min(860px, calc(100vh - 48px));\n  max-height: min(860px, calc(100dvh - 48px));\n  box-sizing: border-box;\n  background: var(--st-bg, #f5f5f5);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  border-radius: 8px;\n  overflow: hidden;\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  font: 14px/1.45 Arial, Helvetica, sans-serif;\n  text-align: right;\n  transform: translateY(18px);\n  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);\n}\n.stx-rw-back.stx-show .stx-rw { transform: none; }\n.stx-rw button { font-family: Arial, Helvetica, sans-serif; -webkit-tap-highlight-color: transparent; }\n.stx-rw svg { flex: none; }\n\n.stx-rw-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  height: 56px;\n  padding: 0 16px 0 4px;\n  background: var(--rw-bar);\n  color: var(--rw-bar-ink);\n}\n.stx-rw-title { flex: 1; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; font-weight: bold; color: inherit; }\n.stx-rw-title-ic { width: 26px; height: 26px; color: #ff8fb4; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18)); }\n.stx-rw-x {\n  width: 48px;\n  height: 48px;\n  display: grid;\n  place-items: center;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-rw-x:hover { background: rgba(255, 255, 255, 0.16); }\n.stx-rw-x svg { width: 24px; height: 24px; }\n.stx-rw-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 6px; }\n\n/* you: one quiet card with your flowers and the way to the next reward */\n.stx-rw-sum {\n  margin: 14px 16px 0;\n  padding: 14px 16px 16px;\n  background: var(--st-surface, #fff);\n  border-radius: 8px;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);\n}\n.stx-rw-sum-top { display: flex; align-items: center; gap: 10px; }\n.stx-rw-sum-num { flex: 1; display: flex; align-items: baseline; gap: 6px; min-width: 0; }\n.stx-rw-sum-num b { font-size: 30px; line-height: 1; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-rw-sum-num span { font-size: 15px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-rw-sum-ic { width: 24px; height: 24px; align-self: center; color: #ff7aa6; }\n.stx-rw-sum-next { margin-top: 8px; font-size: 13.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-rw-sum .stx-rw-meter { margin-top: 10px; }\n.stx-rw-meter { position: relative; height: 8px; border-radius: 4px; overflow: hidden; background: var(--st-surface-2, #e8eaed); }\n.stx-rw-meter[hidden] { display: none; }\n.stx-rw-meter-fill {\n  position: absolute;\n  inset: 0 0 0 auto;\n  border-radius: inherit;\n  background: linear-gradient(to left, #09c286, color-mix(in srgb, #09c286 55%, #ff8fb4));\n  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);\n}\n.stx-rw-claimall {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 17px;\n  background: #09c286;\n  color: #fff;\n  font-size: 13.5px;\n  font-weight: bold;\n  cursor: pointer;\n}\n.stx-rw-claimall:hover { filter: brightness(1.06); }\n.stx-rw-claimall[hidden] { display: none; }\n.stx-rw-claimall svg { width: 17px; height: 17px; }\n\n/* the rewards, one under the other: a path that runs through their marks,\n   green as far as your flowers reach */\n.stx-rw-list {\n  margin: 12px 16px 0;\n  background: var(--st-surface, #fff);\n  border-radius: 8px;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);\n  overflow: hidden;\n}\n.stx-rw-row { position: relative; --rw-line: var(--st-surface-2, #e3e6ea); --rw-done: #09c286; }\n.stx-rw-row::before {\n  content: '';\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  right: 32.5px;\n  width: 3px;\n  background: var(--rw-line);\n}\n.stx-rw-row:first-child::before { top: 30px; }\n.stx-rw-row:last-child::before { bottom: auto; height: 30px; }\n.stx-rw-row:only-child::before { display: none; }\n.stx-rw-claimed::before, .stx-rw-claimable::before { background: var(--rw-done); }\n/* the one you're on the way to: the line fills towards it */\n.stx-rw-next::before { background: linear-gradient(var(--rw-done) var(--rw-step, 0px), var(--rw-line) var(--rw-step, 0px)); }\n/* a thin line between rows, from the text onwards (the path runs where the marks are) */\n.stx-rw-row + .stx-rw-row > .stx-rw-rowhead { background-image: linear-gradient(var(--st-border, rgba(0, 0, 0, 0.07)), var(--st-border, rgba(0, 0, 0, 0.07))); background-repeat: no-repeat; background-position: right 66px top; background-size: calc(100% - 66px) 1px; }\n.stx-rw-rowhead {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  width: 100%;\n  min-height: 60px;\n  padding: 8px 14px;\n  border: 0;\n  background-color: transparent;\n  color: inherit;\n  text-align: right;\n  cursor: pointer;\n  position: relative;\n  transition: background-color 0.15s;\n}\n.stx-rw-rowhead:hover { background-color: color-mix(in srgb, var(--st-text, #000) 4%, transparent); }\n.stx-rw-rowhead:focus-visible { outline: 2px solid var(--rw-accent); outline-offset: -2px; }\n.stx-rw-mark {\n  position: relative;\n  flex: none;\n  width: 40px;\n  height: 40px;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: linear-gradient(135deg, var(--c1), var(--c2));\n  color: #fff;\n}\n.stx-rw-mark-ic { width: 21px; height: 21px; }\n.stx-rw-claimed .stx-rw-mark, .stx-rw-claimable .stx-rw-mark { box-shadow: 0 0 0 3px var(--st-surface, #fff); }\n/* waiting to be collected: a soft ring that breathes */\n.stx-rw-claimable .stx-rw-mark::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--c1) 70%, transparent); animation: stx-rw-ring 2.2s ease-out infinite; }\n@keyframes stx-rw-ring { 0% { transform: scale(1); opacity: 0.9; } 70%, 100% { transform: scale(1.35); opacity: 0; } }\n.stx-rw-locked .stx-rw-mark { background: var(--st-surface-2, #eceef1); color: var(--st-text-faint, #9aa0a6); }\n.stx-rw-rowtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }\n.stx-rw-rtitle { font-size: 14.5px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-rw-locked .stx-rw-rtitle { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-rw-rsub { font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.5)); }\n.stx-rw-rowend { flex: none; display: flex; align-items: center; }\n.stx-rw-chip {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 28px;\n  padding: 0 11px;\n  border-radius: 14px;\n  font-size: 12.5px;\n  font-weight: bold;\n  white-space: nowrap;\n}\n.stx-rw-chip svg { width: 14px; height: 14px; }\n.stx-rw-chip-go { background: color-mix(in srgb, #09c286 14%, transparent); color: color-mix(in srgb, #09c286 72%, var(--st-text, #000)); cursor: pointer; }\n.stx-rw-chip-go:hover { background: color-mix(in srgb, #09c286 22%, transparent); }\n.stx-rw-chip-lock { color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); padding: 0 2px; }\n.stx-rw-ok { width: 22px; height: 22px; color: #09c286; }\n/* the next one you're working towards */\n.stx-rw-next .stx-rw-chip-lock { background: color-mix(in srgb, var(--rw-accent) 12%, transparent); color: color-mix(in srgb, var(--rw-accent) 80%, var(--st-text, #000)); padding: 0 11px; }\n.stx-rw-next .stx-rw-mark { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px color-mix(in srgb, var(--rw-accent) 55%, transparent); }\n.stx-rw-row.stx-on { background: color-mix(in srgb, var(--st-text, #000) 3%, transparent); }\n.stx-rw-rowbody { padding: 2px 14px 16px 14px; padding-inline-start: 66px; display: flex; flex-direction: column; gap: 10px; animation: stx-rw-in 0.22s ease-out; }\n.stx-rw-rowbody[hidden] { display: none; }\n@keyframes stx-rw-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }\n.stx-rw-desc { margin: 0; font-size: 13.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.62)); }\n.stx-rw-stage {\n  position: relative;\n  max-width: 340px;\n  display: grid;\n  place-items: center;\n  padding: 12px;\n  border-radius: 8px;\n  overflow: hidden;\n  background: var(--st-surface-2, #f1f3f5);\n}\n.stx-rw-veil {\n  position: absolute;\n  top: 8px;\n  left: 8px;\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  height: 22px;\n  padding: 0 8px;\n  border-radius: 11px;\n  background: rgba(30, 32, 36, 0.72);\n  color: #fff;\n  font-size: 11.5px;\n  font-weight: bold;\n}\n.stx-rw-veil svg { width: 12px; height: 12px; }\n.stx-rw-flash { animation: stx-rw-flash 1.4s ease-out; }\n@keyframes stx-rw-flash { 0%, 50% { background: color-mix(in srgb, var(--rw-accent) 14%, transparent); } }\n.stx-rw-burst .stx-rw-mark { animation: stx-rw-unlock 0.6s cubic-bezier(0.2, 1.4, 0.4, 1); }\n@keyframes stx-rw-unlock { 40% { transform: scale(1.2); } }\n.stx-rw-burst-fx { position: absolute; inset: 50% auto auto 50%; pointer-events: none; }\n.stx-rw-burst-fx i {\n  position: absolute;\n  width: 8px;\n  height: 8px;\n  margin: -4px;\n  border-radius: 50% 0;\n  animation: stx-rw-petal 0.8s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;\n}\n@keyframes stx-rw-petal {\n  0% { opacity: 1; transform: translate(0, 0) scale(0.4) rotate(0); }\n  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(200deg); }\n}\n.stx-rw-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }\n.stx-rw-confetti i {\n  position: absolute;\n  top: -10px;\n  width: 7px;\n  height: 11px;\n  border-radius: 2px;\n  animation: stx-rw-fall 1.2s cubic-bezier(0.3, 0.6, 0.5, 1) forwards;\n}\n@keyframes stx-rw-fall {\n  0% { opacity: 1; transform: translate(0, 0) rotate(var(--r)); }\n  100% { opacity: 0; transform: translate(var(--x), 260px) rotate(calc(var(--r) + 540deg)); }\n}\n.stx-rw-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }\n.stx-rw-claim {\n  position: relative;\n  overflow: hidden;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  height: 38px;\n  padding: 0 18px;\n  border: 0;\n  border-radius: 19px;\n  background: #09c286;\n  color: #fff;\n  font-size: 15px;\n  font-weight: bold;\n  cursor: pointer;\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px rgba(0, 0, 0, 0.14), 0 1px 5px rgba(0, 0, 0, 0.12);\n  transition: transform 0.15s, box-shadow 0.15s;\n}\n.stx-rw-claim:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px rgba(0, 0, 0, 0.14), 0 1px 10px rgba(0, 0, 0, 0.12); }\n.stx-rw-claim:active { transform: scale(0.97); }\n.stx-rw-claim:disabled { opacity: 0.7; cursor: default; }\n.stx-rw-claim svg { width: 20px; height: 20px; }\n.stx-rw-got, .stx-rw-nope {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 14px;\n  border-radius: 17px;\n  font-size: 13.5px;\n  font-weight: bold;\n}\n.stx-rw-got { background: rgba(9, 194, 134, 0.13); color: #08a271; }\n.stx-rw-nope { background: var(--st-surface-2, #eef0f2); color: var(--st-text-dim, rgba(0, 0, 0, 0.58)); }\n.stx-rw-got svg, .stx-rw-nope svg { width: 17px; height: 17px; }\n.stx-rw-use {\n  height: 34px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 4px;\n  background: transparent;\n  color: var(--rw-accent);\n  font-size: 14px;\n  font-weight: bold;\n  cursor: pointer;\n}\n.stx-rw-use:hover:not(:disabled) { background: color-mix(in srgb, var(--rw-accent) 10%, transparent); }\n.stx-rw-use:disabled { opacity: 0.6; cursor: default; }\n\n/* the developer's switch */\n.stx-rw-dev {\n  margin: 12px 16px 0;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 12px 16px;\n  background: var(--st-surface, #fff);\n  border-radius: 6px;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);\n  cursor: pointer;\n}\n.stx-rw-dev-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-rw-dev-txt b { font-size: 14.5px; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-rw-dev input { position: absolute; opacity: 0; pointer-events: none; }\n.stx-rw-switch { position: relative; flex: none; width: 36px; height: 14px; border-radius: 7px; background: rgba(0, 0, 0, 0.26); transition: background 0.2s; }\n.stx-rw-switch::after {\n  content: '';\n  position: absolute;\n  top: -3px;\n  right: -2px;\n  width: 20px;\n  height: 20px;\n  border-radius: 50%;\n  background: #fafafa;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);\n  transition: transform 0.2s, background 0.2s;\n}\n.stx-rw-dev input:checked + .stx-rw-switch { background: color-mix(in srgb, #09c286 50%, transparent); }\n.stx-rw-dev input:checked + .stx-rw-switch::after { transform: translateX(-20px); background: #09c286; }\n.stx-rw-dev input:focus-visible + .stx-rw-switch { outline: 2px solid #09c286; outline-offset: 4px; }\n.stx-rw-foot { padding: 14px 18px 12px; font-size: 12px; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n\n/* previews */\n.stx-rw-pv {\n  width: 100%;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n}\n.stx-rw-pv-swap > :first-child { animation: stx-rw-in 0.35s ease-out; }\n.stx-rw-pv-cap { font-size: 12px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); text-align: center; }\n.stx-rw-av {\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: #0d47a1;\n  color: #fff;\n  font-weight: bold;\n}\n.stx-rw-pv-pic { position: relative; width: 120px; height: 120px; }\n.stx-rw-pv-pic .stx-rw-av { position: absolute; inset: 15%; font-size: 34px; }\n.stx-rw-pv-fr { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }\n.stx-rw-pv-card { position: relative; width: 100%; border-radius: 6px; overflow: hidden; background: var(--st-surface, #fff); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14); }\n.stx-rw-pv-head { position: relative; height: 80px; isolation: isolate; overflow: hidden; }\n.stx-rw-pv-body { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 10px; margin-top: -16px; }\n.stx-rw-av-sm { width: 40px; height: 40px; font-size: 16px; box-shadow: 0 0 0 3px var(--st-surface, #fff); flex: none; }\n.stx-rw-pv-name { margin-top: 14px; font-weight: bold; font-size: 13px; }\n.stx-rw-pv-body .stx-pf-badge { margin-top: 14px; }\n.stx-rw-pv-card > .stx-rw-pv-lines { padding: 8px 10px 10px; }\n.stx-rw-pv-pat {\n  width: 100%;\n  min-height: 110px;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 16px;\n  box-sizing: border-box;\n  border-radius: 6px;\n  background-color: var(--st-surface, #fff);\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);\n}\n.stx-rw-pv-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; }\n.stx-rw-pv-lines span { display: block; height: 8px; border-radius: 4px; background: var(--st-text, #000); opacity: 0.16; }\n.stx-rw-pv-lines span:nth-child(2) { width: 75%; }\n.stx-rw-pv-lines span:nth-child(3) { width: 50%; }\n.stx-rw-pv-themed .stx-rw-pv-lines span { opacity: 0.5; }\n.stx-rw-pv-themed, .stx-rw-pv-themed .stx-rw-pv-head { transition: background 0.4s, color 0.4s; }\n.stx-rw-pv-goldcard { background-color: var(--st-surface, #fff); }\n.stx-rw-pv-grad {\n  font-size: 30px;\n  font-weight: bold;\n  background-size: 200% 100%;\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent;\n  -webkit-text-fill-color: transparent;\n  animation: stx-rw-shimmer 4s linear infinite;\n  padding: 6px 4px;\n}\n@keyframes stx-rw-shimmer { to { background-position: -200% 0; } }\n.stx-rw-pv-votes {\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  padding: 10px 16px;\n  border-radius: 22px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);\n  font-size: 16px;\n  font-weight: bold;\n}\n.stx-rw-pv-up { color: #09a674; }\n.stx-rw-pv-down { color: #e0484d; }\n.stx-rw-pv-pct {\n  padding: 2px 9px;\n  border-radius: 11px;\n  background: rgba(9, 194, 134, 0.14);\n  color: #08a271;\n  animation: stx-rw-pulse 2s ease-in-out infinite;\n}\n@keyframes stx-rw-pulse { 50% { transform: scale(1.08); } }\n.stx-rw-pv-sp {\n  width: 100%;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px;\n  box-sizing: border-box;\n  border-radius: 10px;\n  background: #1f3b2b;\n  color: #fff;\n  direction: ltr;\n}\n.stx-rw-pv-art { width: 50px; height: 50px; flex: none; display: grid; place-items: center; border-radius: 6px; background: linear-gradient(135deg, #1ed760, #0c8a3e); }\n.stx-rw-pv-art svg { width: 28px; height: 28px; }\n.stx-rw-pv-sptxt { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: right; direction: rtl; font-size: 12px; }\n.stx-rw-pv-sptxt b { font-size: 13.5px; }\n.stx-rw-pv-sptxt span { opacity: 0.7; }\n.stx-rw-pv-eq { display: flex; align-items: flex-end; gap: 2px; height: 18px; }\n.stx-rw-pv-eq i { width: 3px; height: 100%; border-radius: 2px; background: #1ed760; transform-origin: bottom; animation: stx-rw-eq 0.9s ease-in-out infinite alternate; }\n.stx-rw-pv-eq i:nth-child(2) { animation-delay: -0.3s; }\n.stx-rw-pv-eq i:nth-child(3) { animation-delay: -0.6s; }\n.stx-rw-pv-eq i:nth-child(4) { animation-delay: -0.15s; }\n@keyframes stx-rw-eq { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }\n.stx-rw-pv-play { width: 30px; height: 30px; flex: none; border-radius: 50%; background: #fff; position: relative; }\n.stx-rw-pv-play::after { content: ''; position: absolute; left: 11px; top: 9px; border-left: 10px solid #121212; border-top: 6px solid transparent; border-bottom: 6px solid transparent; }\n\n/* phones: the whole screen, like one of Stips's pages */\n@media (max-width: 600px) {\n  .stx-rw-back { padding: 0; align-items: stretch; }\n  .stx-rw { width: 100%; max-height: none; height: 100%; border-radius: 0; transform: translateY(40px); }\n  .stx-rw-sum, .stx-rw-list, .stx-rw-dev { margin-left: 10px; margin-right: 10px; }\n  .stx-rw-rowbody { padding-inline-start: 14px; }\n  .stx-rw-stage { max-width: none; }\n  .stx-rw-claim { width: 100%; justify-content: center; }\n}\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-rw *, .stx-rw *::before, .stx-rw *::after { animation: none !important; transition: none !important; }\n  .stx-rw-burst-fx, .stx-rw-confetti { display: none; }\n}\n\n/* ------------------------------------------- locked items in the menus --- */\n\n.stx-pf-locked { position: relative; }\n.stx-pf-locked .stx-pf-tile-bg, .stx-pf-locked .stx-pf-pic, .stx-pf-locked .stx-pf-nt-sample { filter: saturate(0.55) brightness(0.97); opacity: 0.72; }\n.stx-rw-lockchip {\n  position: absolute;\n  top: 5px;\n  left: 5px;\n  z-index: 2;\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  height: 20px;\n  padding: 0 6px 0 5px;\n  border-radius: 10px;\n  background: rgba(20, 22, 28, 0.78);\n  color: #fff;\n  font: bold 11px/1 Arial, sans-serif;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);\n  pointer-events: none;\n  direction: rtl;\n}\n.stx-rw-lockchip svg { width: 12px; height: 12px; }\n.stx-rw-lockchip .stx-rw-fl { color: #ff8fb4; }\n.stx-pf-claimable .stx-rw-lockchip { background: #f0373b; }\n.stx-pf-ftile .stx-rw-lockchip { top: 2px; left: 50%; transform: translateX(-50%); }\n.stx-pf-ntile .stx-rw-lockchip { top: 6px; left: 6px; }\n\n/* a warning in the menu, and on your profile: a part of your look others can't see */\n.stx-rw-warn {\n  display: flex;\n  align-items: flex-start;\n  gap: 10px;\n  padding: 10px 14px;\n  background: #fff4e0;\n  color: #6b4500;\n  font-size: 13px;\n  line-height: 1.45;\n}\n.stx-rw-warn svg { width: 20px; height: 20px; flex: none; margin-top: 1px; color: #d98a00; }\n.stx-rw-warn button {\n  flex: none;\n  height: 30px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 15px;\n  background: #d98a00;\n  color: #fff;\n  font: bold 12.5px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-rw-warn-txt { flex: 1; }\n.stx-rw-warn-page { position: fixed; z-index: 3050; inset: auto 12px 12px; max-width: 560px; margin: 0 auto; border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }\n.stx-rw-warn-x { background: transparent !important; color: #6b4500 !important; padding: 0 6px !important; }\n\n/* ---------------------------------------------------- profile patterns --- */\n\napp-user-profile .profile-avatar-card > .content.stx-pat,\napp-user-profile .mat-tab-body-wrapper.stx-pat,\napp-user-profile mat-tab-body.stx-pat {\n  background-repeat: repeat !important;\n  background-position: center top !important;\n}\n\n/* --------------------------------------------- Spotify in descriptions --- */\n/* Stips's own text stays (hidden); a copy with players where the links were is shown */\n\n.stx-sp-src { display: none !important; }\n.stx-sp-item { position: relative; display: block; width: 100%; max-width: 560px; margin: 8px auto; border-radius: 12px; overflow: hidden; background: rgba(127, 127, 127, 0.14); }\n.stx-sp-item iframe { display: block; width: 100%; border: 0; border-radius: 12px; color-scheme: normal; opacity: 0; transition: opacity 0.3s; }\n.stx-sp-item.stx-sp-ready iframe { opacity: 1; }\n.stx-sp-short, .stx-sp-short iframe { height: 152px; }\n.stx-sp-tall, .stx-sp-tall iframe { height: 352px; }\n@media (max-width: 600px) { .stx-sp-tall, .stx-sp-tall iframe { height: 232px; } }\n.stx-sp-item:not(.stx-sp-ready)::before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.25) 50%, transparent 70%);\n  animation: stx-sp-wait 1.4s linear infinite;\n}\n@keyframes stx-sp-wait { from { transform: translateX(-100%); } to { transform: translateX(100%); } }\n.stx-sp-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; background: #1f2a24; z-index: 1; }\n.stx-sp-fallback a, .stx-sp-fallback button { height: 32px; padding: 0 14px; border: 0; border-radius: 16px; font: bold 13px/32px Arial, sans-serif; cursor: pointer; text-decoration: none; }\n.stx-sp-fallback a { background: #1ed760; color: #062b14; }\n.stx-sp-fallback button { background: rgba(255, 255, 255, 0.15); color: #fff; }\n\n/* ------------------------------------------- the menu's \"more\" tab bits --- */\n\n.stx-pf-pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\n.stx-pf-ptile {\n  position: relative;\n  aspect-ratio: 1.3;\n  border: 0;\n  border-radius: 6px;\n  background-color: var(--st-bg, #f6f6f6);\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\n  cursor: pointer;\n  padding: 0;\n  overflow: hidden;\n}\n.stx-pf-ptile span.stx-pf-pt-name {\n  position: absolute;\n  inset: auto 0 0;\n  padding: 2px 4px;\n  background: color-mix(in srgb, var(--st-surface, #fff) 85%, transparent);\n  font-size: 11px;\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n}\n.stx-pf-ptile.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-ptile .stx-pf-ft-none { position: absolute; inset: 0; display: grid; place-items: center; color: var(--st-text-dim, rgba(0, 0, 0, 0.4)); }\n.stx-pf-ptile .stx-pf-ft-none svg { width: 26px; height: 26px; }\n.stx-pf-pcolors { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }\n.stx-pf-pcolor {\n  width: 26px;\n  height: 26px;\n  border: 0;\n  border-radius: 50%;\n  cursor: pointer;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);\n}\n.stx-pf-pcolor.stx-auto { background: conic-gradient(#222 0 50%, #eee 50% 100%); }\n.stx-pf-pcolor.stx-on { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-plevel { display: flex; gap: 6px; margin-top: 12px; }\n.stx-pf-plevel button {\n  flex: 1;\n  height: 32px;\n  border: 0;\n  border-radius: 16px;\n  background: var(--st-surface-2, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font-size: 13px;\n  cursor: pointer;\n}\n.stx-pf-plevel button.stx-on { background: var(--st-accent, #09c286); color: #fff; font-weight: bold; }\n.stx-pf-pspots { flex-wrap: wrap; }\n.stx-pf-pspots button { min-width: calc(25% - 6px); }\n.stx-pf-pspots button:disabled { opacity: 0.45; cursor: default; }\n.stx-pf-pspots button.stx-on::before { content: '✓ '; }\n@keyframes stx-pf-nudge { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }\n.stx-pf-nudge { animation: stx-pf-nudge 0.25s 2; }\n.stx-pf-sub { font-size: 12.5px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); margin-top: 14px; }\n\n/* the path button in the menu's title bar */\n.stx-pf-pathbtn {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 34px;\n  padding: 0 12px;\n  margin-inline-end: 4px;\n  border: 0;\n  border-radius: 17px;\n  background: linear-gradient(135deg, rgba(9, 194, 134, 0.14), rgba(255, 111, 156, 0.14));\n  color: var(--st-text, rgba(0, 0, 0, 0.82));\n  font: bold 13px Arial, sans-serif;\n  cursor: pointer;\n}\n.stx-pf-pathbtn svg { width: 18px; height: 18px; color: #ff6f9c; }\n.stx-pf-pathbtn .stx-rw-dot { top: -4px; left: -4px; }\n.stx-pf-pathbtn:hover { filter: brightness(0.97); }\n\n/* the header's animated background sits under the header's own buttons */\napp-user-profile .profile-avatar-card > .background.stx-has-anim { isolation: isolate; overflow: hidden; }\n.stx-pf-pv-bg, .stx-pf-tile-bg { position: relative; isolation: isolate; overflow: hidden; }\n.stx-pf-tile-live {\n  position: absolute;\n  top: 5px;\n  left: 5px;\n  z-index: 1;\n  width: 18px;\n  height: 18px;\n  border-radius: 50%;\n  background: rgba(0, 0, 0, 0.45);\n  display: grid;\n  place-items: center;\n}\n.stx-pf-tile-live::after { content: ''; margin-left: 2px; border-left: 7px solid #fff; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }\n.stx-pf-locked .stx-pf-tile-live { display: none; }\n\n.stx-pf-ftile, .stx-pf-ntile { position: relative; }\n.stx-pf-note-sm { margin: 0 0 10px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-pf-switch.stx-pf-locked { opacity: 0.6; }\n.stx-pf-preview { background-repeat: repeat; }\n\n/* the settings panel: the path's row, and a setting that is a reward */\n.stx-s-path .stx-s-ico { position: relative; color: #ff6f9c !important; }\n.stx-s-path .stx-rw-dot { top: -6px; left: -8px; }\n.stx-s-path { width: 100%; border: 0; background: transparent; font: inherit; color: inherit; text-align: right; cursor: pointer; }\n.stx-s-chev { margin-inline-start: auto; color: var(--st-text-dim, rgba(0, 0, 0, 0.4)); }\n.stx-s-lock {\n  display: inline-block;\n  margin-inline-start: 8px;\n  padding: 1px 8px;\n  border-radius: 10px;\n  background: var(--st-surface-2, #eceef1);\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font-size: 11.5px;\n  font-weight: bold;\n  vertical-align: 1px;\n}\n.stx-s-lock-go { background: #f0373b; color: #fff; }\nlabel.stx-s-row.stx-s-locked { cursor: pointer; }\nlabel.stx-s-row.stx-s-locked .stx-switch { opacity: 0.45; }\n\n/* the menu covers the page's note about your look (the menu has its own) */\nhtml.stx-pf-lock .stx-rw-warn-page { display: none; }\n\n/* ------------------------------------------------- live wallpapers (1,000) --- */\n/* drawn on a canvas behind the content (profile-patterns.js live()): its own shapes react */\n\n.stx-pat-live { isolation: isolate; }\napp-user-profile .profile-avatar-card > .content.stx-pat-live, app-user-profile .mat-tab-body-wrapper.stx-pat-live, app-user-profile mat-tab-body.stx-pat-live,\n.stx-pf-ptile.stx-pat-live, .stx-pf-preview.stx-pat-live { position: relative; }\n.stx-pat-cv { position: absolute !important; left: 0; top: 0; z-index: -1 !important; display: block; margin: 0 !important; pointer-events: none; }\n.stx-rw-pv-pat, .stx-rw-pv-goldcard { position: relative; isolation: isolate; }\n.stx-rw-pv-goldcard.stx-pat-live > :not(.stx-pat-cv) { position: relative; }\n\n/* ---------------------------------------------------- sparkles (1,000) --- */\n\n.stx-spk { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }\n/* along the whole profile page, scrolling with it: blocks one screen tall, one\n   under the other; a block off screen isn't drawn (content-visibility) */\napp-user-profile.stx-spk-host { position: relative; }\n.stx-spk-page { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; overflow: clip; }\n.stx-spk-page > .stx-spk { inset: auto 0; height: var(--stx-spk-h, 100vh); content-visibility: auto; contain-intrinsic-size: auto var(--stx-spk-h, 100vh); }\n.stx-pf-preview > .stx-spk { z-index: 3; }\n.stx-spk > i { position: absolute; top: 0; height: 100%; width: 0; animation: var(--d) linear var(--w) infinite; will-change: transform; }\n.stx-spk > i > b { position: absolute; left: 0; display: block; background: var(--c); opacity: var(--o, 0.9); transform: translateX(-50%); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }\n/* on a light page: deeper colors instead of white, and only a whisper of shadow */\n.stx-spk.stx-spk-onlight > i > b { background: var(--cl, var(--c)); }\n.stx-spk.stx-spk-onlight > i { filter: drop-shadow(0 0.5px 1px rgba(0, 0, 0, 0.18)); }\n.stx-spk.stx-spk-onlight.stx-spk-wander > i > b { mix-blend-mode: normal; }\n/* twinkle: in place, a short soft flash, then a long rest */\n.stx-spk-twinkle > i { animation: none; }\n.stx-spk-twinkle > i > b { top: var(--y); opacity: 0; animation: stx-spk-tw var(--d) ease-in-out var(--w) infinite; }\n@keyframes stx-spk-tw {\n  0%, 55%, 100% { opacity: 0; transform: translateX(-50%) scale(0.3); }\n  70% { opacity: var(--o, 0.9); transform: translateX(-50%) scale(1); }\n  80% { opacity: calc(var(--o, 0.9) * 0.8); transform: translateX(-50%) scale(0.9); }\n}\n/* rise: from the bottom to the top, fading in and out */\n.stx-spk-rise > i { animation-name: stx-spk-rise; }\n.stx-spk-rise > i > b { top: 0; animation: stx-spk-sway calc(var(--d) / 2.5) ease-in-out var(--w) infinite alternate; }\n@keyframes stx-spk-rise { 0% { transform: translateY(102%); opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(-8%); opacity: 0; } }\n@keyframes stx-spk-sway { from { margin-left: calc(var(--x) * -0.5); } to { margin-left: calc(var(--x) * 0.5); } }\n/* fall: snow */\n.stx-spk-fall > i { animation-name: stx-spk-fall; }\n.stx-spk-fall > i > b { top: 0; animation: stx-spk-sway calc(var(--d) / 3) ease-in-out var(--w) infinite alternate; }\n@keyframes stx-spk-fall { 0% { transform: translateY(-8%); opacity: 0; } 10% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateY(102%); opacity: 0; } }\n/* flutter: falls while turning (confetti, petals) */\n.stx-spk-flutter > i { animation-name: stx-spk-fall; }\n.stx-spk-flutter > i > b { top: 0; animation: stx-spk-flip calc(var(--d) / 3) ease-in-out var(--w) infinite alternate; }\n@keyframes stx-spk-flip { from { transform: translateX(-50%) rotate(var(--r)) rotateY(0deg); margin-left: calc(var(--x) * -0.5); } to { transform: translateX(-50%) rotate(calc(var(--r) + 120deg)) rotateY(150deg); margin-left: calc(var(--x) * 0.5); } }\n/* wander: fireflies drift slowly and breathe */\n.stx-spk-wander > i { animation: none; }\n.stx-spk-wander > i > b { top: var(--y); animation: stx-spk-wander var(--d) ease-in-out var(--w) infinite alternate; mix-blend-mode: screen; }\n@keyframes stx-spk-wander {\n  0% { transform: translate(-50%, 0); opacity: 0.1; }\n  35% { opacity: var(--o, 0.9); }\n  55% { transform: translate(calc(-50% + var(--x)), -12px); opacity: calc(var(--o, 0.9) * 0.4); }\n  80% { opacity: var(--o, 0.9); }\n  100% { transform: translate(calc(-50% - var(--x)), 8px); opacity: 0.15; }\n}\n.stx-pf-tile:not(:hover):not(.stx-on) .stx-spk > i, .stx-pf-tile:not(:hover):not(.stx-on) .stx-spk > i > b,\n.stx-pf-stile:not(:hover):not(.stx-on) .stx-spk > i, .stx-pf-stile:not(:hover):not(.stx-on) .stx-spk > i > b { animation-play-state: paused; }\napp-user-profile .profile-avatar-card > .background { isolation: isolate; }\n\n/* ------------------------------------------------------- the golden tag --- */\n\n.stx-pf-gold { position: relative; border-radius: 999px; filter: drop-shadow(0 1px 1.5px rgba(150, 95, 0, 0.35)); }\n/* the light inside the tag's own picture (in its units: the tag is 26 wide) */\n.stx-pf-gold-shine { transform: translateX(-12px) skewX(-20deg); animation: stx-pf-goldshine 3.6s ease-in-out infinite; }\n@keyframes stx-pf-goldshine { 0%, 55% { transform: translateX(-12px) skewX(-20deg); } 85%, 100% { transform: translateX(32px) skewX(-20deg); } }\n\n/* ------------------------------------------- the menu: sparkles, themes --- */\n\n.stx-pf-sgrid, .stx-pf-tgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }\n.stx-pf-stile, .stx-pf-ttile {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  align-items: stretch;\n  gap: 4px;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: inherit;\n  cursor: pointer;\n  font: inherit;\n}\n.stx-pf-stile-bg, .stx-pf-ttile-sw {\n  position: relative;\n  display: block;\n  aspect-ratio: 1.5;\n  border-radius: 6px;\n  overflow: hidden;\n  isolation: isolate;\n  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);\n}\n.stx-pf-stile-bg { background: linear-gradient(160deg, #2c3550, #141a2b); }\n.stx-pf-stile .stx-pf-ft-none, .stx-pf-ttile .stx-pf-ft-none { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255, 255, 255, 0.6); }\n.stx-pf-ttile .stx-pf-ft-none { color: var(--st-text-dim, rgba(0, 0, 0, 0.4)); background: var(--st-bg, #f5f5f5); }\n.stx-pf-stile .stx-pf-ft-none svg, .stx-pf-ttile .stx-pf-ft-none svg { width: 24px; height: 24px; }\n.stx-pf-stile.stx-on .stx-pf-stile-bg, .stx-pf-ttile.stx-on .stx-pf-ttile-sw { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }\n.stx-pf-stile .stx-pf-tile-name, .stx-pf-ttile .stx-pf-tile-name { text-align: center; }\n.stx-pf-tt-bar { position: absolute; inset: 0 0 auto; height: 24%; }\n.stx-pf-tt-card { position: absolute; inset: 36% 12% 12%; border-radius: 4px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }\n.stx-pf-tt-line { position: absolute; top: 28%; right: 12%; width: 55%; height: 14%; border-radius: 3px; opacity: 0.55; }\n.stx-pf-tt-dot { position: absolute; bottom: 18%; left: 12%; width: 22%; height: 22%; border-radius: 50%; }\n.stx-pf-goldrow { margin-top: 10px; }\n.stx-pf-switch.stx-pf-locked { position: relative; padding-top: 26px; }\n.stx-pf-switch.stx-pf-locked > .stx-rw-lockchip { top: 2px; right: 0; left: auto; }\n\n@media (max-width: 600px) {\n  .stx-pf-sgrid, .stx-pf-tgrid, .stx-pf-pgrid { grid-template-columns: repeat(3, 1fr); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-spk, .stx-pf-gold-shine, .stx-rw-claimable .stx-rw-mark::after { display: none; }\n}\n.stx-pf-locked .stx-pf-stile-bg, .stx-pf-locked .stx-pf-ttile-sw { filter: saturate(0.55) brightness(0.97); opacity: 0.72; }\n\n/* src/settings.css */\n/* Stips++ — the settings screen (settings-ui.js), drawn like Stips's settings page:\n   the green bar, rows 46px high with a grey icon on the right, a thin line\n   between rows, Stips's green switches. Theme colors when a theme is on. */\n\nhtml.stx-s-open, html.stx-s-open body { overflow: hidden !important; }\n\n.stx-s-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.18s;\n  font-family: Arial, Helvetica, sans-serif;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-s-scrim.stx-s-in { background: rgba(0, 0, 0, 0.32); }\n\n.stx-s {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  width: min(560px, calc(100vw - 32px));\n  max-height: min(820px, calc(100vh - 48px));\n  border-radius: 2px;\n  overflow: hidden;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-s-in .stx-s { opacity: 1; transform: none; }\n\n/* phones: a full screen, like Stips's own pages */\n@media only screen and (max-width: 899px) {\n  .stx-s-scrim { align-items: stretch; }\n  .stx-s { width: 100%; max-height: none; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-s-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  height: 56px;\n  padding: 0 8px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-s-bar h2 {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  margin: 0;\n  font: 500 20px/1 Arial, Helvetica, sans-serif;\n  color: inherit;\n}\n.stx-s-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-s-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-s-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n\n.stx-s-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding-bottom: env(safe-area-inset-bottom, 0);\n}\n\n.stx-s-sec { padding: 0; }\n.stx-s-sec + .stx-s-sec { border-top: 8px solid var(--st-bg, #ededed); }\n.stx-s-sec h3 {\n  margin: 0;\n  padding: 16px 16px 6px;\n  font: bold 13px/1.2 Arial, Helvetica, sans-serif;\n  color: var(--st-accent, #09c286);\n}\n.stx-s-sechint { margin: -2px 16px 6px; font-size: 12.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n\n.stx-s-row {\n  display: flex;\n  align-items: center;\n  gap: 0;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 48px;\n  margin: 0;\n  padding: 8px 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 15px/1.3 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  user-select: none;\n}\nlabel.stx-s-row:hover, .stx-s-link:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-s-row:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-s-themes, .stx-s-choice { border-bottom: 0; cursor: default; padding-bottom: 2px; }\n.stx-s-ico {\n  flex: none;\n  width: 24px;\n  margin-left: 24px;\n  font-size: 24px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n}\n.stx-s-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 2px; }\n.stx-s-title { color: var(--st-text, rgba(0, 0, 0, 0.6)); }\n.stx-s-hint { font-size: 12.5px; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n.stx-s-row .stx-switch { margin-right: 12px; }\n.stx-s-row.stx-s-dis { cursor: default; }\n.stx-s-row.stx-s-dis .stx-s-txt, .stx-s-row.stx-s-dis .stx-s-ico { opacity: 0.45; }\n\n/* a choice of two or three (Stips has none; drawn like its tabs: green underline) */\n.stx-s-seg {\n  display: flex;\n  gap: 8px;\n  padding: 4px 64px 12px 16px;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-seg button {\n  flex: 0 1 auto;\n  height: 32px;\n  padding: 0 14px;\n  border: 0;\n  border-radius: 16px;\n  background: var(--st-hover, rgba(0, 0, 0, 0.07));\n  color: var(--st-text, rgba(0, 0, 0, 0.75));\n  font: 14px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;\n}\n.stx-s-seg button:hover { background: var(--st-border, rgba(0, 0, 0, 0.12)); }\n.stx-s-seg button[aria-checked=\"true\"] {\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);\n}\n.stx-s-seg button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\n\n/* themes: small previews of each */\n.stx-s-tg {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));\n  gap: 12px 10px;\n  padding: 6px 64px 4px 16px;\n}\n@media only screen and (max-width: 420px) { .stx-s-tg { padding-left: 16px; padding-right: 16px; grid-template-columns: repeat(3, 1fr); } }\n.stx-s-credit {\n  padding: 8px 16px 12px 16px;\n  font-size: 11.5px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.4));\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\n}\n.stx-s-credit a { color: inherit !important; text-decoration: underline; }\n\n.stx-s-link { border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\n.stx-s-ver { margin: 0; padding: 14px 16px 22px; font-size: 12px; color: var(--st-text-faint, rgba(0, 0, 0, 0.4)); }\n\n.stx-s-reload {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 48px;\n  padding: 6px 16px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  font-size: 14px;\n  animation: stx-s-up 0.2s ease-out;\n}\n.stx-s-reload span { flex: 1; }\n.stx-s-reload button {\n  padding: 8px 10px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4ee6b0;\n  font: bold 14px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-s-reload button:hover { background: rgba(255, 255, 255, 0.08); }\n@keyframes stx-s-up { from { transform: translateY(100%); } }\n\n/* our row in Stips's settings page and side menu */\n.stx-s-entry { cursor: pointer; }\n\n/* the parts that are off (settings.js) */\nhtml[data-stx-off~=\"logoMark\"] .logo-image > a[href=\"/\"]::after { display: none !important; }\nhtml[data-stx-off~=\"times\"] .stx-time { display: none !important; }\nhtml[data-stx-off~=\"limit\"] .stx-limit { display: none !important; }\nhtml[data-stx-off~=\"exportButton\"] .stx-ex-btn { display: none !important; }\nhtml[data-stx-off~=\"thanksTools\"] .stx-tw-bar { display: none !important; }\nhtml[data-stx-off~=\"gifButton\"] .stx-gf-btn, html[data-stx-off~=\"gifButton\"] .stx-gf-chip { display: none !important; }\nhtml[data-stx-off~=\"votesShare\"] .stx-vpct { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] .stx-new-pill, html[data-stx-off~=\"newMarks\"] .stx-new-count,\nhtml[data-stx-off~=\"newMarks\"] .stx-new-dot, html[data-stx-off~=\"newMarks\"] .stx-new-summary { display: none !important; }\nhtml[data-stx-off~=\"newMarks\"] app-item.stx-new .item-card { box-shadow: var(--st-shadow, 0 1px 2px rgba(0, 0, 0, 0.1)) !important; }\n\n/* \"גרסה · לבדוק עכשיו\": a Material text button at the end of the row */\n.stx-s-upd { cursor: default; }\n.stx-s-btn {\n  flex: none;\n  height: 36px;\n  min-width: 64px;\n  margin-inline-start: 8px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: var(--st-accent, #09c286);\n  font: 500 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-s-btn:hover { background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); }\n.stx-s-btn:disabled { color: var(--st-text-dim, rgba(0, 0, 0, 0.38)); cursor: default; background: transparent; }\n.stx-s-btn:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* src/sync.css */\n/* Stips++ — \"שמירה ושחזור הגדרות\" (sync.js): a page that slides over the settings\r\n   screen, in the same language: the green bar, white surfaces, Stips's green,\r\n   theme colors when a theme is on. */\r\n\r\n.stx-sy {\r\n  position: absolute;\r\n  inset: 0;\r\n  z-index: 10;\r\n  isolation: isolate;\r\n  display: flex;\r\n  flex-direction: column;\r\n  background: var(--st-bg, #f2f3f5);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  transform: translateX(-28px);\r\n  opacity: 0;\r\n  transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.18s;\r\n}\r\n.stx-sy.stx-sy-in { transform: none; opacity: 1; }\r\n.stx-s-reload { position: relative; z-index: 11; }\r\n\r\n.stx-sy-body {\r\n  flex: 1;\r\n  overflow-y: auto;\r\n  overscroll-behavior: contain;\r\n  padding: 14px 14px calc(76px + env(safe-area-inset-bottom, 0px));\r\n  outline: none;\r\n}\r\n\r\n/* --- buttons */\r\n.stx-sy-btn {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  gap: 6px;\r\n  height: 36px;\r\n  padding: 0 14px;\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.14));\r\n  border-radius: 18px;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-accent, #09c286);\r\n  font: 500 14px/1 Arial, Helvetica, sans-serif;\r\n  white-space: nowrap;\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.1s;\r\n}\r\n.stx-sy-btn .material-icons { font-size: 18px; }\r\n.stx-sy-btn:hover { background: var(--st-accent-tint, rgba(9, 194, 134, 0.08)); }\r\n.stx-sy-btn:active { transform: scale(0.98); }\r\n.stx-sy-btn:focus-visible, .stx-sy-icon:focus-visible, .stx-sy-link:focus-visible, .stx-sy-head:focus-visible {\r\n  outline: 2px solid var(--st-accent, #09c286);\r\n  outline-offset: 2px;\r\n}\r\n.stx-sy-btn.stx-sy-pri {\r\n  border-color: transparent;\r\n  background: var(--st-accent, #09c286);\r\n  color: var(--st-on-primary, #fff);\r\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);\r\n}\r\n.stx-sy-btn.stx-sy-pri:hover { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); background: var(--st-accent, #09c286); filter: brightness(1.04); }\r\n.stx-sy-btn:disabled { cursor: default; opacity: 0.55; transform: none; box-shadow: none; filter: none; }\r\n.stx-sy-btn.stx-sy-pri:disabled { background: var(--st-hover, rgba(0, 0, 0, 0.08)); color: var(--st-text-dim, rgba(0, 0, 0, 0.5)); opacity: 1; }\r\n.stx-sy-btn.stx-sy-danger { border-color: transparent; background: #d93a3a; color: #fff; }\r\n.stx-sy-btn.stx-sy-danger:hover { background: #c62f2f; }\r\n.stx-sy-icon {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  width: 36px;\r\n  height: 36px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: none;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s;\r\n}\r\n.stx-sy-icon .material-icons { font-size: 20px; }\r\n.stx-sy-icon:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); color: var(--st-text, rgba(0, 0, 0, 0.8)); }\r\n.stx-sy-icon-del:hover { color: #d93a3a; background: rgba(217, 58, 58, 0.08); }\r\n.stx-sy-link {\r\n  padding: 4px 6px;\r\n  border: 0;\r\n  border-radius: 4px;\r\n  background: none;\r\n  color: var(--st-accent, #09c286);\r\n  font: 500 13px Arial, Helvetica, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-sy-link:hover { background: var(--st-accent-tint, rgba(9, 194, 134, 0.08)); }\r\n.stx-sy-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }\r\n.stx-sy-grow { flex: 1; }\r\n\r\n/* --- this device */\r\n.stx-sy-me {\r\n  position: relative;\r\n  padding: 16px;\r\n  border-radius: 12px;\r\n  background: var(--st-surface, #fff);\r\n  box-shadow: var(--st-shadow, 0 1px 2px rgba(0, 0, 0, 0.08)), 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.05));\r\n  overflow: hidden;\r\n}\r\n.stx-sy-me::before {\r\n  content: '';\r\n  position: absolute;\r\n  inset: 0 0 auto 0;\r\n  height: 3px;\r\n  background: var(--st-accent, #09c286);\r\n  opacity: 0.85;\r\n}\r\n.stx-sy-me-top { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }\r\n.stx-sy-dev {\r\n  flex: none;\r\n  display: grid;\r\n  place-items: center;\r\n  width: 44px;\r\n  height: 44px;\r\n  border-radius: 12px;\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.1));\r\n  color: var(--st-accent, #09c286);\r\n}\r\n.stx-sy-dev .material-icons { font-size: 24px; }\r\n.stx-sy-me-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }\r\n.stx-sy-me-name { font: bold 17px/1.25 Arial, Helvetica, sans-serif; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-sy-sub { font-size: 13px; line-height: 1.45; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\r\n.stx-sy-sub b { font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.8)); }\r\n.stx-sy-sub em { font-style: normal; color: #d98a00; font-weight: bold; }\r\n.stx-sy-faint { color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); font-size: 12.5px; }\r\n.stx-sy-tag {\r\n  align-self: flex-start;\r\n  display: inline-block;\r\n  padding: 2px 8px;\r\n  border-radius: 10px;\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.12));\r\n  color: var(--st-accent, #09c286);\r\n  font: bold 11px/1.4 Arial, Helvetica, sans-serif;\r\n}\r\n\r\n/* --- the list */\r\n.stx-sy-h3 {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  margin: 22px 4px 10px;\r\n  font: bold 13px/1.2 Arial, Helvetica, sans-serif;\r\n  color: var(--st-accent, #09c286);\r\n}\r\n.stx-sy-h3 span {\r\n  min-width: 20px;\r\n  padding: 1px 6px;\r\n  border-radius: 10px;\r\n  background: var(--st-hover, rgba(0, 0, 0, 0.07));\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font-size: 11.5px;\r\n  text-align: center;\r\n}\r\n.stx-sy-list { display: flex; flex-direction: column; gap: 10px; }\r\n.stx-sy-card {\r\n  border-radius: 12px;\r\n  background: var(--st-surface, #fff);\r\n  box-shadow: var(--st-shadow, 0 1px 2px rgba(0, 0, 0, 0.08)), 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.05));\r\n  overflow: hidden;\r\n  transition: box-shadow 0.2s;\r\n}\r\n.stx-sy-card.stx-sy-open { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1), 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.06)); }\r\n.stx-sy-card.stx-sy-mine { box-shadow: var(--st-shadow, 0 1px 2px rgba(0, 0, 0, 0.08)), 0 0 0 1.5px var(--st-accent, #09c286); }\r\n.stx-sy-head {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 12px;\r\n  min-height: 64px;\r\n  padding: 10px 14px;\r\n  cursor: pointer;\r\n  user-select: none;\r\n  border-radius: 12px;\r\n  transition: background-color 0.15s;\r\n}\r\n.stx-sy-head[role='button']:hover { background: var(--st-hover, rgba(0, 0, 0, 0.03)); }\r\n.stx-sy-head .stx-sy-dev { width: 40px; height: 40px; border-radius: 10px; background: var(--st-hover, rgba(0, 0, 0, 0.05)); color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\r\n.stx-sy-mine .stx-sy-head .stx-sy-dev { background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); color: var(--st-accent, #09c286); }\r\n.stx-sy-txt { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }\r\n.stx-sy-name { font: bold 15px/1.3 Arial, Helvetica, sans-serif; color: var(--st-text, rgba(0, 0, 0, 0.87)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\r\n.stx-sy-meta { font-size: 12.5px; color: var(--st-text-faint, rgba(0, 0, 0, 0.5)); }\r\n.stx-sy-meta .stx-sy-tag { padding: 0 6px; }\r\n.stx-sy-count, .stx-sy-same {\r\n  flex: none;\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  font-size: 12.5px;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n}\r\n.stx-sy-count { padding: 3px 9px; border-radius: 12px; background: rgba(217, 138, 0, 0.1); color: #b37200; font-weight: bold; }\r\n.stx-sy-same { color: var(--st-accent, #09c286); }\r\n.stx-sy-same .material-icons { font-size: 16px; }\r\n.stx-sy-chev { flex: none; color: var(--st-text-faint, rgba(0, 0, 0, 0.4)); transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }\r\n.stx-sy-open .stx-sy-chev { transform: rotate(180deg); }\r\n\r\n/* opening a card: its height grows smoothly */\r\n.stx-sy-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }\r\n.stx-sy-open .stx-sy-more { grid-template-rows: 1fr; }\r\n.stx-sy-more-in { min-height: 0; overflow: hidden; }\r\n.stx-sy-open .stx-sy-more-in { padding: 2px 14px 14px; border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06)); animation: stx-sy-fade 0.24s ease-out; }\r\n@keyframes stx-sy-fade { from { opacity: 0; transform: translateY(-4px); } }\r\n\r\n.stx-sy-dhead { display: flex; align-items: center; justify-content: space-between; margin: 12px 2px 6px; font-size: 12.5px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\r\n.stx-sy-diff { list-style: none; margin: 0 0 12px; padding: 0; border-radius: 10px; border: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); overflow: hidden; }\r\n.stx-sy-diff li + li { border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06)); }\r\n.stx-sy-ditem {\r\n  position: relative;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n  min-height: 46px;\r\n  padding: 6px 12px;\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, opacity 0.15s;\r\n}\r\n.stx-sy-ditem:hover { background: var(--st-hover, rgba(0, 0, 0, 0.03)); }\r\n.stx-sy-ditem input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }\r\n.stx-sy-box {\r\n  flex: none;\r\n  display: grid;\r\n  place-items: center;\r\n  width: 20px;\r\n  height: 20px;\r\n  border-radius: 6px;\r\n  border: 2px solid var(--st-accent, #09c286);\r\n  background: var(--st-accent, #09c286);\r\n  color: var(--st-on-primary, #fff);\r\n  box-sizing: border-box;\r\n  transition: background-color 0.15s, border-color 0.15s;\r\n}\r\n.stx-sy-box .material-icons { font-size: 15px; font-weight: bold; transition: transform 0.15s; }\r\n.stx-sy-off .stx-sy-box { background: transparent; border-color: var(--st-text-faint, rgba(0, 0, 0, 0.35)); }\r\n.stx-sy-off .stx-sy-box .material-icons { transform: scale(0); }\r\n.stx-sy-ditem input:focus-visible + .stx-sy-box { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n.stx-sy-dico { flex: none; font-size: 20px !important; color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }\r\n.stx-sy-dtitle { flex: 1; min-width: 0; font-size: 14px; color: var(--st-text, rgba(0, 0, 0, 0.8)); }\r\n.stx-sy-dval { flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; max-width: 48%; }\r\n.stx-sy-dval s { text-decoration: none; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\r\n.stx-sy-dval b { padding: 2px 8px; border-radius: 10px; background: var(--st-accent-tint, rgba(9, 194, 134, 0.12)); color: var(--st-accent, #09c286); white-space: nowrap; }\r\n.stx-sy-arrow { font-size: 14px !important; color: var(--st-text-faint, rgba(0, 0, 0, 0.35)); }\r\n.stx-sy-off .stx-sy-dtitle, .stx-sy-off .stx-sy-dval { opacity: 0.5; }\r\n\r\n.stx-sy-note {\r\n  display: flex;\r\n  gap: 8px;\r\n  align-items: flex-start;\r\n  margin: 10px 2px;\r\n  font-size: 12.5px;\r\n  line-height: 1.5;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n}\r\n.stx-sy-note .material-icons { flex: none; font-size: 18px; color: var(--st-text-faint, rgba(0, 0, 0, 0.4)); }\r\n.stx-sy-more-in > .stx-sy-actions { margin-top: 4px; }\r\n\r\n.stx-sy-inline { padding: 0 14px 14px; }\r\n.stx-sy-rename input {\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n  height: 36px;\r\n  padding: 0 10px;\r\n  border: 0;\r\n  border-bottom: 2px solid var(--st-accent, #09c286);\r\n  border-radius: 6px 6px 0 0;\r\n  background: var(--st-hover, rgba(0, 0, 0, 0.04));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font: bold 15px Arial, Helvetica, sans-serif;\r\n  outline: none;\r\n}\r\n\r\n.stx-sy-confirm {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  gap: 10px;\r\n  margin-top: 12px;\r\n  padding: 12px;\r\n  border-radius: 10px;\r\n  background: rgba(217, 58, 58, 0.07);\r\n  font-size: 13.5px;\r\n  line-height: 1.45;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.8));\r\n  animation: stx-sy-fade 0.2s ease-out;\r\n}\r\n.stx-sy-confirm > .material-icons { color: #d93a3a; }\r\n.stx-sy-confirm > span { flex: 1 1 200px; }\r\n\r\n/* --- empty, error, loading */\r\n.stx-sy-empty { padding: 34px 20px 18px; text-align: center; }\r\n.stx-sy-art {\r\n  display: grid;\r\n  place-items: center;\r\n  width: 84px;\r\n  height: 84px;\r\n  margin: 0 auto 14px;\r\n  border-radius: 50%;\r\n  background: radial-gradient(circle at 35% 30%, var(--st-surface, #fff), var(--st-accent-tint, rgba(9, 194, 134, 0.14)));\r\n  box-shadow: 0 0 0 10px var(--st-accent-tint, rgba(9, 194, 134, 0.06));\r\n  color: var(--st-accent, #09c286);\r\n}\r\n.stx-sy-art .material-icons { font-size: 40px; }\r\n.stx-sy-empty h4 { margin: 0 0 6px; font: bold 16px/1.3 Arial, Helvetica, sans-serif; color: var(--st-text, rgba(0, 0, 0, 0.85)); }\r\n.stx-sy-empty p { max-width: 340px; margin: 0 auto 14px; font-size: 13.5px; line-height: 1.55; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\r\n.stx-sy-banner {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  gap: 10px;\r\n  margin-top: 12px;\r\n  padding: 12px 14px;\r\n  border-radius: 12px;\r\n  background: rgba(217, 138, 0, 0.1);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.8));\r\n  font-size: 13.5px;\r\n  line-height: 1.45;\r\n}\r\n.stx-sy-banner > .material-icons { color: #d98a00; }\r\n.stx-sy-banner > span { flex: 1 1 200px; }\r\n.stx-sy-skel { display: flex; flex-direction: column; gap: 10px; }\r\n.stx-sy-skel i {\r\n  display: block;\r\n  height: 64px;\r\n  border-radius: 12px;\r\n  background: linear-gradient(90deg, var(--st-surface, #fff) 0%, var(--st-hover, rgba(0, 0, 0, 0.04)) 50%, var(--st-surface, #fff) 100%) 0 0 / 200% 100%;\r\n  animation: stx-sy-shine 1.2s linear infinite;\r\n}\r\n.stx-sy-skel i:first-child { height: 132px; }\r\n@keyframes stx-sy-shine { to { background-position: -200% 0; } }\r\n\r\n.stx-sy-busy { position: relative; pointer-events: none; }\r\n.stx-sy-busy::after {\r\n  content: '';\r\n  position: absolute;\r\n  inset: auto 0 0 0;\r\n  height: 3px;\r\n  background: linear-gradient(90deg, transparent, var(--st-accent, #09c286), transparent) 0 0 / 50% 100% no-repeat;\r\n  animation: stx-sy-bar 0.9s ease-in-out infinite;\r\n}\r\n.stx-sy-busy .stx-sy-actions, .stx-sy-busy .stx-sy-head { opacity: 0.6; transition: opacity 0.2s; }\r\n@keyframes stx-sy-bar { from { background-position: -100% 0; } to { background-position: 200% 0; } }\r\n\r\n.stx-sy-foot {\r\n  display: flex;\r\n  gap: 8px;\r\n  align-items: flex-start;\r\n  margin: 22px 6px 0;\r\n  font-size: 12px;\r\n  line-height: 1.55;\r\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.45));\r\n}\r\n.stx-sy-foot .material-icons { flex: none; font-size: 16px; }\r\n\r\n/* --- the message at the bottom (with \"ביטול\" after a restore) */\r\n.stx-sy-snack {\r\n  position: absolute;\r\n  inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px)) 12px;\r\n  z-index: 4;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 12px;\r\n  min-height: 48px;\r\n  padding: 6px 8px 6px 16px;\r\n  padding-inline-start: 16px;\r\n  border-radius: 10px;\r\n  background: #2f3237;\r\n  color: rgba(255, 255, 255, 0.92);\r\n  font-size: 14px;\r\n  line-height: 1.4;\r\n  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);\r\n  transform: translateY(calc(100% + 24px));\r\n  opacity: 0;\r\n  pointer-events: none;\r\n  transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s;\r\n}\r\n.stx-sy-snack.stx-sy-snack-in { transform: none; opacity: 1; pointer-events: auto; }\r\n.stx-sy-snack span { flex: 1; }\r\n.stx-sy-snack button {\r\n  flex: none;\r\n  padding: 8px 12px;\r\n  border: 0;\r\n  border-radius: 6px;\r\n  background: none;\r\n  color: #4ee6b0;\r\n  font: bold 14px Arial, Helvetica, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-sy-snack button:hover { background: rgba(255, 255, 255, 0.08); }\r\n\r\n/* the row in the settings screen */\r\n.stx-s-chev { flex: none; color: var(--st-text-faint, rgba(0, 0, 0, 0.35)); }\r\n\r\n@media only screen and (max-width: 480px) {\r\n  .stx-sy-body { padding-left: 10px; padding-right: 10px; }\r\n  .stx-sy-me .stx-sy-actions .stx-sy-btn { flex: 1 1 auto; }\r\n  .stx-sy-dval { max-width: 52%; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-sy, .stx-sy-more, .stx-sy-chev, .stx-sy-snack, .stx-sy-box .material-icons { transition: none !important; }\r\n  .stx-sy-open .stx-sy-more-in, .stx-sy-confirm, .stx-sy-skel i, .stx-sy-busy::after { animation: none !important; }\r\n}\r\n\n/* src/live.css */\n/* Stips++ — live updates (live.js): the \"new\" button and the soft flash on new items. */\n\n.stx-live-pill {\n  position: fixed;\n  top: 72px;\n  left: 50%;\n  z-index: 1001;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 36px;\n  padding: 0 16px 0 14px;\n  border: 0;\n  border-radius: 18px;\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-accent, #fff);\n  font: bold 14px/1 Arial, Helvetica, sans-serif;\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  cursor: pointer;\n  opacity: 0;\n  transform: translate(-50%, -12px);\n  transition: opacity 0.2s, transform 0.2s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-live-pill.stx-show { opacity: 1; transform: translate(-50%, 0); }\n/* the ☰ menu, search or a window is open: out of the way until it closes */\n.stx-live-pill.stx-live-covered { opacity: 0 !important; pointer-events: none; visibility: hidden; }\n.stx-live-pill:hover { filter: brightness(1.06); }\n.stx-live-pill:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }\n.stx-live-pill svg { width: 18px; height: 18px; flex: none; }\n/* new answers are below you: the button sits at the bottom */\n.stx-live-pill.stx-live-down { top: auto; bottom: 84px; transform: translate(-50%, 12px); }\n.stx-live-pill.stx-live-down.stx-show { transform: translate(-50%, 0); }\n@media (min-width: 900px) { .stx-live-pill { top: 80px; } }\n\n/* a new item fades in with a soft tint */\napp-item.stx-live-new { animation: stx-live-in 2.6s ease-out; }\n@keyframes stx-live-in {\n  0% { opacity: 0; transform: translateY(-6px); background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  12% { opacity: 1; transform: none; }\n  40% { background-color: var(--st-accent-tint, rgba(9, 194, 134, 0.16)); }\n  100% { background-color: transparent; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-live-pill { transition: none; }\n  app-item.stx-live-new { animation: none; }\n}\n\n/* a number that changed by itself (answers, pins, likes): the new one fades in\n   softly, in Stips's own colors (no flash, nothing that moves) */\n.stx-live-bump { animation: stx-live-bump 0.5s ease-out; }\n@keyframes stx-live-bump { from { opacity: 0.25; } to { opacity: 1; } }\n@media (prefers-reduced-motion: reduce) { .stx-live-bump { animation: none; } }\n\n/* src/pen-history.css */\n/* Stips++ — \"המסרים שלי\" (pen-history.js): Stips's own pieces, in the theme's colors */\n\n/* ---- the bar on top of חברים לעט: a card like the posts under it ---- */\n.stx-ph-entry {\n  /* above the phone's pull-to-refresh strip (an invisible layer at z-index 2 that took the tap) */\n  position: relative;\n  z-index: 3;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  width: 100%;\n  box-sizing: border-box;\n  min-height: 52px;\n  margin: 0 0 10px;\n  padding: 0 16px;\n  border: 0;\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  font: 16px/1 Arial, Helvetica, sans-serif;\n  text-align: right;\n  cursor: pointer;\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23);\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ph-entry:hover { background: var(--st-surface-2, #f8f8f8); }\n.stx-ph-entry:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n.stx-ph-entry-icon { width: 24px; height: 24px; flex: none; margin-left: 14px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-ph-entry-text { flex: 1; }\n.stx-ph-entry-count {\n  min-width: 22px;\n  height: 22px;\n  padding: 0 7px;\n  box-sizing: border-box;\n  border-radius: 11px;\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  font: bold 12.5px/22px Arial, Helvetica, sans-serif;\n  text-align: center;\n}\n.stx-ph-entry-count[hidden] { display: none; }\n.stx-ph-entry-chev { width: 22px; height: 22px; flex: none; color: var(--st-text-faint, rgba(0, 0, 0, 0.35)); }\n\n/* ---- the page: a dialog on a computer, the whole screen on a phone ---- */\nhtml.stx-ph-open { overflow: hidden; }\n.stx-ph-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n}\n.stx-ph-scrim.stx-ph-in { background: rgba(0, 0, 0, 0.32); }\n.stx-ph {\n  display: flex;\n  flex-direction: column;\n  width: min(600px, calc(100vw - 32px));\n  height: min(820px, calc(100vh - 48px));\n  border-radius: 4px;\n  overflow: hidden;\n  background: var(--st-bg, #ededed);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  opacity: 0;\n  transform: translateY(12px) scale(0.98);\n  transition: opacity 0.18s, transform 0.18s;\n}\n.stx-ph-in .stx-ph { opacity: 1; transform: none; }\n@media only screen and (max-width: 899px) {\n  .stx-ph-scrim { align-items: stretch; }\n  .stx-ph { width: 100%; height: 100%; border-radius: 0; box-shadow: none; transform: translateX(-24px); }\n}\n\n.stx-ph-bar {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  min-height: 56px;\n  padding: 0 8px 0 16px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14);\n  z-index: 1;\n}\n.stx-ph-back {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.stx-ph-back svg { width: 24px; height: 24px; transform: scaleX(-1); }\n.stx-ph-back:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-ph-back:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n.stx-ph-head h2 { margin: 0; font: 400 20px/1.1 Arial, Helvetica, sans-serif; color: inherit; }\n.stx-ph-sub { margin-top: 2px; font-size: 12.5px; opacity: 0.85; }\n.stx-ph-sub:empty { display: none; }\n\n.stx-ph-body {\n  flex: 1;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px));\n}\n\n/* the filters: Stips's tabs (a line under the chosen one) */\n.stx-ph-tabs {\n  position: sticky;\n  top: 0;\n  z-index: 1;\n  display: flex;\n  margin-bottom: 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.stx-ph-tabs[hidden] { display: none; }\n.stx-ph-tab {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  flex: 1 0 auto;\n  min-width: 72px;\n  height: 48px;\n  padding: 0 16px;\n  border: 0;\n  background: none;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n  font: 500 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: color 0.15s, background-color 0.15s;\n}\n.stx-ph-tab:hover { background: var(--st-hover, rgba(0, 0, 0, 0.04)); }\n.stx-ph-tab::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  height: 2px;\n  background: var(--st-accent, #09c286);\n  transform: scaleX(0);\n  transition: transform 0.2s;\n}\n.stx-ph-tab-n { font-size: 12.5px; opacity: 0.7; }\n.stx-ph-tab[aria-selected=\"true\"] { color: var(--st-accent, #09c286); }\n.stx-ph-tab[aria-selected=\"true\"]::after { transform: none; }\n.stx-ph-tab:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: -2px; }\n\n.stx-ph-note {\n  margin: 10px 16px 8px;\n  font-size: 13px;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n}\n.stx-ph-note[hidden] { display: none; }\n.stx-ph-note::before {\n  content: \"\";\n  display: inline-block;\n  width: 10px;\n  height: 10px;\n  margin-left: 7px;\n  border: 2px solid var(--st-accent, #09c286);\n  border-left-color: transparent;\n  border-radius: 50%;\n  vertical-align: -1px;\n  animation: stx-ph-spin 0.8s linear infinite;\n}\n@keyframes stx-ph-spin { to { transform: rotate(360deg); } }\n\n/* ---- a post: like Stips's own card (text on white, a grey strip under it) ---- */\n.stx-ph-card {\n  margin: 0 0 8px;\n  background: var(--st-surface, #fff);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);\n}\n.stx-ph-text {\n  padding: 16px 16px 14px;\n  font: 18px/1.45 Arial, Helvetica, sans-serif;\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n.stx-ph-foot {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px 16px;\n  background: var(--st-surface-2, #f8f8f8);\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.06));\n}\n.stx-ph-when { flex: 1; min-width: 0; }\n.stx-ph-date {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  font: bold 14px/1.3 Arial, Helvetica, sans-serif;\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\n}\n.stx-ph-date svg { width: 15px; height: 15px; flex: none; opacity: 0.75; }\n.stx-ph-meta {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 2px 12px;\n  margin-top: 3px;\n  font-size: 13px;\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.45));\n}\n.stx-ph-jumps { display: inline-flex; align-items: center; gap: 3px; }\n.stx-ph-jumps svg { width: 13px; height: 13px; color: var(--st-accent, #09c286); }\n\n.stx-ph-side { display: flex; align-items: center; gap: 6px; flex: none; }\n.stx-ph-badge {\n  padding: 3px 8px;\n  border-radius: 2px;\n  font: bold 12px/1.3 Arial, Helvetica, sans-serif;\n  white-space: nowrap;\n}\n.stx-ph-badge-board { background: var(--st-accent-tint, rgba(9, 194, 134, 0.12)); color: var(--st-accent, #09c286); }\n.stx-ph-badge-off { background: rgba(127, 127, 127, 0.12); color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-badge-deleted { background: rgba(229, 57, 53, 0.1); color: #d32f2f; }\n.stx-ph-deleted .stx-ph-text { color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\n\n.stx-ph-copy {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  width: 34px;\n  height: 34px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: var(--st-icon, #b5b5b5);\n  cursor: pointer;\n  transition: color 0.15s, background-color 0.15s;\n}\n.stx-ph-copy svg { width: 18px; height: 18px; }\n.stx-ph-copy:hover,\n.stx-ph-copy:focus-visible { color: var(--st-accent, #09c286); background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); outline: none; }\n.stx-ph-copy.stx-ph-copied { color: var(--st-accent, #09c286); }\n\n/* nothing yet */\n.stx-ph-empty { padding: 56px 32px; text-align: center; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }\n.stx-ph-empty-icon { width: 56px; height: 56px; color: var(--st-accent, #09c286); opacity: 0.5; }\n.stx-ph-empty-title { margin-top: 12px; font: bold 18px/1.3 Arial, Helvetica, sans-serif; color: var(--st-text, rgba(0, 0, 0, 0.8)); }\n.stx-ph-empty-text { max-width: 320px; margin: 8px auto 0; font-size: 14.5px; line-height: 1.5; }\n\n@media (prefers-reduced-motion: reduce) {\n  .stx-ph, .stx-ph-scrim { transition: none; }\n  .stx-ph-note::before { animation: none; }\n}\n\n/* src/poll.css */\n/* Stips++ — polls (poll.js). Colors come from the theme (theme-base.js), with Stips's own as the fallback. */\r\n\r\nhtml[data-stx-off~=\"polls\"] .stx-poll,\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-att,\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-mi { display: none !important; }\r\n\r\n.stx-poll-src[hidden] { display: none !important; }\r\n\r\n/* ---------------------------------------------------------- the poll --- */\r\n\r\n.stx-poll {\r\n  --stx-pa: var(--st-accent, #09c286);\r\n  display: block;\r\n  box-sizing: border-box;\r\n  max-width: 560px;\r\n  margin: 4px 0 12px;\r\n  padding: 14px 14px 12px;\r\n  border-radius: 12px;\r\n  background: var(--st-surface-2, #f5f6f7);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.07));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font: 14px/1.45 Arial, sans-serif;\r\n  white-space: normal;\r\n  text-align: right;\r\n  direction: rtl;\r\n}\r\n.stx-poll-head { display: flex; align-items: center; gap: 8px; }\r\n.stx-poll-badge {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  color: var(--stx-pa);\r\n  font-size: 12px;\r\n  font-weight: bold;\r\n  letter-spacing: 0.2px;\r\n}\r\n.stx-poll-badge svg { width: 16px; height: 16px; }\r\n.stx-poll-kind { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-kind::before { content: '·'; margin-left: 8px; }\r\n.stx-poll-q { margin: 6px 0 10px; font-size: 15.5px; font-weight: bold; line-height: 1.4; overflow-wrap: anywhere; }\r\n\r\n.stx-poll-opts { display: flex; flex-direction: column; gap: 6px; }\r\n.stx-poll-opt {\r\n  --stx-p: 0%;\r\n  position: relative;\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 10px;\r\n  min-height: 44px;\r\n  box-sizing: border-box;\r\n  padding: 9px 12px;\r\n  border-radius: 9px;\r\n  background: var(--st-surface, #fff);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.09));\r\n  cursor: pointer;\r\n  overflow: hidden;\r\n  isolation: isolate;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.stx-poll-still .stx-poll-opt { cursor: default; }\r\n.stx-poll:not(.stx-poll-still) .stx-poll-opt:hover { border-color: color-mix(in srgb, var(--stx-pa) 55%, transparent); }\r\n.stx-poll-opt:has(input:checked) { border-color: var(--stx-pa); box-shadow: 0 0 0 1px var(--stx-pa) inset; }\r\n.stx-poll-opt:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--stx-pa); }\r\n\r\n/* the result: a quiet bar behind the option, from the right */\r\n.stx-poll-bar {\r\n  position: absolute;\r\n  top: 0;\r\n  bottom: 0;\r\n  right: 0;\r\n  width: 0;\r\n  z-index: -1;\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.13));\r\n  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-poll-has .stx-poll-bar { width: var(--stx-p); }\r\n.stx-poll-top .stx-poll-bar { background: color-mix(in srgb, var(--stx-pa) 22%, transparent); }\r\n\r\n.stx-poll-opt input {\r\n  appearance: none;\r\n  -webkit-appearance: none;\r\n  flex: none;\r\n  width: 20px;\r\n  height: 20px;\r\n  margin: 0;\r\n  border: 2px solid var(--st-text-faint, rgba(0, 0, 0, 0.38));\r\n  border-radius: 50%;\r\n  background: var(--st-surface, #fff);\r\n  cursor: inherit;\r\n  outline: none;\r\n  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-multi .stx-poll-opt input { border-radius: 5px; }\r\n.stx-poll-opt input:checked { border-color: var(--stx-pa); background: var(--stx-pa); box-shadow: inset 0 0 0 3px var(--st-surface, #fff); }\r\n.stx-poll-multi .stx-poll-opt input:checked {\r\n  box-shadow: none;\r\n  background: var(--stx-pa) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E\") center / 16px no-repeat;\r\n}\r\n.stx-poll-opt input:disabled { opacity: 0.75; }\r\n.stx-poll-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }\r\n/* each option and question reads in its own direction (\"C++\"), still on the right like the rest */\r\n.stx-poll-text, .stx-poll-q, .stx-poll-att-q, .stx-poll-att-opts span { text-align: right; }\r\n.stx-poll-pct { flex: none; min-width: 32px; text-align: left; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 13px; font-weight: bold; font-variant-numeric: tabular-nums; }\r\n.stx-poll-top .stx-poll-pct { color: var(--st-text, rgba(0, 0, 0, 0.87)); }\r\n.stx-poll-mine .stx-poll-text::after {\r\n  content: 'הבחירה שלך';\r\n  display: inline-block;\r\n  margin-right: 8px;\r\n  padding: 1px 7px;\r\n  border-radius: 10px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font-size: 11px;\r\n  font-weight: bold;\r\n  vertical-align: 1px;\r\n}\r\n\r\n.stx-poll-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 22px; margin-top: 10px; }\r\n.stx-poll-count { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12.5px; }\r\n.stx-poll-go {\r\n  flex: none;\r\n  min-width: 88px;\r\n  height: 34px;\r\n  padding: 0 18px;\r\n  border: 0;\r\n  border-radius: 17px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n  transition: opacity 0.15s, filter 0.15s;\r\n}\r\n.stx-poll-go:hover:not(:disabled) { filter: brightness(1.06); }\r\n.stx-poll-go:disabled { opacity: 0.4; cursor: default; }\r\n.stx-poll-still .stx-poll-go { pointer-events: none; }\r\n.stx-poll-hint {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  max-height: 0;\r\n  overflow: hidden;\r\n  color: var(--stx-pa);\r\n  font-size: 12.5px;\r\n  font-weight: bold;\r\n  opacity: 0;\r\n  transition: max-height 0.25s, opacity 0.25s, margin 0.25s;\r\n}\r\n.stx-poll-hint svg { flex: none; width: 16px; height: 16px; }\r\n.stx-poll-hint.stx-show { max-height: 64px; margin-top: 8px; opacity: 1; }\r\n\r\n/* ------------------------------------------------- published results --- */\r\n\r\n/* the button on your own poll question: beside the export button, drawn like it */\r\nhtml[data-stx-off~=\"polls\"] .stx-poll-pub { display: none !important; }\r\n.page-item-card .bottom > .stx-poll-pub {\r\n  flex: none;\r\n  align-self: center;\r\n  width: 40px;\r\n  height: 40px;\r\n  margin: 0 2px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-faint, #999);\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  cursor: pointer;\r\n  transition: background-color 0.15s, color 0.15s;\r\n  -webkit-tap-highlight-color: transparent;\r\n}\r\n.page-item-card .bottom > .stx-poll-pub svg { width: 22px; height: 22px; display: block; }\r\n.page-item-card .bottom > .stx-poll-pub:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); color: var(--st-accent, #09c286); }\r\n.page-item-card .bottom > .stx-poll-pub:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n.page-item-card .bottom > .stx-poll-pub:disabled { opacity: 0.5; cursor: progress; }\r\n\r\n/* a results answer */\r\n.stx-poll-res {\r\n  border-color: color-mix(in srgb, var(--stx-pa) 35%, transparent);\r\n  background:\r\n    linear-gradient(to bottom, color-mix(in srgb, var(--stx-pa) 8%, transparent), transparent 70px),\r\n    var(--st-surface-2, #f5f6f7);\r\n}\r\n.stx-poll-res .stx-poll-opt { gap: 8px; }\r\n.stx-poll-n { flex: none; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-res .stx-poll-top .stx-poll-text { font-weight: bold; }\r\n.stx-poll-open {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  margin-top: 10px;\r\n  padding: 9px 10px;\r\n  border-radius: 9px;\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.13));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-size: 13px;\r\n  line-height: 1.4;\r\n}\r\n.stx-poll-open > svg { flex: none; width: 18px; height: 18px; color: var(--stx-pa); }\r\n.stx-poll-open > span { flex: 1; min-width: 0; }\r\n.stx-poll-tovote {\r\n  flex: none;\r\n  height: 30px;\r\n  padding: 0 14px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: var(--stx-pa);\r\n  color: var(--st-on-accent, #fff);\r\n  font: bold 13px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-tovote:hover { filter: brightness(1.06); }\r\n.stx-poll-tovote:focus-visible { outline: 2px solid var(--stx-pa); outline-offset: 2px; }\r\n\r\n/* ------------------------------------- the card above the details box --- */\r\n\r\n.stx-poll-att {\r\n  box-sizing: border-box;\r\n  margin: 8px 12px 4px;\r\n  padding: 10px 12px 10px;\r\n  border-radius: 10px;\r\n  background: var(--st-surface-2, #f5f6f7);\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.07));\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  text-align: right;\r\n  direction: rtl;\r\n  cursor: pointer;\r\n  animation: stx-poll-in 0.18s ease-out;\r\n}\r\n.stx-poll-att:hover { border-color: color-mix(in srgb, var(--st-accent, #09c286) 45%, transparent); }\r\n.stx-poll-att-head { display: flex; align-items: center; gap: 8px; }\r\n.stx-poll-att-head .stx-poll-kind { flex: 1; }\r\n.stx-poll-att .stx-poll-badge { color: var(--st-accent, #09c286); }\r\n.stx-poll-att-edit, .stx-poll-att-del {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 4px;\r\n  height: 30px;\r\n  padding: 0 8px;\r\n  border: 0;\r\n  border-radius: 15px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 13px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-att-del { width: 30px; padding: 0; justify-content: center; }\r\n.stx-poll-att-edit svg, .stx-poll-att-del svg { width: 17px; height: 17px; }\r\n.stx-poll-att-edit:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); color: var(--st-accent, #09c286); }\r\n.stx-poll-att-del:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); color: var(--st-error, #d32f2f); }\r\n.stx-poll-att-q { margin: 4px 0 6px; font-weight: bold; overflow-wrap: anywhere; }\r\n.stx-poll-att-opts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }\r\n.stx-poll-att-opts li { display: flex; align-items: center; gap: 8px; color: var(--st-text-dim, rgba(0, 0, 0, 0.7)); overflow-wrap: anywhere; }\r\n.stx-poll-att-mark { flex: none; width: 12px; height: 12px; box-sizing: border-box; border: 1.5px solid var(--st-text-faint, rgba(0, 0, 0, 0.38)); border-radius: 50%; }\r\n.stx-poll-att-mark.stx-sq { border-radius: 3px; }\r\n@keyframes stx-poll-in { from { opacity: 0; transform: translateY(-4px); } }\r\n\r\n/* ------------------------------------------------------------ the editor --- */\r\n\r\nhtml.stx-poll-lock, html.stx-poll-lock body { overflow: hidden !important; }\r\n\r\n.stx-poll-back {\r\n  position: fixed;\r\n  inset: 0;\r\n  z-index: 3000;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  padding: 24px;\r\n  background: rgba(0, 0, 0, 0.55);\r\n  opacity: 0;\r\n  transition: opacity 0.18s;\r\n}\r\n.stx-poll-back.stx-show { opacity: 1; }\r\n.stx-poll-dialog {\r\n  display: flex;\r\n  flex-direction: column;\r\n  width: 480px;\r\n  max-width: 100%;\r\n  max-height: calc(100vh - 48px);\r\n  max-height: calc(100dvh - 48px);\r\n  box-sizing: border-box;\r\n  border-radius: 4px;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\r\n  font: 14px/1.4 Arial, sans-serif;\r\n  direction: rtl;\r\n  text-align: right;\r\n  overflow: hidden;\r\n  transform: translateY(10px) scale(0.98);\r\n  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);\r\n}\r\n.stx-poll-back.stx-show .stx-poll-dialog { transform: none; }\r\n.stx-poll-dialog button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }\r\n.stx-poll-dialog [hidden] { display: none !important; }\r\n\r\n.stx-poll-dhead { flex: none; display: flex; align-items: center; height: 56px; padding: 0 20px 0 8px; }\r\n.stx-poll-dtitle { flex: 1; margin: 0; font-size: 20px; font-weight: 500; }\r\n.stx-poll-x {\r\n  width: 40px;\r\n  height: 40px;\r\n  padding: 8px;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  cursor: pointer;\r\n}\r\n.stx-poll-x svg { display: block; width: 24px; height: 24px; }\r\n.stx-poll-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n\r\n.stx-poll-dbody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 12px; }\r\n.stx-poll-field { display: block; }\r\n.stx-poll-label { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); font-size: 12.5px; font-weight: bold; }\r\n.stx-poll-sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 0 6px; }\r\n.stx-poll-counter { color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); font-size: 12px; font-variant-numeric: tabular-nums; }\r\n.stx-poll-input {\r\n  display: block;\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n  height: 40px;\r\n  padding: 0 2px;\r\n  border: 0;\r\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.2));\r\n  border-radius: 0;\r\n  background: transparent;\r\n  color: inherit;\r\n  font: 15px Arial, sans-serif;\r\n  outline: none;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-input::placeholder { color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n.stx-poll-input:focus { border-bottom-color: var(--st-accent, #09c286); box-shadow: 0 1px 0 var(--st-accent, #09c286); }\r\n.stx-poll-qin { margin-top: 2px; font-size: 16px; }\r\n\r\n.stx-poll-olist { margin: 0; padding: 0; list-style: none; }\r\n.stx-poll-orow { position: relative; display: flex; align-items: center; gap: 4px; background: var(--st-surface, #fff); }\r\n.stx-poll-orow + .stx-poll-orow { margin-top: 2px; }\r\n.stx-poll-orow .stx-poll-input { flex: 1; min-width: 0; }\r\n.stx-poll-grip, .stx-poll-orm {\r\n  flex: none;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  width: 32px;\r\n  height: 36px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 6px;\r\n  background: transparent;\r\n  color: var(--st-text-faint, rgba(0, 0, 0, 0.38));\r\n  cursor: pointer;\r\n}\r\n.stx-poll-grip { cursor: grab; touch-action: none; }\r\n.stx-poll-grip svg, .stx-poll-orm svg { width: 20px; height: 20px; }\r\n.stx-poll-orm svg { width: 18px; height: 18px; }\r\n.stx-poll-grip:hover, .stx-poll-grip:focus-visible { color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); background: var(--st-hover, rgba(0, 0, 0, 0.05)); outline: none; }\r\n.stx-poll-orm:hover:not(:disabled) { color: var(--st-error, #d32f2f); background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-orm:disabled { visibility: hidden; }\r\n.stx-poll-sorting .stx-poll-orow { transition: none; }\r\n.stx-poll-dragging {\r\n  z-index: 2;\r\n  border-radius: 6px;\r\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);\r\n}\r\n.stx-poll-dragging .stx-poll-grip { cursor: grabbing; color: var(--st-accent, #09c286); }\r\n\r\n.stx-poll-add {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 36px;\r\n  margin-top: 6px;\r\n  padding: 0 10px 0 14px;\r\n  border: 0;\r\n  border-radius: 18px;\r\n  background: transparent;\r\n  color: var(--st-accent, #09c286);\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-add svg { width: 20px; height: 20px; }\r\n.stx-poll-add:hover:not(:disabled) { background: var(--st-accent-tint, rgba(9, 194, 134, 0.1)); }\r\n.stx-poll-add:disabled { opacity: 0.4; cursor: default; }\r\n\r\n.stx-poll-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\r\n.stx-poll-segb {\r\n  display: flex;\r\n  flex-direction: column;\r\n  align-items: flex-start;\r\n  gap: 2px;\r\n  padding: 10px 12px;\r\n  border: 1px solid var(--st-border, rgba(0, 0, 0, 0.14));\r\n  border-radius: 8px;\r\n  background: transparent;\r\n  color: inherit;\r\n  text-align: right;\r\n  cursor: pointer;\r\n  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-segl { font-size: 14px; font-weight: bold; }\r\n.stx-poll-segs { color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); font-size: 12px; }\r\n.stx-poll-segb:hover { border-color: color-mix(in srgb, var(--st-accent, #09c286) 50%, transparent); }\r\n.stx-poll-segb[aria-checked='true'] {\r\n  border-color: var(--st-accent, #09c286);\r\n  background: var(--st-accent-tint, rgba(9, 194, 134, 0.08));\r\n  box-shadow: 0 0 0 1px var(--st-accent, #09c286) inset;\r\n}\r\n.stx-poll-segb[aria-checked='true'] .stx-poll-segl { color: var(--st-accent, #09c286); }\r\n.stx-poll-segb:focus-visible, .stx-poll-ptab:focus-visible, .stx-poll-btn:focus-visible, .stx-poll-add:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n.stx-poll-ptabs { display: inline-flex; padding: 2px; border-radius: 16px; background: var(--st-surface-2, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-ptab {\r\n  height: 26px;\r\n  padding: 0 12px;\r\n  border: 0;\r\n  border-radius: 13px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 12px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-ptab[aria-selected='true'] { background: var(--st-surface, #fff); color: var(--st-text, rgba(0, 0, 0, 0.87)); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }\r\n.stx-poll-prev { padding: 12px; border-radius: 8px; background: var(--st-bg, #ededed); }\r\n.stx-poll-prev .stx-poll { margin: 0; max-width: none; background: var(--st-surface, #fff); }\r\n.stx-poll-prev .stx-poll-opt { background: var(--st-surface-2, #f7f7f7); }\r\n.stx-poll-plain {\r\n  padding: 12px 14px;\r\n  border-radius: 2px;\r\n  background: var(--st-surface, #fff);\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);\r\n  white-space: pre-wrap;\r\n  font-size: 13.5px;\r\n  line-height: 1.5;\r\n  overflow-wrap: anywhere;\r\n}\r\n.stx-poll-empty { padding: 18px 0; text-align: center; color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n\r\n.stx-poll-err { flex: none; padding: 0 20px; color: var(--st-error, #d32f2f); font-size: 13px; font-weight: bold; }\r\n.stx-poll-err:not(:empty) { padding-top: 8px; }\r\n.stx-poll-dfoot { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.08)); }\r\n.stx-poll-grow { flex: 1; }\r\n.stx-poll-btn {\r\n  min-width: 64px;\r\n  height: 36px;\r\n  padding: 0 14px;\r\n  border: 0;\r\n  border-radius: 4px;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  font: bold 14px Arial, sans-serif;\r\n  cursor: pointer;\r\n}\r\n.stx-poll-btn:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\r\n.stx-poll-del { color: var(--st-error, #d32f2f); }\r\n.stx-poll-save { background: var(--st-accent, #09c286); color: var(--st-on-accent, #fff); padding: 0 18px; }\r\n.stx-poll-save:hover { background: var(--st-accent, #09c286); filter: brightness(1.06); }\r\n.stx-poll-save:disabled { opacity: 0.6; cursor: default; }\r\n\r\n/* phones: the editor fills the screen */\r\n@media (max-width: 600px) {\r\n  .stx-poll-back { padding: 0; align-items: stretch; }\r\n  .stx-poll-dialog { width: 100%; max-height: none; height: 100%; border-radius: 0; transform: translateY(24px); }\r\n  .stx-poll-dbody { padding: 4px 16px 12px; }\r\n  .stx-poll-seg { grid-template-columns: 1fr; }\r\n  .stx-poll-dfoot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }\r\n  .stx-poll { padding: 12px 12px 10px; }\r\n  .stx-poll-opt { min-height: 46px; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-poll-back, .stx-poll-dialog, .stx-poll-bar, .stx-poll-hint, .stx-poll-opt, .stx-poll-att { transition: none; animation: none; }\r\n}\r\n\r\n/* ------------------------------------------- Stips's own dialog look ------ */\r\n/* like Stips's \"צירוף קישור\" window: Material dialog, bold title, underlined\r\n   fields, round radio buttons, \"ביטול\" and a raised green \"אישור\" on the left */\r\n.stx-poll-back { background: rgba(0, 0, 0, 0.32); }\r\n.stx-poll-dialog { width: 440px; }\r\n.stx-poll-dhead { height: auto; padding: 24px 24px 6px; }\r\n.stx-poll-dtitle { font-size: 16px; font-weight: bold; }\r\n.stx-poll-x { display: none; }\r\n.stx-poll-dbody { padding: 4px 24px 8px; }\r\n.stx-poll-label { font-size: 12px; font-weight: normal; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\r\n.stx-poll-sec { margin: 20px 0 4px; }\r\n.stx-poll-input { border-bottom-color: var(--st-text-faint, rgba(0, 0, 0, 0.42)); }\r\n.stx-poll-input:focus { box-shadow: 0 1px 0 var(--st-accent, #09c286); }\r\n.stx-poll-grip, .stx-poll-orm { border-radius: 50%; width: 32px; height: 32px; }\r\n.stx-poll-add { border-radius: 4px; padding: 0 8px; font-weight: bold; }\r\n\r\n.stx-poll-seg { display: flex; flex-direction: column; gap: 0; }\r\n.stx-poll-segb {\r\n  position: relative;\r\n  flex-direction: row;\r\n  flex-wrap: wrap;\r\n  align-items: baseline;\r\n  gap: 0 8px;\r\n  padding: 8px 32px 8px 0;\r\n  border: 0;\r\n  border-radius: 0;\r\n  background: none;\r\n  box-shadow: none !important;\r\n}\r\n.stx-poll-segb::before {\r\n  content: '';\r\n  position: absolute;\r\n  right: 2px;\r\n  top: 9px;\r\n  width: 16px;\r\n  height: 16px;\r\n  box-sizing: border-box;\r\n  border: 2px solid var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  border-radius: 50%;\r\n  transition: border-color 0.15s, box-shadow 0.15s;\r\n}\r\n.stx-poll-segb[aria-checked='true']::before { border-color: var(--st-accent, #09c286); box-shadow: inset 0 0 0 3px var(--st-surface, #fff), inset 0 0 0 8px var(--st-accent, #09c286); }\r\n.stx-poll-segb:hover, .stx-poll-segb[aria-checked='true'] { background: none; }\r\n.stx-poll-segl { font-weight: normal; font-size: 14px; }\r\n.stx-poll-segb[aria-checked='true'] .stx-poll-segl { color: inherit; }\r\n\r\n.stx-poll-ptabs { padding: 0; border-radius: 0; background: none; gap: 4px; }\r\n.stx-poll-ptab { height: 30px; border-radius: 0; padding: 0 8px; border-bottom: 2px solid transparent; font-weight: bold; }\r\n.stx-poll-ptab[aria-selected='true'] { background: none; box-shadow: none; color: var(--st-accent, #09c286); border-bottom-color: var(--st-accent, #09c286); }\r\n.stx-poll-prev { border-radius: 4px; }\r\n\r\n.stx-poll-err { padding: 0 24px; }\r\n.stx-poll-dfoot { border-top: 0; padding: 8px 16px 16px; gap: 4px; }\r\n.stx-poll-btn { color: var(--st-text, rgba(0, 0, 0, 0.87)); font-weight: bold; padding: 0 16px; }\r\n.stx-poll-del { color: var(--st-error, #d32f2f); }\r\n.stx-poll-save {\r\n  color: var(--st-on-accent, #fff);\r\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\r\n}\r\n.stx-poll-save:active { box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12); }\r\n\r\n/* phones: a dialog too, with a margin, like Stips's */\r\n@media (max-width: 600px) {\r\n  .stx-poll-back { padding: 16px; align-items: center; }\r\n  .stx-poll-dialog { width: 100%; height: auto; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); border-radius: 4px; transform: translateY(10px) scale(0.98); }\r\n  .stx-poll-dhead { padding: 20px 20px 4px; }\r\n  .stx-poll-dbody { padding: 4px 20px 8px; }\r\n  .stx-poll-dfoot { padding: 8px 12px 12px; }\r\n}\r\n\r\n/* the poll's purpose (optional) */\r\n.stx-poll-why { margin: -6px 0 10px; font-size: 13px; line-height: 1.45; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); overflow-wrap: anywhere; text-align: right; }\r\n.stx-poll-att-why { margin: -2px 0 6px; font-size: 12.5px; line-height: 1.45; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); overflow-wrap: anywhere; text-align: right; }\r\n.stx-poll-wfield { margin-top: 16px; }\r\n.stx-poll-input.stx-poll-win { height: auto; min-height: 44px; padding: 8px 2px 6px; resize: vertical; font-size: 14.5px; line-height: 1.4; }\r\n.stx-poll-whint { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.4; color: var(--st-text-faint, rgba(0, 0, 0, 0.45)); }\r\n\n/* src/updates.css */\n/* Stips++ — \"what's new\" and the new-version bar (updates.js).\n   Drawn with Stips's own parts: a dialog with its green bar and 2px corners,\n   and Material's snackbar (dark, one line, a text button) for the new version. */\n\n.stx-up-scrim,\n.stx-up-bar {\n  direction: rtl;\n  font-family: Arial, Helvetica, sans-serif;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-up-scrim .material-icons,\n.stx-up-bar .material-icons {\n  font-family: 'Material Icons';\n  font-weight: normal;\n  font-style: normal;\n  line-height: 1;\n  letter-spacing: normal;\n  text-transform: none;\n  white-space: nowrap;\n  direction: ltr;\n  -webkit-font-smoothing: antialiased;\n  overflow: hidden;\n  max-width: 1em;\n}\n\n/* ---- what's new: a dialog ---- */\n.stx-up-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 100001;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px 16px;\n  background: rgba(0, 0, 0, 0);\n  transition: background-color 0.2s;\n}\n.stx-up-scrim.stx-up-in { background: rgba(0, 0, 0, 0.32); }\n.stx-up-card {\n  display: flex;\n  flex-direction: column;\n  width: min(420px, 100%);\n  max-height: calc(100vh - 48px);\n  overflow: hidden;\n  box-sizing: border-box;\n  border-radius: 2px;\n  background: var(--st-surface, #fff);\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\n  box-shadow: 0 11px 15px -7px rgba(0, 0, 0, 0.2), 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12);\n  transform: scale(0.96);\n  opacity: 0;\n  transition: transform 0.2s cubic-bezier(0, 0, 0.2, 1), opacity 0.2s;\n}\n.stx-up-in .stx-up-card { transform: none; opacity: 1; }\n.stx-up-head {\n  flex: none;\n  padding: 18px 24px 16px;\n  background: var(--st-header-bg, #09c286);\n  color: var(--st-header-text, #fff);\n}\n.stx-up-title { font: 500 20px/1.2 Arial, Helvetica, sans-serif; }\n.stx-up-sub { margin-top: 4px; font-size: 14px; opacity: 0.85; }\n.stx-up-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 8px 0; list-style: none; }\n.stx-up-list li { display: flex; align-items: flex-start; padding: 10px 24px; }\n.stx-up-list li .material-icons { flex: none; width: 24px; margin: 1px 0 0 24px; font-size: 24px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-up-list b { display: block; font-size: 16px; font-weight: normal; line-height: 1.3; color: var(--st-text, rgba(0, 0, 0, 0.87)); }\n.stx-up-list span:not(.material-icons) { display: block; margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }\n.stx-up-actions {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 8px;\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.12));\n}\n.stx-up-more,\n.stx-up-ok {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  height: 36px;\n  min-width: 64px;\n  box-sizing: border-box;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 2px;\n  font: 500 15px/1 Arial, Helvetica, sans-serif;\n  text-decoration: none;\n  cursor: pointer;\n  transition: background-color 0.15s, box-shadow 0.15s;\n}\n.stx-up-more { background: transparent; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-up-more:hover { background: var(--st-hover, rgba(0, 0, 0, 0.05)); }\n.stx-up-ok {\n  background: var(--st-accent, #09c286);\n  color: var(--st-on-primary, #fff);\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\n}\n.stx-up-ok:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12); }\n.stx-up-ok:focus-visible,\n.stx-up-more:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\n\n/* ---- a new version: Material's snackbar ---- */\n.stx-up-bar {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  z-index: 99990;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  width: max-content;\n  min-width: 288px;\n  max-width: min(568px, calc(100vw - 24px));\n  min-height: 48px;\n  box-sizing: border-box;\n  padding: 6px 8px 6px 4px;\n  padding-inline-start: 24px;\n  border-radius: 2px;\n  background: #323232;\n  color: rgba(255, 255, 255, 0.87);\n  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);\n  transform: translate(-50%, calc(100% + 32px));\n  transition: transform 0.25s cubic-bezier(0, 0, 0.2, 1);\n}\n.stx-up-bar.stx-up-in { transform: translate(-50%, 0); }\n.stx-up-bar-text { flex: 1; min-width: 0; padding: 6px 0; }\n.stx-up-bar-text b { display: block; font-size: 14px; font-weight: normal; line-height: 1.35; }\n.stx-up-bar-text span { display: block; margin-top: 2px; font-size: 12.5px; color: rgba(255, 255, 255, 0.6); }\n.stx-up-go {\n  flex: none;\n  height: 36px;\n  min-width: 64px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: transparent;\n  color: #4ee6b0;\n  font: bold 14px/1 Arial, Helvetica, sans-serif;\n  cursor: pointer;\n}\n.stx-up-go:hover { background: rgba(255, 255, 255, 0.08); }\n.stx-up-go:disabled { opacity: 0.5; cursor: default; }\n.stx-up-later {\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: transparent;\n  color: rgba(255, 255, 255, 0.6);\n  cursor: pointer;\n}\n.stx-up-later:hover { background: rgba(255, 255, 255, 0.08); }\n.stx-up-later .material-icons { font-size: 20px; }\n.stx-up-bar button:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -2px; }\n/* phones: the whole width, above Stips's bottom bar, like Stips's own snackbars */\n@media (max-width: 599px) {\n  .stx-up-bar {\n    left: 8px;\n    right: 8px;\n    width: auto;\n    min-width: 0;\n    max-width: none;\n    bottom: calc(72px + env(safe-area-inset-bottom, 0px));\n    transform: translateY(calc(100% + 80px));\n  }\n  .stx-up-bar.stx-up-in { transform: none; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-up-card, .stx-up-bar { transition: none; }\n}\n\n/* ---- installing from the app: one window until Android's question ---- */\n.stx-up-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 24px 8px; font-size: 15px; line-height: 1.5; }\n.stx-up-body p { margin: 0 0 12px; }\n.stx-up-body b { font-weight: bold; }\n.stx-up-path { padding: 8px 12px; border-radius: 2px; background: var(--st-hover, rgba(0, 0, 0, 0.05)); font-size: 14px; }\n.stx-up-note { font-size: 13px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }\n.stx-up-wait { display: flex; align-items: flex-start; gap: 16px; }\n.stx-up-wait p { flex: 1; }\n.stx-up-spin {\n  flex: none;\n  width: 28px;\n  height: 28px;\n  box-sizing: border-box;\n  border: 3px solid var(--st-accent, #09c286);\n  border-top-color: transparent;\n  border-radius: 50%;\n  animation: stx-up-spin 0.9s linear infinite;\n}\n@keyframes stx-up-spin { to { transform: rotate(360deg); } }\n.stx-up-actions[hidden] { display: none; }\n.stx-up-body bdi { white-space: nowrap; }\n\n/* src/onboarding.css */\n/* Stips++ — the app's welcome (onboarding.js).\n * Built from Stips's own parts: its green bar (56px, white 20px title), flat\n * white cards with its one-pixel shadow on its light grey, two-line rows with a\n * grey 24px icon, Material buttons (2px corners) and Arial; the big title in\n * Varela Round, the font Stips uses for its titles. Theme colors throughout. */\n\n.stx-ob {\n  --ob-bg: var(--st-bg, #f6f6f6);\n  --ob-card: var(--st-surface, #fff);\n  --ob-text: var(--st-text, rgba(0, 0, 0, 0.87));\n  --ob-dim: var(--st-text-dim, rgba(0, 0, 0, 0.54));\n  --ob-faint: var(--st-text-faint, rgba(0, 0, 0, 0.38));\n  --ob-line: var(--st-border, rgba(0, 0, 0, 0.12));\n  --ob-accent: var(--st-accent, #09c286);\n  --ob-tint: var(--st-accent-tint, rgba(9, 194, 134, 0.12));\n  --ob-on: var(--st-on-primary, #fff);\n  --ob-head: var(--st-header-bg, #09c286);\n  --ob-head-text: var(--st-header-text, #fff);\n  --ob-ease: cubic-bezier(0.4, 0, 0.2, 1);\n\n  position: fixed;\n  inset: 0;\n  z-index: 2147483100;\n  display: flex;\n  flex-direction: column;\n  background: var(--ob-bg);\n  color: var(--ob-text);\n  font: 16px/1.4 Arial, Helvetica, sans-serif;\n  opacity: 0;\n  transition: opacity 0.22s var(--ob-ease), background-color 0.3s, color 0.3s;\n  -webkit-tap-highlight-color: transparent;\n}\n.stx-ob.stx-ob-in { opacity: 1; }\n.stx-ob * { box-sizing: border-box; }\nhtml.stx-ob-open, html.stx-ob-open body { overflow: hidden !important; }\nhtml.stx-ob-open .stx-up-bar, html.stx-ob-open .stx-live-pill { visibility: hidden !important; }\n.stx-ob .material-icons { font-family: 'Material Icons'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-smoothing: antialiased; }\n\n/* ------------------------------------------------------------ the bar --- */\n\n.stx-ob-bar {\n  flex: none;\n  position: relative;\n  z-index: 2;\n  padding-top: env(safe-area-inset-top);\n  background: var(--ob-head);\n  color: var(--ob-head-text);\n  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);\n  transition: background-color 0.3s;\n}\n.stx-ob-bar-in {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  height: 56px;\n  padding: 0 16px 0 8px;\n}\n.stx-ob-title { margin: 0; font: 500 20px/1 Arial, Helvetica, sans-serif; color: inherit; }\n.stx-ob-skip {\n  height: 36px;\n  min-width: 64px;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 2px;\n  background: none;\n  color: inherit;\n  font: 500 15px Arial, Helvetica, sans-serif;\n  opacity: 0.9;\n  cursor: pointer;\n  transition: background-color 0.15s, opacity 0.2s;\n}\n.stx-ob-skip:hover { background: rgba(255, 255, 255, 0.12); }\n.stx-ob-skip.stx-ob-hide { opacity: 0; pointer-events: none; }\n\n/* ------------------------------------------------------------ the pages --- */\n\n.stx-ob-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }\n.stx-ob-page {\n  position: absolute;\n  inset: 0;\n  overflow-y: auto;\n  overscroll-behavior: contain;\n  padding: 16px 0 24px;\n  outline: none;\n  transition: transform 0.24s var(--ob-ease), opacity 0.2s var(--ob-ease);\n}\n/* right to left: the next page comes in from the left */\n.stx-ob-page.stx-ob-from-next { transform: translateX(-24px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-from-back { transform: translateX(24px); opacity: 0; transition: none; }\n.stx-ob-page.stx-ob-leave { pointer-events: none; opacity: 0; }\n.stx-ob-page.stx-ob-to-back { transform: translateX(24px); }\n.stx-ob-page.stx-ob-to-next { transform: translateX(-24px); }\n.stx-ob-inner { max-width: 600px; margin: 0 auto; }\n\n/* Stips's card: white, square, one pixel of shadow */\n.stx-ob-card {\n  margin: 0 0 8px;\n  overflow: hidden;\n  border-radius: 2px;\n  background: var(--ob-card);\n  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23);\n  transition: background-color 0.3s;\n}\n.stx-ob-label { margin: 0; padding: 16px 16px 8px; font: 500 14px/1.2 Arial, Helvetica, sans-serif; color: var(--ob-accent); }\n.stx-ob-intro { margin: 0; padding: 4px 16px 16px; font-size: 15px; line-height: 1.5; color: var(--ob-dim); }\n\n/* two-line rows, as in Stips's lists */\n.stx-ob-row {\n  display: flex;\n  align-items: center;\n  min-height: 64px;\n  padding: 10px 16px;\n  border-bottom: 1px solid var(--ob-line);\n  animation: stx-ob-in 0.3s var(--ob-ease) both;\n  animation-delay: calc(var(--i, 0) * 40ms + 60ms);\n}\n.stx-ob-row:last-child { border-bottom: 0; }\n.stx-ob-ico { flex: none; width: 24px; margin-left: 32px; font-size: 24px !important; color: var(--ob-dim); }\n.stx-ob-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }\n.stx-ob-t { font-size: 16px; color: var(--ob-text); }\n.stx-ob-s { font-size: 14px; line-height: 1.35; color: var(--ob-dim); }\n.stx-ob-inl { font-size: 16px !important; vertical-align: -3px; }\n\n/* --- hello --- */\n.stx-ob-hero { display: flex; flex-direction: column; align-items: center; padding: 28px 24px 24px; text-align: center; }\n.stx-ob-icon { width: 76px; height: 76px; margin-bottom: 14px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18)); }\n.stx-ob-name { margin: 0 0 6px; font: 400 30px/1.15 'Varela Round', Arial, sans-serif; color: var(--ob-text); }\n.stx-ob-name-sm { font-size: 24px; }\n.stx-ob-tag { max-width: 380px; margin: 0; font-size: 15px; line-height: 1.5; color: var(--ob-dim); }\n.stx-ob-tag b { color: var(--ob-text); font-weight: bold; }\n.stx-ob-note { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: 16px 16px 0; font-size: 13px; line-height: 1.45; color: var(--ob-faint); }\n.stx-ob-note .material-icons { flex: none; font-size: 16px; margin-top: 1px; }\n\n/* --- theme: the settings screen's own cards --- */\n.stx-ob-tg { padding: 16px !important; }\n\n/* --- settings: the settings screen's own rows --- */\n.stx-ob-set .stx-s-row:last-child, .stx-ob-set .stx-s-seg:last-child { border-bottom: 0; }\n\n/* --- account --- */\n.stx-ob-av {\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 88px;\n  height: 88px;\n  margin-bottom: 14px;\n  border-radius: 50%;\n  background: var(--ob-tint);\n  color: var(--ob-accent);\n}\n.stx-ob-av > .material-icons { font-size: 52px; }\n.stx-ob-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }\n.stx-ob-ok {\n  position: absolute;\n  bottom: -2px;\n  left: -2px;\n  display: grid;\n  place-items: center;\n  width: 30px;\n  height: 30px;\n  border: 3px solid var(--ob-card);\n  border-radius: 50%;\n  background: var(--ob-accent);\n  color: var(--ob-on);\n}\n.stx-ob-ok .material-icons { font-size: 17px; }\n.stx-ob-auth { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 300px; margin-top: 20px; }\n.stx-ob-auth .stx-ob-btn { height: 44px; font-size: 16px; }\n.stx-ob-lock { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 16px 14px; border-top: 1px solid var(--ob-line); font-size: 13px; line-height: 1.45; color: var(--ob-dim); }\n.stx-ob-lock .material-icons { flex: none; font-size: 18px; }\n.stx-ob-path { min-height: 56px; animation: none; }\n\n/* ------------------------------------------------- buttons (Material) --- */\n\n.stx-ob-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  height: 36px;\n  min-width: 88px;\n  padding: 0 16px;\n  border: 0;\n  border-radius: 2px;\n  font: 500 15px Arial, Helvetica, sans-serif;\n  cursor: pointer;\n  transition: background-color 0.2s, box-shadow 0.2s, color 0.2s, opacity 0.2s;\n}\n.stx-ob-raised {\n  background: var(--ob-accent);\n  color: var(--ob-on);\n  box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12);\n}\n.stx-ob-raised:hover { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12); }\n.stx-ob-raised:active { box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12); }\n.stx-ob-flat { background: transparent; color: var(--ob-accent); box-shadow: none; }\n.stx-ob-flat:hover { background: var(--ob-tint); }\n\n/* ------------------------------------------------------------ the foot --- */\n\n.stx-ob-foot {\n  flex: none;\n  position: relative;\n  z-index: 2;\n  padding-bottom: env(safe-area-inset-bottom);\n  background: var(--ob-card);\n  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.1);\n  transition: background-color 0.3s;\n}\n.stx-ob-foot-in { position: relative; display: flex; align-items: center; justify-content: space-between; height: 60px; max-width: 600px; margin: 0 auto; padding: 0 8px; }\n.stx-ob-back.stx-ob-hide { visibility: hidden; }\n.stx-ob-next { min-width: 104px; }\n.stx-ob-dots { position: absolute; left: 50%; display: flex; gap: 8px; transform: translateX(-50%); }\n.stx-ob-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--ob-line); transition: background-color 0.2s, transform 0.2s; }\n.stx-ob-dots i.stx-on { background: var(--ob-accent); transform: scale(1.15); }\n\n.stx-ob button:focus-visible { outline: 2px solid var(--ob-accent); outline-offset: 2px; }\n.stx-ob-bar button:focus-visible { outline-color: var(--ob-head-text); outline-offset: -2px; }\n\n/* ------------------------------------------------------------ motion --- */\n\n@keyframes stx-ob-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }\n\n@media (min-width: 900px) {\n  .stx-ob-bar-in { height: 64px; padding: 0 24px 0 16px; }\n  .stx-ob-page { padding-top: 24px; }\n}\n@media (max-height: 620px) {\n  .stx-ob-hero { padding: 18px 20px 16px; }\n  .stx-ob-icon { width: 60px; height: 60px; margin-bottom: 10px; }\n  .stx-ob-row { min-height: 56px; padding: 8px 16px; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .stx-ob, .stx-ob-page, .stx-ob-btn, .stx-ob-dots i { transition: none; }\n  .stx-ob * { animation: none !important; }\n}\n\n/* src/lists.css */\n/* Stips++ — saved items, your pins, quick gestures and chat replies (lists.js, quick.js, chat-reply.js).\r\n   Colors come from the theme (theme-base.js), with Stips's own as the fallback. */\r\n\r\nhtml[data-stx-off~=\"savedItems\"] .stx-saved-tabs,\r\nhtml[data-stx-off~=\"savedItems\"] .stx-saved-q,\r\nhtml[data-stx-off~=\"chatReply\"] .stx-cr-btn,\r\nhtml[data-stx-off~=\"chatReply\"] .stx-cr-bar { display: none !important; }\r\n\r\n/* ------------------------------------------------------------ your pins --- */\r\n\r\n/* only the pin turns green; the count next to it stays as it was */\r\nhtml:not([data-stx-off~=\"pinnedMark\"]) i.app-icon-pin.pinned,\r\nhtml:not([data-stx-off~=\"pinnedMark\"]) i.app-icon-pin.stx-pinned {\r\n  color: var(--st-accent, #09c286) !important;\r\n}\r\n\r\n/* ------------------------------------------- \"שמרתי\": שאלות / תשובות --- */\r\n\r\n.stx-saved-tabs {\r\n  display: flex;\r\n  justify-content: center;\r\n  gap: 8px;\r\n  width: 100%;\r\n  box-sizing: border-box;\r\n  padding: 2px 12px 12px;\r\n  direction: rtl;\r\n  font-family: Roboto, Arial, sans-serif;\r\n}\r\n.stx-st {\r\n  display: inline-flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  height: 32px;\r\n  padding: 0 16px;\r\n  border: 0;\r\n  border-radius: 16px;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16), inset 0 0 0 1px var(--st-border, rgba(0, 0, 0, 0.06));\r\n  font: inherit;\r\n  font-size: 14px;\r\n  cursor: pointer;\r\n  transition: background 0.15s, color 0.15s;\r\n}\r\n.stx-st:hover { background: var(--st-hover, #f3f3f3); }\r\n.stx-st.stx-on {\r\n  background: var(--st-accent, #09c286);\r\n  color: var(--st-on-accent, #fff);\r\n  box-shadow: none;\r\n  font-weight: 500;\r\n}\r\n.stx-st-n:empty { display: none; }\r\n.stx-st-n { font-size: 12px; opacity: 0.75; }\r\n.stx-st:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }\r\n\r\n/* a saved answer: which question it answers */\r\n/* the answer's question, on top of the card: the height of Stips's arrow (40px), so\r\n   the arrow sits in this row; the text starts where the answer's text starts (16px\r\n   from the side, 38px clear of the arrow) */\r\n.stx-saved-q {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 6px;\r\n  box-sizing: border-box;\r\n  min-height: 40px;\r\n  margin: 0;\r\n  padding: 8px 16px 8px 38px;\r\n  border-bottom: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54)) !important;\r\n  font-size: 13px;\r\n  line-height: 1.35;\r\n  text-decoration: none !important;\r\n  direction: rtl;\r\n  min-width: 0;\r\n}\r\n.stx-saved-q .material-icons { font-size: 18px; line-height: 1; color: var(--st-accent, #09c286); flex: none; }\r\n.stx-saved-ql { flex: none; }\r\n.stx-saved-qt {\r\n  flex: 1 1 auto;\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  font-weight: bold;\r\n  overflow: hidden;\r\n  text-overflow: ellipsis;\r\n  white-space: nowrap;\r\n  min-width: 0;\r\n}\r\n.stx-saved-q:hover .stx-saved-qt { text-decoration: underline; }\r\n/* the answer under it: a little less air on top, the header already gives it */\r\napp-item.stx-saved-ans .stx-saved-q + .content { padding-top: 10px; }\r\napp-item.stx-saved-ans .item-card { cursor: pointer; }\r\n\r\n/* --------------------------------------------------------- swipe to reply --- */\r\n\r\n.stx-sw-moving { transition: none !important; will-change: transform; position: relative; z-index: 2; }\r\n.stx-sw-back { transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) !important; }\r\n.stx-sw-ico {\r\n  position: fixed;\r\n  z-index: 2147483000;\r\n  width: 36px;\r\n  height: 36px;\r\n  border-radius: 50%;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  background: var(--st-surface-3, #e9ecef);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.6));\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n  opacity: var(--p, 0);\r\n  transform: scale(calc(0.5 + var(--p, 0) * 0.5));\r\n  pointer-events: none;\r\n  transition: background 0.12s, color 0.12s;\r\n}\r\n.stx-sw-ico svg { width: 20px; height: 20px; }\r\n.stx-sw-ico.stx-ready { background: var(--st-accent, #09c286); color: var(--st-on-accent, #fff); }\r\n\r\n/* ------------------------------------------------- double tap: the pin --- */\r\n\r\n.stx-qp {\r\n  position: fixed;\r\n  z-index: 2147483000;\r\n  width: 0;\r\n  height: 0;\r\n  pointer-events: none;\r\n  --pc: var(--st-accent, #09c286);\r\n}\r\n.stx-qp i.app-icon-pin {\r\n  position: absolute;\r\n  left: -40px;\r\n  top: -40px;\r\n  width: 80px;\r\n  height: 80px;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  font-size: 64px;\r\n  line-height: 1;\r\n  color: var(--pc);\r\n  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));\r\n  animation: stx-qp-pop 0.95s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;\r\n}\r\n.stx-qp-ring {\r\n  position: absolute;\r\n  left: -34px;\r\n  top: -34px;\r\n  width: 68px;\r\n  height: 68px;\r\n  border-radius: 50%;\r\n  border: 3px solid var(--pc);\r\n  opacity: 0;\r\n  animation: stx-qp-ring 0.6s ease-out 0.05s forwards;\r\n}\r\n.stx-qp-ring2 { animation-delay: 0.16s; border-width: 2px; }\r\n.stx-qp-dot {\r\n  position: absolute;\r\n  left: -4px;\r\n  top: -4px;\r\n  width: 8px;\r\n  height: 8px;\r\n  border-radius: 50%;\r\n  background: var(--pc);\r\n  opacity: 0;\r\n  transform: rotate(var(--a)) translateY(0);\r\n  animation: stx-qp-dot 0.55s ease-out 0.08s forwards;\r\n}\r\n@keyframes stx-qp-pop {\r\n  0% { transform: scale(0) rotate(calc(var(--tilt) - 25deg)); opacity: 0; }\r\n  16% { transform: scale(1.3) rotate(calc(var(--tilt) + 8deg)); opacity: 1; }\r\n  30% { transform: scale(0.92) rotate(calc(var(--tilt) - 3deg)); }\r\n  44% { transform: scale(1.06) rotate(var(--tilt)); }\r\n  70% { transform: translateY(-8px) scale(1) rotate(var(--tilt)); opacity: 1; }\r\n  100% { transform: translateY(-110px) scale(0.55) rotate(var(--tilt)); opacity: 0; }\r\n}\r\n@keyframes stx-qp-ring {\r\n  0% { transform: scale(0.3); opacity: 0.9; }\r\n  100% { transform: scale(1.9); opacity: 0; }\r\n}\r\n@keyframes stx-qp-dot {\r\n  0% { transform: rotate(var(--a)) translateY(-10px) scale(1); opacity: 1; }\r\n  100% { transform: rotate(var(--a)) translateY(-58px) scale(0.2); opacity: 0; }\r\n}\r\n.stx-qp-calm i.app-icon-pin { animation: stx-qp-calm 0.9s ease forwards; }\r\n.stx-qp-calm .stx-qp-ring, .stx-qp-calm .stx-qp-dot { display: none; }\r\n@keyframes stx-qp-calm {\r\n  0% { opacity: 0; }\r\n  20%, 70% { opacity: 1; }\r\n  100% { opacity: 0; }\r\n}\r\n\r\n/* ----------------------------------------------------------- chat replies --- */\r\n\r\n/* the reply arrow next to a message (on hover, on a computer) */\r\napp-messages .chat-message { position: relative; }\r\n.stx-cr-btn {\r\n  position: absolute;\r\n  top: 50%;\r\n  margin-top: -15px;\r\n  width: 30px;\r\n  height: 30px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);\r\n  cursor: pointer;\r\n  opacity: 0;\r\n  pointer-events: none;\r\n  transition: opacity 0.15s;\r\n  z-index: 1;\r\n}\r\n.stx-cr-btn svg { width: 18px; height: 18px; }\r\n/* beside the bubble, on the side toward the middle of the chat */\r\napp-messages .chat-message-area:not(.user-msg) .stx-cr-btn { left: -38px; }\r\napp-messages .chat-message-area.user-msg .stx-cr-btn { right: -38px; }\r\n@media (hover: hover) {\r\n  app-messages .msg:hover .stx-cr-btn,\r\n  .stx-cr-btn:focus-visible { opacity: 1; pointer-events: auto; }\r\n}\r\n.stx-cr-btn:hover { color: var(--st-accent, #09c286); }\r\n\r\n/* a quote: in a message and in the bar above the box */\r\n.stx-cq {\r\n  display: flex;\r\n  flex-direction: column;\r\n  gap: 1px;\r\n  margin: 0 0 6px;\r\n  padding: 5px 10px 6px;\r\n  border-radius: 8px;\r\n  border-inline-start: 4px solid var(--st-accent, #09c286);\r\n  background: rgba(0, 0, 0, 0.06);\r\n  background: color-mix(in srgb, currentColor 9%, transparent);\r\n  cursor: pointer;\r\n  text-align: right;\r\n  direction: rtl;\r\n  min-width: 120px;\r\n  max-width: 100%;\r\n  box-sizing: border-box;\r\n  white-space: normal;\r\n  line-height: 1.35;\r\n}\r\n.stx-cq.stx-cq-mine { border-inline-start-color: var(--st-text-faint, rgba(0, 0, 0, 0.38)); }\r\n.stx-cq-who {\r\n  font-size: 12.5px;\r\n  font-weight: bold;\r\n  color: var(--st-accent, #09c286);\r\n}\r\n.stx-cq.stx-cq-mine .stx-cq-who { color: inherit; opacity: 0.75; }\r\n.stx-cq-who:empty { display: none; }\r\n.stx-cq-text {\r\n  font-size: 13px;\r\n  opacity: 0.8;\r\n  overflow: hidden;\r\n  display: -webkit-box;\r\n  -webkit-line-clamp: 2;\r\n  -webkit-box-orient: vertical;\r\n  overflow-wrap: anywhere;\r\n}\r\n.stx-cq:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 1px; }\r\n\r\n.stx-cr-bar {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  padding: 8px 10px 4px;\r\n  direction: rtl;\r\n  background: var(--st-surface, #fff);\r\n  color: var(--st-text, rgba(0, 0, 0, 0.87));\r\n  border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.08));\r\n  animation: stx-cr-in 0.16s ease-out;\r\n}\r\n.stx-cr-bar .stx-cq { flex: 1; margin: 0; cursor: default; min-width: 0; }\r\n.stx-cr-ico { display: flex; color: var(--st-accent, #09c286); flex: none; }\r\n.stx-cr-ico svg { width: 20px; height: 20px; }\r\n.stx-cr-x {\r\n  flex: none;\r\n  width: 32px;\r\n  height: 32px;\r\n  padding: 0;\r\n  border: 0;\r\n  border-radius: 50%;\r\n  background: transparent;\r\n  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  cursor: pointer;\r\n}\r\n.stx-cr-x:hover { background: var(--st-hover, rgba(0, 0, 0, 0.06)); }\r\n.stx-cr-x svg { width: 20px; height: 20px; }\r\n@keyframes stx-cr-in {\r\n  from { transform: translateY(8px); opacity: 0; }\r\n  to { transform: none; opacity: 1; }\r\n}\r\n\r\n/* the quoted message, when its quote is tapped */\r\n.stx-cq-flash { animation: stx-cq-flash 1.5s ease; }\r\n@keyframes stx-cq-flash {\r\n  0%, 30% { box-shadow: 0 0 0 3px var(--st-accent, #09c286); }\r\n  100% { box-shadow: 0 0 0 3px transparent; }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .stx-cr-bar, .stx-cq-flash { animation: none; }\r\n  .stx-sw-back { transition: none !important; }\r\n}\r\n";
   function addCss() {
     const root = document.documentElement;
     if (!root) return requestAnimationFrame(addCss);
@@ -7269,6 +7269,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
  *                                                     bit 2 = the golden Stips++ tag (1.3.1)
  *                                                     bit 3 = the developer's "every reward" is off (1.3.1)
  *   7 pattern        its number, color<<2 | level   (1.3: behind the profile)
+ *                    [, spots] where it shows (1.4): bit 0 the top (name and
+ *                    numbers), 1 קיר התודות, 2 פעילות, 3 אודות; none = all
  *   8 claimed        which flower path rewards were collected: bits by each
  *                    reward's `bit` (rewards-format.js), lowest byte first (1.3.1)
  *   9 theme          the theme visitors see this profile in (1.3.1)
@@ -7286,7 +7288,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
  *   { header: null | {kind:'color', color:'#rrggbb'} | {kind:'bg', id},
  *     frame:  null | id,
  *     name:   null | {kind:'color', color:'#rrggbb'} | {kind:'grad', id},
- *     pattern: null | {id, color: 0-15 (0 = the theme's), level: 1-3},
+ *     pattern: null | {id, color: 0-15 (0 = the theme's), level: 1-3, spots: 1-15},
  *     sparkle: null | {id, color: 0-15 (0 = its own colors)},
  *     theme: 0 (none) | a theme's number, claims: 0 (bits), hideBadge: false,
  *     spotify: false, gold: false, devOff: false }
@@ -7308,6 +7310,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const VERSION = 1;
   const T = { HEADER_COLOR: 1, HEADER_BG: 2, FRAME: 3, NAME_COLOR: 4, NAME_GRAD: 5, FLAGS: 6, PATTERN: 7, CLAIMS: 8, THEME: 9, SPARKLE: 10 };
   const MAX_CLAIMS = 0xffffff; // 3 bytes: 24 rewards
+  // where a pattern shows: the top, then the tabs (1.4); before 1.4 it was all of them
+  const SPOTS = { top: 1, thanks: 2, activity: 4, about: 8 };
+  const SPOTS_ALL = 15;
   const MAX_TEXT = 1000; // Stips' limit for a description
 
   // A whole block at the start; or what's left of one that lost its end.
@@ -7371,7 +7376,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (pt && okId(pt.id)) {
       const color = Number(pt.color) >= 0 && Number(pt.color) < 16 ? Math.floor(Number(pt.color)) : 0;
       const level = [1, 2, 3].includes(Number(pt.level)) ? Number(pt.level) : 2;
-      out.pattern = { id: Number(pt.id), color, level };
+      const sp = Number(pt.spots);
+      const spots = Number.isInteger(sp) && sp >= 1 && sp <= 15 ? sp : SPOTS_ALL;
+      out.pattern = { id: Number(pt.id), color, level, spots };
     }
     const sp = s.sparkle;
     if (sp && okId(sp.id)) out.sparkle = { id: Number(sp.id), color: Number(sp.color) >= 0 && Number(sp.color) < 16 ? Math.floor(Number(sp.color)) : 0 };
@@ -7396,7 +7403,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (s.frame) field(T.FRAME, [s.frame]);
     if (s.name && s.name.kind === 'color') field(T.NAME_COLOR, rgbOf(s.name.color));
     if (s.name && s.name.kind === 'grad') field(T.NAME_GRAD, [s.name.id]);
-    if (s.pattern) field(T.PATTERN, [s.pattern.id, (s.pattern.color << 2) | s.pattern.level]);
+    if (s.pattern) field(T.PATTERN, [s.pattern.id, (s.pattern.color << 2) | s.pattern.level].concat(s.pattern.spots !== SPOTS_ALL ? [s.pattern.spots] : []));
     if (s.sparkle) field(T.SPARKLE, [s.sparkle.id, s.sparkle.color]);
     if (s.theme) field(T.THEME, [s.theme]);
     if (s.claims) {
@@ -7448,7 +7455,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         s.spotify = !!(d[0] & 2);
         s.gold = !!(d[0] & 4);
         s.devOff = !!(d[0] & 8);
-      } else if (tag === T.PATTERN && len >= 2 && d[0]) s.pattern = { id: d[0], color: (d[1] >> 2) & 15, level: [1, 2, 3].includes(d[1] & 3) ? d[1] & 3 : 2 };
+      } else if (tag === T.PATTERN && len >= 2 && d[0]) s.pattern = { id: d[0], color: (d[1] >> 2) & 15, level: [1, 2, 3].includes(d[1] & 3) ? d[1] & 3 : 2, spots: (len >= 3 && d[2] & 15) || SPOTS_ALL };
       else if (tag === T.CLAIMS && len >= 1) s.claims = (d[0] | ((d[1] || 0) << 8) | ((d[2] || 0) << 16)) & MAX_CLAIMS;
       else if (tag === T.THEME && len >= 1 && d[0]) s.theme = d[0];
       else if (tag === T.SPARKLE && len >= 2 && d[0]) s.sparkle = { id: d[0], color: d[1] & 15 };
@@ -7474,10 +7481,604 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return !s.header && !s.frame && !s.name && !s.pattern && !s.spotify && !s.sparkle && !s.theme && !s.gold;
   }
 
-  const api = { encode, parse, strip, same, normalize, isPlain, rgbOf, hexOf, crc8, MAX_TEXT, TAGS: T };
+  const api = { encode, parse, strip, same, normalize, isPlain, rgbOf, hexOf, crc8, MAX_TEXT, TAGS: T, SPOTS, SPOTS_ALL };
   root.StipsProfileFormat = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+  });
+  run("src/sync-format.js", function (chrome) {
+/*
+ * Stips++ — saved settings ("configurations") inside the profile description.
+ *
+ * A user can save the settings of a device to their Stips account, and later
+ * restore them on any device. Stips has no place for it, so, like the profile
+ * look (profile-format.js), the saved settings ride in the user's own profile
+ * description as invisible characters, in a second block right after the look:
+ *
+ *   [look block]  U+FEFF  symbols…  U+FEFF  [the visible description]
+ *
+ * The look block is untouched: older Stips++ versions read it as always and see
+ * this block as part of the description, which they keep exactly as it is.
+ * With no saved configurations there is no block at all (zero characters).
+ *
+ * Every character counts, so the block is a bit stream written as one big
+ * number in base 30 (30 invisible characters, about 4.9 bits each). If the
+ * server ever changed those characters, Stips++ falls back to the four that the
+ * look block has always used (base 4): that block starts with two U+FEFF.
+ *
+ * The bit stream:
+ *   version (EG)  count (EG)  configurations…  crc8
+ * A configuration:
+ *   id gap (EG)        ids only grow; the gap from the previous one, minus 1
+ *   platform (EG)      a common platform is one number (PLATFORMS), else an
+ *                      escape, then kind (2 bits), phone (1), browser (3)
+ *   day                days since 2026-12-01 (EG); later ones: the signed
+ *                      difference from the previous configuration (SEG)
+ *   name               1 bit: a name the user gave it (else it is made from the
+ *                      platform), then the name in a 5-bit code (two tables:
+ *                      Hebrew first or Latin first, whichever is shorter)
+ *   values             only settings that differ from the default, by their
+ *                      number (SETTINGS). Either a copy of an earlier
+ *                      configuration with differences (delta), or a list of
+ *                      numbers (gaps, EG), or a bitmap: whichever is shortest.
+ * EG = Exp-Golomb (0 -> "1", 1 -> "010", 2 -> "011", 3 -> "00100", …).
+ *
+ * A setting's number says how many bits its value takes, so a Stips++ that
+ * doesn't know a newer setting still reads past it and keeps it:
+ *   0–63 on/off: being listed means "not the default" (no value bits)
+ *   64–79 a choice of up to 4 (2 bits)   80–87 up to 32 (5 bits)
+ *   88–95 8 bits   96 and up 16 bits
+ * Numbers are never reused or renumbered. The default each number is compared
+ * with is fixed here forever (FORMAT_DEFAULTS), even if the add-on's own
+ * default changes one day.
+ *
+ * Nothing secret is ever kept: only the add-on's switches and choices.
+ * No DOM, no requests: shared by the page hook, the settings screen and tests.
+ */
+(function (root) {
+  'use strict';
+  if (root.StipsSyncFormat) return;
+
+  const VERSION = 0;
+  const EPOCH = Date.UTC(2026, 11, 1);
+  const DAY = 864e5;
+  const NAME_MAX = 24;
+
+  // ------------------------------------------------------------ settings ---
+
+  // [number, settings.js key, default (fixed forever), choices (for 64+), app only]
+  // themeButton's default depends on the device: true on a computer, false on a phone.
+  const THEMES = ['default', 'cream', 'frost', 'lavender', 'midnight', 'amoled', 'slate', 'tomorrow', 'forest', 'solarized', 'dracula'];
+  const SETTINGS = [
+    [0, 'themeButton', 'device'],
+    [1, 'logoMark', true],
+    [2, 'times', false],
+    [3, 'limit', true],
+    [4, 'votesSplit', false],
+    [5, 'votesShare', false],
+    [6, 'threads', true],
+    [7, 'polls', true],
+    [8, 'newMarks', true],
+    [9, 'savedItems', true],
+    [10, 'noAnswersTab', true],
+    [11, 'pinnedMark', true],
+    [12, 'chatReply', true],
+    [13, 'swipeReply', true, null, true],
+    [14, 'doubleTapPin', true, null, true],
+    [15, 'liveQuestions', true],
+    [16, 'liveAnswers', true],
+    [17, 'livePen', true],
+    [18, 'liveNotifications', true],
+    [19, 'liveSeenRead', false],
+    [20, 'liveCounts', true],
+    [21, 'updateCheck', true],
+    [22, 'whatsNewPopup', true],
+    [23, 'gifs', true],
+    [24, 'stickers', true],
+    [25, 'gifButton', true],
+    [26, 'richBox', true],
+    [27, 'media', true],
+    [28, 'mediaVideos', true],
+    [29, 'mentions', true],
+    [30, 'looks', true],
+    [31, 'looksInPosts', true],
+    [32, 'profileThemes', true],
+    [33, 'exportButton', true],
+    [34, 'thanksTools', true],
+    [64, 'swipeSide', 'right', ['right', 'left'], true],
+    [65, 'liveMode', 'auto', ['auto', 'button']],
+    [66, 'liveEvery', 'normal', ['fast', 'normal', 'saver']],
+    [67, 'autoplay', 'auto', ['auto', 'on', 'off']],
+    [80, 'theme', 'default', THEMES],
+  ].map(([id, key, def, choices, app]) => ({ id, key, def, choices: choices || null, app: !!app }));
+  const BY_ID = new Map(SETTINGS.map((s) => [s.id, s]));
+  const BY_KEY = new Map(SETTINGS.map((s) => [s.key, s]));
+
+  /** Bits a setting's value takes, from its number alone (so unknown ones can be skipped). */
+  function widthOf(id) {
+    if (id < 64) return 0;
+    if (id < 80) return 2;
+    if (id < 88) return 5;
+    if (id < 96) return 8;
+    return 16;
+  }
+
+  /** The default a stored value is compared with (fixed by the format). */
+  function formatDefault(s, phone) {
+    return s.def === 'device' ? !phone : s.def;
+  }
+
+  /**
+   * The values to keep for a device: { number: stored value } (true for an
+   * on/off that is not the default, a choice's index otherwise). get(key) reads
+   * a setting. Settings that can't be written down (an unknown theme) are left out.
+   */
+  function fromSettings(get, phone) {
+    const out = new Map();
+    for (const s of SETTINGS) {
+      const v = get(s.key);
+      if (v === undefined) continue;
+      const d = formatDefault(s, phone);
+      if (v === d) continue;
+      if (!s.choices) {
+        if (typeof v === 'boolean') out.set(s.id, true);
+      } else {
+        const i = s.choices.indexOf(v);
+        if (i >= 0 && i < 1 << widthOf(s.id)) out.set(s.id, i);
+      }
+    }
+    return out;
+  }
+
+  /**
+   * What a configuration says, setting by setting, for one key:
+   * the value it would set (stored or its default), or undefined if this
+   * version can't tell (an unknown choice).
+   */
+  function valueOf(values, s, phone, localDefault) {
+    if (!values.has(s.id)) return s.def === 'device' ? localDefault : formatDefault(s, phone);
+    const v = values.get(s.id);
+    if (!s.choices) return !formatDefault(s, phone);
+    return v < s.choices.length ? s.choices[v] : undefined;
+  }
+
+  // ----------------------------------------------------------- platforms ---
+
+  const KINDS = ['extension', 'userscript', 'app'];
+  const BROWSERS = ['other', 'chrome', 'firefox', 'edge', 'safari', 'samsung', 'opera'];
+  // the common ones get the shortest numbers
+  const PLATFORMS = [
+    { kind: 'app', phone: true, browser: 'chrome' },
+    { kind: 'extension', phone: false, browser: 'chrome' },
+    { kind: 'extension', phone: false, browser: 'firefox' },
+    { kind: 'extension', phone: false, browser: 'edge' },
+    { kind: 'userscript', phone: true, browser: 'safari' },
+    { kind: 'extension', phone: true, browser: 'firefox' },
+    { kind: 'userscript', phone: false, browser: 'chrome' },
+  ];
+  const samePlat = (a, b) => a.kind === b.kind && !!a.phone === !!b.phone && a.browser === b.browser;
+  function normPlat(p) {
+    p = p || {};
+    return {
+      kind: KINDS.includes(p.kind) ? p.kind : 'extension',
+      phone: !!p.phone,
+      browser: BROWSERS.includes(p.browser) ? p.browser : 'other',
+    };
+  }
+
+  /** The name a configuration gets when the user gave none. */
+  function platName(p) {
+    p = normPlat(p);
+    if (p.kind === 'app') return 'האפליקציה';
+    const b = { chrome: 'Chrome', firefox: 'Firefox', edge: 'Edge', safari: 'Safari', samsung: 'Samsung Internet', opera: 'Opera', other: 'דפדפן' }[p.browser];
+    return b + (p.phone ? ' בטלפון' : ' במחשב');
+  }
+
+  // ------------------------------------------------------------------ bits ---
+
+  function Writer() {
+    const bits = [];
+    return {
+      bits,
+      put(v, n) {
+        for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1);
+      },
+      eg(n) {
+        const v = n + 1;
+        const len = 32 - Math.clz32(v);
+        for (let i = 1; i < len; i++) bits.push(0);
+        this.put(v, len);
+      },
+      seg(z) {
+        this.eg(z >= 0 ? 2 * z : -2 * z - 1);
+      },
+      cat(other) {
+        for (const b of other) bits.push(b);
+      },
+    };
+  }
+  function Reader(bits) {
+    let at = 0;
+    const need = (n) => {
+      if (at + n > bits.length) throw new Error('short');
+    };
+    return {
+      get(n) {
+        need(n);
+        let v = 0;
+        for (let i = 0; i < n; i++) v = (v << 1) | bits[at++];
+        return v >>> 0;
+      },
+      eg() {
+        let z = 0;
+        while (true) {
+          need(1);
+          if (bits[at]) break;
+          z++;
+          at++;
+          if (z > 30) throw new Error('eg');
+        }
+        return this.get(z + 1) - 1;
+      },
+      seg() {
+        const u = this.eg();
+        return u & 1 ? -(u + 1) / 2 : u / 2;
+      },
+      left: () => bits.length - at,
+    };
+  }
+  const egLen = (n) => 2 * (32 - Math.clz32(n + 1)) - 1;
+
+  function crc8(bits) {
+    let c = 0;
+    for (let i = 0; i < bits.length; i += 8) {
+      let b = 0;
+      for (let k = 0; k < 8; k++) b = (b << 1) | (bits[i + k] || 0);
+      c ^= b;
+      for (let k = 0; k < 8; k++) c = c & 0x80 ? ((c << 1) ^ 0x07) & 0xff : (c << 1) & 0xff;
+    }
+    return c;
+  }
+
+  // ------------------------------------------------------------------ names ---
+
+  // two 5-bit tables; 27–31 are the same in both: 27 space (Hebrew) / 26 space (Latin), escapes, end
+  const HE0 = 0x5d0; // א … ת (27 letters, finals included) are 0–26
+  const PUNCT = '-.\'"()';
+  const EXTRA = '_!?,:/+&#@׳״';
+  function nameSymbols(name, latin) {
+    // [[code, bits], …] for one table
+    const out = [];
+    for (const ch of name) {
+      for (let k = 0; k < ch.length; k++) {
+        const c = ch.charCodeAt(k);
+        const s = ch.length > 1 ? null : ch;
+        const lower = s && s >= 'a' && s <= 'z';
+        const upper = s && s >= 'A' && s <= 'Z';
+        const he = c >= HE0 && c <= HE0 + 26;
+        const digit = s && s >= '0' && s <= '9';
+        if (s === ' ') out.push([latin ? 26 : 27, 5]);
+        else if (he && !latin) out.push([c - HE0, 5]);
+        else if (lower && latin) out.push([c - 97, 5]);
+        else if (digit || (s && PUNCT.includes(s))) out.push([28, 5], [digit ? c - 48 : 10 + PUNCT.indexOf(s), 4]);
+        else if (he && latin) out.push([29, 5], [c - HE0, 5]);
+        else if (lower || upper || (s && EXTRA.includes(s))) out.push([latin ? 27 : 29, 5], [lower ? c - 97 : upper ? 26 + c - 65 : 52 + EXTRA.indexOf(s), 6]);
+        else out.push([30, 5], [c, 16]);
+      }
+    }
+    out.push([31, 5]);
+    return out;
+  }
+  function writeName(w, name) {
+    const he = nameSymbols(name, false);
+    const la = nameSymbols(name, true);
+    const cost = (l) => l.reduce((a, x) => a + x[1], 0);
+    const latin = cost(la) < cost(he);
+    w.put(latin ? 1 : 0, 1);
+    for (const [v, n] of latin ? la : he) w.put(v, n);
+  }
+  function readName(r) {
+    const latin = r.get(1) === 1;
+    let s = '';
+    for (let i = 0; i < 200; i++) {
+      const c = r.get(5);
+      if (c === 31) return s;
+      if (c === 30) s += String.fromCharCode(r.get(16));
+      else if (c === 28) {
+        const d = r.get(4);
+        s += d < 10 ? String(d) : PUNCT[d - 10] || '';
+      } else if ((latin && c === 27) || (!latin && c === 29)) {
+        const x = r.get(6);
+        s += x < 26 ? String.fromCharCode(97 + x) : x < 52 ? String.fromCharCode(65 + x - 26) : EXTRA[x - 52] || '';
+      } else if (latin && c === 29) s += String.fromCharCode(HE0 + r.get(5));
+      else if (latin) s += c === 26 ? ' ' : String.fromCharCode(97 + c);
+      else s += c === 27 ? ' ' : String.fromCharCode(HE0 + c);
+    }
+    throw new Error('name');
+  }
+  /** A name as it will be kept: trimmed, single spaces, at most NAME_MAX characters. */
+  function cleanName(name) {
+    const s = String(name == null ? '' : name)
+      .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufe00-\ufe0f\ufeff]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return Array.from(s).slice(0, NAME_MAX).join('');
+  }
+
+  // ----------------------------------------------------------------- values ---
+
+  const sortedIds = (m) => Array.from(m.keys()).sort((a, b) => a - b);
+
+  function writeIdList(w, ids) {
+    w.eg(ids.length);
+    let prev = -1;
+    for (const id of ids) {
+      w.eg(id - prev - 1);
+      prev = id;
+    }
+  }
+  function readIdList(r) {
+    const n = r.eg();
+    if (n > 512) throw new Error('count');
+    const ids = [];
+    let prev = -1;
+    for (let i = 0; i < n; i++) {
+      prev = prev + 1 + r.eg();
+      ids.push(prev);
+    }
+    return ids;
+  }
+
+  function absBits(values, bitmap) {
+    const w = Writer();
+    const ids = sortedIds(values);
+    if (bitmap) {
+      const L = ids.length ? ids[ids.length - 1] + 1 : 0;
+      w.eg(L);
+      const set = new Set(ids);
+      for (let i = 0; i < L; i++) w.put(set.has(i) ? 1 : 0, 1);
+    } else writeIdList(w, ids);
+    for (const id of ids) if (widthOf(id)) w.put(values.get(id), widthOf(id));
+    return w.bits;
+  }
+  function deltaBits(values, base) {
+    const w = Writer();
+    const ids = new Set([...values.keys(), ...base.keys()]);
+    const changed = Array.from(ids)
+      .filter((id) => values.has(id) !== base.has(id) || (values.has(id) && values.get(id) !== base.get(id)))
+      .sort((a, b) => a - b);
+    writeIdList(w, changed);
+    for (const id of changed) {
+      const n = widthOf(id);
+      if (!n) continue;
+      w.put(values.has(id) ? 1 : 0, 1);
+      if (values.has(id)) w.put(values.get(id), n);
+    }
+    return w.bits;
+  }
+
+  function readAbs(r, bitmap) {
+    let ids;
+    if (bitmap) {
+      const L = r.eg();
+      if (L > 4096) throw new Error('bitmap');
+      ids = [];
+      for (let i = 0; i < L; i++) if (r.get(1)) ids.push(i);
+    } else ids = readIdList(r);
+    const m = new Map();
+    for (const id of ids) m.set(id, widthOf(id) ? r.get(widthOf(id)) : true);
+    return m;
+  }
+  function readDelta(r, base) {
+    const m = new Map(base);
+    for (const id of readIdList(r)) {
+      const n = widthOf(id);
+      if (!n) {
+        if (m.has(id)) m.delete(id);
+        else m.set(id, true);
+      } else if (r.get(1)) m.set(id, r.get(n));
+      else m.delete(id);
+    }
+    return m;
+  }
+
+  // ------------------------------------------------------ the whole store ---
+
+  /**
+   * A store: { configs: [{ id, name (null = made from the platform), plat:
+   * {kind, phone, browser}, day, values: Map(number -> stored value) }] }
+   */
+  function toBits(store) {
+    const list = store.configs.slice().sort((a, b) => a.id - b.id);
+    const w = Writer();
+    w.eg(VERSION);
+    w.eg(list.length);
+    let prevId = -1;
+    let prevDay = 0;
+    list.forEach((c, i) => {
+      w.eg(c.id - prevId - 1);
+      prevId = c.id;
+      const p = normPlat(c.plat);
+      const pi = PLATFORMS.findIndex((x) => samePlat(x, p));
+      if (pi >= 0) w.eg(pi);
+      else {
+        w.eg(PLATFORMS.length);
+        w.put(KINDS.indexOf(p.kind), 2);
+        w.put(p.phone ? 1 : 0, 1);
+        w.put(BROWSERS.indexOf(p.browser), 3);
+      }
+      const day = Math.max(0, Math.floor(c.day) || 0);
+      if (i === 0) w.eg(day);
+      else w.seg(day - prevDay);
+      prevDay = day;
+      const name = c.name == null ? '' : cleanName(c.name);
+      if (name && name !== platName(p)) {
+        w.put(1, 1);
+        writeName(w, name);
+      } else w.put(0, 1);
+      // the values: the shortest of a delta from an earlier one, a list or a bitmap
+      let best = null;
+      const offer = (head, body) => {
+        if (!best || head.length + body.length < best.length) best = head.concat(body);
+      };
+      offer([0, 0], absBits(c.values, false));
+      offer([0, 1], absBits(c.values, true));
+      for (let j = 0; j < i; j++) {
+        const h = Writer();
+        h.put(1, 1);
+        h.eg(i - j - 1);
+        offer(h.bits, deltaBits(c.values, list[j].values));
+      }
+      w.cat(best);
+    });
+    const c = crc8(w.bits);
+    w.put(c, 8);
+    return w.bits;
+  }
+
+  function fromBits(bits) {
+    if (bits.length < 9) throw new Error('short');
+    const body = bits.slice(0, -8);
+    const r0 = Reader(bits.slice(-8));
+    if (crc8(body) !== r0.get(8)) throw new Error('crc');
+    const r = Reader(body);
+    const version = r.eg();
+    if (version > VERSION) return { version };
+    const n = r.eg();
+    if (n > 256) throw new Error('count');
+    const configs = [];
+    let prevId = -1;
+    let prevDay = 0;
+    for (let i = 0; i < n; i++) {
+      const id = prevId + 1 + r.eg();
+      prevId = id;
+      const pi = r.eg();
+      let plat;
+      if (pi < PLATFORMS.length) plat = Object.assign({}, PLATFORMS[pi]);
+      else if (pi === PLATFORMS.length) plat = normPlat({ kind: KINDS[r.get(2)], phone: !!r.get(1), browser: BROWSERS[r.get(3)] });
+      else throw new Error('platform');
+      const day = i === 0 ? r.eg() : prevDay + r.seg();
+      if (day < 0) throw new Error('day');
+      prevDay = day;
+      const name = r.get(1) ? readName(r) : null;
+      let values;
+      if (r.get(1)) {
+        const back = r.eg();
+        if (back >= i) throw new Error('ref');
+        values = readDelta(r, configs[i - back - 1].values);
+      } else values = readAbs(r, r.get(1) === 1);
+      configs.push({ id, name, plat, day, values });
+    }
+    if (r.left() > 0) throw new Error('trailing');
+    return { version, store: { configs } };
+  }
+
+  // -------------------------------------------------------------- symbols ---
+
+  const A30 = '\u200b\u200c\u200d\u2060\u2061\u2062\u2063\u2064\u206a\u206b\u206c\u206d\u206e\u206f\ufe00\ufe01\ufe02\ufe03\ufe04\ufe05\ufe06\ufe07\ufe08\ufe09\ufe0a\ufe0b\ufe0c\ufe0d\ufe0e\ufe0f';
+  const A4 = A30.slice(0, 4);
+  const EDGE = '\ufeff';
+  const FULL30 = /^\ufeff([\u200b-\u200d\u2060-\u2064\u206a-\u206f\ufe00-\ufe0f]+)\ufeff/;
+  const FULL4 = /^\ufeff\ufeff([\u200b-\u200d\u2060]+)\ufeff/;
+  const CUT = /^\ufeff\ufeff?[\u200b-\u200d\u2060-\u2064\u206a-\u206f\ufe00-\ufe0f]+/;
+
+  function bitsToSymbols(bits, alphabet) {
+    const R = BigInt(alphabet.length);
+    let n = 1n;
+    for (const b of bits) n = (n << 1n) | BigInt(b);
+    let s = '';
+    while (n > 0n) {
+      s = alphabet[Number(n % R)] + s;
+      n /= R;
+    }
+    return s;
+  }
+  function symbolsToBits(str, alphabet) {
+    const R = BigInt(alphabet.length);
+    let n = 0n;
+    for (const ch of str) {
+      const d = alphabet.indexOf(ch);
+      if (d < 0) throw new Error('symbol');
+      n = n * R + BigInt(d);
+    }
+    if (n < 1n) throw new Error('empty');
+    const bits = [];
+    while (n > 1n) {
+      bits.push(Number(n & 1n));
+      n >>= 1n;
+    }
+    return bits.reverse();
+  }
+
+  /**
+   * The block for a store ('' when there are no configurations).
+   * opts.base4: the fallback characters.
+   */
+  function encode(store, opts) {
+    if (!store || !store.configs || !store.configs.length) return '';
+    const bits = toBits(store);
+    return opts && opts.base4 ? EDGE + EDGE + bitsToSymbols(bits, A4) + EDGE : EDGE + bitsToSymbols(bits, A30) + EDGE;
+  }
+
+  /**
+   * Read the block at the start of `text` (the description after the look block).
+   * -> { status: 'none' | 'ok' | 'unsupported' | 'corrupt', store, block, rest, base4 }
+   * 'unsupported': a newer Stips++ wrote it (keep it, don't change it).
+   */
+  function parse(text) {
+    const raw = typeof text === 'string' ? text : '';
+    const m4 = FULL4.exec(raw);
+    const m = m4 || FULL30.exec(raw);
+    if (!m) {
+      const cut = CUT.exec(raw);
+      if (cut) return { status: 'corrupt', store: null, block: cut[0], rest: raw.slice(cut[0].length), base4: false };
+      return { status: 'none', store: { configs: [] }, block: '', rest: raw, base4: false };
+    }
+    const block = m[0];
+    const rest = raw.slice(block.length);
+    try {
+      const got = fromBits(symbolsToBits(m[1], m4 ? A4 : A30));
+      if (!got.store) return { status: 'unsupported', store: null, block, rest, base4: !!m4 };
+      return { status: 'ok', store: got.store, block, rest, base4: !!m4 };
+    } catch (e) {
+      return { status: 'corrupt', store: null, block, rest, base4: !!m4 };
+    }
+  }
+
+  // ------------------------------------------------------------ for JSON ---
+
+  /** A store as plain JSON (for messages between the page and the add-on). */
+  function toJson(store) {
+    return {
+      configs: (store ? store.configs : []).map((c) => ({ id: c.id, name: c.name, plat: normPlat(c.plat), day: c.day, values: sortedIds(c.values).map((id) => [id, c.values.get(id)]) })),
+    };
+  }
+  function fromJson(j) {
+    return {
+      configs: ((j && j.configs) || []).map((c) => ({
+        id: Number(c.id) || 0,
+        name: c.name == null || c.name === '' ? null : cleanName(c.name),
+        plat: normPlat(c.plat),
+        day: Number(c.day) || 0,
+        values: new Map((c.values || []).filter((e) => Array.isArray(e) && Number.isInteger(e[0]) && e[0] >= 0).map(([id, v]) => [id, widthOf(id) ? Math.max(0, Math.min((1 << widthOf(id)) - 1, Number(v) || 0)) : true])),
+      })),
+    };
+  }
+
+  const today = (now) => Math.max(0, Math.floor(((now == null ? Date.now() : now) - EPOCH) / DAY));
+  const dayToTime = (d) => EPOCH + d * DAY;
+
+  const api = {
+    VERSION, SETTINGS, THEMES, BY_ID, BY_KEY, PLATFORMS, KINDS, BROWSERS, NAME_MAX,
+    widthOf, formatDefault, fromSettings, valueOf, normPlat, samePlat, platName, cleanName,
+    encode, parse, toJson, fromJson, today, dayToTime,
+    // for tests
+    _bits: { toBits, fromBits, bitsToSymbols, symbolsToBits, A30, A4 },
+  };
+  root.StipsSyncFormat = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
 
   });
   run("src/pen-history-format.js", function (chrome) {
@@ -7772,6 +8373,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const R = root.StipsRepeat || null; // "(a*5)" <-> "aaaaa" (repeat.js)
   const NET = root.StipsNet || { fetch: (u, o) => fetch(u, o) };
   const PF = root.StipsProfileFormat || null;
+  const SF = root.StipsSyncFormat || null; // saved settings, right after the look (sync-format.js)
 
   /** Read an API answer, with emoji codes turned back into emoji. */
   function readJson(r) {
@@ -8710,6 +9312,49 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
   }
 
+  /**
+   * My description in its three parts: the look (p), the saved settings (s) and
+   * the text people see. A look that is cut can swallow the first mark of the
+   * saved settings: they are looked for there too.
+   */
+  function splitMine(raw) {
+    const text = typeof raw === 'string' ? raw : '';
+    const p = PF.parse(text);
+    const lookOk = p.status === 'ok' || p.status === 'unsupported';
+    if (!SF) return { p, s: { status: 'none', block: '', rest: p.clean }, visible: p.clean, lookOk };
+    let s = SF.parse(lookOk ? p.clean : text);
+    if (!lookOk && s.status === 'none') {
+      s = SF.parse(p.clean);
+      if (s.status === 'none' && p.status === 'corrupt') {
+        const again = SF.parse('\ufeff' + p.clean);
+        if (again.status === 'ok') s = again;
+      }
+    }
+    return { p, s, visible: s.rest, lookOk };
+  }
+  const syncOk = (s) => s.status === 'ok' || s.status === 'unsupported';
+
+  /**
+   * What to do with my saved settings as the server has them: 'adopt' them,
+   * 'restore' my copy (they were lost by accident), or 'keep' what is there.
+   * Gone with the look, or gone while the description was edited: an accident.
+   * Gone with the look and the text untouched: deleted on another device.
+   */
+  function syncDecision(sp, st) {
+    if (!SF) return 'keep';
+    if (syncOk(sp.s)) return 'adopt';
+    const had = st && typeof st.sync === 'string' && st.sync;
+    if (!had) return sp.s.status === 'none' ? 'adopt' : 'keep';
+    if (sp.s.status === 'corrupt') return 'restore';
+    if (!sp.lookOk || (typeof st.vis === 'string' && st.vis !== sp.visible)) return 'restore';
+    return 'adopt';
+  }
+
+  /** Keep my copy: the look block, my look, the saved settings block, the visible text. */
+  function saveMine(me, block, style, sync, vis) {
+    writeMine(me, { block, style, clean: (sync || '') + vis, sync: sync || '', vis });
+  }
+
   function tell(type, detail) {
     try {
       root.dispatchEvent(new CustomEvent(type, { detail: JSON.stringify(detail) }));
@@ -8747,8 +9392,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return st && st.block ? 'restore' : 'mark';
   }
 
-  function adoptMine(me, p) {
-    writeMine(me, { block: p.block, clean: p.clean, style: p.style });
+  function adoptMine(me, sp) {
+    saveMine(me, sp.p.block, sp.p.style, syncOk(sp.s) ? sp.s.block : '', sp.visible);
   }
 
   /** profile.page_data: take the look out of the description. */
@@ -8758,23 +9403,28 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const page = j.data && j.data.user_profile_page;
     const d = page && page.data;
     const text = d && typeof d.text_status === 'string' ? d.text_status : '';
-    const p = PF.parse(text);
+    const sp = splitMine(text);
+    const p = sp.p;
     const me = myId();
     let style = p.style;
     if (uid && me && uid === me) {
       const st = readMine(me);
       const what = mineDecision(p, st);
-      if (what === 'adopt') adoptMine(me, p);
-      else {
-        style = what === 'restore' ? st.style || PF.normalize(null) : PF.normalize(null);
+      const sw = syncDecision(sp, st);
+      if (what === 'adopt' && sw !== 'restore') {
+        adoptMine(me, sp);
+        if (sw === 'keep') saveMine(me, p.block, p.style, (st && st.sync) || '', sp.visible);
+      } else {
+        if (what !== 'adopt') style = what === 'restore' ? st.style || PF.normalize(null) : PF.normalize(null);
         fixMine(me);
       }
+      tellSync(me, sp);
     }
     const flowers = d ? flowersIn(j.data.flowers) : null;
     if (uid && me && uid === me && flowers != null) rememberMyFlowers(flowers);
     if (uid) publishLook(uid, style, flowers);
-    if (p.status === 'none') return false;
-    if (d) d.text_status = p.clean;
+    if (p.status === 'none' && sp.s.status === 'none') return false;
+    if (d) d.text_status = sp.visible;
     return true;
   }
 
@@ -8801,12 +9451,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (!d || typeof d.text_status !== 'string') return qs;
     const me = myId();
     if (!me || Number(d.userid) !== me) return qs;
-    const p = PF.parse(d.text_status);
-    if (p.status === 'ok' || p.status === 'unsupported') return qs;
+    const sp = splitMine(d.text_status);
     const st = readMine(me) || {};
-    const block = st.block || PF.encode({});
-    d.text_status = block + p.clean;
-    writeMine(me, { block, style: st.style || PF.normalize(null), clean: p.clean });
+    const kept = typeof st.sync === 'string' ? st.sync : '';
+    // the site sends what it showed (the visible text): the look and the saved settings go back in front
+    if (sp.lookOk && (syncOk(sp.s) || !kept)) return qs;
+    const block = sp.lookOk ? sp.p.block : st.block || PF.encode({});
+    const style = sp.lookOk ? sp.p.style : st.style || PF.normalize(null);
+    const sync = syncOk(sp.s) ? sp.s.block : kept || sp.s.block;
+    d.text_status = block + sync + sp.visible;
+    saveMine(me, block, style, sync, sp.visible);
     parts[at] = 'omniobj=' + encodeURIComponent(JSON.stringify(om).replace(/\+/g, '~MODU_PLUS_SIGN~'));
     return parts.join('&');
   }
@@ -8919,7 +9573,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         throw new Error('verify');
       }
     }
-    writeMine(me, { block, clean: p.clean, style: s });
+    const sp = splitMine(next);
+    saveMine(me, block, s, syncOk(sp.s) ? sp.s.block : sp.s.block || '', sp.visible);
     publishLook(me, s);
     return s;
   }
@@ -8942,7 +9597,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       const s = PF.normalize({ ...base, claims: (base.claims | (Number(patch && patch.claims) || 0)) >>> 0 });
       if (patch && typeof patch.devOff === 'boolean') s.devOff = patch.devOff;
       if (p.status === 'ok' && PF.same(s, p.style)) {
-        adoptMine(me, p);
+        adoptMine(me, splitMine(before));
         return s;
       }
       return writeMyLook(me, s, before, p);
@@ -8951,27 +9606,159 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   /** My block is missing or damaged: put back my look, or the Stips++ mark. */
   let lastFix = 0;
-  function fixMine(me) {
-    if (Date.now() - lastFix < RESTORE_GAP || (NET.pausedFor && NET.pausedFor())) return;
+  function fixMine(me, now) {
+    if ((!now && Date.now() - lastFix < RESTORE_GAP) || (NET.pausedFor && NET.pausedFor())) return;
     lastFix = Date.now();
     queued(async () => {
       const st = readMine(me);
-      const p = PF.parse(await readMyRaw(me));
-      const what = mineDecision(p, st);
-      if (what === 'adopt') {
-        adoptMine(me, p);
-        publishLook(me, p.style);
-        return;
+      const raw = await readMyRaw(me);
+      const sp = splitMine(raw);
+      const what = mineDecision(sp.p, st);
+      const sw = syncDecision(sp, st);
+      const style = what === 'adopt' ? sp.p.style : what === 'restore' ? PF.normalize(st.style) : PF.normalize(null);
+      const block = what === 'adopt' ? sp.p.block : what === 'restore' ? st.block : PF.encode(style);
+      // the saved settings: brought back, or as the server has them (a damaged block without a copy stays)
+      const sync = sw === 'restore' ? st.sync : sp.s.block;
+      const next = block + sync + sp.visible;
+      if (next !== raw) {
+        if (next.length > PF.MAX_TEXT) return;
+        await writeMyRaw(me, next);
       }
-      const style = what === 'restore' ? PF.normalize(st.style) : PF.normalize(null);
-      const block = what === 'restore' ? st.block : PF.encode(style);
-      const next = block + p.clean;
-      if (next.length > PF.MAX_TEXT) return;
-      await writeMyRaw(me, next);
-      writeMine(me, { block, clean: p.clean, style });
+      saveMine(me, block, style, syncOk(sp.s) || sw === 'restore' ? sync : '', sp.visible);
       publishLook(me, style);
-      if (!PF.isPlain(style)) tell('stx:profile-restored', { style });
+      if (what !== 'adopt' && !PF.isPlain(style)) tell('stx:profile-restored', { style });
+      if (sw === 'restore') tellSync(me, splitMine(next), true);
     }).catch(() => {});
+  }
+
+  // ------------------------------------------- saved settings (sync-format.js) ---
+  //
+  // The settings screen saves, updates, renames and deletes configurations here.
+  // Each change goes through the same queue as the look, is made on top of what
+  // the server has right now (so another device's change is never undone), and
+  // is read back after it is written. If the server ever changes our characters,
+  // the block is written again with the look block's four (and kept that way).
+
+  const BASE4_KEY = 'stipsPlusSyncBase4';
+  const SYNC_MAX = 24; // configurations
+
+  function syncState(me, sp, restored) {
+    const s = sp.s;
+    const look = sp.lookOk ? sp.p.block.length : PF.encode({}).length;
+    return {
+      me,
+      status: s.status,
+      store: s.status === 'ok' ? SF.toJson(s.store) : null,
+      used: s.status === 'none' ? 0 : s.block.length,
+      room: PF.MAX_TEXT - look - sp.visible.length,
+      restored: !!restored,
+    };
+  }
+  function tellSync(me, sp, restored) {
+    if (SF) tell('stx:sync-state', syncState(me, sp, restored));
+  }
+
+  /** One change to the store (a copy). */
+  function applySync(store, op, a) {
+    const list = store.configs.map((c) => Object.assign({}, c, { values: new Map(c.values) }));
+    const find = (id) => {
+      const c = list.find((x) => x.id === Number(id));
+      if (!c) throw new Error('gone');
+      return c;
+    };
+    const plat = SF.normPlat(a && a.plat);
+    const values = () => SF.fromJson({ configs: [{ values: (a && a.values) || [] }] }).configs[0].values;
+    if (op === 'save') {
+      if (list.length >= SYNC_MAX) throw new Error('full');
+      const id = list.reduce((m, c) => Math.max(m, c.id + 1), 0);
+      list.push({ id, name: a && a.name ? SF.cleanName(a.name) || null : null, plat, day: SF.today(), values: values() });
+      return { store: { configs: list }, id };
+    }
+    if (op === 'update') {
+      const c = find(a.id);
+      const next = values();
+      // what this device can't say anything about stays as it was: settings this
+      // version doesn't know, and the app's own settings when this isn't the app
+      for (const [id, v] of c.values) {
+        const s = SF.BY_ID.get(id);
+        if (!s || (s.app && plat.kind !== 'app')) next.set(id, v);
+      }
+      c.values = next;
+      c.plat = plat;
+      c.day = SF.today();
+      return { store: { configs: list }, id: c.id };
+    }
+    if (op === 'rename') {
+      const c = find(a.id);
+      c.name = SF.cleanName(a.name) || null;
+      return { store: { configs: list }, id: c.id };
+    }
+    if (op === 'delete') {
+      find(a.id);
+      return { store: { configs: list.filter((c) => c.id !== Number(a.id)) }, id: Number(a.id) };
+    }
+    if (op === 'clear') return { store: { configs: [] }, id: -1 };
+    throw new Error('op');
+  }
+
+  function syncOp(op, args) {
+    return queued(async () => {
+      if (!SF) throw new Error('op');
+      await ensureMe();
+      const me = myId();
+      if (!me) throw new Error('signin');
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const before = await readMyRaw(me);
+        const sp = splitMine(before);
+        const st = readMine(me);
+        if (op === 'get') {
+          const sw = syncDecision(sp, st);
+          if (sw === 'restore' || mineDecision(sp.p, st) !== 'adopt') fixMine(me, true);
+          else adoptMine(me, sp);
+          return syncState(me, sp);
+        }
+        if (sp.s.status === 'unsupported') throw new Error('newer');
+        if (sp.s.status === 'corrupt' && op !== 'clear') throw new Error('corrupt');
+        const store = sp.s.status === 'ok' ? sp.s.store : { configs: [] };
+        const done = applySync(store, op, args || {});
+        const base4 = (() => {
+          try {
+            return localStorage.getItem(BASE4_KEY) === '1';
+          } catch (e) {
+            return false;
+          }
+        })();
+        const sync = SF.encode(done.store, { base4 });
+        const block = sp.lookOk ? sp.p.block : (st && st.block) || PF.encode({});
+        const style = sp.lookOk ? sp.p.style : PF.normalize(st && st.style);
+        const next = block + sync + sp.visible;
+        if (next.length > PF.MAX_TEXT) throw new Error('too_long');
+        if (next !== before) {
+          await writeMyRaw(me, next);
+          await pause(600);
+          const after = await readMyRaw(me);
+          if (after !== next) {
+            if (after === before) throw new Error('save');
+            const asp = splitMine(after);
+            if (!base4 && asp.visible === sp.visible && asp.p.block === block && !syncOk(asp.s)) {
+              // our characters came back changed: put it back, and use the four safe ones from now on
+              await writeMyRaw(me, before).catch(() => {});
+              try {
+                localStorage.setItem(BASE4_KEY, '1');
+              } catch (e) {
+                /* then it tries again next time */
+              }
+            }
+            continue; // or another device changed it meanwhile: again, on top of that
+          }
+        }
+        const nsp = splitMine(next);
+        saveMine(me, block, style, sync, sp.visible);
+        tellSync(me, nsp);
+        return Object.assign(syncState(me, nsp), { id: done.id });
+      }
+      throw new Error('busy');
+    });
   }
 
   /** Once per browser session: does my description still carry my look? */
@@ -8988,8 +9775,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const me = myId();
         if (!me) return;
         queued(async () => {
-          const p = PF.parse(await readMyRaw(me));
-          if (mineDecision(p, readMine(me)) === 'adopt') adoptMine(me, p);
+          const sp = splitMine(await readMyRaw(me));
+          const st = readMine(me);
+          if (mineDecision(sp.p, st) === 'adopt' && syncDecision(sp, st) === 'adopt') adoptMine(me, sp);
           else fixMine(me);
         }).catch(() => {});
       });
@@ -9002,7 +9790,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       module.exports = {
         onMessagesList, onConversation, onNotifications, onCount, load, save, INBOX_KEY, rememberMe,
         findReplies, rememberReplies, asksToScan, replyNotification, onAnswerList, onOmni, mineToScan,
-        onProfile, withMyBlock, withCredit, keepVotes, VOTES_KEY, liveLedger, markLiveRead, LIVE_READ_KEY, pollHead, keepTimes, TIMES_KEY, mineDecision, MINE_KEY,
+        onProfile, withMyBlock, withCredit, splitMine, syncDecision, applySync, syncOp, readMine, keepVotes, VOTES_KEY, liveLedger, markLiveRead, LIVE_READ_KEY, pollHead, keepTimes, TIMES_KEY, mineDecision, MINE_KEY,
       };
     }
     return;
@@ -9081,6 +9869,20 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     patchMyLook(ask.patch).then(
       (style) => tell('stx:profile-saved', { req: ask.req, ok: true, style }),
       (err) => tell('stx:profile-saved', { req: ask.req, ok: false, error: String((err && err.message) || err) })
+    );
+  });
+  // the settings screen: saved settings -> stx:sync-done { req, ok, state, error }
+  window.addEventListener('stx:sync', (e) => {
+    let ask = null;
+    try {
+      ask = JSON.parse(String(e.detail));
+    } catch (err) {
+      ask = null;
+    }
+    if (!ask || !PF || !SF) return;
+    syncOp(String(ask.op), ask.args).then(
+      (state) => tell('stx:sync-done', { req: ask.req, ok: true, state }),
+      (err) => tell('stx:sync-done', { req: ask.req, ok: false, error: String((err && err.message) || err) })
     );
   });
   checkMineSoon();
@@ -9405,7 +10207,20 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       const work = [];
       if (msgGrew) work.push(refreshInbox());
       if (ntfGrew && Object.keys(b.mine).length) work.push(refreshMine());
-      return work.length ? Promise.all(work) : null;
+      // an answer in the question you're looking at: it rings now, and the
+      // live update would show it a moment later and pair the two only on
+      // Stips's next count; so it looks now, and the pairs are made again
+      const live = ntfGrew && liveSeenReadOn() && root.StipsLive && root.StipsLive.checkNow;
+      if (live) work.push(Promise.resolve(root.StipsLive.checkNow()).catch(() => false));
+      if (!work.length) return null;
+      const all = Promise.all(work);
+      return live
+        ? all.then(() => {
+            const b2 = load();
+            b2.liveRead = liveLedger(b2.liveRead, null, null, liveSeen(), Date.now());
+            save(b2);
+          })
+        : all;
     }
     if (info.name === 'notifications.list' && Number((info.params && info.params.page) || 1) === 1) {
       let list = null;
@@ -10569,6 +11384,32 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
     writeLiveRead(rows);
   }
+  const liveWrites = new Set(); // answers shown, still being written down as seen
+
+  /**
+   * The bell's count just went up (page-hook.js holds it a moment): if the
+   * open question has a new answer, show it now and write it down as seen,
+   * so the count Stips is about to draw already leaves it out.
+   */
+  async function checkNow() {
+    const now = current();
+    if (!now || now.kind !== 'answers' || !now.list || now.list.isLoadingItems || document.hidden || !enabled('answers')) return false;
+    for (let i = 0; busy && i < 25; i++) await new Promise((r) => setTimeout(r, 100));
+    if (!busy) {
+      busy = true;
+      due.answers = Date.now() + every('answers');
+      try {
+        await pollAnswers(now.list);
+      } catch (e) {
+        // the next round tries again
+      } finally {
+        busy = false;
+      }
+    }
+    await Promise.all([...liveWrites]);
+    return true;
+  }
+
   function writeLiveRead(rows) {
     if (!rows.length) return;
     try {
@@ -10592,7 +11433,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (!raws.length || dead(l)) return;
     const added = addToList(l, raws, false);
     if (!added.length) return;
-    rememberLiveRead(l, raws).catch(() => {}); // counted as before
+    const w = rememberLiveRead(l, raws).catch(() => {}); // counted as before
+    liveWrites.add(w);
+    w.then(() => liveWrites.delete(w));
     flash(added);
     const first = added[0];
     if (go) {
@@ -10904,7 +11747,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (!document.hidden) setTimeout(() => tick(true), 800);
   });
 
-  root.StipsLive = { onList: (fn) => listHooks.push(fn), inZone, dead, unseen: () => unseenAns.size, noteBelow, plainAnswer, tick: () => tick(true), current, lists, grids, words, plain, refresh, zone: () => (ngZone ? ngZone.name : ""), busy: () => busy };
+  root.StipsLive = { onList: (fn) => listHooks.push(fn), checkNow, inZone, dead, unseen: () => unseenAns.size, noteBelow, plainAnswer, tick: () => tick(true), current, lists, grids, words, plain, refresh, zone: () => (ngZone ? ngZone.name : ""), busy: () => busy };
 })(typeof window !== 'undefined' ? window : globalThis);
 
   });
@@ -13131,17 +13974,17 @@ li.stx-set-panel { padding: 4px 16px 14px; }
   const REWARDS = [
     {
       id: 'frames1', bit: 0, at: 25, kind: 'frame', title: 'מסגרות פריזמה', tag: 'מסגרות',
-      desc: 'שש מסגרות חדשות לתמונת הפרופיל: ויטראז׳, קריסטל, אוריגמי, הולוגרמה ועוד.',
+      desc: 'עשר מסגרות חדשות לתמונת הפרופיל: ויטראז׳, קריסטל, שרשרת אורות, כוכבי לכת ועוד.',
       colors: ['#7c5cff', '#22c1ee'],
     },
     {
       id: 'anim1', bit: 1, at: 100, kind: 'bg', title: 'רקעים חיים: אורות', tag: 'רקעים חיים',
-      desc: 'עשרה רקעים שזזים בעדינות בראש הפרופיל: זוהר צפוני, פנסים עולים, אורות העיר ועוד.',
+      desc: 'חמישה-עשר רקעים שזזים בעדינות בראש הפרופיל: זוהר צפוני, גלגל ענק, מגדלור, מדוזות זוהרות ועוד.',
       colors: ['#13c39a', '#2a7de1'],
     },
     {
       id: 'anim2', bit: 2, at: 150, kind: 'bg', title: 'רקעים חיים: שמיים', tag: 'רקעים חיים',
-      desc: 'עשרה רקעים של שמיים חיים: כוכבים, עננים, להקת ציפורים, שלג ועוד.',
+      desc: 'חמישה-עשר רקעים של שמיים חיים: שביל החלב, עפיפונים, כדורים פורחים, להקת ציפורים ועוד.',
       colors: ['#4a5bd8', '#f08a5d'],
     },
     {
@@ -13151,22 +13994,22 @@ li.stx-set-panel { padding: 4px 16px 14px; }
     },
     {
       id: 'anim3', bit: 4, at: 225, kind: 'bg', title: 'רקעים חיים: אנרגיה', tag: 'רקעים חיים',
-      desc: 'עשרה רקעים מלאי קצב: אדוות, אקולייזר, סרטי צבע ועוד.',
+      desc: 'חמישה-עשר רקעים מלאי קצב: אדוות, אקולייזר, פריזמה, מטוטלות ועוד.',
       colors: ['#ff4f8b', '#7b3cff'],
     },
     {
       id: 'frames2', bit: 5, at: 250, kind: 'frame', title: 'מסגרות אגדיות', tag: 'מסגרות',
-      desc: 'שש מסגרות מפוארות: עוף החול, קשקשי דרקון, אסטרולב, ערפילית ועוד.',
+      desc: 'עשר מסגרות מפוארות: עוף החול, קשקשי דרקון, טבעות שבתאי, נוצות טווס ועוד.',
       colors: ['#f2b233', '#e0457b'],
     },
     {
       id: 'anim4', bit: 6, at: 300, kind: 'bg', title: 'רקעים חיים: יוקרה', tag: 'רקעים חיים',
-      desc: 'עשרה רקעים יוקרתיים: נצנוץ זהב, הולוגרמה, משי, שיש ועוד.',
+      desc: 'חמישה-עשר רקעים יוקרתיים: יהלומים, מנגנון שעון, וילון תיאטרון, נברשת קריסטל ועוד.',
       colors: ['#c9a14a', '#6b4bd6'],
     },
     {
-      id: 'patterns', bit: 7, at: 500, kind: 'pattern', title: 'טפטים לפרופיל', tag: 'עיצוב הפרופיל',
-      desc: 'טפט עדין מאחורי השם, הנתונים, התשובות וקיר התודות. בוחרים טפט, צבע ועוצמה.',
+      id: 'patterns', bit: 7, at: 500, kind: 'pattern', title: 'דפוסים חוזרים', tag: 'עיצוב הפרופיל',
+      desc: 'דפוס עדין שחוזר על עצמו מאחורי השם והנתונים, ואם תרצו גם בקיר התודות, בפעילות ובאודות. בוחרים דפוס, צבע, עוצמה ואיפה הוא יופיע.',
       colors: ['#00a3a3', '#5b6bd6'],
     },
     {
@@ -13180,13 +14023,13 @@ li.stx-set-panel { padding: 4px 16px 14px; }
       colors: ['#1ed760', '#0c8a3e'],
     },
     {
-      id: 'patterns2', bit: 10, at: 800, kind: 'pattern', title: 'עוד טפטים', tag: 'עיצוב הפרופיל',
-      desc: 'שישה-עשר טפטים חדשים: אריחים מרוקאים, טרצו, גלי יפן, מסלולים ועוד.',
+      id: 'patterns2', bit: 10, at: 800, kind: 'pattern', title: 'עוד דפוסים', tag: 'עיצוב הפרופיל',
+      desc: 'שישה-עשר דפוסים חדשים: אריחים מרוקאים, טרצו, גלי יפן, מסלולים ועוד.',
       colors: ['#e86a92', '#f0a35e'],
     },
     {
       id: 'anim5', bit: 11, at: 850, kind: 'bg', title: 'רקעים חיים: טבע', tag: 'רקעים חיים',
-      desc: 'עשרה רקעים של טבע חי: גלי ים, דיונות, עלי שלכת, דגים, פרפרים ועוד.',
+      desc: 'חמישה-עשר רקעים של טבע חי: גלי ים, יער במבוק, שונית אלמוגים, שועל בדמדומים ועוד.',
       colors: ['#2fb36b', '#1d8fc9'],
     },
     {
@@ -13196,7 +14039,7 @@ li.stx-set-panel { padding: 4px 16px 14px; }
     },
     {
       id: 'gold', bit: 13, at: 1000, kind: 'gold', title: 'סטיפס++ זהב', tag: 'בלעדי',
-      desc: 'תג ++ זהוב ליד השם, ניצוצות על הפרופיל, טפטים חיים שזזים עם העכבר והגלילה, ועוד רקעים חיים, מסגרות ומעברי צבע שרק ב-1,000 פרחים.',
+      desc: 'תג ++ זהוב ליד השם, ניצוצות על הפרופיל, דפוסים חיים שזזים עם העכבר והגלילה, ועוד רקעים חיים, מסגרות ומעברי צבע שרק ב-1,000 פרחים.',
       colors: ['#f6c453', '#b8862b'],
     },
   ];
@@ -13206,7 +14049,8 @@ li.stx-set-panel { padding: 4px 16px 14px; }
   // Which reward a numbered item belongs to (fixed ranges; free below them).
   const RANGES = {
     frame: [[101, 120, 'frames1'], [121, 140, 'frames2'], [141, 160, 'gold']],
-    bg: [[101, 110, 'anim1'], [111, 120, 'anim2'], [121, 130, 'anim3'], [131, 140, 'anim4'], [141, 150, 'anim5'], [151, 160, 'gold']],
+    bg: [[101, 110, 'anim1'], [111, 120, 'anim2'], [121, 130, 'anim3'], [131, 140, 'anim4'], [141, 150, 'anim5'], [151, 160, 'gold'],
+      [161, 165, 'anim1'], [166, 170, 'anim2'], [171, 175, 'anim3'], [176, 180, 'anim4'], [181, 185, 'anim5'], [186, 190, 'gold']],
     grad: [[41, 60, 'grads'], [61, 80, 'gold']],
     pattern: [[1, 40, 'patterns'], [41, 100, 'patterns2'], [101, 140, 'gold']],
     sparkle: [[1, 60, 'gold']],
@@ -13871,7 +14715,7 @@ li.stx-set-panel { padding: 4px 16px 14px; }
           if (!c.live) c.live = PT.live(c.card, { auto: true });
           c.live.set(p.id, 12, 3, dark());
         }
-        cap.textContent = 'תג זהב' + (s ? ' · ניצוצות: ' + s.name : '') + (p ? ' · טפט חי: ' + p.name : '');
+        cap.textContent = 'תג זהב' + (s ? ' · ניצוצות: ' + s.name : '') + (p ? ' · דפוס חי: ' + p.name : '');
       };
       ms = 3400;
     } else if (r.id === 'agree') {
@@ -14187,6 +15031,8 @@ li.stx-set-panel { padding: 4px 16px 14px; }
         it.row.classList.toggle('stx-rw-claimed', s === 'claimed');
         it.row.classList.toggle('stx-rw-locked', s === 'locked');
         it.row.classList.toggle('stx-rw-next', it.r.id === nid && s === 'locked');
+        // how far the path has filled towards it (its row's top half is 30px)
+        it.row.style.setProperty('--rw-step', it.r.id === nid ? Math.round(p.stepPct * 0.3) + 'px' : '0px');
         const isOpen = it.r.id === openId;
         it.row.classList.toggle('stx-on', isOpen);
         it.rh.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
@@ -27299,7 +28145,7 @@ details.more > summary { display: none; }
         for (let i = 0; i < 9; i++) {
           const a = side * (52 + i * 10.5 + k * 3);
           const len = 25 - Math.abs(i - 3) * 1.7 - k * 5.5;
-          w += place(a, 73.5 - k * 0.5, feather(r1(len)), a + side * (30 - i * 2), 1.2);
+          w += place(a, 73.5 - k * 0.5, feather(r1(len)), a + side * (30 - i * 2), 1.02);
         }
       }
     }
@@ -27307,8 +28153,8 @@ details.more > summary { display: none; }
       defs(lin('wf', [[0, '#ffffff'], [0.7, '#f4efe2'], [1, '#d9ccab']], 0, 1, 0, 0), lin('hl', [[0, '#fff6cf'], [0.5, '#f2cf63'], [1, '#c99a2e']]), SHADOW, BAND_DEFS) +
         `<g filter='url(#ds)'>${w}</g>` +
         ring(72, '#f2e6c4', 1.6) +
-        `<ellipse class='hb' cx='100' cy='12' rx='26' ry='5.5' fill='none' stroke='url(#hl)' stroke-width='2.6' filter='url(#ds)'/>`,
-      `@keyframes hb{50%{transform:translateY(-2px)}}.hb{animation:hb 4s ease-in-out infinite}`
+        `<ellipse class='hb' cx='100' cy='15' rx='26' ry='5.5' fill='none' stroke='url(#hl)' stroke-width='2.6' filter='url(#ds)'/>`,
+      `@keyframes hb{50%{transform:translateY(-1.5px)}}.hb{animation:hb 4s ease-in-out infinite}`
     );
   }
 
@@ -27455,6 +28301,306 @@ details.more > summary { display: none; }
     { id: 'hobby', name: 'תחביבים' },
   ];
   // ids are saved in profiles: never reuse or renumber one (1–33 came before 1.2, drawn again in it)
+  // ------------------------------------- new in 1.4.0: four per set ---
+
+  // frames 1
+
+  /** Wildflowers on a green vine. */
+  function wildflowers() {
+    const petals = (n, r, c) => {
+      let s = '';
+      for (let i = 0; i < n; i++) s += `<ellipse cx='0' cy='${r1(-r * 0.55)}' rx='${r1(r * (n > 6 ? 0.26 : 0.38))}' ry='${r1(r * 0.55)}' fill='${c}' transform='rotate(${r1((i * 360) / n)})'/>`;
+      return s;
+    };
+    const kinds = [['#ff8fab', '#ffd166', 5], ['#ffe066', '#c77d2a', 9], ['#9cc3ff', '#fff3b0', 5], ['#ffffff', '#ffc94a', 9], ['#d3b4f0', '#fff3b0', 5], ['#ff9f6e', '#ffe08a', 6]];
+    let leaves = '';
+    let flowers = '';
+    for (let i = 0; i < 48; i++) {
+      const a = i * 7.5 + 3;
+      leaves += place(a, 77 + (i % 2 ? 2 : -2), `<path d='M0 0C3 -2.2 7 -2 9.4 0C7 2 3 2.2 0 0Z' fill='${i % 3 ? '#74b25e' : '#4f8a45'}'/><path d='M.6 0H8' stroke='#2f6b33' stroke-width='.35' opacity='.6'/>`, a + (i % 2 ? 55 : -55));
+    }
+    for (let i = 0; i < 14; i++) {
+      const [c, mid, n] = kinds[i % kinds.length];
+      const r = i % 2 === 0 ? 8 : 6.4;
+      const a = (i * 360) / 14;
+      flowers += place(a, 77.5, petals(n, r, c) + `<circle r='${r1(r * 0.28)}' fill='${mid}'/>` + `<circle cx='${r1(-r * 0.1)}' cy='${r1(-r * 0.1)}' r='${r1(r * 0.1)}' fill='#fff' opacity='.75'/>`, a + 12);
+    }
+    return svg(
+      defs(SHADOW) +
+        ring(77, '#4f8a45', 1.6) +
+        `<g filter='url(#ds)'>${leaves}${flowers}</g>`
+    );
+  }
+
+
+  /** A string of small bulbs on a wire, lighting up one after another. */
+  function fairyLights() {
+    const C = ['#ffd166', '#ff6b8b', '#5ce1ff', '#8dff8a', '#c79bff', '#ff9f4a'];
+    const n = 24;
+    let bulbs = '';
+    let glows = '';
+    for (let i = 0; i < n; i++) {
+      const a = (i * 360) / n;
+      const c = C[i % C.length];
+      const k = 'b' + (i % 4);
+      glows += place(a, 84.6, `<circle r='5.4' fill='${c}' class='${k}'/>`, a);
+      bulbs += place(a, 79.4, `<rect x='-1.5' y='-.6' width='3' height='3' rx='.6' fill='#3b4150'/><path d='M0 -1C3 -1 3.4 4.6 0 8.6C-3.4 4.6 -3 -1 0 -1Z' transform='translate(0 2) scale(1 -1) translate(0 -9.6)' fill='${c}' stroke='#fff' stroke-opacity='.45' stroke-width='.4'/><ellipse cx='-.9' cy='5.4' rx='.6' ry='1.3' fill='#fff' opacity='.75'/>`, a + 180);
+    }
+    return svg(
+      defs(blur('lg', 2.4)) +
+        `<path d='${wavy(78, 1.6, 24, Math.PI / 2, 1)}' fill='none' stroke='#2b2f3a' stroke-width='1.2'/>` +
+        `<path d='${wavy(78, 1.6, 24, Math.PI / 2, 1)}' fill='none' stroke='#8a93a6' stroke-width='.4' opacity='.6'/>` +
+        `<g filter='url(#lg)' opacity='.75'>${glows}</g>` +
+        bulbs,
+      `@keyframes gl{0%,100%{opacity:.25}50%{opacity:1}}.b0,.b1,.b2,.b3{animation:gl 2.4s ease-in-out infinite}.b1{animation-delay:-.6s}.b2{animation-delay:-1.2s}.b3{animation-delay:-1.8s}`
+    );
+  }
+
+
+
+  /** A sailor's twisted rope with a brass shackle. */
+  function sailorRope() {
+    let twist = '';
+    for (let i = 0; i < 64; i++) {
+      const a = (i * 360) / 64;
+      twist += place(a, 76.5, `<path d='M-2.6 3.3Q0 0 2.6 -3.3' fill='none' stroke='#7d5a2c' stroke-width='1.3' stroke-linecap='round'/><path d='M-1.2 3.2Q1 0.6 3.4 -2.4' fill='none' stroke='#f2d9a6' stroke-width='.7' stroke-linecap='round' opacity='.8'/>`, a);
+    }
+    return svg(
+      defs(lin('rp', [[0, '#e8c98f'], [0.5, '#c79b58'], [1, '#9a7038']]), metal('gold'), BAND_DEFS, SHADOW) +
+        ring(76.5, '#000', 8.4, `stroke-opacity='.3' filter='url(#bs)'`) +
+        ring(76.5, 'url(#rp)', 7) +
+        twist +
+        ring(73, '#6e4c22', 0.6, `stroke-opacity='.7'`) +
+        ring(80, '#6e4c22', 0.6, `stroke-opacity='.7'`) +
+        `<g filter='url(#ds)' transform='translate(100 181)'><path d='M-7 -4V3A7 7 0 0 0 7 3V-4' fill='none' stroke='url(#m)' stroke-width='3.2'/><rect x='-9.5' y='-6.5' width='19' height='3.4' rx='1.7' fill='url(#m)' stroke='#7a5413' stroke-width='.5'/></g>`
+    );
+  }
+
+  /** A band of night sky with three small worlds on it. */
+  function planetBand() {
+    const world = (x, y, r, g, ringed) =>
+      (ringed ? `<ellipse cx='${x}' cy='${y}' rx='${r1(r * 1.9)}' ry='${r1(r * 0.55)}' fill='none' stroke='#f3d9a4' stroke-width='1' transform='rotate(-20 ${x} ${y})'/>` : '') +
+      `<circle cx='${x}' cy='${y}' r='${r}' fill='url(#${g})'/>` + `<circle cx='${r1(x - r * 0.35)}' cy='${r1(y - r * 0.35)}' r='${r1(r * 0.28)}' fill='#fff' opacity='.55'/>`;
+    const rnd = seeded(110);
+    let stars = '';
+    for (let i = 0; i < 26; i++) { const [x, y] = at(rnd() * 360, 72.5 + rnd() * 9); stars += `<circle cx='${x}' cy='${y}' r='${r1(0.35 + rnd() * 0.5)}' fill='#fff' class='tw${i % 3 ? ' tw2' : i % 2 ? ' tw3' : ''}'/>`; }
+    const [x1, y1] = at(20, 77);
+    const [x2, y2] = at(140, 77);
+    const [x3, y3] = at(255, 77);
+    return svg(
+      defs(around('sky', [[0.7, '#1c1a4a'], [0.77, '#2b2f7a'], [0.84, '#141236']]), radial('p1', [[0, '#bfe9ff'], [1, '#2d66c8']], 0.35, 0.3, 0.8), radial('p2', [[0, '#ffd8a8'], [1, '#c46a2a']], 0.35, 0.3, 0.8), radial('p3', [[0, '#ffc2d4'], [1, '#b0406e']], 0.35, 0.3, 0.8), BAND_DEFS, SHADOW) +
+        ring(77, '#000', 12, `stroke-opacity='.3' filter='url(#bs)'`) +
+        ring(77, 'url(#sky)', 10.5) +
+        ring(71.9, '#9fb3ff', 0.7, `opacity='.8'`) + ring(82.1, '#9fb3ff', 0.7, `opacity='.8'`) +
+        stars +
+        `<g class='o1' filter='url(#ds)'>${world(x1, y1, 4.4, 'p1')}</g><g class='o2' filter='url(#ds)'>${world(x2, y2, 3.6, 'p2', true)}</g><g class='o3' filter='url(#ds)'>${world(x3, y3, 3, 'p3')}</g>`,
+      SPIN('o1', 40) + SPIN('o2', 40) + SPIN('o3', 40) + TWINKLE
+    );
+  }
+
+
+  // frames 2
+
+  /** Seashells, starfish and small pearls on a ring of sand. */
+  function seashells() {
+    const scallop = (() => {
+      let r = '';
+      for (let k = -3; k <= 3; k++) r += `<path d='M0 4.6L${r1(k * 2.3)} -6.2' stroke='#c46a4a' stroke-width='.45' opacity='.7'/>`;
+      return `<path d='M0 4.6L-8 -3.4C-6 -8 6 -8 8 -3.4Z' fill='url(#sh1)' stroke='#b0563a' stroke-width='.5' stroke-linejoin='round'/>${r}<path d='M-2.4 4.6L-3.4 6.4H3.4L2.4 4.6Z' fill='#e9a184' stroke='#b0563a' stroke-width='.4'/>`;
+    })();
+    const starfish = (() => {
+      let d = '';
+      for (let i = 0; i < 10; i++) {
+        const a = rad(i * 36);
+        const r = i % 2 ? 2.6 : 7.4;
+        d += (i ? 'L' : 'M') + r1(r * Math.sin(a)) + ' ' + r1(-r * Math.cos(a));
+      }
+      let dots = '';
+      for (let i = 0; i < 5; i++) dots += `<circle cx='${r1(4 * Math.sin(rad(i * 72)))}' cy='${r1(-4 * Math.cos(rad(i * 72)))}' r='.55' fill='#fff1d6'/>`;
+      return `<path d='${d}Z' fill='url(#sf1)' stroke='#c4542a' stroke-width='.55' stroke-linejoin='round'/>${dots}<circle r='.8' fill='#fff1d6'/>`;
+    })();
+    const snail = `<path d='M-6 3C-6 -3 -1 -6.4 3 -4.4C6.4 -2.6 5.4 2.2 2 2.2C-.4 2.2 -.8 -1 1.2 -1.4' fill='none' stroke='#8a5a8c' stroke-width='1.2' stroke-linecap='round'/><path d='M-6 3C-6 -3 -1 -6.4 3 -4.4C6.4 -2.6 5.4 2.2 2 2.2L-6 3Z' fill='url(#sn1)' opacity='.9'/><path d='M-6 3C-6 -3 -1 -6.4 3 -4.4C6.4 -2.6 5.4 2.2 2 2.2C-.4 2.2 -.8 -1 1.2 -1.4' fill='none' stroke='#6e3f73' stroke-width='.6'/>`;
+    const rnd = seeded(127);
+    let sand = '';
+    for (let i = 0; i < 60; i++) { const [x, y] = at(rnd() * 360, 72.6 + rnd() * 7.2); sand += `<circle cx='${x}' cy='${y}' r='${r1(0.3 + rnd() * 0.35)}'/>`; }
+    let s = '';
+    const kinds = [scallop, starfish, snail];
+    for (let i = 0; i < 9; i++) {
+      const a = i * 40 + 20;
+      s += place(a, 82, kinds[i % 3], a + (i % 3 === 1 ? 10 : 0), i % 3 === 1 ? 1.4 : 1.55);
+      s += `<circle cx='${at(a + 20, 81)[0]}' cy='${at(a + 20, 81)[1]}' r='2.1' fill='url(#pe)' filter='url(#ds)'/>`;
+    }
+    return svg(
+      defs(around('sand', [[0.71, '#e9cf9c'], [0.76, '#f6e3b8'], [0.8, '#d9b77c']]), lin('sh1', [[0, '#ffe2cf'], [0.6, '#f5a98a'], [1, '#d4714f']], 0, 0, 0, 1), lin('sf1', [[0, '#ffb27a'], [1, '#e8613a']]), lin('sn1', [[0, '#f3d6f0'], [1, '#b788b8']]), radial('pe', [[0, '#ffffff'], [0.6, '#f2ece2'], [1, '#c9bfae']], 0.35, 0.3, 0.8), BAND_DEFS, SHADOW) +
+        ring(76.2, '#000', 9, `stroke-opacity='.22' filter='url(#bs)'`) +
+        ring(76.2, 'url(#sand)', 8) +
+        `<g fill='#b8935a' opacity='.55'>${sand}</g>` +
+        ring(72.2, '#fff6df', 0.8) +
+        `<g filter='url(#ds)'>${s}</g>`
+    );
+  }
+
+
+
+  /** Saturn's rings: the far half passes behind the picture, the near half in front. */
+  function saturnRings() {
+    const rings = (stroke) =>
+      `<g transform='rotate(-18 100 100)' fill='none'>` +
+      `<ellipse cx='100' cy='100' rx='95' ry='27' stroke='${stroke || '#c9a46a'}' stroke-width='4.2' opacity='.9'/>` +
+      `<ellipse cx='100' cy='100' rx='89' ry='24.5' stroke='${stroke || '#f3dcae'}' stroke-width='3.4'/>` +
+      `<ellipse cx='100' cy='100' rx='83.5' ry='22.4' stroke='${stroke || '#a98e6a'}' stroke-width='2' opacity='.85'/></g>`;
+    return svg(
+      defs(
+        `<mask id='bk' maskUnits='userSpaceOnUse' x='0' y='0' width='200' height='200'><rect width='200' height='200' fill='#fff'/><circle cx='100' cy='100' r='70.5' fill='#000'/><g transform='rotate(-18 100 100)'><rect x='0' y='100' width='200' height='100' fill='#fff'/></g></mask>`,
+        BAND_DEFS
+      ) +
+        ring(71.5, '#f3d9a4', 1.8, `opacity='.85'`) +
+        ring(74, '#f3d9a4', 0.6, `opacity='.4'`) +
+        `<g mask='url(#bk)'><g filter='url(#bs)' opacity='.35'>${rings('#000')}</g>${rings()}</g>` +
+        sparkle(...at(300, 92), 2.6, '#fff8e0', 'tw') + sparkle(...at(110, 90), 2.2, '#fff8e0', 'tw tw2'),
+      TWINKLE
+    );
+  }
+
+  /** A copper band with brass gears meshing at two corners. */
+  function copperGears() {
+    const gear = (teeth, R) => {
+      let d = '';
+      for (let i = 0; i < teeth; i++) {
+        const a = (i / teeth) * 2 * Math.PI;
+        const da = Math.PI / teeth;
+        [[a - da * 0.62, R * 0.8], [a - da * 0.36, R], [a + da * 0.36, R], [a + da * 0.62, R * 0.8]].forEach(([b, r], k) => { d += (i || k ? 'L' : 'M') + r1(r * Math.sin(b)) + ' ' + r1(-r * Math.cos(b)); });
+      }
+      let spokes = '';
+      for (let k = 0; k < 4; k++) spokes += `<rect x='-.7' y='${r1(-R * 0.62)}' width='1.4' height='${r1(R * 1.24)}' fill='#7a5413' transform='rotate(${k * 45})'/>`;
+      return `<path d='${d}Z' fill='url(#m)' stroke='#7a5413' stroke-width='.5'/><circle r='${r1(R * 0.62)}' fill='#c99a44' stroke='#7a5413' stroke-width='.5'/>${spokes}<circle r='${r1(R * 0.2)}' fill='url(#m)' stroke='#5a3c0e' stroke-width='.5'/>`;
+    };
+    const spot = (x, y, cls, teeth, R, turn = 0) => `<g transform='translate(${r1(x)} ${r1(y)}) rotate(${turn})'><g class='${cls}'>${gear(teeth, R)}</g></g>`;
+    // two pairs: a big and a small gear, their teeth meshing
+    const pair = (a, big, small, c1, c2) => {
+      const [x, y] = at(a, 84);
+      const b = rad(a + 90);
+      const dist = (big + small) * 0.9;
+      return spot(x, y, c1, 12, big) + spot(x + dist * Math.sin(b), y - dist * Math.cos(b), c2, 8, small, 22.5);
+    };
+    return svg(
+      defs(metal('gold'), lin('cu', METALS.rose.s), BAND_DEFS, SHADOW) +
+        ring(76, '#000', 8, `stroke-opacity='.3' filter='url(#bs)'`) +
+        ring(76, 'url(#cu)', 6) +
+        ring(73, '#7d413b', 0.6, `stroke-opacity='.75'`) +
+        ring(79, '#7d413b', 0.6, `stroke-opacity='.75'`) +
+        beads(24, 76, 0.9, '#7d413b', 0.8) +
+        `<g filter='url(#ds)'>${pair(30, 11, 7.4, 'g1', 'g2')}${pair(208, 11, 7.4, 'g1', 'g2')}</g>`,
+      `.g1,.g2{transform-box:fill-box;transform-origin:center}@keyframes gr{to{transform:rotate(360deg)}}@keyframes gl{to{transform:rotate(-360deg)}}.g1{animation:gr 18s linear infinite}.g2{animation:gl 12s linear infinite}`
+    );
+  }
+
+
+  /** Peacock feathers fanning out all round, each with its eye. */
+  function peacockEyes() {
+    let back = '';
+    let front = '';
+    const feather = (len, s) => {
+      let barbs = '';
+      for (let k = -4; k <= 4; k++) barbs += `<path d='M0 0Q${r1(k * 1.2)} ${r1(-len * 0.5)} ${r1(k * 2.1)} ${r1(-len * 0.92)}' fill='none' stroke='#7fbf4f' stroke-width='.4' opacity='.75'/>`;
+      return `<g transform='scale(${s})'>${barbs}<path d='M0 ${r1(-len * 0.45)}C5.6 ${r1(-len * 0.55)} 6 ${r1(-len - 1)} 0 ${r1(-len - 2)}C-6 ${r1(-len - 1)} -5.6 ${r1(-len * 0.55)} 0 ${r1(-len * 0.45)}Z' fill='url(#e1)'/>` +
+        `<ellipse cx='0' cy='${r1(-len * 0.8)}' rx='3.4' ry='4.2' fill='#c9963a'/><ellipse cx='0' cy='${r1(-len * 0.79)}' rx='2.6' ry='3.3' fill='#14a3a0'/><ellipse cx='0' cy='${r1(-len * 0.77)}' rx='1.5' ry='2' fill='#0b2a6e'/><path d='M0 0V${r1(-len * 0.5)}' stroke='#d9e8a0' stroke-width='.5'/></g>`;
+    };
+    for (let i = 0; i < 18; i++) {
+      const a = i * 20;
+      back += place(a + 10, 72.5, `<use href='#pb'/>`, a + 10);
+      front += place(a, 72.5, `<use href='#pf'/>`, a);
+    }
+    return svg(
+      defs(lin('e1', [[0, '#d6e05a'], [0.55, '#3e9a52'], [1, '#1f6b46']], 0, 0, 0, 1), `<g id='pf'>${feather(16, 1)}</g><g id='pb'>${feather(14, 0.82)}</g>`, BAND_DEFS, SHADOW) +
+        `<g filter='url(#ds)'><g opacity='.85'>${back}</g>${front}</g>` +
+        ring(72.6, '#0f5f6a', 3.2) + ring(72.6, '#4fd1c5', 0.9, `opacity='.85'`) +
+        sparkle(...at(318, 93), 2.6, '#f1ffe8', 'tw') + sparkle(...at(140, 93), 2.2, '#f1ffe8', 'tw tw2'),
+      TWINKLE
+    );
+  }
+
+
+  // gold
+
+  /** Gold filigree scrolls round a fine band. */
+  function goldFiligree() {
+    const scroll = `<path d='M-11 0C-11 -5 -6 -8 -2.5 -5.4C0 -3.6 -1.4 -0.6 -3.6 -1.4M11 0C11 -5 6 -8 2.5 -5.4C0 -3.6 1.4 -0.6 3.6 -1.4M-11 0C-8 3 -3 2.6 0 0C3 2.6 8 3 11 0' fill='none' stroke='url(#fg)' stroke-width='1.3' stroke-linecap='round'/><circle cy='-9.4' r='1.2' fill='url(#fg)'/>`;
+    let s = '';
+    for (let i = 0; i < 12; i++) s += place(i * 30, 82, scroll, i * 30);
+    return svg(
+      defs(metal('gold'), lin('fg', [[0, '#fff2c2'], [0.5, '#d9a441'], [1, '#a9761f']]), BAND_DEFS, SHINE_DEFS, SHADOW) +
+        band(75.5, 3.6, 'gold') +
+        `<g filter='url(#ds)'>${s}</g>` +
+        beads(12, 82, 0.9, '#fbe5a0', 1, null).replace(/<g /, `<g transform='rotate(15 100 100)' `) +
+        shine(75.5, 3),
+      SPIN('sh', 10)
+    );
+  }
+
+  /** Ruby baguettes and small diamonds set in gold. */
+  function goldRuby() {
+    const e = METALS.gold.edge;
+    let s = '';
+    for (let i = 0; i < 8; i++) {
+      const a = i * 45;
+      s += place(a, 76.5, `<rect x='-5.2' y='-2.6' width='10.4' height='5.2' rx='.6' fill='url(#m)' stroke='${e}' stroke-width='.5'/><rect x='-4.2' y='-1.8' width='8.4' height='3.6' fill='url(#em)'/><path d='M-4.2 -1.8L-2.8 -.6H2.8L4.2 -1.8M-4.2 1.8L-2.8 .6H2.8L4.2 1.8M-2.8 -.6V.6M2.8 -.6V.6' fill='none' stroke='#ffd8de' stroke-width='.35' opacity='.7'/>`, a + 90);
+      s += gem(...at(a + 22.5, 76.5), 2.4, e);
+    }
+    return svg(
+      defs(metal('gold'), lin('em', [[0, '#ff9aa8'], [0.5, '#c8102e'], [1, '#5c0014']]), stone('#ffffff', '#e8f3ff', '#9cb8d8'), BAND_DEFS, SHINE_DEFS, SHADOW) +
+        band(76.5, 6.4, 'gold') +
+        shine(76.5, 5) +
+        `<g filter='url(#ds)'>${s}</g>` +
+        sparkle(...at(315, 76.5), 3, '#fff', 'tw') + sparkle(...at(135, 76.5), 2.6, '#fff', 'tw tw2'),
+      SPIN('sh', 12) + TWINKLE
+    );
+  }
+
+  /** Art deco: a stepped gold band with four sunburst fans. */
+  function goldDeco() {
+    let rays = '';
+    for (let k = 0; k < 9; k++) {
+      const b = rad(-80 + k * 20);
+      const L = k % 2 ? 11 : 15.5;
+      rays += `<path d='M0 0L${r1(L * Math.sin(b - 0.07))} ${r1(-L * Math.cos(b - 0.07))}L${r1(L * Math.sin(b + 0.07))} ${r1(-L * Math.cos(b + 0.07))}Z' fill='url(#m)' stroke='#7a5413' stroke-width='.3'/>`;
+    }
+    const fan = rays + `<path d='M-6 0A6 6 0 0 1 6 0Z' fill='url(#m)' stroke='#7a5413' stroke-width='.5'/>`;
+    let s = '';
+    for (const a of [45, 135, 225, 315]) s += place(a, 78.4, fan, a);
+    for (const a of [0, 90, 180, 270]) s += place(a, 79.6, `<path d='M-6 2.4H6V0H3.6V-2.4H1.4V-4.6H-1.4V-2.4H-3.6V0H-6Z' fill='url(#m)' stroke='#7a5413' stroke-width='.4'/>`, a);
+    return svg(
+      defs(metal('gold'), BAND_DEFS, SHINE_DEFS, SHADOW) +
+        band(74.4, 3.4, 'gold') +
+        ring(78.6, 'url(#m)', 1) +
+        ring(81.4, '#c99a3e', 0.6, `opacity='.8'`) +
+        `<g filter='url(#ds)'>${s}</g>` +
+        shine(74.4, 3),
+      SPIN('sh', 9)
+    );
+  }
+
+
+  /** A gold lotus: two rings of wide petals opening round the picture. */
+  function goldLotus() {
+    let back = '';
+    let front = '';
+    const petal = (len, w, g) => `<path d='M0 2C${w} ${r1(-len * 0.15)} ${r1(w * 0.95)} ${r1(-len * 0.7)} 0 ${-len}C${r1(-w * 0.95)} ${r1(-len * 0.7)} ${-w} ${r1(-len * 0.15)} 0 2Z' fill='url(#${g})' stroke='#8a5a14' stroke-width='.5'/><path d='M0 0V${r1(-len * 0.8)}M0 ${r1(-len * 0.2)}L${r1(w * 0.45)} ${r1(-len * 0.65)}M0 ${r1(-len * 0.2)}L${r1(-w * 0.45)} ${r1(-len * 0.65)}' fill='none' stroke='#fff3c4' stroke-width='.45' opacity='.7'/>`;
+    for (let i = 0; i < 12; i++) {
+      const a = i * 30;
+      back += place(a + 15, 72, petal(17, 7.6, 'p2'), a + 15);
+      front += place(a, 72, petal(13, 6.4, 'p1'), a);
+    }
+    return svg(
+      defs(lin('p1', [[0, '#fff4cc'], [0.45, '#efc865'], [1, '#b07c22']], 0, 0, 0, 1), lin('p2', [[0, '#f8db8a'], [0.6, '#bf8a2c'], [1, '#7a5413']], 0, 0, 0, 1), metal('gold'), BAND_DEFS, SHADOW) +
+        `<g filter='url(#ds)'>${back}${front}</g>` +
+        band(72.2, 2.6, 'gold') +
+        sparkle(...at(330, 92), 3, '#fff8d6', 'tw') + sparkle(...at(60, 91), 2.4, '#fff8d6', 'tw tw2') + sparkle(...at(190, 92), 2.4, '#fff8d6', 'tw tw3'),
+      TWINKLE
+    );
+  }
+
+
   const FRAMES = [
     { id: 34, group: 'classic', name: 'זהב', make: plainMetal('gold') },
     { id: 35, group: 'classic', name: 'כסף', make: plainMetal('silver') },
@@ -27516,18 +28662,30 @@ details.more > summary { display: none; }
     { id: 104, group: 'energy', name: 'הולוגרמה', make: holoRing },
     { id: 105, group: 'energy', name: 'פריזמה', make: prismBeam },
     { id: 106, group: 'classic', name: 'פסיפס', make: mosaic },
+    { id: 107, group: 'nature', name: 'פרחי בר', make: wildflowers },
+    { id: 108, group: 'fun', name: 'שרשרת אורות', make: fairyLights },
+    { id: 109, group: 'classic', name: 'חבל ימאים', make: sailorRope },
+    { id: 110, group: 'sky', name: 'כוכבי לכת', make: planetBand },
     { id: 121, group: 'energy', name: 'עוף החול', make: phoenix },
     { id: 122, group: 'energy', name: 'קשקשי דרקון', make: dragonScales },
     { id: 123, group: 'sky', name: 'אסטרולב', make: astrolabe },
     { id: 124, group: 'sky', name: 'ערפילית', make: nebula },
     { id: 125, group: 'fun', name: 'כנפי מלאך', make: angelWings },
     { id: 126, group: 'hobby', name: 'רונות', make: runes },
+    { id: 127, group: 'nature', name: 'צדפים', make: seashells },
+    { id: 128, group: 'sky', name: 'טבעות שבתאי', make: saturnRings },
+    { id: 129, group: 'hobby', name: 'גלגלי שיניים', make: copperGears },
+    { id: 130, group: 'lux', name: 'נוצות טווס', make: peacockEyes },
     { id: 141, group: 'lux', name: 'זהב טהור', make: goldPure },
     { id: 142, group: 'sky', name: 'שמש זהב', make: goldSun },
     { id: 143, group: 'lux', name: 'יהלומים בזהב', make: goldDiamonds },
     { id: 144, group: 'lux', name: 'כתר כוכבים', make: goldStarsCrown },
     { id: 145, group: 'sky', name: 'אבק זהב', make: goldDust },
     { id: 146, group: 'classic', name: 'שעון זהב', make: goldBezel },
+    { id: 147, group: 'lux', name: 'פיליגרן זהב', make: goldFiligree },
+    { id: 148, group: 'lux', name: 'אודם וזהב', make: goldRuby },
+    { id: 149, group: 'classic', name: 'ארט דקו זהב', make: goldDeco },
+    { id: 150, group: 'nature', name: 'לוטוס זהב', make: goldLotus },
   ];
   // each picture is drawn the first time it's needed (not all of them when the page opens)
   const lazy = (o, make) => {
@@ -27591,7 +28749,9 @@ details.more > summary { display: none; }
   const gradCss = (g) => `linear-gradient(90deg, ${g.stops.join(', ')})`;
 
 
-  const api = { list, GROUPS, frameById, NAME_GRADS, gradById, gradCss };
+  // the drawing kit, for building frames (tools/ and tests)
+  const kit = { r1, rad, at, svg, seeded, stopsOf, lin, radial, around, blur, SHADOW, defs, ring, arc, near, place, beads, wavy, circlePath, star, sparkle, TWINKLE, HEART, METALS, metal, band, BAND_DEFS, shine, SHINE_DEFS, gem, STILL, SPIN };
+  const api = { list, GROUPS, frameById, NAME_GRADS, gradById, gradCss, kit };
   root.StipsProfileFrames = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -28073,845 +29233,7 @@ details.more > summary { display: none; }
   // fall, cross, crossr, stay, lava), child (the thing's own movement),
   // items; round: at, sz, tilt.
 
-  const KOI = pic(100, 100, `<g transform='translate(50 9) rotate(90) scale(1.5) translate(-20 -8)'><path d='M2 8Q10 1 22 4.5L32 2Q36 5 38 2L36 8L38 14Q36 11 32 14L22 11.5Q10 15 2 8Z' fill='#fdf6ee'/><path d='M8 4.4Q14 3 18 6Q14 9 9 8Z M20 9Q24 11 27 9.6L25 12Q22 12 20 9Z' fill='#f2662e'/></g><g transform='translate(50 91) rotate(-90) scale(1.2) translate(-20 -8)'><path d='M2 8Q10 1 22 4.5L32 2Q36 5 38 2L36 8L38 14Q36 11 32 14L22 11.5Q10 15 2 8Z' fill='#f2662e'/><path d='M8 4.4Q14 3 18 6Q14 9 9 8Z' fill='#fdf6ee'/></g>`);
-
   const GOLD = ['#fff3c4', '#f6d57a', '#e0aa3e', '#b07a1c'];
-
-  const LIST = [
-    // ================================================ 1: אורות (lights)
-    {
-      id: 101, group: 'anim1', name: 'זוהר צפוני',
-      css: lin('180deg', '#040a1c', '#0a1b36 55%', '#0f3044'),
-      layers: [
-        stars(1011, 70, { dur: 6, op: 0.9 }),
-        B(aurora(1012, 900, 150, { y: 0.62, amp: 0.22, len: 0.55, c1: '#4dffc0', c2: '#4b7dff' }), 80, { at: 'top:0', dir: -1, dur: 120, anim2: 'twinkle', blend: 'screen' }),
-        B(aurora(1013, 1000, 150, { y: 0.48, amp: 0.18, len: 0.4, c1: '#b17dff', c2: '#ff7ad9', blur: 2.4 }), 70, { at: 'top:0', dir: 1, dur: 170, blend: 'screen', op: 0.6 }),
-        B(land(1014, { y: 0.55, amp: 0.5, ridged: true, base: 3, fill: '#0f2b3f', rim: '#7fe9d0', rimW: 0.8, rimOp: 0.35 }), 42, { dir: -1, dur: 400 }),
-        B(land(1015, { y: 0.62, amp: 0.25, base: 4, fill: '#06121f', trees: { gap: 9, h: [0.14, 0.3] } }), 30, { dir: -1, dur: 220 }),
-        grain(0.45),
-      ],
-    },
-    {
-      id: 102, group: 'anim1', name: 'בוקה',
-      css: lin('165deg', '#231034', '#4d1c4c 50%', '#8f3a58 85%', '#b8525b'),
-      layers: [
-        drift(1021, 9, [26, 52], [SH.bokeh('#ffb36b', 0.35), SH.bokeh('#ff7aa8', 0.3), SH.bokeh('#c99bff', 0.3)], { blend: 'screen', op: 0.75 }),
-        drift(1022, 14, [8, 18], [SH.bokeh('#ffd9a0', 0.7), SH.bokeh('#ffa3c4', 0.6), SH.bokeh('#fff1d6', 0.7)], { blend: 'screen' }),
-        grain(0.5),
-      ],
-    },
-    {
-      id: 103, group: 'anim1', name: 'גחליליות',
-      css: lin('180deg', '#0a1524', '#16283a 50%', '#33433f 80%', '#59573f'),
-      layers: [
-        stars(1031, 26, { dur: 6, op: 0.55, glints: false }),
-        B(land(1032, { y: 0.62, amp: 0.3, base: 3, fill: '#1b2a2e', trees: { gap: 22, h: [0.25, 0.5], kind: 'round' } }), 55, { dir: -1, dur: 360 }),
-        B(land(1033, { y: 0.55, amp: 0.25, base: 5, fill: '#0b1515', trees: { gap: 30, h: [0.3, 0.55], kind: 'round' } }), 38, { dir: -1, dur: 200 }),
-        { kind: 'items', move: 'stay', child: 'wander', items: spread(1034, 12, { size: [3, 5.5], dur: [1, 1], d2: [6, 11], y: [35, 92], img: SH.glow('#e6ff7a') }) },
-        grain(0.45),
-      ],
-    },
-    {
-      id: 104, group: 'anim1', name: 'סינתוויב',
-      css: rad('ellipse 55% 45% at 50% 58%', 'rgba(255,80,160,.45)', 'transparent 70%') + ', ' + lin('180deg', '#100620 0%', '#2a0a48 34%', '#6a1a6a 52%', '#ff6a8e 62%', '#12071f 62.5%', '#0a0414 100%'),
-      layers: [
-        stars(1041, 30, { dur: 5, op: 0.6, glints: false }),
-        {
-          kind: 'items', move: 'stay',
-          items: [one(50, 46, 40, pic(100, 100, `<defs>${grad('s', [[0, '#fff27a'], [0.55, '#ff9a5c'], [1, '#ff3d8b']])}</defs><clipPath id='c'><rect width='100' height='54'/><rect y='58' width='100' height='6'/><rect y='68' width='100' height='5'/><rect y='77' width='100' height='4'/><rect y='85' width='100' height='3'/><rect y='92' width='100' height='2'/></clipPath><circle cx='50' cy='50' r='48' fill='url(#s)' clip-path='url(#c)'/>`))],
-        },
-        B(land(1042, { y: 0.95, amp: 0.85, ridged: true, base: 4, fill: '#1c0a32', rim: '#ff4fd8', rimW: 1.4 }), 24, { at: 'bottom:37.5', dir: -1, dur: 160 }),
-        { kind: 'tile', bg: svgUrl(`<path d='M0 .8H48' stroke='#ff3fd0' stroke-width='1.6'/>`, 48, 18), size: [48, 18], anim: 'pan', dur: 1.8, tx: 0, ty: 18, persp: true },
-        { kind: 'wide', bg: stretch(600, 100, Array.from({ length: 23 }, (_, i) => `<path d='M${300 + (i - 11) * 10} 0L${300 + (i - 11) * 120} 100' stroke='#ff3fd0' stroke-width='1.4'/>`).join('')), anim: 'none', fixed: 'bottom', op: 0.85 },
-      ],
-    },
-    {
-      id: 105, group: 'anim1', name: 'קרני אור במים',
-      css: lin('180deg', '#3cc7d6', '#138aae 30%', '#0a5a85 70%', '#073a5e'),
-      layers: [
-        B(waves(1051, 600, 60, { y: 0.35, amp: 0.25, base: 6, fill: 'rgba(255,255,255,0)', crest: '#d8fbff', cw: 1.4, co: 0.45 }), 16, { at: 'top:0', dir: -1, dur: 40, blend: 'screen' }),
-        { kind: 'big', anim: 'sway', dur: 14, blend: 'screen', op: 0.6, bg: beams(500, 200, [[70, 18, 60, 30], [150, 30, 70, 50], [250, 14, 60, 26], [320, 26, 70, 46], [420, 16, 60, 30]], '#e6fdff', 0.6, 5) },
-        { kind: 'items', move: 'rise', child: 'sway', items: spread(1052, 16, { size: [0.8, 1.8], dur: [14, 26], d2: [3, 5], img: SH.dot('#e6fbff', 0.8) }) },
-        B(land(1053, { y: 0.6, amp: 0.3, base: 3, fill: '#0b4466' }), 26, { dir: -1, dur: 300 }),
-        B(land(1054, { y: 0.7, amp: 0.25, base: 5, fill: '#052a44' }), 18, { dir: -1, dur: 180 }),
-        grain(0.4),
-      ],
-    },
-    {
-      id: 106, group: 'anim1', name: 'פנסים מעופפים',
-      css: lin('180deg', '#141a3d', '#352a5c 40%', '#7e4a72 68%', '#c9807a 81.5%', '#2a2147 81.5%', '#1d1735'),
-      layers: [
-        stars(1061, 36, { dur: 6, op: 0.6 }),
-        B(land(1062, { y: 0.65, amp: 0.35, base: 3, fill: '#3b2c55' }), 30, { at: 'bottom:18', dir: -1, dur: 380 }),
-        B(land(1063, { y: 0.8, amp: 0.2, base: 5, fill: '#231a3c' }), 20, { at: 'bottom:18', dir: -1, dur: 260 }),
-        B(glitter(1064, 600, 60, 70, '#ffc98a', 0.05), 18, { anim: 'twinkle', dur: 3.5, op: 0.8 }),
-        { kind: 'items', move: 'rise', child: 'sway', items: spread(1065, 9, { size: [5, 11], dur: [34, 56], d2: [4, 7], img: SH.lantern(), h: 1.33 }) },
-        grain(0.45),
-      ],
-    },
-    {
-      id: 107, group: 'anim1', name: 'עיר בלילה',
-      css: lin('180deg', '#090d2a', '#1a1f52 50%', '#38306c 80%', '#62467c'),
-      layers: [
-        stars(1071, 30, { dur: 6, op: 0.6, glints: false }),
-        { kind: 'items', move: 'stay', child: 'pulse', items: [one(80, 26, 30, SH.moon(), { d2: 8 })] },
-        ...(() => {
-          const far = skyline(1072, 700, 100, { w: [10, 26], h: [0.35, 0.8], fill: '#2b2a5e', lit: '#a99ad8', share: 0.12 });
-          const mid = skyline(1073, 700, 100, { w: [14, 32], h: [0.3, 0.85], fill: '#1b1a44', lit: '#ffd58a', share: 0.2 });
-          const near = skyline(1074, 700, 100, { w: [18, 40], h: [0.25, 0.7], fill: '#0d0c25', lit: '#ffe6b0', share: 0.24 });
-          return [
-            B(far.body, 50, { dir: -1, dur: 420 }),
-            B(far.wins, 50, { dir: -1, dur: 420, op: 0.5 }),
-            B(mid.body, 40, { dir: -1, dur: 260 }),
-            B(mid.wins, 40, { dir: -1, dur: 260, anim2: 'twinkle' }),
-            B(near.body, 28, { dir: -1, dur: 150 }),
-            B(near.wins, 28, { dir: -1, dur: 150 }),
-          ];
-        })(),
-        grain(0.45),
-      ],
-    },
-    {
-      id: 108, group: 'anim1', name: 'קרני שמש',
-      css: lin('180deg', '#fbe8b0', '#d8dea0 35%', '#8fb07a 65%', '#4d7a56'),
-      layers: [
-        B(land(1081, { y: 0.5, amp: 0.25, base: 3, fill: '#a9c28e', trees: { gap: 16, h: [0.3, 0.6] } }), 70, { dir: -1, dur: 460 }),
-        { kind: 'big', anim: 'sway', dur: 18, blend: 'screen', op: 0.75, bg: beams(500, 200, [[40, 26, 120, 40], [130, 14, 120, 24], [190, 34, 120, 56], [300, 18, 120, 30], [370, 28, 120, 46]], '#fff6d0', 0.7, 6) },
-        B(land(1082, { y: 0.5, amp: 0.2, base: 4, fill: '#557f58', trees: { gap: 12, h: [0.35, 0.7] } }), 52, { dir: -1, dur: 280 }),
-        B(land(1083, { y: 0.55, amp: 0.2, base: 5, fill: '#24452f', trees: { gap: 10, h: [0.3, 0.55] } }), 34, { dir: -1, dur: 160 }),
-        { kind: 'items', move: 'stay', child: 'wander', items: spread(1084, 12, { size: [1.2, 2.4], dur: [1, 1], d2: [8, 14], y: [15, 75], img: SH.glow('#fff4c4') }), blend: 'screen' },
-        grain(0.4),
-      ],
-    },
-    {
-      id: 109, group: 'anim1', name: 'שרשרת אורות',
-      css: lin('180deg', '#1a1531', '#2c2046 60%', '#43264d'),
-      layers: [
-        drift(1091, 8, [22, 40], [SH.bokeh('#ffcf8a', 0.3), SH.bokeh('#ff9fb8', 0.25)], { blend: 'screen', op: 0.45 }),
-        ...(() => {
-          const wire = (y0, sag, n) => {
-            let w = `<path d='M-10 ${y0}`;
-            const pts = [];
-            for (let i = 0; i <= 3; i++) {
-              const x0 = -10 + i * 180;
-              w += `Q${x0 + 90} ${y0 + sag} ${x0 + 180} ${y0}`;
-              for (let k = 1; k < n; k++) {
-                const t = k / n;
-                pts.push([x0 + 180 * t, y0 + 2 * sag * t * (1 - t)]);
-              }
-            }
-            return { wire: w + `' fill='none' stroke='#120e1f' stroke-width='1.2'/>`, pts };
-          };
-          const a = wire(8, 34, 9);
-          const b = wire(-6, 30, 8);
-          const bulbs = (pts, c, every, from) => pts.filter((_, i) => i % every === from).map(([x, y]) => `<circle cx='${r1(x)}' cy='${r1(y + 4)}' r='9' fill='url(#h)'/><ellipse cx='${r1(x)}' cy='${r1(y + 4)}' rx='2.2' ry='3' fill='${c}'/>`).join('');
-          const defs = (c) => `<defs>${radial('h', [[0, c, 0.6], [0.4, c, 0.15], [1, c, 0]])}</defs>`;
-          const W = 540;
-          return [
-            B(band(W, 100, a.wire + b.wire), 100, { at: 'top:0' }),
-            B(band(W, 100, defs('#ffd98a') + bulbs(a.pts, '#fff1c4', 2, 0) + bulbs(b.pts, '#fff1c4', 2, 1)), 100, { at: 'top:0', anim: 'twinkle', dur: 2.6 }),
-            B(band(W, 100, defs('#ffb07a') + bulbs(a.pts, '#ffe0c0', 2, 1) + bulbs(b.pts, '#ffe0c0', 2, 0)), 100, { at: 'top:0', anim: 'twinkle', dur: 3.1, delay: -1.4 }),
-          ];
-        })(),
-        grain(0.5),
-      ],
-    },
-    {
-      id: 110, group: 'anim1', name: 'מגדלור',
-      css: lin('180deg', '#081128', '#16284e 50%', '#2f4a72 78%', '#4c6488'),
-      layers: [
-        stars(1101, 46, { dur: 6, op: 0.75 }),
-        {
-          kind: 'round', anim: 'spin', dur: 14, at: '80% 46%', sz: 'max(150%, 680px)', tilt: 'scaleY(.32)', blend: 'screen', op: 0.8,
-          bg: pic(100, 100, `<defs>${grad('b', [[0, '#fff6cf', 0.9], [1, '#fff6cf', 0]], 1, 0)}${blur('f', 1.2)}</defs><path d='M50 50L100 44V56Z' fill='url(#b)' filter='url(#f)'/>`),
-        },
-        B(waves(1102, 600, 60, { y: 0.3, amp: 0.12, base: 5, fill: '#1d3358', crest: '#7d9cc8', co: 0.35 }), 24, { dir: -1, dur: 90 }),
-        {
-          kind: 'items', move: 'stay',
-          items: [one(80, 62, 76, pic(100, 100, `<path d='M4 100C10 84 18 78 32 74 40 72 42 70 45 64 52 62 62 64 70 70 80 74 88 84 96 100Z' fill='#0b1428'/><path d='M45 64L46.6 32H53.4L55 64Z' fill='#0b1428'/><rect x='45.6' y='26' width='8.8' height='6.6' fill='#fff1b8'/><path d='M44 26H56L50 20Z' fill='#0b1428'/><rect x='44' y='32' width='12' height='1.6' fill='#0b1428'/>`))],
-        },
-        { kind: 'items', move: 'stay', child: 'pulse', items: [one(80, 46, 20, SH.glow('#fff1b8'), { d2: 2.5 })], blend: 'screen' },
-        B(waves(1103, 600, 60, { y: 0.5, amp: 0.15, base: 7, fill: '#0c1830', crest: '#5d7fae', co: 0.35 }), 14, { dir: -1, dur: 60 }),
-        grain(0.45),
-      ],
-    },
-
-    // ================================================ 2: שמיים (skies)
-    {
-      id: 111, group: 'anim2', name: 'שמי לילה',
-      css: lin('180deg', '#03061a', '#0a1636 55%', '#1c2d52 85%', '#2f4268'),
-      layers: [
-        {
-          kind: 'big', anim: 'drift', dur: 40, blend: 'screen', op: 0.75,
-          bg: stretch(500, 200, `<defs>${blur('b', 10)}${grad('m', [[0, '#9fb6ff', 0], [0.5, '#d7c9ff', 0.55], [1, '#9fb6ff', 0]], 1, 1)}</defs><path d='M60 200L180 0H300L170 200Z' fill='url(#m)' filter='url(#b)'/>`),
-        },
-        T(starfield(1111, 260, 160, 120, '#ffffff', false), 260, 160, { op: 0.6 }),
-        stars(1112, 26, { dur: 4.5 }),
-        B(land(1113, { y: 0.6, amp: 0.35, base: 3, fill: '#15223e' }), 34, { dir: -1, dur: 420 }),
-        B(land(1114, { y: 0.6, amp: 0.2, base: 5, fill: '#080e20', trees: { gap: 8, h: [0.15, 0.35] } }), 24, { dir: -1, dur: 240 }),
-        grain(0.45),
-      ],
-    },
-    {
-      id: 112, group: 'anim2', name: 'כוכבים נופלים',
-      css: lin('180deg', '#050616', '#11173a 65%', '#252a52'),
-      layers: [
-        stars(1121, 60, { dur: 6 }),
-        { kind: 'streak', anim: 'shoot', dur: 7, bg: lin('90deg', 'rgba(255,255,255,0)', 'rgba(255,255,255,.95)') },
-        { kind: 'streak', anim: 'shoot2', dur: 11, delay: 3.2, bg: lin('90deg', 'rgba(200,220,255,0)', 'rgba(220,235,255,.9)') },
-        { kind: 'streak', anim: 'shoot', dur: 13, delay: 7.5, top: 4, bg: lin('90deg', 'rgba(255,230,200,0)', 'rgba(255,240,220,.85)') },
-        B(land(1122, { y: 0.7, amp: 0.25, base: 3, fill: '#12163a' }), 26, { dir: -1, dur: 400 }),
-        B(land(1123, { y: 0.7, amp: 0.15, base: 6, fill: '#05061a', trees: { gap: 7, h: [0.2, 0.45] } }), 22, { dir: -1, dur: 240 }),
-        grain(0.45),
-      ],
-    },
-    {
-      id: 113, group: 'anim2', name: 'שקיעה',
-      css: rad('ellipse 40% 55% at 50% 86%', 'rgba(255,214,140,.9)', 'rgba(255,170,110,.35) 40%', 'transparent 70%') + ', ' + lin('180deg', '#2a2352', '#6e3a6c 32%', '#d0606c 60%', '#f39a5c 80%', '#ffcd7a'),
-      layers: [
-        B(streaks(1131, 800, 100, 7, { c: '#c85d78', edge: '#ffb380', blur: 2 }), 55, { at: 'top:8', dir: -1, dur: 240 }),
-        { kind: 'items', move: 'stay', items: [one(50, 90, 22, SH.sun('#fff6dc', '#ffcf7a', '#ffd590'))] },
-        B(land(1132, { y: 0.55, amp: 0.4, ridged: true, base: 3, fill: '#a65470' }), 36, { dir: -1, dur: 420 }),
-        B(land(1133, { y: 0.6, amp: 0.3, base: 4, fill: '#663159' }), 28, { dir: -1, dur: 280 }),
-        B(land(1134, { y: 0.6, amp: 0.2, base: 5, fill: '#2c1838', trees: { gap: 14, h: [0.2, 0.45], kind: 'round' } }), 20, { dir: -1, dur: 170 }),
-        { kind: 'items', move: 'cross', child: 'flap', items: spread(1135, 3, { size: [2.6, 3.6], dur: [46, 64], y: [26, 44], d2: [0.5, 0.7], img: SH.bird('#3a2238'), h: 0.42 }) },
-        grain(0.45),
-      ],
-    },
-    {
-      id: 114, group: 'anim2', name: 'עננים',
-      css: lin('180deg', '#3f97e0', '#7cbdee 55%', '#cbe6f7'),
-      layers: [
-        B(land(1141, { y: 0.7, amp: 0.2, base: 3, fill: '#a9cbe2' }), 22, { dir: -1, dur: 500 }),
-        B(clouds(1142, 900, 100, 7, { top: '#ffffff', bot: '#d4e6f5', y: [0.45, 0.8], w: [0.08, 0.16], op: [0.7, 0.9] }), 48, { at: 'top:6', dir: -1, dur: 300 }),
-        B(clouds(1143, 900, 100, 5, { top: '#ffffff', bot: '#cfe0f0', y: [0.55, 0.9], w: [0.14, 0.24] }), 62, { at: 'top:22', dir: -1, dur: 170 }),
-        grain(0.3),
-      ],
-    },
-    {
-      id: 115, group: 'anim2', name: 'הרים בלילה',
-      css: lin('180deg', '#0a1330', '#1b2c55 55%', '#3a4d78 85%', '#4f6189'),
-      layers: [
-        stars(1151, 46, { dur: 6, op: 0.8 }),
-        { kind: 'items', move: 'stay', child: 'pulse', items: [one(22, 28, 32, SH.moon('#f3eedc'), { d2: 9 })] },
-        ...depth('#5d71a0', '#0a1430', 3).map((c, i) => B(land(1152 + i, { y: 0.45 + i * 0.1, amp: 0.55 - i * 0.12, ridged: true, base: 3 + i, fill: c, rim: i === 0 ? '#c9d6f2' : null, rimW: 0.8, rimOp: 0.5, trees: i === 2 ? { gap: 8, h: [0.12, 0.28] } : null }), 58 - i * 12, { dir: -1, dur: 520 - i * 140 })),
-        B(mist(1156, 800, 100, 6, '#c8d4f0', 0.35), 40, { at: 'bottom:10', dir: 1, dur: 200 }),
-        grain(0.45),
-      ],
-    },
-    {
-      id: 116, group: 'anim2', name: 'להקת ציפורים',
-      css: lin('180deg', '#7ea3d4', '#c2b3d6 45%', '#f1c1a8 78%', '#ffd8a6'),
-      layers: [
-        ...depth('#c9a9bf', '#6a5574', 3).map((c, i) => B(land(1161 + i, { y: 0.5 + i * 0.06, amp: 0.4 - i * 0.08, base: 2 + i, fill: c, trees: i === 2 ? { gap: 26, h: [0.25, 0.45], kind: 'round' } : null }), 52 - i * 11, { dir: -1, dur: 480 - i * 130 })),
-        {
-          kind: 'items', move: 'cross', child: 'flap',
-          items: [[0, 34], [2.2, 29], [2.2, 39], [4.4, 24], [4.4, 44], [6.6, 19], [6.6, 49], [8.8, 28], [8.8, 40]].map(([dx, y], i) => ({ x: 0, y, s: 5 - (i % 3) * 0.4, d: 56, w: -10 - dx * 0.6, img: SH.bird('#3b3550'), d2: 0.6 + (i % 3) * 0.08, w2: -i * 0.17, h: 0.42 })),
-        },
-        grain(0.35),
-      ],
-    },
-    {
-      id: 117, group: 'anim2', name: 'גשם',
-      css: lin('180deg', '#38434f', '#56626f 55%', '#75808b'),
-      layers: [
-        B(clouds(1171, 900, 100, 8, { top: '#6c7783', bot: '#4a5561', y: [0.5, 0.9], w: [0.14, 0.26], blur: 3 }), 60, { at: 'top:-12', dir: -1, dur: 220 }),
-        B(land(1172, { y: 0.6, amp: 0.3, base: 3, fill: '#5e6a76' }), 34, { dir: -1, dur: 420 }),
-        B(land(1173, { y: 0.65, amp: 0.2, base: 5, fill: '#3e4955', trees: { gap: 11, h: [0.2, 0.4], kind: 'round' } }), 24, { dir: -1, dur: 260 }),
-        T(rainTile(1174, 30, 160, 26, '#dfe8f2', 22, 0.4, 0.9), 30, 160, { anim: 'pan', dur: 0.9, tx: -30, ty: 160 }),
-        T(rainTile(1175, 40, 200, 14, '#eef4fa', 34, 0.6, 1.2), 40, 200, { anim: 'pan', dur: 0.62, tx: -40, ty: 200 }),
-        grain(0.4),
-      ],
-    },
-    {
-      id: 118, group: 'anim2', name: 'שלג',
-      css: lin('180deg', '#5a76a2', '#8ea8cd 55%', '#c5d4ea'),
-      layers: [
-        T(snowTile(1181, 200, 200, 40, [0.8, 1.4], [0.5, 0.8]), 200, 200, { anim: 'pan', dur: 22, tx: 0, ty: 200 }),
-        B(land(1182, { y: 0.7, amp: 0.25, base: 3, fill: '#b9c9e0', trees: { gap: 9, h: [0.3, 0.55] } }), 48, { dir: -1, dur: 460 }),
-        B(land(1183, { y: 0.7, amp: 0.2, base: 4, fill: '#e6eef8', trees: { gap: 12, h: [0.35, 0.6] } }), 36, { dir: -1, dur: 300 }),
-        B(land(1184, { y: 0.55, amp: 0.15, base: 5, fill: '#f7faff' }), 16, { dir: -1, dur: 190 }),
-        T(snowTile(1185, 220, 220, 22, [1.6, 2.6], [0.75, 1]), 220, 220, { anim: 'pan', dur: 13, tx: 0, ty: 220 }),
-        grain(0.35),
-      ],
-    },
-    {
-      id: 119, group: 'anim2', name: 'כוכב לכת',
-      css: rad('ellipse 60% 50% at 25% 30%', 'rgba(120,70,190,.35)', 'transparent 70%') + ', ' + lin('165deg', '#04030e', '#110b2a 60%', '#1e1036'),
-      layers: [
-        T(starfield(1191, 260, 170, 90, '#ffffff'), 260, 170, { anim: 'pan', dur: 160, tx: -260, ty: 0, op: 0.85 }),
-        {
-          kind: 'items', move: 'stay',
-          items: [one(62, 178, 230, pic(200, 200, `<defs>${radial('p', [[0, '#3a66c4'], [0.7, '#1d3576'], [1, '#0d1a44']], " cx='.45' cy='.2' r='.85'")}${radial('a', [[0.88, '#7fb4ff', 0], [0.95, '#9cc6ff', 0.9], [1, '#9cc6ff', 0]])}</defs><circle cx='100' cy='100' r='100' fill='url(#a)'/><circle cx='100' cy='100' r='92' fill='url(#p)'/><path d='M20 70Q100 50 180 70' stroke='#6f9be8' stroke-width='5' fill='none' opacity='.18'/><path d='M14 92Q100 76 186 92' stroke='#6f9be8' stroke-width='3' fill='none' opacity='.14'/>`))],
-        },
-        { kind: 'items', move: 'crossr', items: [{ x: 0, y: 24, s: 5, d: 90, w: -30, img: pic(20, 20, `<defs>${radial('m', [[0, '#e8e2d8'], [1, '#8b8478']], " cx='.35' cy='.35' r='.8'")}</defs><circle cx='10' cy='10' r='9' fill='url(#m)'/>`), d2: 0, w2: 0, h: 1 }] },
-        grain(0.45),
-      ],
-    },
-    {
-      id: 120, group: 'anim2', name: 'זריחה',
-      css: rad('ellipse 45% 60% at 38% 85%', 'rgba(255,220,160,.85)', 'transparent 70%') + ', ' + lin('180deg', '#9dbde2', '#f1d3c4 50%', '#ffcf9c 75%', '#ffe2b2'),
-      layers: [
-        { kind: 'items', move: 'stay', child: 'rise2', items: [one(38, 62, 40, SH.sun('#fffaf0', '#ffe0a0', '#ffe3a8'), { d2: 30 })] },
-        ...depth('#b9c7c8', '#5f7f72', 3).map((c, i) => B(land(1201 + i, { y: 0.5 + i * 0.05, amp: 0.3 - i * 0.05, base: 2 + i, fill: c, trees: i === 2 ? { gap: 18, h: [0.25, 0.45], kind: 'round' } : null }), 44 - i * 10, { dir: -1, dur: 500 - i * 140 })),
-        B(mist(1205, 800, 100, 7, '#fff3e6', 0.55), 34, { at: 'bottom:12', dir: 1, dur: 160 }),
-        grain(0.35),
-      ],
-    },
-
-    // ================================================ 3: אנרגיה (energy)
-    {
-      id: 121, group: 'anim3', name: 'אדוות',
-      css: rad('ellipse 80% 90% at 30% 20%', '#1f7fb0', 'transparent 70%') + ', ' + lin('160deg', '#0b3157', '#114d7a 60%', '#16658f'),
-      layers: [
-        { kind: 'items', move: 'stay', child: 'ripple', items: [[22, 40, 0], [22, 40, -3], [70, 62, -1.5], [70, 62, -4.5], [48, 30, -2.5], [88, 25, -5]].map(([x, y, w]) => ({ x, y, s: 120, d: 0, w: 0, img: SH.ring('#c9ecff', 0.7, 0.8), d2: 6, w2: w, h: 1 })) },
-        T(dotsTile(1211, 200, 140, 18, '#bfe6ff', [0.6, 1.2], [0.15, 0.4]), 200, 140, { anim: 'pan', dur: 60, tx: -200, ty: 0 }),
-        grain(0.45),
-      ],
-    },
-    {
-      id: 122, group: 'anim3', name: 'אקולייזר',
-      css: rad('ellipse 70% 60% at 50% 100%', 'rgba(150,80,255,.35)', 'transparent 70%') + ', ' + lin('180deg', '#0c0a22', '#1a1340 70%', '#251650'),
-      layers: [
-        {
-          kind: 'items', move: 'bar', child: 'eq',
-          items: Array.from({ length: 31 }, (_, i) => ({ x: r1(3 + i * 3.13), y: 0, s: 2.6, d: 0, w: 0, img: SH.bar('#ff7ad9', '#5cd6ff'), d2: r1(0.42 + ((i * 7) % 11) * 0.05), w2: r1(-((i * 13) % 17) * 0.09), h: r1(12 + 12 * Math.sin((i / 30) * Math.PI)) })),
-        },
-        grain(0.45),
-      ],
-    },
-    {
-      id: 123, group: 'anim3', name: 'דופק',
-      css: rad('ellipse 70% 70% at 50% 50%', '#0b2b30', '#041417 80%'),
-      layers: [
-        T(svgUrl(`<path d='M0 .5H24M.5 0V24' stroke='#1f5a5a' stroke-width='1' opacity='.55'/>`, 24, 24), 24, 24, { op: 0.6 }),
-        ...(() => {
-          const d = `M0 60H70L76 54L82 60H96L102 66L110 18L118 92L124 60H150L160 50L172 60H300`;
-          const body = (s, w, op) => `<defs>${blur('b', s)}</defs><path d='${d}' fill='none' stroke='#4dffb5' stroke-width='${w}' stroke-linejoin='round' stroke-linecap='round' opacity='${op}'${s ? " filter='url(#b)'" : ''}/>`;
-          return [
-            B(band(300, 110, body(3, 4, 0.7)), 80, { at: 'bottom:10', dir: -1, dur: 3.2, blend: 'screen' }),
-            B(band(300, 110, body(0, 1.8, 1)), 80, { at: 'bottom:10', dir: -1, dur: 3.2 }),
-          ];
-        })(),
-        grain(0.4),
-      ],
-    },
-    {
-      id: 124, group: 'anim3', name: 'סרטי משי',
-      css: lin('150deg', '#ffe6ec', '#ffcad7 50%', '#ffb7c9'),
-      layers: [
-        ...[
-          [1241, '#ffffff', '#ffd9e3', 0.35, 0.18, 70, 1, 120],
-          [1242, '#ff9fb9', '#ff7c9f', 0.55, 0.2, 60, -1, 160],
-          [1243, '#ffc2a6', '#ff9a86', 0.7, 0.16, 46, 1, 210],
-        ].map(([seed, a, b, y, amp, bh, dir, dur]) => {
-          const f = fbm(seed, 2, 2);
-          const N = 160;
-          let top = '';
-          let bot = '';
-          for (let i = 0; i <= N; i++) {
-            const x = r1((i / N) * 800);
-            const v = f(i / N);
-            top += (i ? 'L' : 'M') + x + ' ' + r1((y + amp * v) * 100 - 14);
-            bot = `L${x} ${r1((y + amp * v * 1.3) * 100 + 10)}` + bot;
-          }
-          return B(band(800, 100, `<defs>${grad('g', [[0, a], [1, b]])}<filter id='s' x='-5%' y='-20%' width='110%' height='160%'><feDropShadow dx='0' dy='2' stdDeviation='2.5' flood-color='#b0405e' flood-opacity='.22'/></filter></defs><path d='${top}${bot.replace(/^L/, 'L')}Z' fill='url(#g)' filter='url(#s)' opacity='.92'/>`), bh, { at: 'top:' + (100 - bh) / 2, dir, dur });
-        }),
-        grain(0.3),
-      ],
-    },
-    {
-      id: 125, group: 'anim3', name: 'גלי נייר',
-      css: lin('180deg', '#fff3e4', '#ffe1c4'),
-      layers: [
-        ...depth('#ffc49a', '#7a3d6e', 5).map((c, i) =>
-          B(waves(1251 + i, 800, 100, { y: 0.3, amp: 0.25, base: 2 + (i % 3), fill: c, filter: 's', defs: `<filter id='s' x='-2%' y='-30%' width='104%' height='160%'><feDropShadow dx='0' dy='-2' stdDeviation='2' flood-color='#5a2040' flood-opacity='.25'/></filter>` }), 92 - i * 17, { dir: i % 2 ? 1 : -1, dur: 260 - i * 36 }),
-        ),
-        grain(0.3),
-      ],
-    },
-    {
-      id: 126, group: 'anim3', name: 'מסלולים',
-      css: rad('ellipse 60% 80% at 50% 50%', '#17305e', '#0a1530 75%'),
-      layers: [
-        T(starfield(1261, 240, 160, 50, '#cfe0ff', false), 240, 160, { op: 0.5 }),
-        { kind: 'items', move: 'stay', child: 'pulse', items: [one(50, 50, 26, SH.glow('#8fd3ff'), { d2: 3 })], blend: 'screen' },
-        ...[['scaleY(.3) rotate(0deg)', 9, '#9fdcff'], ['rotate(60deg) scaleY(.3)', 12, '#c9a6ff'], ['rotate(-60deg) scaleY(.3)', 15, '#7dffd6']].map(([tilt, dur, c]) => ({
-          kind: 'round', anim: 'spin', dur, at: '50% 50%', sz: '86cqh', tilt,
-          bg: pic(100, 100, `<circle cx='50' cy='50' r='48.6' fill='none' stroke='${c}' stroke-width='.7' opacity='.45'/><defs>${radial('d', [[0, '#ffffff'], [0.4, c], [1, c, 0]])}</defs><circle cx='50' cy='1.6' r='4.4' fill='url(#d)'/>`),
-        })),
-        grain(0.45),
-      ],
-    },
-    {
-      id: 127, group: 'anim3', name: 'גלי סינוס',
-      css: rad('ellipse 80% 70% at 50% 50%', '#1a1f48', '#0b0e24 80%'),
-      layers: [
-        ...[['#5cd6ff', 0.5, 0.2, 1, 7], ['#ff7ad9', 0.55, 0.16, 2, 11], ['#ffd36b', 0.5, 0.1, 3, 16]].map(([c, y, amp, k, dur], i) => {
-          let d = '';
-          for (let s = 0; s <= 120; s++) d += (s ? 'L' : 'M') + r1((s / 120) * 300) + ' ' + r1((y + amp * Math.sin((s / 120) * k * 2 * Math.PI)) * 100);
-          const body = `<defs>${blur('b', 2.6)}</defs><path d='${d}' fill='none' stroke='${c}' stroke-width='3.4' opacity='.5' filter='url(#b)'/><path d='${d}' fill='none' stroke='${c}' stroke-width='1.3'/>`;
-          return B(band(300, 100, body), 90, { at: 'bottom:5', dir: i % 2 ? 1 : -1, dur, blend: 'screen' });
-        }),
-        grain(0.4),
-      ],
-    },
-    {
-      id: 128, group: 'anim3', name: 'מכ״ם',
-      css: rad('circle at 30% 60%', '#0d3a24', '#04150c 70%'),
-      layers: [
-        { kind: 'items', move: 'stay', items: [one(30, 60, 150, pic(100, 100, [12, 24, 36, 48].map((r) => `<circle cx='50' cy='50' r='${r}' fill='none' stroke='#3dd68c' stroke-width='.35' opacity='.5'/>`).join('') + `<path d='M2 50H98M50 2V98' stroke='#3dd68c' stroke-width='.3' opacity='.35'/>`))] },
-        {
-          kind: 'round', anim: 'spin', dur: 6, at: '30% 60%', sz: '150cqh',
-          bg: rad('circle at 50% 50%', 'transparent 0', 'transparent 0') + ', conic-gradient(from 0deg, rgba(61,214,140,.55), rgba(61,214,140,0) 22%, transparent 100%)',
-          mask: rad('circle', '#000 70%', 'transparent 71%'),
-        },
-        { kind: 'items', move: 'stay', child: 'blip', items: [[20, 40, 0], [44, 74, -2], [36, 30, -4], [52, 52, -1.2]].map(([x, y, w]) => ({ x, y, s: 4, d: 0, w: 0, img: SH.glow('#7dffb8'), d2: 6, w2: w, h: 1 })) },
-        grain(0.45),
-      ],
-    },
-    {
-      id: 129, group: 'anim3', name: 'ממפיס',
-      css: lin('180deg', '#f7f0e4', '#f2e8d8'),
-      layers: [
-        T(dotsTile(1291, 90, 90, 10, '#3d405b', [0.9, 1.3], [0.12, 0.2]), 90, 90),
-        {
-          kind: 'items', move: 'stay', child: 'float',
-          items: spread(1292, 11, {
-            size: [9, 16], dur: [1, 1], d2: [6, 10], y: [16, 84],
-            img: [
-              pic(30, 30, `<circle cx='15' cy='15' r='11' fill='none' stroke='#e07a5f' stroke-width='3.4'/>`),
-              pic(30, 30, `<path d='M15 3L27 26H3Z' fill='#81b29a'/>`),
-              pic(40, 20, `<path d='M2 14Q7 4 12 14T22 14T32 14T42 14' fill='none' stroke='#3d405b' stroke-width='2.6' stroke-linecap='round'/>`),
-              pic(30, 30, `<path d='M3 27A12 12 0 0 1 27 27Z' fill='#f2cc8f'/>`),
-              pic(30, 30, `<rect x='6' y='6' width='18' height='18' rx='2' fill='#e07a5f' opacity='.85'/>`),
-              pic(30, 30, Array.from({ length: 9 }, (_, i) => `<circle cx='${7 + (i % 3) * 8}' cy='${7 + Math.floor(i / 3) * 8}' r='2' fill='#3d405b'/>`).join('')),
-            ],
-          }),
-        },
-        grain(0.3),
-      ],
-    },
-    {
-      id: 130, group: 'anim3', name: 'מעבר צבעים',
-      css: lin('135deg', '#5b6cf9', '#9b5cf6 50%', '#f472b6'),
-      layers: [
-        { kind: 'big', anim: 'drift2', dur: 22, blend: 'soft-light', bg: rad('circle at 30% 40%', '#ffd36b', 'transparent 45%') },
-        { kind: 'big', anim: 'drift2', dur: 28, delay: -9, blend: 'screen', op: 0.55, bg: rad('circle at 70% 60%', '#5ee7ff', 'transparent 40%') },
-        { kind: 'big', anim: 'drift2', dur: 34, delay: -17, blend: 'soft-light', bg: rad('circle at 50% 30%', '#ff6ba8', 'transparent 45%') },
-        grain(0.5),
-      ],
-    },
-
-    // ================================================ 4: יוקרה (luxury)
-    {
-      id: 131, group: 'anim4', name: 'נצנוצי זהב',
-      css: rad('ellipse 70% 90% at 30% 20%', '#3b2b12', '#0e0a06 75%'),
-      layers: [
-        drift(1311, 7, [20, 36], SH.bokeh('#e9b85a', 0.25), { blend: 'screen', op: 0.5 }),
-        T(dotsTile(1312, 160, 120, 40, '#f3cf7a', [0.4, 0.9], [0.3, 0.8]), 160, 120, { anim: 'twinkle', dur: 3.4 }),
-        { kind: 'items', move: 'stay', child: 'tw', items: spread(1313, 8, { size: [7, 13], dur: [1, 1], d2: [2.2, 3.6], y: [15, 85], img: SH.glint('#fff0c4') }) },
-        grain(0.5),
-      ],
-    },
-    {
-      id: 132, group: 'anim4', name: 'הולוגרמה',
-      css: lin('120deg', '#dccbff', '#bfe4ff 25%', '#c9fbe8 50%', '#fff3c6 72%', '#ffd0ea'),
-      layers: [
-        T(svgUrl(`<path d='M-2 2L2 -2M0 12L12 0M10 14L14 10' stroke='#ffffff' stroke-width='.8' opacity='.7'/>`, 12, 12), 12, 12, { op: 0.35 }),
-        { kind: 'wide', anim: 'sheen', dur: 7, blend: 'screen', op: 0.9, bg: lin('105deg', 'transparent 30%', 'rgba(255,255,255,0) 40%', 'rgba(255,255,255,.75) 50%', 'rgba(255,255,255,0) 60%', 'transparent 70%') },
-        { kind: 'big', anim: 'drift2', dur: 16, blend: 'soft-light', op: 0.8, bg: lin('70deg', '#ff8bd1', '#7ad8ff 50%', '#a0ffcf') },
-        grain(0.3),
-      ],
-    },
-    {
-      id: 133, group: 'anim4', name: 'עלי כותרת',
-      css: lin('180deg', '#fdf0f4', '#f8dce7 60%', '#f2d2e2'),
-      layers: [
-        {
-          kind: 'items', move: 'stay', child: 'swayt',
-          items: [one(84, 24, 120, pic(100, 100, `<path d='M100 6C82 10 70 20 58 34 52 41 44 46 30 50M70 22C66 30 66 38 70 44M58 34C50 32 44 34 38 38' stroke='#6b4652' stroke-width='2.4' fill='none' stroke-linecap='round'/>` + [[60, 30], [70, 44], [38, 38], [30, 50], [80, 16], [48, 44], [90, 10], [66, 26]].map(([x, y], i) => `<g transform='translate(${x} ${y}) rotate(${i * 37})'>${[0, 72, 144, 216, 288].map((a) => `<ellipse cx='0' cy='-4' rx='3' ry='4.2' transform='rotate(${a})' fill='${i % 2 ? '#ffc2d6' : '#ffd7e4'}'/>`).join('')}<circle r='1.4' fill='#e8789c'/></g>`).join('')), { d2: 7 })],
-        },
-        { kind: 'items', move: 'fall', child: 'flutter', items: spread(1331, 12, { size: [5, 8], dur: [12, 20], d2: [2.6, 4.2], img: [SH.petal(), SH.petal('#ffe0ea', '#f7b0c8')] }) },
-        grain(0.3),
-      ],
-    },
-    {
-      id: 134, group: 'anim4', name: 'כרום',
-      css: lin('180deg', '#262b33', '#7f8898 34%', '#e8ecf1 49%', '#b9c1cc 52%', '#6c7584 70%', '#2a2f37'),
-      layers: [
-        T(svgUrl(Array.from({ length: 30 }, (_, i) => `<path d='M0 ${i * 2 + 0.5}H200' stroke='${i % 3 ? '#ffffff' : '#000000'}' stroke-width='.5' opacity='${r1(0.05 + ((i * 7) % 5) * 0.02)}'/>`).join(''), 200, 60), 200, 60),
-        { kind: 'wide', anim: 'sheen', dur: 8, blend: 'overlay', op: 0.9, bg: lin('100deg', 'transparent 32%', 'rgba(255,255,255,0) 42%', 'rgba(255,255,255,.9) 50%', 'rgba(255,255,255,0) 58%', 'transparent 68%') },
-        grain(0.35),
-      ],
-    },
-    {
-      id: 135, group: 'anim4', name: 'יהלומים',
-      css: lin('160deg', '#0a1540', '#12245e 60%', '#1a2f74'),
-      layers: [
-        T(svgUrl((() => {
-          const r = rng(1351);
-          let o = '';
-          for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) {
-            const X = x * 20 + (y % 2) * 10;
-            const Y = y * 18;
-            o += `<path d='M${X} ${Y}L${X + 10} ${Y + 18}L${X + 20} ${Y}Z' fill='#ffffff' opacity='${r1(r() * 0.09)}'/><path d='M${X + 10} ${Y + 18}L${X + 20} ${Y}L${X + 30} ${Y + 18}Z' fill='#9ec2ff' opacity='${r1(r() * 0.08)}'/>`;
-          }
-          return o;
-        })(), 120, 72), 120, 72),
-        { kind: 'items', move: 'stay', child: 'tw', items: spread(1352, 7, { size: [8, 14], dur: [1, 1], d2: [2.4, 3.8], y: [12, 88], img: SH.glint('#e9f2ff') }) },
-        { kind: 'wide', anim: 'sheen', dur: 9, blend: 'soft-light', op: 0.8, bg: lin('100deg', 'transparent 32%', 'rgba(200,225,255,0) 42%', 'rgba(220,235,255,.9) 50%', 'rgba(200,225,255,0) 58%', 'transparent 68%') },
-        grain(0.4),
-      ],
-    },
-    {
-      id: 136, group: 'anim4', name: 'משי שחור וזהב',
-      css: rad('ellipse 80% 80% at 70% 30%', '#1d1d22', '#08080a 75%'),
-      layers: [
-        ...[[1361, 0.5, 70, -1, 160, 1], [1362, 0.45, 60, 1, 230, 0.55]].map(([seed, y, bh, dir, dur, op]) => {
-          const f = fbm(seed, 2, 2);
-          let out = `<defs>${grad('g', [[0, GOLD[2], 0], [0.3, GOLD[1]], [0.5, GOLD[0]], [0.7, GOLD[1]], [1, GOLD[2], 0]], 0, 1)}</defs>`;
-          for (let k = 0; k < 14; k++) {
-            let d = '';
-            for (let i = 0; i <= 160; i++) d += (i ? 'L' : 'M') + r1((i / 160) * 800) + ' ' + r1((y + 0.28 * f(i / 160) + (k - 7) * 0.022 * (1 + 0.6 * f(i / 160 + 0.3))) * 100);
-            out += `<path d='${d}' fill='none' stroke='${k % 4 ? GOLD[1] : GOLD[0]}' stroke-width='${k % 4 ? 0.5 : 0.9}' opacity='${r1(0.25 + 0.6 * Math.sin((k / 13) * Math.PI))}'/>`;
-          }
-          return B(band(800, 100, out), bh, { at: 'top:' + (100 - bh) / 2, dir, dur, op });
-        }),
-        grain(0.45),
-      ],
-    },
-    {
-      id: 137, group: 'anim4', name: 'שיש',
-      css: lin('160deg', '#f5f2ee', '#e9e4de'),
-      layers: [
-        {
-          kind: 'big', anim: 'none', op: 0.95,
-          bg: stretch(600, 220, `<filter id='m' x='0' y='0' width='100%' height='100%'><feTurbulence type='turbulence' baseFrequency='.004 .012' numOctaves='5' seed='7'/><feColorMatrix type='matrix' values='0 0 0 0 .32  0 0 0 0 .3  0 0 0 0 .28  -2.6 0 0 0 1.05'/></filter><rect width='600' height='220' filter='url(#m)'/>`),
-        },
-        {
-          kind: 'big', anim: 'none', op: 0.8,
-          bg: stretch(600, 220, `<filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='turbulence' baseFrequency='.003 .01' numOctaves='4' seed='21'/><feColorMatrix type='matrix' values='0 0 0 0 .78  0 0 0 0 .6  0 0 0 0 .3  -6 0 0 0 1.1'/></filter><rect width='600' height='220' filter='url(#g)'/>`),
-        },
-        { kind: 'wide', anim: 'sheen', dur: 10, blend: 'soft-light', op: 0.9, bg: lin('100deg', 'transparent 32%', 'rgba(255,255,255,0) 42%', 'rgba(255,255,255,1) 50%', 'rgba(255,255,255,0) 58%', 'transparent 68%') },
-      ],
-    },
-    {
-      id: 138, group: 'anim4', name: 'ארט דקו',
-      css: lin('180deg', '#0f3a31', '#0b2c25'),
-      layers: [
-        T(svgUrl(`<g fill='none' stroke='#d8b25c' stroke-width='.8'>${[18, 13, 8].map((r) => `<path d='M${20 - r} 20A${r} ${r} 0 0 1 ${20 + r} 20'/><path d='M${-r} 40A${r} ${r} 0 0 1 ${r} 40M${40 - r} 40A${r} ${r} 0 0 1 ${40 + r} 40'/>`).join('')}<path d='M20 2V20M11 4.3L20 20M29 4.3L20 20' opacity='.55'/></g>`, 40, 20), 40, 20, { op: 0.85 }),
-        { kind: 'wide', anim: 'sheen', dur: 9, blend: 'overlay', op: 0.9, bg: lin('100deg', 'transparent 32%', 'rgba(255,230,160,0) 42%', 'rgba(255,236,180,.95) 50%', 'rgba(255,230,160,0) 58%', 'transparent 68%') },
-        grain(0.4),
-      ],
-    },
-    {
-      id: 139, group: 'anim4', name: 'פנינים',
-      css: lin('180deg', '#f7ece7', '#ecdcd4 60%', '#e6d3ca'),
-      layers: [
-        {
-          kind: 'items', move: 'stay', child: 'swayt',
-          items: [[16, 0, 70, 0], [50, 0, 90, -2.4], [86, 0, 64, -4.6]].map(([x, y, s, w]) => one(x, s / 2 - 6, s, pic(100, 100, (() => {
-            let o = '';
-            const n = 15;
-            for (let i = 0; i <= n; i++) {
-              const t = i / n;
-              const px = 6 + 88 * t;
-              const py = 6 + 150 * t * (1 - t) * 1.1;
-              o += `<circle cx='${r1(px)}' cy='${r1(py)}' r='3.4' fill='url(#p)'/>`;
-            }
-            return `<defs><radialGradient id='p' cx='.36' cy='.32' r='.75'>${stopsOf([[0, '#ffffff'], [0.55, '#f2ebe5'], [1, '#c7b8ae']])}</radialGradient></defs>` + o;
-          })()), { d2: 6, w2: w })),
-        },
-        { kind: 'wide', anim: 'sheen', dur: 10, blend: 'soft-light', op: 0.8, bg: lin('100deg', 'transparent 32%', 'rgba(255,255,255,0) 42%', 'rgba(255,255,255,1) 50%', 'rgba(255,255,255,0) 58%', 'transparent 68%') },
-        grain(0.3),
-      ],
-    },
-    {
-      id: 140, group: 'anim4', name: 'שמפניה',
-      css: lin('180deg', '#f8e7ae', '#ebc872 55%', '#d6a845'),
-      layers: [
-        {
-          kind: 'items', move: 'rise',
-          items: (() => {
-            const r = rng(1401);
-            const out = [];
-            for (let c = 0; c < 12; c++) {
-              const x = 4 + c * 8.2 + r() * 3;
-              const dur = 5 + r() * 3;
-              for (let k = 0; k < 5; k++) out.push({ x: r1(x), y: 0, s: r1(3 + r() * 3), d: r1(dur), w: r1(-(k / 5) * dur - r() * 0.3), img: pic(20, 20, `<circle cx='10' cy='10' r='8' fill='rgba(255,252,235,.35)' stroke='#fffbe6' stroke-width='1.6'/><circle cx='7' cy='7' r='2' fill='#ffffff'/>`), d2: 0, w2: 0, h: 1 });
-            }
-            return out;
-          })(),
-        },
-        { kind: 'wide', anim: 'sheen', dur: 9, blend: 'soft-light', op: 0.8, bg: lin('100deg', 'transparent 32%', 'rgba(255,255,255,0) 42%', 'rgba(255,255,255,1) 50%', 'rgba(255,255,255,0) 58%', 'transparent 68%') },
-        grain(0.3),
-      ],
-    },
-
-    // ================================================ 5: טבע (nature)
-    {
-      id: 141, group: 'anim5', name: 'גלי ים',
-      css: rad('ellipse 30% 30% at 70% 48%', 'rgba(255,250,220,.9)', 'transparent 70%') + ', ' + lin('180deg', '#6fb8e6', '#bfe1f3 47%', '#3a8cc2 48%', '#155d93 75%', '#0c4677'),
-      layers: [
-        B(glitter(1411, 600, 60, 60, '#fff8dc', 0.0), 14, { at: 'bottom:38', anim: 'twinkle', dur: 2.6, op: 0.8 }),
-        ...depth('#3f8fc4', '#0c4677', 4).map((c, i) => B(waves(1412 + i, 800, 60, { y: 0.35, amp: 0.25, base: 5 + i * 2, fill: c, crest: mix(c, '#ffffff', 0.45), co: 0.6 }), 44 - i * 9, { dir: i % 2 ? 1 : -1, dur: 140 - i * 26 })),
-        grain(0.35),
-      ],
-    },
-    {
-      id: 142, group: 'anim5', name: 'עלי שלכת',
-      css: lin('180deg', '#f7dcae', '#f1bd88 55%', '#e5a070'),
-      layers: [
-        ...[['#e0a072', 0.25, 0.5], ['#bd6744', 0.3, 0.6], ['#7c3a2a', 0.35, 0.7]].map(([c, a, b], i) => B(land(1421 + i, { y: 0.6, amp: 0.25, base: 3 + i, fill: c, trees: { gap: 18 - i * 3, h: [a, b], kind: 'round' } }), 58 - i * 13, { dir: -1, dur: 480 - i * 130 })),
-        { kind: 'items', move: 'fall', child: 'flutter', items: spread(1424, 9, { size: [6, 9], dur: [12, 20], d2: [2.6, 4.2], img: [SH.maple('#f0912f', '#c4481f'), SH.oak('#e8b23c', '#a8681c'), SH.maple('#d4482a', '#8f2416')] }) },
-        grain(0.35),
-      ],
-    },
-    {
-      id: 143, group: 'anim5', name: 'דיונות',
-      css: rad('ellipse 25% 35% at 28% 40%', 'rgba(255,248,220,.95)', 'transparent 70%') + ', ' + lin('180deg', '#f6c78e', '#f3ae76 50%', '#e89c68'),
-      layers: [
-        ...[['#e8a06c', '#d98a58'], ['#d98450', '#bd6a3c'], ['#c06a3a', '#9a4f2a'], ['#9a4f2a', '#783a1e']].map(([a, b], i) =>
-          B(land(1431 + i, { y: 0.42, amp: 0.36, base: 2 + i, fill: 'url(#d)', defs: grad('d', [[0, a], [1, b]]), more: (ground, W) => {
-            let d = '';
-            for (let x = 0; x <= W; x += 4) d += (x ? 'L' : 'M') + x + ' ' + r1(ground(x));
-            return `<path d='${d}' fill='none' stroke='#ffe3b8' stroke-width='1' opacity='.45'/>`;
-          } }), 64 - i * 12, { dir: -1, dur: 520 - i * 110 }),
-        ),
-        grain(0.4),
-      ],
-    },
-    {
-      id: 144, group: 'anim5', name: 'יער',
-      css: lin('180deg', '#d3e3da', '#aecabd 60%', '#8bb0a2'),
-      layers: [
-        ...depth('#9dbdaf', '#1f3d33', 4).map((c, i) => B(land(1441 + i, { y: 0.55, amp: 0.22, base: 3 + i, fill: c, trees: { gap: 9 - i, h: [0.22, 0.5] } }), 66 - i * 12, { dir: -1, dur: 520 - i * 110 })),
-        B(mist(1445, 800, 100, 6, '#eef6f1', 0.55), 40, { at: 'bottom:14', dir: 1, dur: 180 }),
-        { kind: 'items', move: 'cross', child: 'flap', items: spread(1446, 3, { size: [2.4, 3.2], dur: [50, 70], y: [16, 32], d2: [0.5, 0.7], img: SH.bird('#2f4a40'), h: 0.42 }) },
-        grain(0.35),
-      ],
-    },
-    {
-      id: 145, group: 'anim5', name: 'דגים',
-      css: lin('180deg', '#27b0cf', '#0f789f 55%', '#0a4f75'),
-      layers: [
-        { kind: 'big', anim: 'sway', dur: 16, blend: 'screen', op: 0.45, bg: beams(500, 200, [[90, 20, 50, 34], [200, 30, 50, 46], [330, 18, 50, 30]], '#e6fdff', 0.6, 5) },
-        { kind: 'items', move: 'cross', child: 'bob', items: Array.from({ length: 7 }, (_, i) => ({ x: 0, y: 30 + (i % 3) * 8 + (i % 2) * 3, s: 8 - (i % 3) * 1, d: 40, w: -i * 1.1, img: SH.fish('#d6f6ff'), d2: 2.6, w2: -i * 0.4, h: 0.45 })) },
-        { kind: 'items', move: 'crossr', child: 'bob', items: Array.from({ length: 5 }, (_, i) => ({ x: 0, y: 60 + (i % 2) * 7, s: 6, d: 52, w: -20 - i * 1.4, img: pic(32, 14, `<g transform='scale(-1 1) translate(-32 0)'><path d='M2 7C8 1.4 16 1.2 22 5.4L29 1.6C28 5 28 9 29 12.4L22 8.6C16 12.8 8 12.6 2 7Z' fill='#ffcf7a'/></g>`), d2: 3, w2: -i * 0.5, h: 0.45 })) },
-        { kind: 'items', move: 'stay', child: 'sway2', items: spread(1451, 9, { size: [14, 22], dur: [1, 1], d2: [4, 7], y: [72, 82], img: [SH.kelp('#0b5a52'), SH.kelp('#0e6b5e')], h: 3.4 }) },
-        { kind: 'items', move: 'rise', child: 'sway', items: spread(1452, 8, { size: [1.2, 2.4], dur: [9, 15], d2: [2, 3.5], img: SH.bubble(0.7) }) },
-        grain(0.4),
-      ],
-    },
-    {
-      id: 146, group: 'anim5', name: 'פרפרים',
-      css: lin('180deg', '#bde2f6', '#e2f2e4 70%', '#eef6dc'),
-      layers: [
-        B(land(1461, { y: 0.6, amp: 0.25, base: 3, fill: '#bcd9b2' }), 34, { dir: -1, dur: 480 }),
-        B(land(1462, { y: 0.55, amp: 0.2, base: 4, fill: '#8fc28a', more: (ground, W, H) => {
-          const r = rng(1463);
-          let o = '';
-          for (let i = 0; i < 70; i++) {
-            const x = r() * W;
-            const g = ground(x);
-            const y = g + r() * (H - g) * 0.8;
-            const c = ['#ffffff', '#ffd36b', '#ff9fb8', '#c7a6ff'][i % 4];
-            o += `<circle cx='${r1(x)}' cy='${r1(y)}' r='${r1(1 + r() * 1.4)}' fill='${c}'/>`;
-          }
-          return o;
-        } }), 26, { dir: -1, dur: 260 }),
-        { kind: 'items', move: 'stay', child: 'wander', items: spread(1464, 6, { size: [8, 11], dur: [1, 1], d2: [9, 14], y: [20, 70], img: [SH.butterfly('#ffb86b', '#ff7a59'), SH.butterfly('#8ec5ff', '#5b8cff'), SH.butterfly('#f7a6ff', '#c06bff')] }) },
-        grain(0.3),
-      ],
-    },
-    {
-      id: 147, group: 'anim5', name: 'שדה',
-      css: lin('180deg', '#86bde8', '#c9e4f2 55%', '#f4e6bc'),
-      layers: [
-        B(clouds(1471, 900, 100, 6, { top: '#ffffff', bot: '#dce9f3', y: [0.5, 0.85], w: [0.1, 0.2] }), 50, { at: 'top:4', dir: -1, dur: 280 }),
-        B(land(1472, { y: 0.6, amp: 0.2, base: 3, fill: '#9fb98a', trees: { gap: 40, h: [0.3, 0.5], kind: 'round' } }), 34, { dir: -1, dur: 460 }),
-        ...[[1473, '#e2b85a', '#c9963a', 30, 3.6], [1474, '#d9a548', '#b07a26', 20, 4.4]].map(([seed, a, b, bh, dur]) => {
-          const r = rng(seed);
-          let o = `<defs>${grad('w', [[0, a], [1, b]])}</defs><g fill='url(#w)'>`;
-          for (let i = 0; i < 130; i++) {
-            const x = (i / 130) * 400 + r() * 3;
-            const h = 50 + r() * 45;
-            o += `<path d='M${r1(x - 0.8)} 100Q${r1(x)} ${r1(100 - h * 0.5)} ${r1(x + 1)} ${r1(100 - h)}Q${r1(x + 2.6)} ${r1(100 - h + 6)} ${r1(x + 1.2)} ${r1(100 - h + 12)}Q${r1(x + 0.8)} ${r1(100 - h * 0.5)} ${r1(x + 0.8)} 100Z'/>`;
-          }
-          return B(band(400, 100, o + '</g>'), bh, { anim: 'swayb', dur });
-        }),
-        grain(0.3),
-      ],
-    },
-    {
-      id: 148, group: 'anim5', name: 'בריכת דגי קוי',
-      css: rad('ellipse 80% 90% at 40% 30%', '#1f6b66', '#0f3f40 80%'),
-      layers: [
-        T(svgUrl(`<defs>${blur('b', 2)}</defs><g filter='url(#b)' fill='none' stroke='#9fe3d6' stroke-width='1.4' opacity='.5'><path d='M0 30Q30 10 60 34T120 28'/><path d='M10 80Q40 60 70 86T130 74'/></g>`, 120, 100), 120, 100, { anim: 'pan', dur: 30, tx: -120, ty: 0, blend: 'screen', op: 0.5 }),
-        { kind: 'items', move: 'stay', child: 'ripple', items: [[30, 40, 0], [72, 64, -3]].map(([x, y, w]) => ({ x, y, s: 60, d: 0, w: 0, img: SH.ring('#bfeee4', 0.8, 0.7), d2: 6, w2: w, h: 1 })) },
-        { kind: 'round', anim: 'spin', dur: 30, at: '45% 50%', sz: '96cqh', tilt: 'scaleY(.62)', bg: KOI },
-        { kind: 'items', move: 'stay', child: 'bob', items: [[12, 30, 13, 0], [86, 26, 11, -2], [74, 80, 15, -4], [20, 78, 10, -1]].map(([x, y, s, w]) => ({ x, y, s, d: 0, w: 0, img: SH.lily(), d2: 6, w2: w, h: 1 })) },
-        grain(0.4),
-      ],
-    },
-    {
-      id: 149, group: 'anim5', name: 'מפל',
-      css: lin('180deg', '#9ccbb7', '#5f9b82 60%', '#3b6f5a'),
-      layers: [
-        B(land(1491, { y: 0.6, amp: 0.3, base: 3, fill: '#4e8a72', trees: { gap: 9, h: [0.2, 0.45] } }), 52, { dir: -1, dur: 520 }),
-        {
-          kind: 'tile', anim: 'pan', dur: 1.2, tx: 0, ty: 60, size: [60, 60],
-          bg: svgUrl(`<defs>${grad('w', [[0, '#ffffff', 0], [0.5, '#ffffff', 0.9], [1, '#ffffff', 0]])}</defs>` + Array.from({ length: 15 }, (_, i) => `<rect x='${i * 4 + 0.6}' y='${(i * 23) % 60}' width='1.8' height='${20 + ((i * 7) % 16)}' fill='url(#w)'/><rect x='${i * 4 + 0.6}' y='${((i * 23) % 60) - 60}' width='1.8' height='${20 + ((i * 7) % 16)}' fill='url(#w)'/>`).join(''), 60, 60),
-          mask: lin('90deg', 'transparent 44%', '#000 45.5%', '#000 54.5%', 'transparent 56%'),
-          op: 0.9,
-        },
-        { kind: 'full', bg: lin('90deg', 'transparent 44%', 'rgba(220,245,255,.35) 46%', 'rgba(220,245,255,.35) 54%', 'transparent 56%') },
-        {
-          kind: 'full',
-          bg: stretch(100, 100, `<path d='M0 0H43Q44 40 42 70 41 86 43 100H0Z' fill='#2f5a49'/><path d='M100 0H57Q56 40 58 70 59 86 57 100H100Z' fill='#2f5a49'/><path d='M0 0H34Q37 46 31 100H0Z M100 0H66Q63 46 69 100H100Z' fill='#234538'/><path d='M0 0H22Q26 50 18 100H0Z M100 0H78Q74 50 82 100H100Z' fill='#183329'/>`),
-        },
-        { kind: 'items', move: 'stay', child: 'pulse', items: [[46, 94], [50, 96], [54, 94]].map(([x, y], i) => ({ x, y, s: 30, d: 0, w: 0, img: SH.glow('#ffffff'), d2: 2.4, w2: -i * 0.8, h: 0.5 })), op: 0.8 },
-        grain(0.35),
-      ],
-    },
-    {
-      id: 150, group: 'anim5', name: 'אורנים מושלגים',
-      css: lin('180deg', '#9cb3d4', '#c7d6ea 60%', '#e4edf8'),
-      layers: [
-        T(snowTile(1501, 200, 200, 36, [0.7, 1.2], [0.5, 0.8]), 200, 200, { anim: 'pan', dur: 24, tx: 0, ty: 200 }),
-        ...depth('#b3c4dc', '#3f5a80', 3).map((c, i) => B(land(1502 + i, { y: 0.6, amp: 0.2, base: 3 + i, fill: c, trees: { gap: 10 - i * 2, h: [0.22, 0.5] } }), 60 - i * 12, { dir: -1, dur: 500 - i * 130 })),
-        B(land(1505, { y: 0.5, amp: 0.15, base: 4, fill: '#f6f9fe' }), 14, { dir: -1, dur: 200 }),
-        T(snowTile(1506, 220, 220, 20, [1.5, 2.4], [0.8, 1]), 220, 220, { anim: 'pan', dur: 14, tx: 0, ty: 220 }),
-        grain(0.3),
-      ],
-    },
-
-    // ================================================ 6: זהב (gold, 1,000 flowers)
-    {
-      id: 151, group: 'gold', name: 'זהב נוזלי',
-      css: lin('180deg', '#3a2405', '#5e3b0c'),
-      layers: [
-        ...[['#f6d57a', '#c48a2a'], ['#ffe9a8', '#d9a23e'], ['#e0aa3e', '#8f5c14']].map(([a, b], i) =>
-          B(waves(1511 + i, 800, 100, { y: 0.4, amp: 0.3, base: 2 + i, fill: 'url(#g)', defs: grad('g', [[0, a], [1, b]]), crest: '#fff6d6', cw: 1.2, co: 0.7 }), 92 - i * 22, { dir: i % 2 ? 1 : -1, dur: 120 - i * 20 }),
-        ),
-        { kind: 'wide', anim: 'sheen', dur: 8, blend: 'soft-light', op: 0.9, bg: lin('100deg', 'transparent 32%', 'rgba(255,255,255,0) 42%', 'rgba(255,255,255,1) 50%', 'rgba(255,255,255,0) 58%', 'transparent 68%') },
-        grain(0.4),
-      ],
-    },
-    {
-      id: 152, group: 'gold', name: 'קבוצת כוכבים',
-      css: rad('ellipse 70% 90% at 40% 30%', '#14193a', '#06081a 80%'),
-      layers: [
-        T(starfield(1521, 240, 160, 70, '#e8dcc0', false), 240, 160, { op: 0.6 }),
-        {
-          kind: 'big', anim: 'drift', dur: 50, bg: stretch(600, 200, (() => {
-            const sets = [
-              [[60, 60], [100, 40], [140, 56], [170, 90], [120, 120], [90, 100]],
-              [[260, 140], [300, 110], [340, 120], [380, 80], [420, 70]],
-              [[470, 40], [500, 80], [540, 60], [560, 110], [520, 140]],
-            ];
-            let o = '';
-            for (const s of sets) {
-              o += `<path d='M${s.map((p) => p.join(' ')).join('L')}' fill='none' stroke='#e0b960' stroke-width='.9' opacity='.6'/>`;
-              o += s.map(([x, y]) => `<circle cx='${x}' cy='${y}' r='2.2' fill='#fff0c4'/><circle cx='${x}' cy='${y}' r='5' fill='#f6d57a' opacity='.25'/>`).join('');
-            }
-            return o;
-          })()),
-        },
-        { kind: 'items', move: 'stay', child: 'tw', items: spread(1522, 6, { size: [6, 10], dur: [1, 1], d2: [2.6, 4], y: [12, 88], img: SH.glint('#fff0c4') }) },
-        grain(0.45),
-      ],
-    },
-    {
-      id: 153, group: 'gold', name: 'נצנצים',
-      css: rad('ellipse 80% 90% at 60% 30%', '#4f360d', '#1a1104 80%'),
-      layers: [
-        T(dotsTile(1531, 140, 100, 120, '#f6d57a', [0.3, 0.7], [0.2, 0.7]), 140, 100, { op: 0.8 }),
-        T(dotsTile(1532, 160, 120, 50, '#fff3c4', [0.4, 0.9], [0.5, 1]), 160, 120, { anim: 'twinkle', dur: 2.2 }),
-        T(dotsTile(1533, 180, 130, 40, '#ffe08a', [0.5, 1], [0.5, 1]), 180, 130, { anim: 'twinkle', dur: 3.1, delay: -1.5 }),
-        { kind: 'wide', anim: 'sheen', dur: 7, blend: 'screen', op: 0.5, bg: lin('100deg', 'transparent 32%', 'rgba(255,230,160,0) 42%', 'rgba(255,236,180,.6) 50%', 'rgba(255,230,160,0) 58%', 'transparent 68%') },
-        grain(0.45),
-      ],
-    },
-    {
-      id: 154, group: 'gold', name: 'שמש זהב',
-      css: rad('circle at 50% 60%', '#ffe8a0', '#e0aa3e 22%', '#8a5a14 60%', '#3d2606'),
-      layers: [
-        {
-          kind: 'round', anim: 'spin', dur: 120, at: '50% 60%', op: 0.9,
-          bg: pic(200, 200, Array.from({ length: 48 }, (_, i) => `<path d='M100 100L${r1(100 + 100 * Math.cos((i / 48) * 2 * Math.PI - 0.03))} ${r1(100 + 100 * Math.sin((i / 48) * 2 * Math.PI - 0.03))}L${r1(100 + 100 * Math.cos((i / 48) * 2 * Math.PI + 0.03))} ${r1(100 + 100 * Math.sin((i / 48) * 2 * Math.PI + 0.03))}Z' fill='${i % 2 ? '#fff6d8' : '#3d2606'}' opacity='${i % 2 ? 0.3 : 0.14}'/>`).join('')),
-        },
-        { kind: 'items', move: 'stay', child: 'pulse', items: [one(50, 60, 34, SH.sun('#fffbe8', '#ffe08a', '#fff0b8'), { d2: 4 })] },
-        grain(0.45),
-      ],
-    },
-    {
-      id: 155, group: 'gold', name: 'חלת דבש זהובה',
-      css: rad('ellipse 80% 90% at 50% 40%', '#3e2808', '#1d1203 80%'),
-      layers: [
-        T(svgUrl(`<path d='M15 0L30 8.66V25.98L15 34.64L0 25.98V8.66Z M15 34.64V52' fill='none' stroke='#d6a640' stroke-width='.9' opacity='.75'/>`, 30, 51.96), 30, 51.96),
-        { kind: 'items', move: 'stay', child: 'glow', items: spread(1551, 7, { size: [10, 14], dur: [1, 1], d2: [3, 5], y: [15, 85], img: pic(30, 34.64, `<path d='M15 0L30 8.66V25.98L15 34.64L0 25.98V8.66Z' fill='#ffd36b' opacity='.45'/>`) }), blend: 'screen' },
-        { kind: 'wide', anim: 'sheen', dur: 9, blend: 'overlay', op: 0.9, bg: lin('100deg', 'transparent 32%', 'rgba(255,230,160,0) 42%', 'rgba(255,236,180,.95) 50%', 'rgba(255,230,160,0) 58%', 'transparent 68%') },
-        grain(0.45),
-      ],
-    },
-    {
-      id: 156, group: 'gold', name: 'נוצות זהב',
-      css: rad('ellipse 80% 90% at 30% 20%', '#3a2a10', '#140e05 80%'),
-      layers: [
-        drift(1561, 6, [18, 30], SH.bokeh('#e0aa3e', 0.25), { blend: 'screen', op: 0.45 }),
-        { kind: 'items', move: 'fall', child: 'flutter', items: spread(1562, 7, { size: [6, 10], dur: [16, 26], d2: [3.4, 5], img: SH.feather(), h: 2.6 }) },
-        grain(0.45),
-      ],
-    },
-    {
-      id: 157, group: 'gold', name: 'גלים יפניים',
-      css: lin('180deg', '#0c1b3a', '#0a1630'),
-      layers: [
-        T(svgUrl(`<g fill='#0c1b3a' stroke='#d8b25c' stroke-width='.8'>${[[20, 20], [0, 30], [40, 30], [20, 40]].map(([x, y]) => [19, 14, 9, 4].map((r) => `<circle cx='${x}' cy='${y}' r='${r}'/>`).join('')).join('')}</g>`, 40, 20, " overflow='visible'"), 40, 20, { op: 0.9 }),
-        { kind: 'wide', anim: 'sheen', dur: 9, blend: 'overlay', op: 0.9, bg: lin('100deg', 'transparent 32%', 'rgba(255,230,160,0) 42%', 'rgba(255,236,180,.95) 50%', 'rgba(255,230,160,0) 58%', 'transparent 68%') },
-        grain(0.4),
-      ],
-    },
-    {
-      id: 158, group: 'gold', name: 'זיקוקים',
-      css: lin('180deg', '#060918', '#121838 70%', '#262046'),
-      layers: [
-        stars(1581, 30, { dur: 5, op: 0.6, glints: false }),
-        { kind: 'items', move: 'stay', child: 'burst', items: [[22, 36, 56, '#ffd36b', '#ff9a4a', 0], [68, 30, 66, '#fff0c4', '#f6d57a', -1.6], [48, 46, 46, '#ff9fc4', '#ffd36b', -3.1], [88, 42, 50, '#9fe8ff', '#fff0c4', -2.3]].map(([x, y, s, a, b, w]) => ({ x, y, s, d: 0, w: 0, img: SH.burst(a, b), d2: 4.4, w2: w, h: 1 })), blend: 'screen' },
-        ...(() => {
-          const c = skyline(1582, 700, 100, { w: [12, 30], h: [0.3, 0.8], fill: '#070815', lit: '#ffd98a', share: 0.14 });
-          return [B(c.body, 26, { dir: -1, dur: 300 }), B(c.wins, 26, { dir: -1, dur: 300, op: 0.8 })];
-        })(),
-        grain(0.45),
-      ],
-    },
-    {
-      id: 159, group: 'gold', name: 'זריחה מלכותית',
-      css: rad('ellipse 60% 80% at 50% 100%', '#3a2a10', '#0f0c07 75%'),
-      layers: [
-        {
-          kind: 'items', move: 'stay', child: 'glow',
-          items: [one(50, 100, 120, pic(200, 200, `<g fill='none' stroke='#d8b25c'>${[90, 76, 62].map((r, i) => `<circle cx='100' cy='100' r='${r}' stroke-width='${1 - i * 0.2}' opacity='${0.8 - i * 0.15}'/>`).join('')}${Array.from({ length: 25 }, (_, i) => {
-            const a = Math.PI + (i / 24) * Math.PI;
-            return `<path d='M${r1(100 + 50 * Math.cos(a))} ${r1(100 + 50 * Math.sin(a))}L${r1(100 + (i % 2 ? 84 : 98) * Math.cos(a))} ${r1(100 + (i % 2 ? 84 : 98) * Math.sin(a))}' stroke-width='.8' opacity='.8'/>`;
-          }).join('')}</g><defs>${grad('s', [[0, '#fff0c4'], [1, '#c8922e']])}</defs><circle cx='100' cy='100' r='40' fill='url(#s)'/>`), { d2: 5 })],
-        },
-        { kind: 'wide', anim: 'sheen', dur: 9, blend: 'overlay', op: 0.8, bg: lin('100deg', 'transparent 32%', 'rgba(255,230,160,0) 42%', 'rgba(255,236,180,.95) 50%', 'rgba(255,230,160,0) 58%', 'transparent 68%') },
-        grain(0.45),
-      ],
-    },
-    {
-      id: 160, group: 'gold', name: 'ליקוי חמה',
-      css: rad('ellipse 70% 90% at 50% 45%', '#1a1610', '#050403 75%'),
-      layers: [
-        T(starfield(1601, 240, 160, 60, '#f1e4c4', false), 240, 160, { op: 0.6 }),
-        { kind: 'items', move: 'stay', child: 'pulse', items: [one(50, 45, 70, pic(100, 100, `<defs>${radial('c', [[0.3, '#fff3c4', 0], [0.34, '#fff3c4', 1], [0.42, '#f6d57a', 0.55], [0.7, '#e0aa3e', 0.12], [1, '#e0aa3e', 0]])}</defs><circle cx='50' cy='50' r='50' fill='url(#c)'/><circle cx='50' cy='50' r='15.6' fill='#070604'/>`), { d2: 5 })], blend: 'screen' },
-        grain(0.45),
-      ],
-    },
-  ];
 
   const GROUPS = [
     { id: 'anim1', name: 'אורות' },
@@ -28922,8 +29244,67 @@ details.more > summary { display: none; }
     { id: 'gold', name: 'זהב' },
   ];
 
-  const byIdMap = new Map(LIST.map((b) => [b.id, b]));
-  const byId = (id) => byIdMap.get(Number(id)) || null;
+  // -------------------------------------------------------------- scenes ---
+  //
+  // The scenes live in profile-scenes.js, in collections that register here.
+  // A collection is drawn the first time one of its backgrounds is needed: a
+  // profile shows one; only the designer and the path need them all. When two
+  // collections name the same id, the one registered last draws it.
+  const REG = [];
+  const OWNER = new Map();
+  const SCENES = new Map();
+  let all = null;
+  function register(ids, make, group) {
+    const r = { make, group: group || null, done: false };
+    REG.push(r);
+    for (const id of ids) OWNER.set(Number(id), r);
+    all = null;
+  }
+  /**
+   * Is a scene's top light (so buttons over it go dark)? From its own colors:
+   * the first two of its background (the top), by how bright they look.
+   */
+  function topIsLight(css) {
+    const hex = String(css || '').match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi) || [];
+    const lum = hex.slice(0, 2).map((h) => {
+      const x = h.length === 4 ? h.slice(1).split('').map((c) => parseInt(c + c, 16)) : [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      return (0.299 * x[0] + 0.587 * x[1] + 0.114 * x[2]) / 255;
+    });
+    return lum.length ? lum.reduce((a, b) => a + b, 0) / lum.length > 0.62 : false;
+  }
+  function build(r) {
+    if (r.done) return;
+    r.done = true;
+    let out = [];
+    try {
+      out = r.make(kit) || [];
+    } catch (e) {
+      out = [];
+    }
+    for (const s of out) {
+      if (!s || OWNER.get(s.id) !== r) continue;
+      if (!s.group) s.group = r.group;
+      if (typeof s.light !== 'boolean') s.light = topIsLight(s.css);
+      SCENES.set(s.id, s);
+    }
+  }
+  const byId = (id) => {
+    const r = OWNER.get(Number(id));
+    if (!r) return null;
+    build(r);
+    return SCENES.get(Number(id)) || null;
+  };
+  /** Every scene, by collection and then by id (draws them all). */
+  function list() {
+    if (all) return all;
+    REG.forEach(build);
+    const at = (s) => {
+      const i = GROUPS.findIndex((g) => g.id === s.group);
+      return i < 0 ? GROUPS.length : i;
+    };
+    all = [...SCENES.values()].sort((a, b) => at(a) - at(b) || a.id - b.id);
+    return all;
+  }
 
   // ------------------------------------------------------------- drawing ---
 
@@ -29048,7 +29429,7 @@ details.more > summary { display: none; }
 
   /** The moving layers for a background, as one element (or null). */
   function layersFor(id) {
-    const bg = byId(id);
+    const bg = id && typeof id === 'object' ? id : byId(id);
     if (!bg || typeof document === 'undefined') return null;
     const wrap = document.createElement('span');
     wrap.className = 'stx-anim';
@@ -29062,9 +29443,1860 @@ details.more > summary { display: none; }
     return wrap;
   }
 
-  const api = { list: LIST, GROUPS, byId, layersFor };
+  // the drawing kit, for building scenes (tools/ and tests)
+  const kit = { r1, svgUrl, pic, stretch, lin, rad, stopsOf, grad, radial, blur, rng, mix, noise1, fbm, ridged, band, pine, roundTree, treesAlong, land, skyline, clouds, streaks, mist, aurora, waves, glitter, beams, sparkPath, starfield, dotsTile, rainTile, snowTile, SH, spread, one, B, T, stars, drift, depth, GOLD };
+  const api = {
+    GROUPS,
+    byId,
+    layersFor,
+    kit,
+    register,
+    get list() {
+      return list();
+    },
+  };
   root.StipsProfileAnim = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  });
+  run("src/profile-scenes.js", function (chrome) {
+/*
+ * Stips++ — the live profile backgrounds: six collections of 15 scenes.
+ *
+ * Each collection is a function that draws its scenes with the engine's kit
+ * (profile-anim.js). The engine calls it only when one of its backgrounds is
+ * first needed: a profile shows one, only the designer and the path show all.
+ * Every motion is in profile-scenes.css (transform and opacity only).
+ *
+ * Ids are stored in profiles (profile-format.js) and owned by rewards
+ * (rewards-format.js): never reuse or renumber one.
+ */
+(function (root) {
+  'use strict';
+  const A = root.StipsProfileAnim;
+  if (!A || !A.register) return;
+  const ids = (...ranges) => ranges.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i));
+
+  // ====================================================== anim1: אורות
+  A.register(ids([101,110], [162,165]), function (K) {
+  const { pic, stretch, lin, rad, grad, radial, B, band, one } = K;
+  const W = 1040, H = 290;
+  const path = (d, fill, extra = '') => `<path d='${d}' fill='${fill}' ${extra}/>`;
+  const line = (d, color, width = 1, extra = '') => path(d, 'none', `stroke='${color}' stroke-width='${width}' stroke-linecap='round' stroke-linejoin='round' ${extra}`);
+  const circle = (x, y, r, c, extra = '') => `<circle cx='${x}' cy='${y}' r='${r}' fill='${c}' ${extra}/>`;
+  const rect = (x, y, w, h, c, extra = '') => `<rect x='${x}' y='${y}' width='${w}' height='${h}' fill='${c}' ${extra}/>`;
+  const defs = (s) => `<defs>${s}</defs>`;
+  const full = (s, anim = 'none', dur = 30, more = {}) => ({ kind: 'full', bg: stretch(W, H, s), anim, dur, ...more });
+  // The site's RTL flow otherwise gives absolutely positioned pictures an
+  // implicit right anchor. Our own child classes explicitly set left: 0.
+  const items = (list, child, more = {}) => ({ kind: 'items', move: 'stay', child: child || 'k1-anchor', items: list, ...more });
+  const dot = (c, core = 1.7) => pic(32, 32, defs(radial('g', [[0, c, .5], [.3, c, .18], [1, c, 0]])) + circle(16, 16, 16, 'url(#g)') + circle(16, 16, core, c));
+  const sparseStars = (color = '#c4d8dd') => full([[85, 42, .7], [168, 76, 1], [267, 26, .8], [350, 64, .6], [433, 35, 1], [574, 81, .7], [642, 23, .6], [777, 58, .9], [881, 38, .6], [957, 95, .7], [490, 117, .7]].map(([x,y,r]) => circle(x,y,r,color,"opacity='.65'")).join(''));
+  const crescent = (c) => pic(60, 60, path('M35 10A21 21 0 1 0 48 43A18 18 0 0 1 35 10Z', c));
+  const pine = (x, y, h, c) => path(`M${x} ${y-h}L${x+h*.1} ${y-h*.72}H${x+h*.045}L${x+h*.17} ${y-h*.4}H${x+h*.09}L${x+h*.25} ${y-h*.06}H${x+h*.035}V${y}H${x-h*.035}V${y-h*.06}H${x-h*.25}L${x-h*.09} ${y-h*.4}H${x-h*.17}L${x-h*.045} ${y-h*.72}H${x-h*.1}Z`, c);
+  const reeds = (x, y, h, c, mirror = 1) => `<g transform='translate(${x} ${y}) scale(${mirror} 1)'>` + line(`M0 0Q4 -${h*.5} -8 -${h}M2 0Q17 -${h*.6} 29 -${h*.66}M-2 0Q-14 -${h*.44} -25 -${h*.5}`, c, 2) + path(`M-6 -${h*.7}Q-31 -${h*.91} -25 -${h*.98}Q-5 -${h*.94} -6 -${h*.7}M12 -${h*.35}Q15 -${h*.78} 33 -${h*.8}Q32 -${h*.53} 12 -${h*.35}`,c) + '</g>';
+  const seaBand = (color, rim, height, duration, at = 'bottom') => B(band(1040, 80,
+    path('M0 30C90 30 120 12 230 22S390 43 520 30 680 12 790 22 950 30 1040 30V80H0Z', color) +
+    line('M0 30C90 30 120 12 230 22S390 43 520 30 680 12 790 22 950 30 1040 30', rim, 1, "opacity='.5'")), height, { dir: -1, dur: duration, at });
+  const scenes = [];
+
+  // Continuous Bezier curtain. Fine parallel folds belong to one drawn ribbon;
+  // their height and luminance vary smoothly instead of using random particles.
+  const auroraCurtain = () => {
+    const curves = [
+      [[-80,126],[35,66],[106,170],[229,125]],
+      [[229,125],[352,80],[394,47],[502,77]],
+      [[502,77],[610,107],[656,129],[768,88]],
+      [[768,88],[880,47],[948,15],[1120,44]]
+    ];
+    const edge = 'M-80 126'+curves.map(p=>'C'+p.slice(1).map(q=>q.join(' ')).join(' ')).join('');
+    let folds='';
+    curves.forEach((p,j)=>{
+      for(let i=0;i<20;i++) {
+        const t=i/20, u=1-t;
+        const x=u*u*u*p[0][0]+3*u*u*t*p[1][0]+3*u*t*t*p[2][0]+t*t*t*p[3][0];
+        const y=u*u*u*p[0][1]+3*u*u*t*p[1][1]+3*u*t*t*p[2][1]+t*t*t*p[3][1];
+        const h=86+19*Math.sin((j+t)*1.6);
+        folds+=path(`M${x.toFixed(1)} ${y.toFixed(1)}l-6 -${h.toFixed(1)}h5l5 ${h.toFixed(1)}Z`,'url(#fold)',"opacity='.6'");
+      }
+    });
+    return defs(grad('curtain',[[0,'#477da1',0],[.4,'#56b99e',.05],[.85,'#65e1b0',.25],[1,'#a4f5ca',.55]]) + grad('fold',[[0,'#7b9dc4',0],[.5,'#62d6b1',.04],[.85,'#62d6b1',.22],[1,'#a2f3c8',.6]])) +
+      path(edge+'L1120 -100H-80Z','url(#curtain)') + folds +
+      line(edge,'#72e9b5',5,"opacity='.1'") + line(edge,'#a3f2cb',1.3,"opacity='.62'");
+  };
+
+  // 101. Long silk-like curtains, a glacial ridge, and a quiet fjord.
+  scenes.push({ id: 101, name: 'זוהר צפוני', css: lin('180deg', '#061727', '#123346 66%', '#244d58'), layers: [
+    sparseStars(),
+    full(auroraCurtain(), 'k1-aurora', 19),
+    full(path('M0 218L59 204 105 214 174 174 228 193 286 153 359 201 414 193 469 220 550 214 626 199 692 209 761 173 804 183 859 141 932 189 1002 179 1040 195V290H0Z','#254555') +
+      path('M131 199L174 174 195 183 176 182 165 192ZM247 181L286 153 324 178 291 168 279 181 270 175ZM809 177L859 141 903 167 862 154 850 172 841 165Z','#79a4aa') +
+      path('M0 230L88 212 174 227 256 207 330 234 435 225 506 242 635 225 716 234 795 211 903 233 1040 214V290H0Z','#102a3c'), 'k1-far', 48),
+    full(defs(grad('r',[[0,'#72d7bd',.2],[1,'#72d7bd',0]])) + path('M345 244Q491 228 691 242L755 290H252Z','url(#r)') + line('M324 252H406M471 247H590M605 258H704M378 270H478M573 278H681','#6bb5ad',1.1,"opacity='.36'"), 'k1-water', 9),
+    full(path('M0 248Q97 231 182 257L272 290H0ZM1040 239Q935 238 861 263L795 290H1040Z','#071c2b') + [[22,270,73],[62,267,48],[99,269,59],[134,277,36],[962,272,50],[1005,267,77]].map(([x,y,h])=>pine(x,y,h,'#071c2b')).join(''))
+  ]});
+
+  // 102. Deliberately focused/unfocused optical discs, not a particle field.
+  const bokeh = (c) => pic(100,100,defs(radial('b',[[0,c,.13],[.72,c,.18],[.86,c,.24],[.94,c,.13],[1,c,0]])) + circle(50,50,50,'url(#b)'));
+  scenes.push({ id:102, name:'בוקה', css: rad('ellipse at 26% 88%','#573b38','transparent 57%') + ', ' + lin('120deg','#111e2a','#29253a 56%','#362432'), layers:[
+    items([[9,80,65,'#eeb878'],[34,110,90,'#d4936a'],[83,28,64,'#c78892'],[108,62,85,'#857aa9']].map(([x,y,s,c],i)=>one(x,y,s,bokeh(c),{d2:23+i*3,w2:-i*7})),'k1-optic',{op:.7}),
+    items([[16,39,28,'#f1cf9b'],[24,58,42,'#edba80'],[37,30,21,'#b6c4bf'],[57,67,49,'#a384a4'],[69,46,29,'#edb88c'],[76,65,17,'#f3ce92'],[87,77,38,'#d99b81'],[47,84,18,'#eac3aa']].map(([x,y,s,c],i)=>one(x,y,s,bokeh(c),{d2:16+i*1.7,w2:-i*3})),'k1-optic'),
+    items([[30,48,9],[41,43,7],[65,24,10],[72,34,6],[83,51,8],[94,41,5]].map(([x,y,s],i)=>one(x,y,s,bokeh('#ffe2b4'),{d2:12+i,w2:-i*2})),'k1-breathe'),
+    {kind:'full',bg:lin('180deg','rgba(8,14,25,.22)','transparent 35%','rgba(12,14,23,.14)'),anim:'none'}
+  ]});
+
+  // 103. A small stream leads into a clearing, with living points of light.
+  scenes.push({ id:103, name:'גחליליות', css: rad('ellipse at 61% 62%','#335854','#173839 52%','#081e27'), layers:[
+    full(path('M0 194Q140 131 280 168T547 170 817 153 1040 177V290H0Z','#204545') +
+      [[18,234,170],[87,213,158],[160,218,184],[252,216,140],[340,204,150],[707,210,176],[795,208,163],[906,220,193],[1019,220,166]].map(([x,y,h])=>pine(x,y,h,'#173c3e')).join(''), 'k1-far', 45),
+    full(path('M0 212Q135 172 309 205T583 205 818 194 1040 206V290H0Z','#103332') + path('M619 197C502 210 709 217 584 230S389 250 470 290H718C528 245 809 229 655 215S642 204 657 197Z','#37706a') + line('M625 203C560 211 719 220 603 232S458 253 515 282','#7eaca0',1,"opacity='.45'")),
+    full(path('M0 0H45L57 221 39 290H11L19 112ZM114 0H132L126 290H99L117 109ZM937 0H958L974 290H933L942 108ZM1007 0H1040V290H1010L1021 110Z','#071f25') + line('M38 89L87 36M123 121L174 76M946 91L882 38M1017 119L968 73','#071f25',12) + path('M0 0H1040V15Q957 0 926 25T821 21Q808 2 746 0H320Q298 34 239 25T151 36Q99 16 61 35T0 51Z','#071f25')),
+    items([[19,63,7],[26,78,5],[33,60,6],[39,74,4],[57,59,5],[64,71,7],[72,51,5],[78,68,6],[84,85,5],[16,87,5],[88,48,4],[61,88,4]].map(([x,y,s],i)=>one(x,y,s,dot('#eff3a9',2.5),{d2:7+i*.7,w2:-i*1.8})),'k1-firefly'),
+    full(path('M0 267Q188 239 367 290H0ZM1040 259Q863 245 755 290H1040Z','#061e22') + [[35,290,47,1],[89,290,30,1],[157,290,40,-1],[937,290,45,-1],[1000,290,63,-1]].map(a=>reeds(...a.slice(0,3),'#0a2b2b',a[3])).join(''))
+  ]});
+
+  // 104. An offset striped disc, faceted ranges and an exact-loop grid.
+  const sun = pic(120,120,defs(grad('s',[[0,'#ffebb0'],[.42,'#ffb57a'],[1,'#ef668c']])) + `<clipPath id='c'>${circle(60,60,52,'white')}</clipPath><g clip-path='url(#c)' fill='url(#s)'>` + rect(0,0,120,70,'url(#s)') + [74,84,95,108].map((y,i)=>rect(0,y,120,7-i,'url(#s)')).join('') + '</g>');
+  scenes.push({id:104,name:'סינתוויב',css:rad('ellipse at 71% 63%','#ac4e83','transparent 51%')+', '+lin('180deg','#16152e','#38224e 61%','#171829 62%','#0e1526'),layers:[
+    sparseStars('#a597c2'), items([one(71,40,64,sun)]),
+    full(path('M0 166L61 136 130 149 204 108 297 155 369 145 452 181 527 169 595 184 675 176 754 184 838 146 894 161 962 123 1040 148V201H0Z','#392641') +
+      path('M0 176L83 153 166 170 218 142 295 179 354 162 457 193 572 184 666 198 784 182 849 162 905 179 976 145 1040 168V203H0Z','#181a30') +
+      line('M0 176L83 153 166 170 218 142 295 179 354 162 457 193M784 182L849 162 905 179 976 145 1040 168','#c3639a',1.6) + line('M83 153L101 177M218 142L232 165M976 145L990 175','#6a416e',1)),
+    {kind:'tile',bg:K.svgUrl(line('M0 0H24V24','#b66eac',.7),24,24),size:[24,24],anim:'pan',tx:0,ty:24,dur:12,persp:true,op:.85},
+    full(defs(grad('h',[[0,'#f6a0ba',0],[.5,'#f6a0ba',.8],[1,'#f6a0ba',0]],1,0)) + rect(0,186,1040,1.2,'url(#h)'))
+  ]});
+
+  // 105. Light has a single source above a deep, spacious underwater valley.
+  const kelp = pic(80,160,line('M40 165C28 129 50 108 39 81S24 40 40 4','#0c4a5b',4) + path('M39 124C4 117 8 88 34 102ZM40 99C71 87 68 63 42 78ZM34 68C11 63 7 42 31 46ZM34 42C58 31 58 13 40 18Z','#0c4a5b'));
+  scenes.push({id:105,name:'אור במעמקים',css:rad('ellipse at 68% -12%','#86d4d2','#257e97 36%','#104767 70%','#082a43'),layers:[
+    full(defs(grad('r',[[0,'#d2f6de',.4],[.6,'#9fe0d6',.11],[1,'#9fe0d6',0]])) +
+      path('M560 -40H612L331 290H193ZM661 -40H685L595 290H512ZM721 -40H768L917 290H793ZM813 -40H835L1136 290H1030Z','url(#r)'), 'k1-rays', 16),
+    full(line('M-20 21Q67 9 154 20T328 20 502 15 676 20 850 13 1060 22M90 5Q179 17 259 7M360 34Q449 24 546 30M697 8Q793 19 886 8','#b9e9dc',1.3,"opacity='.25'"),'k1-water',11),
+    full(path('M0 222Q85 178 155 208T300 231 444 258L500 290H0ZM1040 218Q942 191 865 230T726 290H1040Z','#104057') + path('M0 257L72 223 127 242 159 228 243 267 327 290H0ZM1040 251L973 233 919 260 863 252 790 290H1040Z','#082c43')),
+    full([[194,110,1],[218,122,.8],[253,111,1.1],[284,129,.65],[326,117,.75]].map(([x,y,s])=>`<g transform='translate(${x} ${y}) scale(${s})'>${path('M-9 0Q0 -6 9 0Q0 5 -9 0L-14 4V-4Z','#1e5a6d')}</g>`).join(''),'k1-fish',37),
+    items([[4,86,27],[10,94,21],[92,91,25],[98,79,34]].map(([x,y,s],i)=>one(x,y,s,kelp,{h:2,d2:8+i,w2:-i*2})),'k1-kelp'),
+    full([[438,99,1.1],[612,151,.8],[733,74,1],[580,222,.8],[800,183,.7]].map(([x,y,r])=>circle(x,y,r,'#9ed7d5',"opacity='.4'")).join(''),'k1-dust',20)
+  ]});
+
+  // 106. Paper, warm seams and open air; distant lanterns survive reduced motion.
+  const lantern = pic(70,95,defs(grad('p',[[0,'#ce703d'],[.32,'#f3b367'],[.78,'#ffd58b'],[1,'#d7803f']],1,0)+radial('h',[[0,'#ffbd66',.25],[1,'#ffbd66',0]])) + circle(35,46,34,'url(#h)') + path('M15 19Q35 11 55 19L51 64Q35 72 19 64Z','url(#p)') + line('M15 19Q35 26 55 19M19 64Q35 58 51 64','#9f512d',1) + line('M24 21L26 63M46 21L44 63','#ffe7ad',.8,"opacity='.5'") + path('M31 62Q35 49 39 62Q38 68 35 68T31 62','#fff4bf'));
+  scenes.push({id:106,name:'פנסים מעופפים',css:lin('180deg','#171d37','#46324e 48%','#ad6964 81%','#503c53 82%','#24283e'),layers:[
+    sparseStars('#d7c0b9'),
+    full(path('M0 230Q112 186 234 218T458 216 658 218 851 193 1040 212V245H0Z','#574052') + path('M0 239Q121 217 219 237T446 236 634 232 850 221 1040 234V255H0Z','#302b44')),
+    items([[8,24,6],[40,38,5],[57,17,4],[88,55,7],[61,64,4]].map(([x,y,s],i)=>one(x,y,s,lantern,{h:95/70,d2:19+i,w2:-i*3})),'k1-lantern',{op:.6}),
+    items([one(73,42,25,lantern,{h:95/70,d2:22,w2:-6}),one(24,64,17,lantern,{h:95/70,d2:26,w2:-13})],'k1-lantern'),
+    {kind:'items',move:'rise',child:'k1-lantern',items:[[30,13,128,-63],[82,14,139,-22],[92,10,160,-107],[54,9,148,-80],[8,15,119,-52]].map(([x,s,d,w],i)=>one(x,0,s,lantern,{h:95/70,d,w,d2:12+i,w2:-i*2}))},
+    full(line('M125 264H168M184 278H217M699 254H719M735 263H778M766 278H801M850 261H875','#d99b71',1.4,"opacity='.45'") + path('M0 274Q127 257 300 290H0ZM1040 269Q935 268 843 290H1040Z','#1a2336'),'k1-water',10)
+  ]});
+
+  // 107. Designed architecture and occupied rooms, not a generated bar chart.
+  const building = (x,y,w,h,c,rows,cols,lit) => {
+    let s=rect(x,y,w,h,c)+rect(x+3,y+3,2,h-3,'#8a8591',"opacity='.12'");
+    for(let r=0;r<rows;r++) for(let j=0;j<cols;j++) if((r*7+j*3+x)%11<5) s+=rect(x+7+j*(w-12)/cols,y+9+r*13,3.5,5,lit,`opacity='${(r+j)%3===0?.8:.45}'`);
+    return s;
+  };
+  scenes.push({id:107,name:'עיר בלילה',css:lin('180deg','#111e35','#304359 63%','#927365 86%','#253547'),layers:[
+    sparseStars('#a6b7c5'), items([one(79,25,17,pic(50,50,circle(25,25,17,'#f4dfb4')))]),
+    full([[0,176,55,80],[49,149,47,108],[102,171,58,80],[167,133,40,125],[221,164,60,94],[294,180,39,79],[341,160,58,90],[419,174,64,81],[496,153,37,108],[550,170,53,92],[618,163,40,90],[670,147,54,110],[736,166,49,91],[802,152,47,102],[859,171,58,81],[930,142,44,114],[986,170,54,84]].map(([x,y,w,h])=>rect(x,y,w,h,'#415063')).join(''),'k1-far',65),
+    full(building(20,167,72,93,'#1a3042',5,6,'#e8bb83') + building(111,108,62,153,'#22394c',10,5,'#edc894') + rect(119,96,46,12,'#22394c') + rect(138,78,9,18,'#22394c') + line('M142 79V55','#718393',1.3) +
+      building(192,186,91,75,'#203748',4,7,'#e3b37e') + building(300,144,66,117,'#233d4f',7,5,'#d0bb98') + path('M300 144L333 127 366 144Z','#233d4f') + building(388,198,104,63,'#172b3b',3,8,'#e7ba88') +
+      building(558,182,68,79,'#25394b',4,5,'#e8bc87') + building(641,127,71,134,'#203448',8,5,'#e3bf91') + rect(652,119,49,8,'#203448') + building(730,181,69,80,'#172c3d',4,5,'#e3bc90') +
+      building(822,155,86,106,'#22394b',6,7,'#dcb984') + building(929,186,91,75,'#152b3b',4,7,'#e3bc90') + line('M20 166H92M111 108H173M300 144H366M641 127H712M822 155H908','#9d8976',1.2)),
+    full(rect(0,255,1040,35,'#102739') + line('M0 254H1040','#a48668',1) + line('M118 264H156M129 271H169M124 282H151M648 263H698M664 271H690M640 284H700M833 265H891M843 278H877','#ac9675',1.5,"opacity='.4'"),'k1-water',12)
+  ]});
+
+  // 108. Tall trunks, a break in the canopy and warm directional mist.
+  const trunks = (arr,c) => arr.map(([x,w])=>path(`M${x} -10H${x+w}L${x+w+7} 290H${x-8}Z`,c) + line(`M${x+w/2} 120L${x-30} 73M${x+w/2} 68L${x+42} 13`,c,w*.52)).join('');
+  scenes.push({id:108,name:'קרני שמש',css:rad('ellipse at 69% 15%','#eadbaa','#859b7d 46%','#344f4d 85%'),layers:[
+    full(trunks([[16,10],[105,8],[179,10],[269,8],[338,9],[413,7],[488,10],[594,8],[690,9],[782,7],[857,11],[969,9]],'#6b8976') + path('M0 238Q207 182 410 236T748 222 1040 226V290H0Z','#5b7c68'),'k1-far',54),
+    full(trunks([[49,16],[225,13],[372,15],[526,11],[835,17],[991,21]],'#3f6257') + path('M0 270Q204 214 380 254T736 243 1040 255V290H0Z','#3f6257')),
+    full(defs(grad('r',[[0,'#fff1be',.65],[.7,'#f4e4b5',.18],[1,'#f4e4b5',0]])) + path('M657 -40H690L379 290H238ZM718 -40H731L604 290H546ZM767 -40H799L838 290H749Z','url(#r)'),'k1-rays',22),
+    full(trunks([[0,30],[133,25],[926,27],[1020,29]],'#203f3c') + path('M0 0H1040V22Q952 9 887 36L824 17 785 28 740 8 684 18 624 9 590 24 510 4 461 28 390 18 321 41 241 23 182 47 123 33 74 56 0 45Z','#203f3c') + path('M0 274Q164 239 333 290H0ZM1040 264Q883 249 745 290H1040Z','#203f3c')),
+    full([[49,290,66,1],[109,290,41,1],[198,290,45,-1],[893,290,41,1],[995,290,64,-1]].map(([x,y,h,m])=>reeds(x,y,h,'#173633',m)).join('')),
+    full([[592,123,1.1],[627,165,1],[720,86,.8],[512,216,.7],[682,205,.8],[767,149,.9]].map(([x,y,r])=>circle(x,y,r,'#f3e6bb',"opacity='.7'")).join(''),'k1-dust',23)
+  ]});
+
+  // 109. Suspended glass bulbs follow their cables exactly, even in motion.
+  const festoon = (d, pts, color) => defs(radial('h',[[0,color,.28],[.24,color,.1],[1,color,0]]) + grad('b',[[0,'#e3ab66'],[.45,'#fff0bd'],[1,'#e4b878']])) + line(d,'#152b31',3) + line(d,'#69807c',.7) + pts.map(([x,y])=>line(`M${x} ${y}v8`,'#1a3035',2)+circle(x,y+19,25,'url(#h)')+rect(x-3,y+7,6,6,'#34433d',"rx='1'")+`<ellipse cx='${x}' cy='${y+19}' rx='5.5' ry='8' fill='url(#b)'/>`+line(`M${x-2} ${y+17}q2 5 4 0`,'#fff8df',.9)).join('');
+  scenes.push({id:109,name:'שרשרת אורות',css:rad('ellipse at 46% 12%','#3c5655','#18373d 53%','#10262e'),layers:[
+    full(path('M0 220Q73 176 150 209 212 160 300 216 377 196 443 230 523 191 614 219 710 161 809 207 931 167 1040 220V290H0Z','#112e34') + line('M84 290V162Q84 100 151 100T218 162V290M822 290V149Q822 88 887 88T952 149V290','#23434a',5) + line('M82 196H219M824 180H952M151 105V290M887 92V290','#23434a',3)),
+    full(festoon('M-30 -7Q210 103 510 20T1070 5',[[70,31],[185,49],[301,50],[416,38],[593,2],[700,-5],[818,-1],[933,7]],'#d1b77c'),'k1-wire',13,{op:.55}),
+    full(festoon('M-20 28Q250 180 540 64T1060 51',[[57,65],[155,98],[255,110],[355,104],[457,84],[571,52],[673,30],[777,22],[883,29],[982,44]],'#f6cf89'),'k1-wire',17),
+    full(path('M0 255Q34 215 70 250 103 217 132 265 184 229 209 290H0ZM1040 247Q1006 224 980 256 938 220 914 265 879 242 856 290H1040Z','#0c242b'))
+  ]});
+
+  // 110. The beam and its rotation origin share the exact lantern-room anchor.
+  scenes.push({id:110,name:'מגדלור',css:lin('180deg','#0c2138','#29485e 66%','#537483 73%','#193b50 74%','#102b40'),layers:[
+    sparseStars(), items([one(21,25,17,crescent('#cbd9cf'))]),
+    full(defs(grad('b',[[0,'#e9e4b8',0],[.75,'#e9e4b8',.13],[1,'#fff0be',.62]],1,0)) + path('M801 106L-80 14V210Z','url(#b)'),'k1-beacon',18),
+    seaBand('#1e4258','#77939a',27,140),
+    full(path('M647 290L698 246 744 236 770 203 817 201 848 223 893 237 962 247 1040 277V290Z','#0b2438') + path('M752 249L787 225 812 226 828 242 803 235 779 252Z','#294252') +
+      path('M784 121H817L825 220H774Z','#b0bdb4') + path('M806 121H817L825 220H808Z','#5d7c82') + path('M781 158H820L822 178H778Z','#a75d53') + path('M774 220H826V226H771Z','#092236') + rect(784,99,34,22,'#183549') + rect(788,101,26,15,'#f4deb0') + rect(798,101,3,15,'#294252') + path('M779 99L801 84 823 99Z','#173347') + rect(779,120,44,4,'#183549') + line('M778 114H824M779 110V120M824 110V120','#284658',1.5) + rect(789,191,7,16,'#274554') + rect(792,135,5,10,'#2b5062') + path('M842 232V213H876V240Z','#bdbaa4') + path('M835 214L858 199 883 215Z','#8b5350') + rect(850,219,7,9,'#efd6a4')),
+    seaBand('#102c40','#4d7384',12,95),
+    items([one(77,36.6,15,dot('#fbecc0',1.4),{d2:9})],'k1-breathe')
+  ]});
+
+  // 162. Translucent bells; the light follows the anatomy of each jellyfish.
+  const jelly = (c) => pic(160,220,defs(grad('b',[[0,c,.06],[.55,c,.24],[1,c,.7]])+radial('h',[[0,c,.14],[1,c,0]])) + `<ellipse cx='80' cy='68' rx='77' ry='61' fill='url(#h)'/>` +
+    path('M27 77C27 8 133 8 133 77Q120 91 107 78 93 93 80 79 66 92 53 79 39 91 27 77Z','url(#b)') + line('M27 77C27 8 133 8 133 77M30 78Q41 88 53 79 66 92 80 79 93 93 107 78 120 91 132 77',c,1.5) +
+    line('M80 28C52 41 48 61 53 79M80 28C105 40 111 61 107 78M80 29V79',c,.9,"opacity='.35'") +
+    line('M42 85C18 120 66 126 43 157S24 186 42 206M61 88C90 117 37 135 69 161S67 191 63 216M82 85C60 112 108 128 85 157S83 192 91 209M103 86C125 112 85 133 112 159S118 183 112 201M120 85C142 111 107 131 132 157',c,1.2,"opacity='.58'") +
+    path('M71 77C50 113 84 124 71 149 98 128 73 110 88 80Z',c,"opacity='.13'") + line('M69 55Q80 44 91 55M67 62Q80 51 94 63',c,1.6,"opacity='.65'"));
+  scenes.push({id:162,name:'מדוזות זוהרות',css:rad('ellipse at 73% 39%','#124859','#092b42 45%','#061829'),layers:[
+    items([one(44,26,17,jelly('#4b929f'),{h:220/160,d2:24}),one(93,62,20,jelly('#4b929f'),{h:220/160,d2:21,w2:-7})],'k1-jelly',{op:.45}),
+    items([one(72,48,54,jelly('#a7e8df'),{h:220/160,d2:13,w2:-3}),one(23,58,34,jelly('#78cdd3'),{h:220/160,d2:16,w2:-10}),one(52,87,22,jelly('#78cdd3'),{h:220/160,d2:18,w2:-5})],'k1-jelly'),
+    full([[153,55,1.2],[348,186,1],[610,93,1.2],[885,42,1],[937,232,.8],[477,71,.9]].map(([x,y,r])=>circle(x,y,r,'#73b9bf',"opacity='.45'")).join(''),'k1-dust',28),
+    {kind:'full',bg:lin('180deg','rgba(4,17,29,.2)','transparent 30%','transparent 78%','rgba(4,17,29,.35)'),anim:'none'}
+  ]});
+
+  // 163. A quiet still life: carved wax, brass and three small flames.
+  const candle = (x,top,w,bottom) => defs(grad('wax'+x,[[0,'#8b6544'],[.26,'#ddbc84'],[.6,'#e8cd96'],[1,'#a17b50']],1,0)) + rect(x,top,w,bottom-top,'url(#wax'+x+')',"rx='2'") + `<ellipse cx='${x+w/2}' cy='${top}' rx='${w/2}' ry='4' fill='#e4cda0'/>` + path(`M${x+5} ${top+1}v15q4 7 7 0v-11q6 4 8 0`, '#f0d7a2') + line(`M${x+w/2} ${top}v-7`,'#403128',1.5);
+  const flame = pic(40,70,defs(radial('h',[[0,'#ffd681',.32],[1,'#ffd681',0]])+grad('f',[[0,'#ffca70'],[.58,'#ffe4a1'],[1,'#fff8d8']])) + `<ellipse cx='20' cy='36' rx='20' ry='32' fill='url(#h)'/>` + path('M21 13C24 25 33 34 27 46 21 56 11 48 12 39 12 29 20 25 21 13Z','url(#f)') + path('M20 35C27 44 23 50 19 49S15 43 20 35Z','#fff6d7'));
+  scenes.push({id:163,name:'לאור נרות',css:rad('ellipse at 27% 54%','#735136','#302c2a 45%','#161f25'),layers:[
+    full(path('M130 244V115C130 15 394 15 394 115V244H374V117C374 42 150 42 150 117V244Z','#473a2e') + line('M143 238V116C143 29 381 29 381 116V238','#8c6e48',1,"opacity='.45'") + rect(0,251,1040,39,'#29292a') + line('M0 251H1040','#67533d',1)),
+    full(`<ellipse cx='264' cy='252' rx='118' ry='13' fill='#171f23'/><ellipse cx='264' cy='247' rx='116' ry='11' fill='#876a42'/><ellipse cx='264' cy='244' rx='111' ry='8' fill='#4c4030'/>` + candle(168,171,43,241)+candle(239,125,49,243)+candle(311,187,37,242) + line('M158 249Q264 265 371 249','#bda06d',1.5) + path('M641 258Q702 245 765 263L873 290H610Z','#364044') + line('M655 263L726 290M710 258L790 290','#515756',1.3)),
+    items([one(18.3,54.1,12,flame,{h:1.75,d2:3.3}),one(25.3,38.3,13,flame,{h:1.75,d2:4.1,w2:-1.7}),one(31.7,60,10,flame,{h:1.75,d2:3.7,w2:-2.4})],'k1-flame'),
+    full(defs(radial('g',[[0,'#efbd78',.08],[1,'#efbd78',0]])) + `<ellipse cx='260' cy='171' rx='230' ry='130' fill='url(#g)'/>`,'k1-breathe',8)
+  ]});
+
+  // 164. A rose window with leadwork, jewel panes and light on the stone floor.
+  const rose = (()=>{
+    let s=defs(radial('halo',[[0,'#72aab5',.16],[1,'#72aab5',0]]))+circle(120,120,118,'url(#halo)')+circle(120,120,92,'#142634',"stroke='#657877' stroke-width='3'");
+    const colors=['#dbaf73','#639ea5','#61859d','#a58a9a','#d3a975','#73aaa8','#6892a8','#b49e9b'];
+    for(let i=0;i<8;i++) s+=`<g transform='rotate(${i*45} 120 120)'>`+path('M120 106C88 81 99 44 120 35 141 44 152 81 120 106Z',colors[i],"stroke='#1b303d' stroke-width='3'")+line('M120 39V103M104 66H136', '#203440',2)+path('M120 30L146 38 156 53 144 52Z',colors[(i+2)%8],"stroke='#1b303d' stroke-width='2'")+'</g>';
+    return pic(240,240,s+circle(120,120,20,'#dbb77e',"stroke='#1b303d' stroke-width='4'")+circle(120,120,10,'#f4ddb0',"stroke='#7c8070' stroke-width='2'")+circle(120,120,94,'none',"stroke='#8a9180' stroke-width='1'"));
+  })();
+  scenes.push({id:164,name:'חלון צבעוני',css:rad('ellipse at 73% 41%','#354b52','#1a2e3a 44%','#101e2c'),layers:[
+    full(line('M99 290V102Q99 35 171 5Q243 35 243 102V290M541 290V102Q541 35 613 5M920 290V102Q920 35 848 5','#2a3d46',12) + line('M114 290V104Q114 48 171 21Q228 48 228 104V290','#40505a',2) + rect(526,0,9,290,'#111f2e') + rect(938,0,15,290,'#111f2e') + line('M0 247H1040','#435151',1)),
+    full(defs(grad('r',[[0,'#b3c3ae',.13],[1,'#b3c3ae',0]])) + path('M739 106L461 290H92L708 82Z','url(#r)') + path('M784 111L696 290H486L758 92Z','url(#r)'),'k1-rays',24),
+    items([one(73,42,93,rose)]),
+    full(path('M687 246L443 286H533L717 249Z','#b09b70',"opacity='.2'")+path('M742 247L608 282H692L762 247Z','#81b7b1',"opacity='.18'")+path('M793 246L798 276H861L811 246Z','#9299b6',"opacity='.19'")+line('M0 275H1040M117 247L36 290M333 247L297 290M901 247L969 290','#465354',1,"opacity='.4'"),'k1-breathe',19)
+  ]});
+
+  // 165. Angular mineral faces carry the luminosity; the cave stays dark.
+  const crystal = (x,y,w,h,c1,c2,c3) => `<g transform='translate(${x} ${y})'>` + path(`M0 0L${-w*.55} ${-h*.72}L${-w*.17} ${-h}L${w*.28} ${-h*.76}L${w*.45} ${-h*.12}Z`,c1) + path(`M0 0L${-w*.17} ${-h}L${w*.28} ${-h*.76}L${w*.45} ${-h*.12}Z`,c2) + path(`M${-w*.55} ${-h*.72}L${-w*.17} ${-h}L0 ${-h*.65}Z`,c3) + line(`M0 0L0 ${-h*.65}L${-w*.17} ${-h}M0 ${-h*.65}L${w*.28} ${-h*.76}`,c3,1) + '</g>';
+  scenes.push({id:165,name:'מערת גבישים',css:rad('ellipse at 75% 65%','#2d6168','#173d4c 38%','#0c2136 77%'),layers:[
+    full(path('M0 0H1040V290H925L902 163 849 119 800 64 684 42 581 79 515 75 441 121 373 151 299 252 210 290H0Z','#122e40') + path('M0 0H1040V88L941 48 925 110 854 53 767 22 651 31 581 57 519 30 461 65 362 80 298 170 238 126 161 203 91 174 0 253Z','#0b2034') + path('M12 0L75 133 118 48 179 161 225 0ZM900 0L940 151 982 82 1019 210 1040 0Z','#081b2e')),
+    full(path('M0 267L135 239 289 258 396 247 517 264 686 241 822 254 951 230 1040 248V290H0Z','#142e3d') + crystal(228,249,32,62,'#396d78','#244d61','#70a8ac')+crystal(260,254,23,45,'#396d78','#244d61','#70a8ac')),
+    full(crystal(747,238,69,130,'#65b0b4','#326b83','#b9e9da') + crystal(793,249,60,94,'#4b909e','#285770','#96d3cf') + crystal(696,246,45,69,'#79c0b7','#386e82','#c6ebd9') + crystal(829,252,31,54,'#60a3ad','#305d77','#a2dacf')),
+    full(line('M735 147L747 225M708 202L700 232M781 186L792 234','#d7f4e3',1.5,"opacity='.75'"),'k1-breathe',8),
+    full(path('M0 290L83 253 166 265 223 251 311 290ZM1040 290V253L988 262 956 248 881 290Z','#081c2e') + line('M651 264L707 259 754 263M721 277L806 269 862 275','#5b9b9c',1.2,"opacity='.38'"))
+  ]});
+  return scenes;
+}, 'anim1');
+
+  // ====================================================== anim2: שמיים
+  A.register(ids([111,120], [167,167], [169,170]), function (K) {
+const { pic, stretch, svgUrl, lin, rad, grad, radial, rng, T } = K;
+  const path = (d, fill, extra = '') => `<path d='${d}' fill='${fill}' ${extra}/>`;
+  const full = (body, anim = 'none', dur = 30, extra = {}) => ({ kind: 'full', bg: stretch(1040, 290, body), anim, dur, ...extra });
+  const it = (x, y, s, img, h = 1, extra = {}) => ({ x, y, s, img, h, ...extra });
+  const items = (list, child = 'k2-still', extra = {}) => ({ kind: 'items', move: 'stay', ...(child ? { child } : {}), items: list, ...extra });
+  const disk = (top, bot) => pic(100, 100, `<defs>${grad('d', [[0, top], [1, bot]])}</defs><circle cx='50' cy='50' r='49' fill='url(#d)'/>`);
+  const line = (d, c, w = 1, op = 1) => path(d, 'none', `stroke='${c}' stroke-width='${w}' opacity='${op}' stroke-linecap='round' stroke-linejoin='round'`);
+  const cloudShape = 'M0 75C0 64 10 57 23 58C21 42 35 30 51 33C59 8 94 6 110 26C119 20 132 24 137 34C157 30 174 44 174 59C190 56 202 65 202 76C202 87 190 89 177 89H24C10 89 0 85 0 75Z';
+  // A continuous silhouette, with two broad planes rather than overlapping circles.
+  function cloud(x, y, scale, light, shade, opacity = 1) {
+    return `<g transform='translate(${x} ${y}) scale(${scale})' opacity='${opacity}'>${path(cloudShape, light)}${path('M0 75C30 78 43 67 62 73C77 77 86 81 108 74C132 67 154 79 174 74C186 72 195 74 202 76C202 87 190 89 177 89H24C10 89 0 85 0 75Z', shade)}${path('M52 33C65 15 91 13 106 28C84 23 75 27 66 39Z', '#ffffff', "opacity='.18'")}</g>`;
+  }
+  function stars(seed, count = 42, color = '#dce9f5', twinkle = false) {
+    const r = rng(seed); const pts = []; let body = '';
+    // Spaced stars: only the sky, no dense procedural texture.
+    for (let j = 0; j < count * 12 && pts.length < count; j++) {
+      const x = 26 + r() * 990, y = 15 + r() * 210;
+      if (pts.some(([a, b]) => Math.hypot(x - a, y - b) < 24)) continue;
+      pts.push([x, y]);
+      const n = pts.length, radius = n % 8 === 0 ? 1.7 : .65 + r() * .55;
+      body += `<circle cx='${x.toFixed(1)}' cy='${y.toFixed(1)}' r='${radius.toFixed(1)}' fill='${color}' opacity='${(.35 + r() * .5).toFixed(2)}'/>`;
+    }
+    return full(body, twinkle ? 'k2-breathe' : 'none', 9);
+  }
+  const crescent = pic(100, 100, `<defs>${grad('m', [[0, '#fff6dd'], [1, '#b9d7df']])}</defs>${path('M61 7A43 43 0 1 0 89 74A40 40 0 0 1 61 7Z', 'url(#m)')}${path('M31 27C20 37 19 57 29 69', 'none', "stroke='#ffffff' stroke-width='1' opacity='.45'")}`);
+  const moon = pic(100, 100, `<defs>${radial('m', [[0, '#fffbe8'], [.72, '#e3e5d8'], [1, '#b7cbd2']], " cx='.32' cy='.25' r='.85'")}</defs><circle cx='50' cy='50' r='46' fill='url(#m)'/><g fill='#8ea9b4' opacity='.16'><path d='M21 47C23 33 35 28 43 34C51 40 48 48 40 51C37 62 23 59 21 47Z'/><ellipse cx='61' cy='66' rx='12' ry='9'/><circle cx='64' cy='29' r='6'/><circle cx='30' cy='70' r='4'/></g>`);
+  const bird = pic(80, 32, path('M2 5C16 3 29 11 40 23C49 10 64 2 78 5C63 10 52 18 43 27L40 31L37 27C27 17 17 10 2 5Z', '#263e50'));
+  const wisps = (c) => line('M-60 65C90 67 169 54 302 58S490 76 570 66M675 101C790 100 895 87 1110 95', c, 2, .35) + line('M12 73C123 75 181 66 260 68M715 109C811 106 878 104 942 105', c, 1, .3);
+  const scene = (id, name, css, layers) => ({ id, name, css, layers });
+  const S = [];
+
+  // 111: a quiet moonlit bowl, with a small readable constellation.
+  S.push(scene(111, 'שמי לילה',
+    rad('ellipse 75% 100% at 66% 100%', '#235868', 'transparent 75%') + ', ' + lin('180deg', '#0a1531', '#1a3553'), [
+      stars(111, 54),
+      full(line('M175 46L220 63L244 112L302 98L336 135', '#8ab1c4', .7, .25) + '<g fill="#d7e7ef">' + [[175,46],[220,63],[244,112],[302,98],[336,135]].map(([x,y])=>`<circle cx='${x}' cy='${y}' r='1.8'/>`).join('') + '</g>', 'k2-breathe', 11),
+      items([it(74, 30, 25, crescent)], 'k2-hover'),
+      full(path('M-50 231C63 199 128 215 226 240C352 267 461 233 571 239C712 247 799 216 901 202C969 196 1041 212 1090 222V310H-50Z', '#234c62') + path('M-50 265C62 225 148 232 238 262C356 298 491 258 608 268C759 282 837 229 939 238C1000 244 1046 256 1090 251V310H-50Z', '#132f47')),
+      full(path('M-50 282C99 257 177 276 310 286C483 304 611 278 718 283C854 296 951 257 1090 279V310H-50Z', '#0a2035'), 'k2-land', 55)
+    ]));
+
+  // 112: two silver meteors over the silhouette of a desert mesa.
+  const meteor = pic(320, 30, `<defs>${grad('t', [[0, '#a6dcdf', 0], [.65, '#b1dfed', .35], [1, '#f4ffff', 1]], 1, 0)}</defs>${path('M2 2L307 23L2 7Z', 'url(#t)')}<circle cx='307' cy='23' r='2.5' fill='#efffff'/>`);
+  S.push(scene(112, 'כוכבים נופלים', lin('165deg', '#0c1530', '#263556 70%', '#6c657b'), [
+    stars(112, 49),
+    items([it(58, 29, 115, meteor, .094, { d2: 14, w2: -2.1 }), it(24, 24, 95, meteor, .094, { d2: 19, w2: -15 })], 'k2-meteor'),
+    full(path('M-40 257L61 236L139 236L164 215L239 214L278 238L354 253L488 263L622 244L697 233L731 234L760 213L831 213L863 234L941 246L1080 257V310H-40Z', '#343d56') + path('M-40 280L131 269L219 273L337 260L412 266L507 283L665 271L811 272L913 261L1080 275V310H-40Z', '#14243c')),
+    full(path('M-40 292Q149 273 305 289T590 290T1080 284V310H-40Z', '#0a182c'), 'k2-land', 60)
+  ]));
+
+  // 113: a copper sun, terracotta cloud ribbons and a quiet sea horizon.
+  S.push(scene(113, 'שקיעה', rad('ellipse 60% 110% at 73% 71%', '#ffc684', 'transparent 78%') + ', ' + lin('180deg', '#463853', '#b56c78 43%', '#e99b79 76%', '#efb188'), [
+    items([it(73, 57, 37, disk('#ffe8b1', '#ffd18c'))]),
+    full(path('M-70 52C58 57 106 32 236 44C319 52 362 57 446 50C393 69 315 67 236 60C124 48 45 77-70 65Z', '#74516a') + path('M559 100C644 78 738 88 836 81C924 72 1009 79 1110 61L1110 76C1011 96 931 86 837 95C735 106 641 95 559 100Z', '#ad6576') + line('M606 105C701 101 729 107 819 101C913 94 1001 98 1090 84', '#ffd09a', 2, .7), 'k2-cloud', 48),
+    full(path('M-40 228C60 218 115 224 189 212L240 217L295 205L360 223L434 221L490 230H1090V310H-40Z', '#916a7a') + path('M-40 246H1090V310H-40Z', '#654f68') + line('M530 246H1050', '#d69685', 1.5, .8)),
+    full(`<g stroke='#f1b491' fill='none' stroke-linecap='round'>${[[702,251,816],[739,258,837],[687,267,795],[758,276,881],[699,285,853]].map(([a,y,b],i)=>`<path d='M${a} ${y}H${b}' stroke-width='${i>2?2:1.4}' opacity='${.6-i*.07}'/>`).join('')}</g>`, 'k2-water', 7),
+    full(path('M-40 256L20 254L57 262L98 259L145 274L188 273L226 290H-40Z', '#403d57'))
+  ]));
+
+  // 114: the clouds themselves are the subject; open blue sky between them.
+  S.push(scene(114, 'עננים', lin('180deg', '#326eac', '#6faed4 54%', '#b5d8e8'), [
+    full(wisps('#dceff3'), 'k2-cloud', 60),
+    full(cloud(560, 35, .75, '#dbe9ef', '#bad4e5', .82) + cloud(71, 12, .48, '#dbe9ef', '#c4dce9', .8) + cloud(930, 80, .66, '#dbe9ef', '#bad4e5', .85), 'k2-cloud', 48),
+    full(cloud(-125, 93, 1.72, '#f8f6ec', '#cedfe9') + cloud(590, 91, 1.62, '#faf8ef', '#cbdde8'), 'k2-cloud-near', 32),
+    full(path('M-50 277C101 262 172 271 275 278C429 286 506 262 622 272C805 289 866 266 1090 278V310H-50Z', '#d7e9ed', "opacity='.75'"))
+  ]));
+
+  // 115: asymmetric alpine peaks, snowy lit faces, blue shadow planes.
+  S.push(scene(115, 'הרים בלילה', lin('180deg', '#13243d', '#365776 65%', '#77929f'), [
+    stars(115, 31, '#e0e7db'),
+    items([it(73, 26, 18, moon)]),
+    full(path('M-40 248L43 171L95 196L186 117L248 174L300 146L373 206L454 194L526 231L622 177L680 202L752 138L820 174L886 121L983 196L1080 147V310H-40Z', '#66859d') + path('M95 196L186 117L248 174L215 164L200 173L180 151L159 176L141 172Z', '#b1c9d3') + path('M820 174L886 121L953 176L921 161L899 158L883 141L865 165L853 158Z', '#a6c1d1')),
+    full(path('M-40 286L38 233L94 247L214 155L344 274L432 230L501 272L593 255L687 169L804 277L894 233L945 253L1080 204V310H-40Z', '#244660') + path('M94 247L214 155L344 274L265 228L244 205L226 215L210 180L188 208L172 206Z', '#6f97af') + path('M593 255L687 169L804 277L729 225L711 219L696 191L672 224L654 223Z', '#7096aa') + path('M214 155L226 215L244 205L265 228L344 274L265 207Z', '#3c607c')),
+    full(path('M-40 282C109 268 216 292 342 283C470 272 582 286 721 282C859 277 929 283 1080 271V310H-40Z', '#1c354d') + path('M-40 296C101 281 198 288 282 300H1080V310H-40Z', '#10283d'), 'k2-land', 55)
+  ]));
+
+  // 116: a graceful V formation, with individually staggered wing beats.
+  S.push(scene(116, 'להקת ציפורים', lin('180deg', '#638eac', '#b5c6cd 45%', '#e8d1b7 80%', '#f2d8b2'), [
+    full(wisps('#f5e4ce'), 'k2-cloud', 50),
+    full(path('M-40 250C95 178 205 222 301 237C409 253 487 206 617 223C781 244 862 195 1080 230V310H-40Z', '#a1b4b7') + path('M-40 263C116 231 240 253 382 272C546 290 651 241 775 254C904 270 967 246 1080 251V310H-40Z', '#728f9b')),
+    items([[64,32,7],[58,37,6.8],[70,38,6.5],[52,44,6.4],[76,45,6.4],[46,51,5.9],[82,52,5.8],[40,58,5.5],[88,60,5.3]].map(([x,y,s],i)=>it(x,y,s+3,bird,.4,{d2:1.6+i%3*.23,w2:-i*.31})), 'k2-wing'),
+    items([[19,26,3.4],[24,29,3.1],[29,32,2.9]].map(([x,y,s],i)=>it(x,y,s,bird,.4,{d2:2.1,w2:-i*.5})), 'k2-wing', {op:.4}),
+    full(path('M-40 285C116 268 173 281 307 289C466 302 598 285 738 294C894 300 974 275 1080 281V310H-40Z', '#3b6174'), 'k2-land', 45)
+  ]));
+
+  // 117: rain over a slate lake, with ample quiet space between strokes.
+  S.push(scene(117, 'גשם', lin('180deg', '#2c4557', '#668593 59%', '#99b1b5'), [
+    full(path('M-50-20H1090V56C987 79 940 47 857 67C759 88 701 63 638 75C542 94 484 63 409 75C298 93 241 55 167 64C68 76 8 64-50 78Z', '#345367') + path('M-50 73C72 60 121 86 230 79C361 69 399 89 511 91C398 109 346 96 241 102C129 107 51 88-50 96Z', '#6c8a98', "opacity='.65'"), 'k2-cloud', 43),
+    full(path('M-40 231L51 200L114 207L209 169L286 192L349 172L468 233L617 210L712 156L781 196L850 186L963 219L1080 187V310H-40Z', '#6c8b96') + path('M-40 245L58 218L138 237L241 210L351 251L479 239L571 254L678 236L763 209L851 237L1080 204V310H-40Z', '#446c7e') + path('M-40 266Q201 253 405 265H1080V310H-40Z', '#365a6e')),
+    T(K.rainTile(1171, 88, 220, 8, '#d0e4e7', 18, .26, .7), 88, 220, {anim:'pan',dur:2.6,tx:-88,ty:220}),
+    T(K.rainTile(1172, 104, 260, 5, '#e7f1eb', 27, .5, .9), 104, 260, {anim:'pan',dur:1.7,tx:-104,ty:260}),
+    full(line('M65 278h48M184 268h19M753 273h31M888 283h53M334 282h26', '#a5c8cf', 1, .4), 'k2-water', 3.8)
+  ]));
+
+  // 118: snow-covered firs in small, deliberately composed groups.
+  function fir(x, y, h, c, snow) {
+    return `<g transform='translate(${x} ${y}) scale(${h / 100})'>${path('M0-100L17-69H11L25-40H17L36-5H4V6H-4V-5H-36L-17-40H-25L-11-69H-17Z', c)}${path('M0-100L12-77L0-81L-12-77ZM0-72L19-47L2-53L-19-47ZM0-42L27-12L4-21L-27-12Z', snow)}</g>`;
+  }
+  S.push(scene(118, 'שלג', lin('180deg', '#6e91a8', '#afc6d1 60%', '#dfebed'), [
+    full(path('M-40 248Q105 217 278 239T588 242T1080 229V310H-40Z', '#bbd1da') + [[60,240,47],[118,236,68],[165,238,43],[738,238,56],[799,232,79],[850,235,54],[971,235,59]].map(([x,y,h])=>fir(x,y,h,'#9cb9c6','#d3e2e7')).join('')),
+    T(K.snowTile(1181, 240, 220, 17, [.65,1.2], [.35,.65]),240,220,{anim:'pan',dur:26,tx:0,ty:220}),
+    full(path('M-40 256C145 229 255 266 444 255C639 244 734 264 896 247C977 240 1022 242 1080 251V310H-40Z', '#e8f0ee') + fir(146,270,108,'#61899e','#eef4f0') + fir(216,276,73,'#7298a9','#eef4f0') + fir(904,263,86,'#6a91a4','#f4f7ee')),
+    full(path('M-40 284C109 258 225 286 353 284C492 283 582 273 740 289C869 302 969 268 1080 283V310H-40Z', '#f5f7ef')),
+    T(K.snowTile(1182, 300, 260, 13, [1.4,2.1], [.65,.9]),300,260,{anim:'pan',dur:17,tx:0,ty:260})
+  ]));
+
+  // 119: a blue world, lit from upper left, its atmosphere a fine rim.
+  const planet = pic(220,220, `<defs>${radial('p',[[0,'#9bc9d2'],[.3,'#5794b1'],[.67,'#285478'],[1,'#111d36']]," cx='.24' cy='.18' r='.85'")}${radial('shade',[[0,'#081227',0],[.5,'#081227',0],[1,'#081227',.92]]," cx='.22' cy='.19' r='.9'")}<clipPath id='clip'><circle cx='110' cy='110' r='98'/></clipPath></defs><circle cx='110' cy='110' r='99.5' fill='#a8dce3' opacity='.7'/><circle cx='110' cy='110' r='98' fill='url(#p)'/><g clip-path='url(#clip)' fill='none' stroke-linecap='round'><path d='M-2 66C30 32 71 53 104 44S167 39 218 59M-10 90C38 66 60 87 97 67S170 64 223 84' stroke='#c2dce0' stroke-width='6' opacity='.24'/><path d='M7 112C44 102 73 118 116 97S179 97 224 114M9 159C58 137 100 159 148 144S191 147 223 151' stroke='#a9d2d8' stroke-width='10' opacity='.18'/><path d='M4 128C50 116 75 139 130 115S180 118 218 121' stroke='#c7e0de' stroke-width='2' opacity='.28'/></g><circle cx='110' cy='110' r='98' fill='url(#shade)'/>`);
+  S.push(scene(119,'כוכב לכת',rad('ellipse 65% 120% at 72% 95%', '#243c58', 'transparent 80%')+', '+lin('145deg','#070f22','#15253f'),[
+    stars(119, 47),
+    items([it(74,79,126,planet)],'k2-orbit'),
+    items([it(25,30,6.5,disk('#dce7df','#576e82'))],'k2-hover'),
+    full(line('M37 232C277 224 434 182 581 89', '#6c8b9e', .65, .19), 'k2-breathe', 15)
+  ]));
+
+  // 120: first sunlight over terraces of sage-colored hills.
+  S.push(scene(120,'זריחה',rad('ellipse 60% 105% at 29% 78%', '#ffe4ad','transparent 75%')+', '+lin('180deg','#7a9fad','#d7c6b6 50%','#efc79b'),[
+    items([it(29,64,27,disk('#fff1c9','#ffe6ab'))],'k2-dawn'),
+    full(wisps('#f3debb'),'k2-cloud',50),
+    full(path('M-40 251C46 241 118 200 207 209C294 218 319 239 415 219C545 191 628 214 714 211C856 199 940 219 1080 206V310H-40Z','#b2b9a9')+path('M-40 258C103 224 213 258 330 256C441 254 489 226 596 236C736 248 801 235 895 246C983 259 1021 249 1080 241V310H-40Z','#7f9a91')),
+    full(path('M-40 270C126 245 235 275 377 264C498 255 573 263 701 258C838 253 946 266 1080 248V310H-40Z','#cbd0b7',"opacity='.65'"),'k2-cloud-near',40),
+    full(path('M-40 283C106 260 226 287 343 285C500 281 573 269 716 279C845 288 945 264 1080 277V310H-40Z','#527b78')+path('M-40 300C94 277 189 287 286 300H1080V310H-40Z','#345d61'))
+  ]));
+
+  // 167: an airy, muted spectrum; the arch remains round on phones.
+  const rainbow = pic(400,240,`<defs>${grad('fade',[[0,'#ffffff',1],[.66,'#ffffff',.85],[1,'#ffffff',0]])}<mask id='f'><rect width='400' height='240' fill='url(#fade)'/></mask></defs><g fill='none' stroke-width='7' mask='url(#f)' opacity='.62'>${['#d58b7e','#e7b18b','#edcf9f','#b4c8a9','#91b9c7','#969fbd'].map((c,i)=>`<path d='M${32+i*7} 226A${168-i*7} ${168-i*7} 0 0 1 ${368-i*7} 226' stroke='${c}'/>`).join('')}</g>`);
+  S.push(scene(167,'קשת בענן',lin('180deg','#588b9d','#a2c5ce 55%','#dce3d5'),[
+    items([it(64,50,153,rainbow,.6)]),
+    full(cloud(22,74,.85,'#dbe5df','#bad1d1',.8)+cloud(883,91,.92,'#dbe5df','#bcd0d1',.8),'k2-cloud',50),
+    full(cloud(-120,147,1.55,'#eff0e5','#c6d9d8')+cloud(657,156,1.65,'#f2f0e3','#c8dad8'),'k2-cloud-near',37),
+    full(path('M-40 279C83 264 195 283 328 281C440 280 501 271 619 279C817 293 927 268 1080 282V310H-40Z','#a1c2be'))
+  ]));
+
+  // 169: three sewn silk balloons, deliberately separated in depth.
+  function balloon(a,b) {
+    return pic(120,160,`<defs>${grad('b',[[0,a],[1,b]],1,.5)}<clipPath id='c'>${path('M60 7C19 7 9 35 15 62C20 88 45 105 49 124H71C76 104 100 88 105 62C111 35 101 7 60 7Z','#fff')}</clipPath></defs>${path('M60 7C19 7 9 35 15 62C20 88 45 105 49 124H71C76 104 100 88 105 62C111 35 101 7 60 7Z','url(#b)')}<g clip-path='url(#c)'>${path('M60 7C33 25 31 67 53 124H67C88 67 87 25 60 7Z','#f5e2b9')}${path('M60 7C51 36 51 84 57 124H63C68 84 69 36 60 7Z',a,"opacity='.7'")}${line('M60 7C4 28 31 90 49 124M60 7C116 28 89 90 71 124',b,1.3,.5)}</g>${line('M49 124L51 139M71 124L69 139','#625851',1.5)}<path d='M49 138H71L68 151H52Z' fill='#816851'/><path d='M49 138H71V141H49Z' fill='#c5a77c'/>`);
+  }
+  S.push(scene(169,'כדורים פורחים',lin('180deg','#699ba9','#bed0cc 52%','#ecdbb8'),[
+    full(wisps('#f6e5c6'),'k2-cloud',47),
+    full(path('M-40 258C70 218 160 236 262 248C393 261 467 230 571 233C715 237 782 212 893 235C985 252 1034 239 1080 232V310H-40Z','#a9b8a6')+path('M-40 276C81 255 181 266 298 282C411 297 536 254 686 268C841 283 959 246 1080 267V310H-40Z','#78958d')),
+    items([it(31,37,47,balloon('#bc775d','#934f50'),4/3,{d2:11,w2:-2}),it(75,39,29,balloon('#6c9da2','#497c89'),4/3,{d2:14,w2:-5}),it(57,24,14,balloon('#c3ae80','#a48d68'),4/3,{d2:17,w2:-7})],'k2-balloon'),
+    full(path('M-40 294C67 277 173 288 287 295C453 304 588 277 724 286C877 297 949 279 1080 285V310H-40Z','#496e6e'))
+  ]));
+
+  // 170: distant lightning above an anvil cloud, with no rapid flashes.
+  const bolt = pic(90,150,path('M53 0L27 56L47 56L21 105L40 98L20 150L61 87L43 93L70 44L48 44L69 0Z','#e0ddeb')+line('M39 69L16 77L7 101','#c7c9df',1,.7));
+  S.push(scene(170,'ברקים',lin('180deg','#292f4d','#535e7e 55%','#9b9dac'),[
+    full(path('M-50 86C83 94 108 76 209 79C264 80 285 50 357 49C439 48 462 58 542 45C602 36 668 49 699 76C793 85 871 75 958 87C1021 96 1067 90 1090 91L1090 170H-50Z','#7c88a4')+path('M-50 94C84 100 147 84 216 89C286 94 303 66 369 63C445 61 463 72 535 59C594 49 656 60 680 88C588 89 548 111 504 127C450 147 377 139 326 150C241 169 186 146 107 161L-50 159Z','#939db5'),'k2-cloud',50),
+    items([it(72,61,24,bolt,1.667,{d2:17,w2:-2.6}),it(26,59,17,bolt,1.667,{d2:23,w2:-13.5})],'k2-lightning'),
+    full(cloud(-104,137,1.8,'#65728f','#53617f')+cloud(246,169,1.53,'#737e98','#5e6b88')+cloud(612,138,1.83,'#687691','#50607d'),'k2-cloud',40),
+    full(path('M-50 277C34 247 77 268 139 259C216 243 231 266 309 272C409 257 486 272 563 268C657 255 704 271 782 264C877 241 929 272 1014 252L1090 263V310H-50Z','#354762'),'k2-cloud-near',31)
+  ]));
+  return S;
+}, 'anim2');
+
+  // ====================================================== anim3: אנרגיה
+  A.register(ids([121,130], [171,175]), function (K) {
+  const { pic, stretch, lin, rad, grad, radial, B, band, one } = K;
+  const W = 1040, H = 290;
+  const f1 = (n) => Math.round(n * 10) / 10;
+  const P = (d, f, e = '') => `<path d='${d}' fill='${f}' ${e}/>`;
+  const L = (d, c, w = 1, e = '') => P(d, 'none', `stroke='${c}' stroke-width='${w}' stroke-linecap='round' stroke-linejoin='round' ${e}`);
+  const C = (x, y, r, f, e = '') => `<circle cx='${x}' cy='${y}' r='${r}' fill='${f}' ${e}/>`;
+  const E = (x, y, rx, ry, f, e = '') => `<ellipse cx='${x}' cy='${y}' rx='${rx}' ry='${ry}' fill='${f}' ${e}/>`;
+  const R = (x, y, w, h, f, e = '') => `<rect x='${x}' y='${y}' width='${w}' height='${h}' fill='${f}' ${e}/>`;
+  const D = (...s) => `<defs>${s.join('')}</defs>`;
+  const full = (s, anim = 'none', dur = 30, more = {}) => ({ kind: 'full', bg: stretch(W, H, s), anim, dur, ...more });
+  const items = (list, child, more = {}) => ({ kind: 'items', move: 'stay', child: child || 'k3-pin', items: list, ...more });
+  const glow = (c, a = 0.5) => pic(100, 100, D(radial('g', [[0, c, a], [0.35, c, a * 0.35], [1, c, 0]])) + C(50, 50, 50, 'url(#g)'));
+  // a smooth line through points (Catmull-Rom as cubic Béziers)
+  const smooth = (pts) => {
+    let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+      d += `C${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])} ${f1(p2[1])}`;
+    }
+    return d;
+  };
+  const sine = (w, y, amp, periods, phase = 0, step = 8) => {
+    const pts = [];
+    for (let x = 0; x <= w; x += step) pts.push([x, y + amp * Math.sin((x / w) * periods * 2 * Math.PI + phase)]);
+    return smooth(pts);
+  };
+  const scenes = [];
+
+  // 121. Rain-drop rings spreading over still, deep water.
+  const ring = pic(240, 96, D(grad('rg', [[0, '#e4fbff', 1], [1, '#7fd3e6', 0.35]])) + E(120, 48, 117, 45, 'none', "stroke='url(#rg)' stroke-width='2.6'") + E(120, 48, 98, 37, 'none', "stroke='#bff1fb' stroke-width='1.2' opacity='.5'"));
+  const pad = (x, y, r, rot, c, flower) => `<g transform='translate(${x} ${y}) scale(1 .38) rotate(${rot})'>` +
+    P(`M0 0L${r} -6A${r} ${r} 0 1 1 ${r} 6Z`, c) + L(`M0 0L${-r * .8} 0M0 0L${-r * .5} ${-r * .6}M0 0L${-r * .5} ${r * .6}M0 0L0 ${r * .85}`, '#0f3c35', 1.2, "opacity='.45'") + '</g>' +
+    (flower ? `<g transform='translate(${x - r * .2} ${y - 4})'>` + [-40, -15, 15, 40].map((a) => P('M0 0C-5 -6 -4 -15 0 -19C4 -15 5 -6 0 0Z', '#f7c9d6', `transform='rotate(${a})'`)).join('') + P('M0 0C-4 -5 -3 -12 0 -14C3 -12 4 -5 0 0Z', '#fff0f4') + C(0, -3, 2.4, '#ffd36a') + '</g>' : '');
+  const drop = (x, y, s, i) => [0, 1, 2].map((k) => one(x, y, s, ring, { h: 0.4, d2: 7.5, w2: -(k * 2.5 + i * 1.1) }));
+  scenes.push({ id: 121, name: 'אדוות', css: lin('180deg', '#1d5f74', '#174d66 40%', '#0d3550 75%', '#082a40'), layers: [
+    full(D(radial('sk', [[0, '#ffd9b0', 0.55], [0.4, '#f2a98f', 0.18], [1, '#f2a98f', 0]])) + E(640, -10, 460, 150, 'url(#sk)')),
+    full(D(grad('sh', [[0, '#9be3ef', 0], [0.5, '#9be3ef', 0.22], [1, '#9be3ef', 0]], 1, 0)) +
+      [[40, 600, 60], [210, 760, 104], [80, 380, 150], [520, 980, 182], [150, 470, 236], [610, 900, 262]].map(([a, b, y]) => R(a, y, b - a, 1.3, 'url(#sh)')).join(''), 'k3-drift', 24),
+    items([...drop(20, 42, 78, 0), ...drop(80, 30, 64, 1), ...drop(91, 74, 52, 2)], 'k3-ripple'),
+    items([[20, 42], [80, 30], [91, 74]].map(([x, y], i) => one(x, y, 9, glow('#d8fbff', 0.8), { d2: 2.5, w2: -i * 1.1 })), 'k3-dropglow'),
+    full(pad(120, 236, 44, 20, '#2f7a5f', true) + pad(190, 262, 30, -60, '#256b54', false) + pad(60, 268, 26, 140, '#2a7058', false) +
+      pad(905, 214, 38, 200, '#2f7a5f', false) + pad(960, 250, 48, 80, '#2a7058', true) + pad(870, 270, 24, -20, '#256b54', false), 'k3-bob', 9),
+    full(L('M1000 290Q996 220 1008 150M1014 290Q1018 230 1030 186M988 290Q980 250 968 214', '#0b2d33', 3) + P('M1008 150C1003 162 1003 178 1007 192C1012 180 1013 164 1008 150Z', '#5a3b2a') + P('M30 290Q34 236 22 196M44 290Q50 250 62 222', '#0b2d33', "stroke='#0b2d33' stroke-width='3' fill='none'") + P('M22 196C18 206 18 220 21 232C25 222 26 208 22 196Z', '#5a3b2a')),
+    full(D(radial('v', [[0.55, '#04131f', 0], [1, '#04131f', 0.5]], " cx='.5' cy='.45' r='.75'")) + R(0, 0, W, H, 'url(#v)'))
+  ]});
+
+  // 122. A spectrum of rounded bars; two depths, one warm light behind.
+  const bar = (top, bottom) => pic(20, 100, D(grad('b', [[0, top], [1, bottom]])) + R(2, 0, 16, 100, 'url(#b)', "rx='8'") + R(5, 3, 3, 30, '#fff', "rx='1.5' opacity='.35'"));
+  const eqFront = [], eqBack = [];
+  for (let i = 0; i < 24; i++) {
+    const x = 4 + i * 4;
+    const env = 0.35 + 0.65 * Math.pow(Math.sin(((x - 4) / 92) * Math.PI), 0.7) * (0.55 + 0.45 * Math.abs(Math.cos((x / 100) * Math.PI)));
+    eqFront.push(one(x, 0, 5.2, bar('#ff8fb1', '#7b3fe4'), { h: f1(13 * env), d2: f1(0.55 + ((i * 7) % 9) * 0.09), w2: -f1(((i * 5) % 11) * 0.13) }));
+    if (i % 2 === 0) eqBack.push(one(x + 2, 0, 7.5, bar('#62d8ff', '#3b2c9c'), { h: f1(10.5 * (1.1 - env * 0.4)), d2: f1(0.9 + ((i * 3) % 7) * 0.12), w2: -f1(((i * 3) % 8) * 0.17) }));
+  }
+  scenes.push({ id: 122, name: 'אקולייזר', css: rad('ellipse at 50% 108%', '#6a2a8a', '#2a1350 48%', '#120b2c 85%'), layers: [
+    full(L('M0 58H1040M0 116H1040M0 174H1040M0 232H1040', '#8f7fd8', 1, "opacity='.08'") + D(radial('s', [[0, '#ff9ec4', 0.35], [1, '#ff9ec4', 0]])) + E(520, 290, 420, 170, 'url(#s)'), 'k3-breathe', 6),
+    { kind: 'items', move: 'bar', child: 'k3-eq', items: eqBack, op: 0.45 },
+    { kind: 'items', move: 'bar', child: 'k3-eq', items: eqFront },
+    full(D(grad('fl', [[0, '#ffc0da', 0], [0.5, '#ffc0da', 0.9], [1, '#ffc0da', 0]], 1, 0)) + R(0, 288, W, 2, 'url(#fl)'))
+  ]});
+
+  // 123. One heartbeat travels across a quiet monitor grid.
+  const beat = (x) => `L${x - 60} 150 C${x - 50} 150 ${x - 46} 138 ${x - 38} 138 S${x - 28} 150 ${x - 20} 150 L${x - 10} 150 L${x - 4} 162 L${x + 6} 44 L${x + 16} 196 L${x + 24} 150 L${x + 46} 150 C${x + 58} 150 ${x + 62} 128 ${x + 76} 128 S${x + 92} 150 ${x + 104} 150`;
+  const ecg = `M0 150${beat(300)}${beat(820)}L1040 150`;
+  scenes.push({ id: 123, name: 'דופק', css: rad('ellipse at 60% 50%', '#4b1027', '#2a0918 55%', '#14050d'), layers: [
+    full(L(Array.from({ length: 27 }, (_, i) => `M${i * 40} 0V290`).join('') + Array.from({ length: 8 }, (_, i) => `M0 ${i * 40 + 5}H1040`).join(''), '#ff6b8f', 1, "opacity='.07'") +
+      L(Array.from({ length: 27 }, (_, i) => `M${i * 40 + 20} 0V290`).join(''), '#ff6b8f', 0.5, "opacity='.04'")),
+    B(band(1040, 290, L(ecg, '#ff5d86', 12, "opacity='.12'") + L(ecg, '#ff7d9f', 5, "opacity='.28'") + L(ecg, '#ffe1e9', 2)), 100, { dir: -1, dur: 6, mask: 'linear-gradient(90deg, transparent 2%, #000 22%, #000 70%, transparent 96%)' }),
+    items([one(6, 80, 13, pic(60, 60, L('M30 50C10 36 4 26 4 18C4 10 10 5 17 5C23 5 27 9 30 14C33 9 37 5 43 5C50 5 56 10 56 18C56 26 50 36 30 50Z', '#ff8aa8', 3.5)), { d2: 1.6 })], 'k3-beat'),
+    full(D(radial('v', [[0.5, '#0d0207', 0], [1, '#0d0207', 0.6]], " r='.8'")) + R(0, 0, W, H, 'url(#v)'))
+  ]});
+
+  // 124. Three silk ribbons that twist: width and light follow the same fold.
+  const ribbon = (y0, amp, per, ph, w0, twist, light, dark, id) => {
+    const top = [], bot = [], stops = [];
+    for (let x = -20; x <= 1060; x += 10) {
+      const t = x / 1040;
+      const y = y0 + amp * Math.sin(t * per * 2 * Math.PI + ph);
+      const c = Math.cos(t * twist * 2 * Math.PI + ph * 0.7);
+      const w = 3 + w0 * Math.abs(c);
+      top.push([x, y - w / 2]);
+      bot.push([x, y + w / 2]);
+    }
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const c = Math.abs(Math.cos(t * twist * 2 * Math.PI + ph * 0.7));
+      stops.push([Math.round(t * 1000) / 1000, K.mix(dark, light, Math.pow(c, 0.8))]);
+    }
+    return D(`<linearGradient id='${id}' gradientUnits='userSpaceOnUse' x1='-20' y1='0' x2='1060' y2='0'>${K.stopsOf(stops)}</linearGradient>`) +
+      P(smooth(top) + smooth(bot.slice().reverse()).replace('M', 'L') + 'Z', `url(#${id})`) + L(smooth(top), '#fff', 1, "opacity='.35'");
+  };
+  scenes.push({ id: 124, name: 'סרטי משי', css: lin('160deg', '#24133f', '#3d1f5e 45%', '#5b2a68 80%', '#6d3166'), layers: [
+    full(ribbon(70, 26, 1.2, 0.4, 46, 2.2, '#c9b6ff', '#4a2f86', 'a'), 'k3-silk1', 17, { op: 0.75 }),
+    full(ribbon(150, 34, 1, 2.2, 64, 1.7, '#ffd0c8', '#8a3b67', 'b'), 'k3-silk2', 21),
+    full(ribbon(226, 22, 1.4, 4.1, 40, 2.6, '#ffe7b8', '#8f5a3a', 'c'), 'k3-silk1', 25, { delay: -9 }),
+    full(D(radial('v', [[0.6, '#160b26', 0], [1, '#160b26', 0.45]], " r='.75'")) + R(0, 0, W, H, 'url(#v)'))
+  ]});
+
+  // 125. Cut-paper waves, each with its own soft shadow, at its own pace.
+  const paper = (y, amp, per, color, ph) => {
+    const d = sine(1040, y, amp, per, ph, 10);
+    return band(1040, 290, P(d + 'L1040 290L0 290Z', '#5a1f3a', "opacity='.16' transform='translate(0 -7)'") + P(d + 'L1040 290L0 290Z', '#5a1f3a', "opacity='.1' transform='translate(0 -3)'") + P(d + 'L1040 290L0 290Z', color));
+  };
+  scenes.push({ id: 125, name: 'גלי נייר', css: lin('180deg', '#ffe9da', '#ffd3c0 55%', '#f9b8a6'), layers: [
+    items([one(78, 30, 34, pic(100, 100, C(50, 50, 46, '#fff3e6') + C(50, 50, 46, 'none', "stroke='#ffd9c4' stroke-width='3'")))], 'k3-pin'),
+    B(paper(120, 16, 2, '#fbc2ae', 0), 100, { dir: -1, dur: 120 }),
+    B(paper(160, 18, 3, '#f5a092', 1.2), 100, { dir: 1, dur: 95 }),
+    B(paper(198, 15, 2, '#e77d86', 2.4), 100, { dir: -1, dur: 70 }),
+    B(paper(232, 13, 3, '#c85f7e', 0.7), 100, { dir: 1, dur: 55 }),
+    B(paper(262, 10, 2, '#8e4672', 3.1), 100, { dir: -1, dur: 40 })
+  ]});
+
+  // 126. Planets on true ellipses around a breathing star.
+  const planet = (a, b) => pic(40, 40, D(radial('p', [[0, a], [1, b]], " cx='.35' cy='.32' r='.75'")) + C(20, 20, 18, 'url(#p)'));
+  const orbits = [[16, 22], [26, 34], [37, 46]]; // radii: cqw, cqh
+  scenes.push({ id: 126, name: 'מסלולים', css: rad('circle at 72% 45%', '#3a2b70', '#17123a 42%', '#0a0a1d 80%'), layers: [
+    full([[60, 40, 0.8], [140, 210, 0.6], [210, 90, 1], [330, 30, 0.7], [400, 160, 0.6], [470, 60, 0.9], [990, 250, 0.7], [1010, 50, 0.6], [560, 250, 0.6], [270, 260, 0.8]].map(([x, y, r]) => C(x, y, r, '#cfc8ff', "opacity='.6'")).join('')),
+    full(orbits.map(([rx, ry]) => E(749, 130.5, f1(rx * 10.4), f1(ry * 2.9), 'none', "stroke='#a99cff' stroke-width='1' opacity='.28'")).join('')),
+    items([one(72, 45, 44, glow('#ffd59a', 0.55), { d2: 5 }), one(72, 45, 11, pic(40, 40, D(radial('c', [[0, '#fff8e6'], [0.6, '#ffd99a'], [1, '#f39a52']])) + C(20, 20, 19, 'url(#c)')), { d2: 5 })], 'k3-breathe2'),
+    items([one(72, 45, 6, planet('#bfe9ff', '#3c74c9'), { d2: 14 })], 'k3-orb1'),
+    items([one(72, 45, 8.5, planet('#ffd1e4', '#a8487f'), { d2: 23, w2: -9 })], 'k3-orb2'),
+    items([one(72, 45, 5, planet('#d7ffd9', '#3d9a77'), { d2: 34, w2: -20 })], 'k3-orb3')
+  ]});
+
+  // 127. Five sine lines, each with its own wavelength, drifting apart and together.
+  const wline = (y, amp, per, color, w) => band(1040, 290, L(sine(1040, y, amp, per, 0, 6), color, w * 5, "opacity='.1'") + L(sine(1040, y, amp, per, 0, 6), color, w));
+  scenes.push({ id: 127, name: 'גלי סינוס', css: rad('ellipse at 50% 40%', '#123349', '#0b2133 55%', '#06121e'), layers: [
+    B(wline(130, 44, 2, '#5ee7ff', 1.6), 100, { dir: -1, dur: 26, mask: 'linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent)' }),
+    B(wline(150, 34, 3, '#7c8cff', 1.4), 100, { dir: 1, dur: 34, mask: 'linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent)' }),
+    B(wline(140, 56, 1, '#ff7ac8', 1.3), 100, { dir: -1, dur: 44, mask: 'linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent)' }),
+    B(wline(160, 24, 4, '#7dffc4', 1.1), 100, { dir: 1, dur: 22, mask: 'linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent)', op: 0.8 }),
+    B(wline(120, 30, 2, '#ffd27a', 1), 100, { dir: 1, dur: 52, mask: 'linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent)', op: 0.7 })
+  ]});
+
+  // 128. A radar sweep; contacts light up exactly when the beam passes them.
+  const grid = (() => {
+    let s = D(radial('rg', [[0, '#0f4a3f', 0.55], [1, '#0f4a3f', 0]])) + C(100, 100, 98, 'url(#rg)');
+    s += [32, 56, 80, 98].map((r, i) => C(100, 100, r, 'none', `stroke='#5be3b2' stroke-width='${i === 3 ? 1.4 : 0.8}' opacity='${i === 3 ? 0.55 : 0.3}'`)).join('');
+    s += L('M2 100H198M100 2V198M30.7 30.7L169.3 169.3M169.3 30.7L30.7 169.3', '#5be3b2', 0.6, "opacity='.18'");
+    for (let a = 0; a < 360; a += 10) {
+      const r = (a * Math.PI) / 180, k = a % 30 === 0 ? 90 : 94;
+      s += L(`M${f1(100 + Math.cos(r) * k)} ${f1(100 + Math.sin(r) * k)}L${f1(100 + Math.cos(r) * 98)} ${f1(100 + Math.sin(r) * 98)}`, '#5be3b2', 0.8, "opacity='.5'");
+    }
+    return pic(200, 200, s);
+  })();
+  const sweep = (() => {
+    let s = '';
+    for (let i = 0; i < 18; i++) {
+      const a0 = (-(i + 1) * 3 * Math.PI) / 180, a1 = (-i * 3 * Math.PI) / 180;
+      s += P(`M100 100L${f1(100 + Math.cos(a0) * 98)} ${f1(100 + Math.sin(a0) * 98)}A98 98 0 0 1 ${f1(100 + Math.cos(a1) * 98)} ${f1(100 + Math.sin(a1) * 98)}Z`, '#5be3b2', `opacity='${f1((0.28 * (18 - i)) / 18 * 100) / 100}'`);
+    }
+    return pic(200, 200, s + L('M100 100H198', '#c9ffe9', 1.5));
+  })();
+  // contacts at an angle (0 = right, clockwise) and distance: each is a picture as big as the radar,
+  // so it sits exactly on the grid; it flashes when the sweep (once in 6 s) reaches its angle
+  const radarAt = (deg, dist) => {
+    const r = (deg * Math.PI) / 180, x = f1(100 + Math.cos(r) * dist * 96), y = f1(100 + Math.sin(r) * dist * 96);
+    const pic1 = pic(200, 200, D(radial('b', [[0, '#eafff5', 1], [0.3, '#7dffcb', 0.75], [1, '#7dffcb', 0]])) + C(x, y, 5, 'url(#b)') + C(x, y, 1.4, '#f2fff9'));
+    return one(22, 50, 92, pic1, { d2: 6, w2: -f1(((360 - deg) / 360) * 6) });
+  };
+  scenes.push({ id: 128, name: 'מכ״ם', css: rad('ellipse at 22% 50%', '#0e3a33', '#071f1d 50%', '#031210'), layers: [
+    full(L(sine(1040, 70, 10, 1.5, 0.3), '#3fbf8f', 1, "opacity='.12' transform='translate(0 0)'") + [0, 1, 2, 3, 4, 5].map((i) => L(smooth([[560 + i * 20, 290], [640 + i * 12, 220 - i * 14], [760 + i * 6, 190 - i * 18], [900, 160 - i * 16], [1040, 170 - i * 18]]), '#3fbf8f', 1, `opacity='${0.16 - i * 0.015}'`)).join('')),
+    items([one(22, 50, 92, grid)], 'k3-pin'),
+    { kind: 'round', bg: sweep, anim: 'spin', dur: 6, sz: '92cqh', at: '22% 50%' },
+    items([[38, 0.62], [112, 0.38], [205, 0.75], [300, 0.5], [258, 0.88]].map(([a, d]) => radarAt(a, d)), 'k3-blip')
+  ]});
+
+  // 129. Memphis: a deliberate collage around a calm middle.
+  const sq = (c) => pic(60, 60, L('M4 40L14 20L24 40L34 20L44 40L54 20', c, 6));
+  const tri = (c) => pic(60, 60, P('M30 6L56 52H4Z', 'none', `stroke='${c}' stroke-width='6' stroke-linejoin='round'`));
+  const half = (c) => pic(60, 40, P('M4 36A26 26 0 0 1 56 36Z', c));
+  const dots = (c) => pic(60, 60, [0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((k) => C(9 + k * 14, 9 + r * 14, 3.2, c)).join('')).join(''));
+  const ringM = (c) => pic(60, 60, C(30, 30, 22, 'none', `stroke='${c}' stroke-width='7'`));
+  const pill = (c) => pic(60, 30, R(3, 5, 54, 20, c, "rx='10'"));
+  const plus = (c) => pic(40, 40, L('M20 6V34M6 20H34', c, 7));
+  const M = ['#ff6f61', '#22b8a7', '#ffbf3c', '#29304d', '#a98cf0'];
+  scenes.push({ id: 129, name: 'ממפיס', css: lin('180deg', '#fff6ea', '#fdebd8'), layers: [
+    full(P('M0 0H260Q200 80 120 70T0 140Z', '#ffe0c8') + P('M1040 290H760Q830 220 920 230T1040 170Z', '#d9f2ee') + P('M1040 0V110Q980 60 900 70T790 0Z', '#efe6ff')),
+    items([
+      one(7, 26, 21.8, sq(M[0]), { d2: 7 }), one(17, 74, 18.8, tri(M[1]), { d2: 9, w2: -3 }), one(28, 18, 13.0, ringM(M[2]), { d2: 8, w2: -2 }),
+      one(4, 78, 17.4, dots(M[3]), { d2: 11 }), one(34, 66, 10.2, plus(M[4]), { d2: 6, w2: -1 }), one(22, 46, 11.6, half(M[2]), { h: 0.67, d2: 10, w2: -4 }),
+      one(66, 22, 13.0, pill(M[4]), { h: 0.5, d2: 8, w2: -2 }), one(76, 70, 21.8, ringM(M[0]), { d2: 10, w2: -5 }), one(86, 24, 20.3, sq(M[1]), { d2: 9, w2: -3 }),
+      one(95, 60, 15.9, tri(M[3]), { d2: 12, w2: -6 }), one(70, 48, 10.2, plus(M[2]), { d2: 7, w2: -2 }), one(90, 86, 14.5, half(M[4]), { h: 0.67, d2: 9, w2: -1 }),
+      one(60, 80, 14.5, dots(M[1]), { d2: 13, w2: -7 }), one(45, 14, 8.7, plus(M[0]), { d2: 6, w2: -3 })
+    ], 'k3-float')
+  ]});
+
+  // 130. Soft color fields drifting into each other, like light through glass.
+  const blob = (c, x, y, s) => rad(`circle at ${x}% ${y}%`, c, 'transparent ' + s + '%');
+  const orb = pic(100, 100, D(radial('o', [[0, '#ffffff', 0.04], [0.8, '#ffffff', 0.1], [0.97, '#ffffff', 0.35], [1, '#ffffff', 0]], " cx='.5' cy='.5' r='.5'"), grad('rim', [[0, '#ffffff', 0.9], [0.5, '#ffffff', 0], [1, '#ffffff', 0.4]], 1, 1)) +
+    C(50, 50, 49, 'url(#o)') + C(50, 50, 48, 'none', "stroke='url(#rim)' stroke-width='1.2'") + P('M24 30A30 30 0 0 1 46 17', 'none', "stroke='#fff' stroke-width='3' stroke-linecap='round' opacity='.7'"));
+  scenes.push({ id: 130, name: 'מעבר צבעים', css: lin('120deg', '#5b3df5', '#c44ddb 50%', '#ff7a6b'), layers: [
+    { kind: 'big', bg: blob('rgba(255, 196, 120, 0.85)', 30, 40, 42), anim: 'k3-blob1', dur: 19 },
+    { kind: 'big', bg: blob('rgba(80, 200, 255, 0.75)', 70, 55, 40), anim: 'k3-blob2', dur: 23 },
+    { kind: 'big', bg: blob('rgba(255, 90, 160, 0.7)', 50, 70, 38), anim: 'k3-blob3', dur: 29 },
+    { kind: 'big', bg: blob('rgba(120, 90, 255, 0.65)', 60, 30, 36), anim: 'k3-blob1', dur: 31, delay: -12 },
+    full(D(grad('gl', [[0, '#fff', 0.16], [0.5, '#fff', 0], [1, '#fff', 0.08]])) + R(0, 0, W, H, 'url(#gl)')),
+    items([one(16, 38, 46, orb, { d2: 13 }), one(84, 64, 62, orb, { d2: 17, w2: -6 }), one(63, 24, 24, orb, { d2: 11, w2: -3 }), one(36, 80, 18, orb, { d2: 9, w2: -5 })], 'k3-glass')
+  ]});
+
+  // 171. White light enters a glass prism and leaves as a spectrum.
+  const spectrum = ['#ff4d5e', '#ff8a3d', '#ffd23f', '#5ee07a', '#3fc5ff', '#4f6bff', '#9b5cff'];
+  const fan = spectrum.map((c, i) => P(`M452 ${f1(118 + i * 3)}L1060 ${f1(70 + i * 30)}L1060 ${f1(70 + (i + 1) * 30)}L452 ${f1(121 + i * 3)}Z`, c, "opacity='.42'")).join('');
+  scenes.push({ id: 171, name: 'פריזמה', css: rad('ellipse at 40% 45%', '#1d2036', '#10121f 55%', '#07080f'), layers: [
+    full(D(grad('beam', [[0, '#ffffff', 0], [0.6, '#ffffff', 0.55], [1, '#ffffff', 0.9]], 1, 0)) + P('M-20 168L362 128L364 134L-20 182Z', 'url(#beam)') + P('M-20 160L362 125L366 138L-20 190Z', '#fff', "opacity='.06'"), 'k3-breathe', 5),
+    full(fan + spectrum.map((c, i) => L(`M452 ${f1(119.5 + i * 3)}L1060 ${f1(85 + i * 30)}`, c, 1, "opacity='.6'")).join(''), 'k3-shimmer', 7),
+    full(D(grad('gp', [[0, '#e9f2ff', 0.55], [0.5, '#9fb6e8', 0.18], [1, '#5d6aa8', 0.4]], 1, 1), grad('ge', [[0, '#ffffff', 0.9], [1, '#ffffff', 0.2]])) +
+      P('M410 40L500 196H320Z', 'url(#gp)') + P('M410 40L500 196H320Z', 'none', "stroke='url(#ge)' stroke-width='2'") + P('M410 40L432 78L352 196H320Z', '#fff', "opacity='.12'") + L('M414 52L488 186', '#fff', 1, "opacity='.35'")),
+    items([one(35.2, 44.6, 8, glow('#ffffff', 0.7), { d2: 5 }), one(43.4, 41.4, 7, glow('#fff1d6', 0.55), { d2: 5, w2: -2 })], 'k3-breathe2')
+  ]});
+
+  // 172. Long-exposure light trails over a city at dusk.
+  const trail = (y, amp, per, colA, colB, n) => {
+    const d = sine(1040, y, amp, per, 0, 10), d2 = sine(1040, y + 5, amp, per, 0, 10);
+    let lights = '';
+    for (let i = 0; i < n; i++) {
+      const x = ((i + 0.5) * 1040) / n, yy = y + 5 + amp * Math.sin((x / 1040) * per * 2 * Math.PI);
+      lights += C(f1(x), f1(yy), 5, colA, "opacity='.25'") + C(f1(x), f1(yy), 2, colB);
+    }
+    return band(1040, 290, L(d, colA, 8, "opacity='.16'") + L(d, colA, 2.2, "opacity='.75'") + L(d, colB, 0.8, "opacity='.9'") + L(d2, colA, 1.2, "opacity='.45'") + lights);
+  };
+  const city = (() => {
+    let s = '';
+    const r = K.rng(172);
+    let x = 0;
+    while (x < 1040) {
+      const w = 26 + r() * 46, h = 40 + r() * 110;
+      s += R(f1(x), f1(290 - h), f1(w - 3), f1(h), '#141a35');
+      for (let yy = 290 - h + 8; yy < 282; yy += 11) for (let xx = x + 6; xx < x + w - 9; xx += 9) if (r() < 0.22) s += R(f1(xx), f1(yy), 3, 4, '#f2c27a', `opacity='${f1(0.3 + r() * 0.5)}'`);
+      x += w;
+    }
+    return s;
+  })();
+  scenes.push({ id: 172, name: 'שבילי אור', css: lin('180deg', '#1b1e46', '#3e2c62 50%', '#8a4a6c 78%', '#2a2244'), layers: [
+    full(city, 'k3-drift', 60, { op: 0.9 }),
+    B(trail(176, 26, 1, '#ff5a6e', '#ffd0d6', 3), 100, { dir: -1, dur: 9 }),
+    B(trail(206, 20, 2, '#ffcf73', '#fff6dd', 4), 100, { dir: 1, dur: 7 }),
+    B(trail(238, 14, 1, '#ff7a59', '#ffe1c9', 2), 100, { dir: -1, dur: 6 }),
+    full(D(grad('fg', [[0, '#1b1e46', 0], [1, '#120f26', 0.75]])) + R(0, 200, W, 90, 'url(#fg)'))
+  ]});
+
+  // 173. A field of points forming one wave that rolls through space.
+  const dotWave = (() => {
+    let s = '';
+    for (let row = 0; row < 9; row++) {
+      const z = row / 8; // 0 far .. 1 near
+      const yBase = 120 + z * 150, sp = 26, r = 0.9 + z * 2.2;
+      for (let x = 0; x < 1040; x += sp) {
+        const h = Math.sin((x / 1040) * 4 * Math.PI + row * 0.55) * (10 + z * 26);
+        const c = K.mix('#3fd2ff', '#ff5fb3', (Math.sin((x / 1040) * 4 * Math.PI + row * 0.55) + 1) / 2);
+        s += C(x + (row % 2) * 13, f1(yBase - h), f1(r), c, `opacity='${f1(0.35 + z * 0.6)}'`);
+      }
+    }
+    return band(1040, 290, s);
+  })();
+  scenes.push({ id: 173, name: 'גל נקודות', css: rad('ellipse at 50% 0%', '#1d2a63', '#0c1236 55%', '#060920'), layers: [
+    full([[120, 40], [300, 70], [520, 30], [700, 60], [880, 36]].map(([x, y]) => C(x, y, 0.8, '#9fb4ff', "opacity='.5'")).join('')),
+    B(dotWave, 100, { dir: -1, dur: 16 }),
+    full(D(grad('h', [[0, '#060920', 0.85], [0.35, '#060920', 0]])) + R(0, 0, W, H, 'url(#h)'))
+  ]});
+
+  // 174. A pendulum wave: each length swings at its own period, patterns form and dissolve.
+  const pend = (len) => pic(30, 30 * len, L(`M15 0V${f1(30 * len - 14)}`, '#c9d6d3', 1, "opacity='.65'") +
+    D(radial('ball', [[0, '#fff6dc'], [0.4, '#e9bd62'], [1, '#7a4f16']], " cx='.36' cy='.3' r='.8'")) + C(15, f1(30 * len - 13), 12.5, 'url(#ball)') + C(11, f1(30 * len - 17), 2.6, '#fff', "opacity='.7'"));
+  const pends = [];
+  for (let i = 0; i < 15; i++) {
+    const len = 4.2 + i * 0.19; // picture height / width
+    const s = 8.5; // width in cqh: picture height = s * len
+    const period = 60 / (34 + i); // seconds
+    pends.push(one(f1(22 + i * 4), f1(8 + (s * len) / 2), s, pend(len), { h: f1(len), d2: f1(period / 2) }));
+  }
+  scenes.push({ id: 174, name: 'מטוטלות', css: rad('ellipse at 50% 20%', '#1f5452', '#123a3b 55%', '#0a2526'), layers: [
+    full(R(180, 18, 680, 6, '#2c5e5c', "rx='3'") + R(180, 18, 680, 2, '#5f9a92', "rx='1'") + D(radial('sh', [[0, '#e2b45a', 0.1], [1, '#e2b45a', 0]])) + E(520, 230, 360, 70, 'url(#sh)')),
+    items(pends, 'k3-swing')
+  ]});
+
+  // 175. A kaleidoscope: two jewel-toned mandalas turning against each other.
+  const mandala = (n, r0, r1, colors, line) => {
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const a = (i * 360) / n;
+      s += `<g transform='rotate(${f1(a)} 100 100)'>` + P(`M100 ${100 - r0}C${100 + r1 * 0.32} ${100 - r0 - r1 * 0.3} ${100 + r1 * 0.22} ${100 - r1} 100 ${100 - r1}C${100 - r1 * 0.22} ${100 - r1} ${100 - r1 * 0.32} ${100 - r0 - r1 * 0.3} 100 ${100 - r0}Z`, colors[i % colors.length], `stroke='${line}' stroke-width='.8' opacity='.9'`) + '</g>';
+    }
+    return s;
+  };
+  const m1 = pic(200, 200, mandala(12, 20, 92, ['#1fa79a', '#2c5aa0'], '#f0c86a') + C(100, 100, 30, 'none', "stroke='#f0c86a' stroke-width='1.2'") + mandala(12, 32, 60, ['#e05a7a', '#f39a4a'], '#ffe2a0'));
+  const m2 = pic(200, 200, mandala(16, 54, 98, ['#7a4fd0', '#1a8fbf'], '#e9c77a') + mandala(8, 6, 34, ['#ffd06a', '#ff7a8a'], '#fff1c4') + C(100, 100, 5, '#fff1c4'));
+  scenes.push({ id: 175, name: 'קליידוסקופ', css: rad('ellipse at 78% 50%', '#3a1f56', '#1d1233 50%', '#0e0a1c'), layers: [
+    { kind: 'round', bg: m2, anim: 'spin', dur: 90, sz: '190cqh', at: '80% 50%', op: 0.55 },
+    { kind: 'round', bg: m1, anim: 'k3-spinr', dur: 60, sz: '120cqh', at: '80% 50%' },
+    full(D(grad('fade', [[0, '#0e0a1c', 0.9], [0.45, '#0e0a1c', 0.2], [1, '#0e0a1c', 0]], 1, 0)) + R(0, 0, W, H, 'url(#fade)'))
+  ]});
+
+  return scenes;
+}, 'anim3');
+
+  // ====================================================== anim4: יוקרה
+  A.register(ids([131,140], [176,180]), function (K) {
+  const { pic, stretch, lin, rad, grad, radial, one } = K;
+  const W = 1040, H = 290;
+  const f1 = (n) => Math.round(n * 10) / 10;
+  const P = (d, f, e = '') => `<path d='${d}' fill='${f}' ${e}/>`;
+  const L = (d, c, w = 1, e = '') => P(d, 'none', `stroke='${c}' stroke-width='${w}' stroke-linecap='round' stroke-linejoin='round' ${e}`);
+  const C = (x, y, r, f, e = '') => `<circle cx='${f1(x)}' cy='${f1(y)}' r='${f1(r)}' fill='${f}' ${e}/>`;
+  const E = (x, y, rx, ry, f, e = '') => `<ellipse cx='${f1(x)}' cy='${f1(y)}' rx='${f1(rx)}' ry='${f1(ry)}' fill='${f}' ${e}/>`;
+  const R = (x, y, w, h, f, e = '') => `<rect x='${f1(x)}' y='${f1(y)}' width='${f1(w)}' height='${f1(h)}' fill='${f}' ${e}/>`;
+  const D = (...s) => `<defs>${s.join('')}</defs>`;
+  const poly = (pts, f, e = '') => P('M' + pts.map((p) => f1(p[0]) + ' ' + f1(p[1])).join('L') + 'Z', f, e);
+  const full = (s, anim = 'none', dur = 30, more = {}) => ({ kind: 'full', bg: stretch(W, H, s), anim, dur, ...more });
+  const items = (list, child, more = {}) => ({ kind: 'items', move: 'stay', child, items: list, ...more });
+  const sheen = (dur, a = 0.45, deg = 105) => ({ kind: 'wide', bg: lin(deg + 'deg', 'transparent 42%', `rgba(255,255,255,${a}) 50%`, 'transparent 58%'), anim: 'sheen', dur });
+  const smooth = (pts) => {
+    let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+      d += `C${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])} ${f1(p2[1])}`;
+    }
+    return d;
+  };
+  // a point on the same curve, t in 0..1
+  const along = (pts, t) => {
+    const n = pts.length - 1, u = Math.min(n - 1e-6, Math.max(0, t * n)), i = Math.floor(u), s = u - i;
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(n, i + 2)];
+    const k = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * s + (2 * a - 5 * b + 4 * c - d) * s * s + (-a + 3 * b - 3 * c + d) * s * s * s);
+    return [k(p0[0], p1[0], p2[0], p3[0]), k(p0[1], p1[1], p2[1], p3[1])];
+  };
+  const glint = (c = '#fff6d8', core = '#ffffff') => pic(40, 40, D(radial('g', [[0, c, 0.55], [1, c, 0]])) + C(20, 20, 13, 'url(#g)') +
+    P('M20 2C21 15 25 19 38 20C25 21 21 25 20 38C19 25 15 21 2 20C15 19 19 15 20 2Z', core));
+  const scenes = [];
+
+  // 131. A single sweep of gold dust across black velvet.
+  const dustPath = [[-30, 262], [150, 214], [330, 186], [520, 140], [720, 112], [900, 102], [1070, 70]];
+  const dust = (seed, n, spread) => {
+    const r = K.rng(seed);
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const t = r(), [x, y] = along(dustPath, t);
+      const g = (r() + r() + r() - 1.5) * spread * (0.6 + 0.8 * Math.sin(t * Math.PI));
+      const size = Math.max(0.35, 1.9 - Math.abs(g) / spread * 1.6) * (0.5 + r());
+      s += C(x + (r() - 0.5) * 30, y + g, size, K.mix('#b88232', '#fff3c9', r()), `opacity='${f1(0.45 + r() * 0.55)}'`);
+    }
+    return s;
+  };
+  scenes.push({ id: 131, name: 'נצנוצי זהב', css: rad('ellipse at 45% 70%', '#2a2131', '#141019 55%', '#09070c'), layers: [
+    full(L(smooth(dustPath), '#c99a4a', 60, "opacity='.05'") + L(smooth(dustPath), '#e8c27a', 26, "opacity='.07'") + L(smooth(dustPath), '#ffe3a3', 8, "opacity='.1'")),
+    full(dust(131, 300, 34), 'k4-tw', 7),
+    full(dust(1311, 220, 22), 'k4-tw', 9, { delay: -4.5 }),
+    items([0.14, 0.3, 0.47, 0.62, 0.78, 0.9].map((t, i) => { const [x, y] = along(dustPath, t); return one(f1(x / 10.4), f1(y / 2.9 + (i % 2 ? 4 : -5)), 7 + (i % 3) * 2.5, glint(), { d2: 2.6 + i * 0.4, w2: -i * 0.9 }); }), 'k4-glint'),
+    full([[80, 60, 22], [260, 40, 14], [960, 200, 26], [700, 250, 16]].map(([x, y, r]) => C(x, y, r, 'none', "stroke='#e0b768' stroke-width='1.2' opacity='.16'") + C(x, y, r, '#e0b768', "opacity='.05'")).join(''), 'k4-drift', 26)
+  ]});
+
+  // 132. Crumpled holographic foil; the colors slide under a passing light.
+  const facets = (() => {
+    const r = K.rng(132), cols = 14, rows = 5, pts = [];
+    for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) pts.push([i * (W / cols) + (i && i < cols ? (r() - 0.5) * 50 : 0), j * (H / rows) + (j && j < rows ? (r() - 0.5) * 36 : 0)]);
+    const at = (i, j) => pts[j * (cols + 1) + i];
+    let s = '';
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1), flip = (i + j) % 2;
+      const t1 = flip ? [a, b, c] : [a, b, d], t2 = flip ? [a, c, d] : [b, c, d];
+      s += poly(t1, '#ffffff', `opacity='${f1(r() * 0.22 * 100) / 100}'`) + poly(t2, '#3a2a6a', `opacity='${f1(r() * 0.12 * 100) / 100}'`);
+    }
+    return s + L(pts.map((p, k) => (k % (cols + 1) ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1])).join(''), '#ffffff', 0.7, "opacity='.35'");
+  })();
+  scenes.push({ id: 132, name: 'הולוגרמה', css: lin('115deg', '#b9c4f2', '#e7bdf2 30%', '#b3eadf 55%', '#efe2b0 80%', '#e9b8d4'), layers: [
+    { kind: 'big', bg: 'repeating-linear-gradient(115deg, #ffc4ec 0%, #c3cdff 8%, #a9f3e6 16%, #fff0a8 24%, #ffc4ec 32%)', anim: 'k4-holo', dur: 14, op: 0.55 },
+    full(facets),
+    sheen(8, 0.55),
+    items([[12, 30, 8], [34, 70, 6], [69, 24, 7], [90, 62, 9], [56, 52, 5]].map(([x, y, s], i) => one(x, y, s, glint('#ffffff', '#ffffff'), { d2: 2.2 + i * 0.5, w2: -i * 1.3 })), 'k4-glint')
+  ]});
+
+  // 133. A blossoming branch at dusk; petals fall slowly through the scene.
+  const blossom = (x, y, r, rot, c1, c2) => `<g transform='translate(${f1(x)} ${f1(y)}) rotate(${rot})'>` +
+    [0, 72, 144, 216, 288].map((a) => P(`M0 0C${f1(-r * 0.55)} ${f1(-r * 0.3)} ${f1(-r * 0.6)} ${f1(-r * 0.95)} ${f1(-r * 0.14)} ${f1(-r)}L0 ${f1(-r * 0.86)}L${f1(r * 0.14)} ${f1(-r)}C${f1(r * 0.6)} ${f1(-r * 0.95)} ${f1(r * 0.55)} ${f1(-r * 0.3)} 0 0Z`, `url(#${c1})`, `transform='rotate(${a})'`)).join('') +
+    C(0, 0, r * 0.22, c2) + [0, 60, 120, 180, 240, 300].map((a) => L(`M0 0L0 ${f1(-r * 0.42)}`, '#c75a7a', 0.8, `transform='rotate(${a})'`) + C(0, -r * 0.44, 1.1, '#f1b94f', `transform='rotate(${a})'`)).join('') + '</g>';
+  const branchDefs = D(radial('pk', [[0, '#fff4f6'], [0.55, '#ffd3df'], [1, '#f19ab4']], " cx='.5' cy='.9' r='.9'"), radial('pk2', [[0, '#ffe9ee'], [0.6, '#f8b9cb'], [1, '#e07f9f']], " cx='.5' cy='.9' r='.9'"));
+  const twig = (d, w) => L(d, '#3d2328', w) + L(d, '#6b3f43', w * 0.35, "opacity='.6' transform='translate(-1 -1)'");
+  const branch = branchDefs +
+    twig('M-20 18C80 30 150 26 230 52S360 70 430 62', 7) + twig('M120 30C150 60 160 90 200 104', 3.5) + twig('M250 56C270 30 300 22 330 20', 3) + twig('M330 66C350 90 380 100 410 98', 2.5) +
+    [[230, 52, 16, 10], [196, 104, 14, 40], [330, 20, 12, 5], [410, 98, 12, 30], [428, 62, 13, 18], [160, 86, 11, 50], [292, 28, 10, 20], [80, 30, 13, 0], [372, 70, 11, 12], [258, 70, 9, 60]].map(([x, y, r, a], i) => blossom(x, y, r, a, i % 2 ? 'pk' : 'pk2', '#f7d36a')).join('') +
+    [[140, 42], [312, 50], [214, 84], [392, 82]].map(([x, y]) => E(x, y, 4, 5.5, '#f6c2d1')).join('');
+  const petal = (a, b) => pic(30, 30, D(grad('p', [[0, a], [1, b]], 1, 1)) + P('M15 3C24 6 27 17 15 27C3 17 6 6 15 3Z', 'url(#p)') + L('M15 6V22', '#ffffff', 0.7, "opacity='.5'"));
+  scenes.push({ id: 133, name: 'עלי כותרת', css: lin('180deg', '#c98aa6', '#e5a9b6 45%', '#f3c8c0 80%', '#f0c3bb'), layers: [
+    full(C(700, 120, 46, '#fde6d6', "opacity='.8'") + P('M0 210Q150 170 300 196T610 186 860 168 1040 190V290H0Z', '#d79aae', "opacity='.75'") + P('M0 236Q170 208 360 230T720 222 1040 226V290H0Z', '#c4839c', "opacity='.85'") + P('M0 262Q200 244 420 262T820 256 1040 260V290H0Z', '#ad6f8a')),
+    full(branch, 'k4-branch', 12),
+    full(`<g transform='translate(1040 0) scale(-.8 .8)'>` + branchDefs + twig('M-20 28C60 36 120 30 190 50', 5) + [[190, 50, 14, 20], [120, 34, 12, 0], [60, 38, 10, 40]].map(([x, y, r, a], i) => blossom(x, y, r, a, i % 2 ? 'pk' : 'pk2', '#f7d36a')).join('') + '</g>', 'k4-branchr', 14, { delay: -5 }),
+    { kind: 'items', move: 'fall', child: 'k4-petal', items: [[8, 7, 15], [19, 5, 18], [31, 6, 14], [42, 4, 17], [55, 6, 16], [63, 5, 19], [74, 7, 15], [86, 5, 17], [94, 6, 14], [26, 4, 20], [48, 5, 21], [81, 4, 22]].map(([x, s, d], i) => one(x, 0, s, petal(i % 2 ? '#ffe3ea' : '#ffd0dc', i % 2 ? '#f39bb5' : '#e98aa8'), { d, w: -f1((i * 7.3) % d), d2: 2.4 + (i % 4) * 0.5, w2: -i * 0.7 })) }
+  ]});
+
+  // 134. Liquid chrome: two polished waves reflect a bright horizon.
+  const brushed = (() => {
+    const r = K.rng(134);
+    let s = '';
+    for (let i = 0; i < 150; i++) {
+      const y = f1(r() * H), x = f1(r() * W * 0.8), w = f1(80 + r() * 400);
+      s += R(x - 100, y, w, 0.6, r() < 0.5 ? '#ffffff' : '#000000', `opacity='${f1((0.03 + r() * 0.07) * 100) / 100}'`);
+    }
+    return s;
+  })();
+  const chromeWave = (y0, amp, ph, th, id) => {
+    const top = [], bot = [];
+    for (let x = -20; x <= 1060; x += 20) {
+      const t = x / 1040;
+      top.push([x, y0 + amp * Math.sin(t * 2 * Math.PI * 1.1 + ph)]);
+      bot.push([x, y0 + th + amp * 0.8 * Math.sin(t * 2 * Math.PI * 1.1 + ph + 0.5)]);
+    }
+    return D(grad(id, [[0, '#1d2127'], [0.3, '#7d8792'], [0.47, '#f4f8fb'], [0.53, '#3b434c'], [0.75, '#a9b3bd'], [1, '#2a2f36']])) +
+      P(smooth(top) + smooth(bot.slice().reverse()).replace('M', 'L') + 'Z', `url(#${id})`) + L(smooth(top), '#ffffff', 1.1, "opacity='.8'");
+  };
+  scenes.push({ id: 134, name: 'כרום', css: lin('180deg', '#20242a', '#4a525c 38%', '#b9c2cc 50%', '#4b535d 60%', '#1d2126'), layers: [
+    full(brushed),
+    full(chromeWave(70, 26, 0.4, 54, 'w1'), 'k4-chrome', 18, { op: 0.9 }),
+    full(chromeWave(170, 30, 2.6, 70, 'w2'), 'k4-chrome2', 22),
+    sheen(9, 0.5, 100),
+    items([[22, 30, 8], [61, 50, 10], [83, 22, 7], [40, 64, 6]].map(([x, y, s], i) => one(x, y, s, glint('#ffffff', '#ffffff'), { d2: 3 + i * 0.6, w2: -i * 1.4 })), 'k4-glint')
+  ]});
+
+  // 135. A brilliant-cut diamond with fire, beside a small companion.
+  const diamond = (() => {
+    const G = Array.from({ length: 9 }, (_, i) => [10 + i * 22.5, 62]), T = Array.from({ length: 5 }, (_, i) => [60 + i * 20, 22]), cul = [100, 166];
+    const crown = ['#e9f5ff', '#a9cff2', '#ffffff', '#cfe6fb', '#86b6e6', '#f4faff', '#b9daf7', '#6e9fd6', '#dcefff', '#9cc6ef', '#ffffff', '#7fb0e3'];
+    const pav = ['#5c8ccc', '#c7e2fb', '#3f6fae', '#9fc8f1', '#2f5996', '#e1f1ff', '#4b7cbc', '#86b4e6'];
+    let s = '', k = 0;
+    for (let j = 0; j < 4; j++) {
+      s += poly([G[2 * j], G[2 * j + 1], T[j]], crown[k++ % 12]) + poly([T[j], T[j + 1], G[2 * j + 1]], crown[k++ % 12]) + poly([G[2 * j + 1], G[2 * j + 2], T[j + 1]], crown[k++ % 12]);
+    }
+    for (let i = 0; i < 8; i++) {
+      const m = [(G[i][0] + G[i + 1][0]) / 2, 62];
+      s += poly([G[i], m, cul], pav[i]) + poly([m, G[i + 1], cul], K.mix(pav[i], '#ffffff', 0.25));
+    }
+    s += L('M10 62H190M60 22H140', '#ffffff', 1.2, "opacity='.9'") + L(G.map((g, i) => `M${g[0]} 62L100 166`).join(''), '#ffffff', 0.5, "opacity='.45'");
+    s += poly([[62, 26], [74, 26], [52, 58], [40, 58]], '#ffffff', "opacity='.6'") + poly([[100, 70], [108, 70], [102, 140]], '#ffffff', "opacity='.45'");
+    s += [['#ff7b9c', 120, 80], ['#ffd36b', 140, 72], ['#7be3ff', 70, 90], ['#b28bff', 132, 98]].map(([c, x, y]) => poly([[x, y], [x + 6, y + 4], [x + 2, y + 12]], c, "opacity='.75'")).join('');
+    return pic(200, 170, D(radial('h', [[0, '#bfe0ff', 0.35], [1, '#bfe0ff', 0]])) + E(100, 90, 98, 84, 'url(#h)') + s);
+  })();
+  const argyle = (() => {
+    let s = '';
+    for (let x = -260; x < 1300; x += 104) s += L(`M${x} 0L${x + 290} 290M${x + 290} 0L${x} 290`, '#8fb4e6', 0.6, "opacity='.07'");
+    return s;
+  })();
+  scenes.push({ id: 135, name: 'יהלומים', css: rad('ellipse at 74% 42%', '#20406a', '#11223f 48%', '#080f1e'), layers: [
+    full(argyle),
+    items([one(76, 46, 76, diamond, { h: 0.85, d2: 7 })], 'k4-gem'),
+    items([one(18, 34, 32, diamond, { h: 0.85, d2: 9, w2: -4 }), one(34, 76, 18, diamond, { h: 0.85, d2: 8, w2: -2 })], 'k4-gem', { op: 0.85 }),
+    items([[70, 26, 12], [83, 33, 9], [77, 63, 7], [14, 26, 8], [22, 40, 6], [88, 52, 6]].map(([x, y, s], i) => one(x, y, s, glint('#e5f3ff', '#ffffff'), { d2: 2.1 + i * 0.45, w2: -i * 0.8 })), 'k4-glint')
+  ]});
+
+  // 136. Folds of black silk with two gold threads.
+  const folds = (() => {
+    let s = '';
+    const n = 7;
+    for (let i = n - 1; i >= 0; i--) {
+      const y0 = -30 + i * 52, top = [], bot = [];
+      for (let x = -40; x <= 1080; x += 40) {
+        const t = x / 1040;
+        top.push([x, y0 + 26 * Math.sin(t * Math.PI * 1.6 + i * 0.7) + t * 40]);
+        bot.push([x, y0 + 70 + 30 * Math.sin(t * Math.PI * 1.6 + i * 0.7 + 0.6) + t * 40]);
+      }
+      s += D(grad('f' + i, [[0, '#08080b'], [0.42, K.mix('#1a1a22', '#4a4a58', (i % 3) / 2)], [0.55, '#5c5c6a'], [0.7, '#15151b'], [1, '#060608']])) +
+        P(smooth(top) + smooth(bot.slice().reverse()).replace('M', 'L') + 'Z', `url(#f${i})`);
+    }
+    return s;
+  })();
+  const thread = (pts) => D(grad('th', [[0, '#8a5a1e'], [0.3, '#f3d28a'], [0.55, '#b98232'], [0.8, '#ffe7ad'], [1, '#8a5a1e']], 1, 0)) + L(smooth(pts), '#e9c070', 6, "opacity='.12'") + L(smooth(pts), 'url(#th)', 1.6);
+  scenes.push({ id: 136, name: 'משי שחור וזהב', css: '#08080b', layers: [
+    full(folds, 'k4-silk', 20),
+    full(thread([[-20, 120], [180, 90], [400, 140], [620, 96], [840, 128], [1060, 84]]) + thread([[-20, 210], [200, 186], [420, 226], [640, 190], [860, 214], [1060, 176]]).replace(/id='th'/, "id='th2'").replace(/url\(#th\)/, 'url(#th2)'), 'k4-silk', 20),
+    sheen(11, 0.12, 110),
+    items([[17, 32, 7], [60, 33, 6], [81, 44, 8], [39, 71, 6]].map(([x, y, s], i) => one(x, y, s, glint(), { d2: 2.8 + i * 0.5, w2: -i * 1.1 })), 'k4-glint')
+  ]});
+
+  // 137. White marble with soft gray and gold veins.
+  const vein = (seed, x0, y0, len, dir, wobble) => {
+    const r = K.rng(seed), pts = [[x0, y0]];
+    let a = dir;
+    for (let i = 0; i < len; i++) {
+      a += (r() - 0.5) * wobble;
+      const p = pts[pts.length - 1];
+      pts.push([p[0] + Math.cos(a) * 64, p[1] + Math.sin(a) * 64]);
+    }
+    return pts;
+  };
+  const taper = (pts, c, w, op) => {
+    const n = pts.length;
+    return L(smooth(pts), c, w * 0.4, `opacity='${op}'`) + L(smooth(pts.slice(Math.floor(n * 0.2), Math.ceil(n * 0.8))), c, w * 0.75, `opacity='${op}'`) + L(smooth(pts.slice(Math.floor(n * 0.38), Math.ceil(n * 0.62))), c, w, `opacity='${op}'`);
+  };
+  const marble = (() => {
+    let s = '';
+    [[1, -40, 70, 19, 0.12, 0.42], [3, 560, 310, 9, -1.05, 0.4], [5, -40, 250, 18, -0.2, 0.38]].forEach(([sd, x, y, n, d, wb]) => {
+      const v = vein(sd * 11, x, y, n, d, wb);
+      s += taper(v, '#a9a7ad', 46, 0.05) + taper(v, '#9c9aa2', 22, 0.07) + taper(v, '#8c8b94', 7, 0.16) + taper(v, '#76767f', 1.8, 0.5);
+    });
+    [[6, 120, 300, 6, -1.0, 0.35], [7, 430, -30, 6, 1.25, 0.35], [8, 820, 300, 6, -1.7, 0.35], [9, 1080, 120, 7, 2.95, 0.3]].forEach(([sd, x, y, n, d, wb]) => { const v = vein(sd * 11, x, y, n, d, wb); s += taper(v, '#9c9aa2', 10, 0.06) + taper(v, '#85848d', 1.2, 0.4); });
+    return s;
+  })();
+  const goldVeins = (() => {
+    const v1 = vein(121, -30, 200, 18, -0.16, 0.36), v2 = vein(133, 990, -30, 6, 1.95, 0.35);
+    return D(grad('gv', [[0, '#a8742a'], [0.35, '#f1cf86'], [0.6, '#b9883a'], [1, '#e8c27a']], 1, 0)) + taper(v1, '#d8ad5e', 12, 0.12) + taper(v1, 'url(#gv)', 3.2, 1) + taper(v2, 'url(#gv)', 2.4, 1);
+  })();
+  scenes.push({ id: 137, name: 'שיש', css: lin('135deg', '#f7f5f1', '#ebe8e2 45%', '#f6f3ee 70%', '#e9e5de'), layers: [
+    full(marble),
+    full(goldVeins),
+    full(D(grad('gl', [[0, '#ffffff', 0], [0.5, '#ffffff', 0.5], [1, '#ffffff', 0]], 1, 0)) + R(0, 0, W, H, 'url(#gl)', "opacity='.4'"), 'k4-breathe', 9),
+    sheen(10, 0.6, 115)
+  ]});
+
+  // 138. Art deco: gold fans at the sides and a stepped sunburst arch in the middle.
+  const fanTile = (() => {
+    const fan = (cx, cy) => {
+      let s = C(cx, cy, 40, '#0e2724') + C(cx, cy, 39, 'none', "stroke='#d8b062' stroke-width='1.6'") + C(cx, cy, 29, 'none', "stroke='#d8b062' stroke-width='.9'") + C(cx, cy, 19, 'none', "stroke='#d8b062' stroke-width='.9'") + C(cx, cy, 6, '#d8b062');
+      for (let a = 195; a <= 345; a += 15) { const r = (a * Math.PI) / 180; s += L(`M${f1(cx + Math.cos(r) * 8)} ${f1(cy + Math.sin(r) * 8)}L${f1(cx + Math.cos(r) * 38)} ${f1(cy + Math.sin(r) * 38)}`, '#d8b062', 0.7, "opacity='.75'"); }
+      return s;
+    };
+    return K.svgUrl(fan(40, 0) + fan(0, 20) + fan(80, 20) + fan(40, 40) + fan(0, 60) + fan(80, 60), 80, 40);
+  })();
+  const deco = (() => {
+    let s = D(grad('dg', [[0, '#f6dc98'], [0.5, '#c99645'], [1, '#f1d38a']], 1, 0), radial('sun', [[0, '#f8e2a4', 0.5], [1, '#f8e2a4', 0]]));
+    s += P('M380 290V120L420 120L420 90L460 90L460 60L580 60L580 90L620 90L620 120L660 120V290Z', '#0b201e') + E(520, 150, 150, 120, 'url(#sun)');
+    for (let a = 190; a <= 350; a += 8) { const r = (a * Math.PI) / 180; s += L(`M520 210L${f1(520 + Math.cos(r) * 170)} ${f1(210 + Math.sin(r) * 170)}`, 'url(#dg)', a % 16 ? 0.8 : 1.6, "opacity='.7'"); }
+    s += P('M380 290V120L420 120L420 90L460 90L460 60L580 60L580 90L620 90L620 120L660 120V290', 'none', "stroke='url(#dg)' stroke-width='3'") +
+      P('M396 290V134L434 134L434 104L474 104L474 74L566 74L566 104L606 104L606 134L644 134V290', 'none', "stroke='url(#dg)' stroke-width='1.2'") +
+      C(520, 210, 26, '#0b201e', "stroke='url(#dg)' stroke-width='2'") + C(520, 210, 15, 'none', "stroke='url(#dg)' stroke-width='1'");
+    return s;
+  })();
+  scenes.push({ id: 138, name: 'ארט דקו', css: lin('180deg', '#123430', '#0c2422 60%', '#081a18'), layers: [
+    { kind: 'tile', bg: fanTile, size: [52, 26], anim: 'none', mask: 'linear-gradient(90deg, #000 0%, #000 22%, transparent 36%, transparent 64%, #000 78%, #000 100%)' },
+    full(deco, 'k4-breathe', 7),
+    full(D(radial('cut', [[0.45, '#081a18', 0], [1, '#081a18', 0.65]], " r='.7'")) + R(0, 0, W, H, 'url(#cut)')),
+    sheen(9, 0.35, 100)
+  ]});
+
+  // 139. Pearl strands draped across plum velvet.
+  const strand = (x0, x1, y0, sag, r) => {
+    const n = Math.round((x1 - x0) / (r * 2.15));
+    let s = '';
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + sag * 4 * t * (1 - t);
+      s += E(x + 1.5, y + r * 0.9, r * 0.9, r * 0.35, '#0b0610', "opacity='.35'") + C(x, y, r, 'url(#pl)') + C(x - r * 0.35, y - r * 0.38, r * 0.22, '#ffffff', "opacity='.85'");
+    }
+    return s;
+  };
+  const pearls = D(radial('pl', [[0, '#ffffff'], [0.35, '#f6efe8'], [0.75, '#d9c9c4'], [0.92, '#b59faa'], [1, '#e9dfe6']], " cx='.38' cy='.34' r='.72'"));
+  scenes.push({ id: 139, name: 'פנינים', css: rad('ellipse at 50% 30%', '#45304a', '#26192e 60%', '#150d1b'), layers: [
+    full(P('M0 0Q260 120 520 40T1040 60V0Z', '#ffffff', "opacity='.03'") + P('M0 290Q300 170 620 250T1040 200V290Z', '#000000', "opacity='.18'")),
+    full(pearls + strand(-20, 460, 10, 120, 7) + strand(560, 1060, 6, 110, 7), 'k4-pearl', 11),
+    full(pearls + strand(-20, 380, -6, 170, 5.2) + strand(660, 1060, -8, 150, 5.2), 'k4-pearl', 13, { delay: -6, op: 0.9 }),
+    items([[80, 72, 9], [90, 80, 6], [14, 82, 7]].map(([x, y, s], i) => one(x, y, s, pic(40, 40, pearls + C(20, 20, 17, 'url(#pl)') + C(14, 13, 4, '#fff', "opacity='.85'")), { d2: 6 + i, w2: -i * 2 })), 'k4-bob'),
+    items([[23, 44, 6], [71, 40, 5], [50, 33, 5]].map(([x, y, s], i) => one(x, y, s, glint('#fff4fb', '#ffffff'), { d2: 3 + i * 0.6, w2: -i * 1.2 })), 'k4-glint')
+  ]});
+
+  // 140. Two flutes of champagne; bubbles rise inside and drift beyond.
+  const flute = (x, top, h, lean) => {
+    const w = 26, bowl = h * 0.58, stem = h * 0.34;
+    const b = `M${x - w} ${top}C${x - w} ${top + bowl * 0.7} ${x - w * 0.55} ${top + bowl} ${x} ${top + bowl}C${x + w * 0.55} ${top + bowl} ${x + w} ${top + bowl * 0.7} ${x + w} ${top}Z`;
+    const liq = `M${x - w + 1.5} ${top + 22}C${x - w + 1.5} ${top + bowl * 0.7} ${x - w * 0.55} ${top + bowl - 2} ${x} ${top + bowl - 2}C${x + w * 0.55} ${top + bowl - 2} ${x + w - 1.5} ${top + bowl * 0.7} ${x + w - 1.5} ${top + 22}Z`;
+    return `<g transform='rotate(${lean} ${x} ${top + h})'>` + P(liq, 'url(#liq)') + E(x, top + 22, w - 1.5, 4, '#fff3c2', "opacity='.85'") + P(b, 'url(#glass)') + P(b, 'none', "stroke='#fff7dd' stroke-width='1.4' opacity='.7'") +
+      L(`M${x - w + 6} ${top + 10}C${x - w + 6} ${top + bowl * 0.6} ${x - w * 0.4} ${top + bowl * 0.85} ${x - 4} ${top + bowl * 0.92}`, '#ffffff', 2.2, "opacity='.55'") +
+      R(x - 2, top + bowl, 4, stem, 'url(#glass)') + L(`M${x} ${top + bowl}V${top + bowl + stem}`, '#fff7dd', 1, "opacity='.6'") + E(x, top + h, 24, 5, 'url(#glass)', "stroke='#fff7dd' stroke-width='1' stroke-opacity='.6'") + '</g>';
+  };
+  const bub = pic(20, 20, C(10, 10, 8, 'none', "stroke='#fff6d4' stroke-width='1.6'") + C(7.5, 7.5, 2, '#ffffff', "opacity='.8'"));
+  scenes.push({ id: 140, name: 'שמפניה', css: rad('ellipse at 76% 40%', '#6b4a1e', '#3a2810 50%', '#1a1108'), layers: [
+    full([[120, 80, 46, '#f2c46a'], [260, 200, 30, '#e8b55a'], [420, 60, 22, '#f6d58c'], [560, 170, 38, '#d9a04a'], [960, 230, 28, '#f2c46a']].map(([x, y, r, c]) => C(x, y, r, c, "opacity='.1'") + C(x, y, r, 'none', `stroke='${c}' stroke-width='1' opacity='.22'`)).join(''), 'k4-drift', 30),
+    { kind: 'items', move: 'rise', child: 'k4-sway', items: [[6, 3, 16], [14, 2, 19], [23, 3.5, 14], [31, 2, 21], [44, 2.5, 18], [58, 2, 20], [66, 3, 15], [93, 2.5, 17], [97, 2, 22]].map(([x, s, d], i) => one(x, 0, s, bub, { d, w: -f1((i * 5.7) % d), d2: 2.5 + (i % 3), w2: -i })), op: 0.7 },
+    full(D(grad('liq', [[0, '#ffe39a'], [0.6, '#e8b04c'], [1, '#c98a2c']]), grad('glass', [[0, '#ffffff', 0.22], [0.5, '#ffffff', 0.08], [1, '#ffffff', 0.2]], 1, 0)) + flute(770, 40, 220, -7) + flute(856, 52, 214, 8)),
+    items([[72.6, 0.4], [73.4, 0.9], [71.8, 1.6], [72.9, 2.3], [83.4, 0.3], [84.4, 1.1], [83, 1.8], [84, 2.6], [72.4, 3], [83.6, 3.3]].map(([x, w], i) => one(x, 50 - (i % 3) * 3, 1.8, bub, { d2: 3.4, w2: -w })), 'k4-fizz')
+  ]});
+
+  // 176. A watch movement: meshing gears, a beating balance wheel, ruby jewels.
+  const gear = (teeth, rim, spokes, c1, c2, phase = 0) => {
+    const pts = [];
+    for (let i = 0; i < teeth; i++) {
+      const a = (i / teeth) * 2 * Math.PI + phase, da = Math.PI / teeth;
+      [[a - da * 0.55, 80], [a - da * 0.32, 97], [a + da * 0.32, 97], [a + da * 0.55, 80]].forEach(([b, r]) => pts.push([100 + Math.cos(b) * r, 100 + Math.sin(b) * r]));
+    }
+    let s = D(radial('gm', [[0, c1], [0.85, c2], [1, K.mix(c2, '#000000', 0.25)]])) + poly(pts, 'url(#gm)') + C(100, 100, rim, '#0d1424') + C(100, 100, rim, 'none', `stroke='${c2}' stroke-width='2'`);
+    for (let i = 0; i < spokes; i++) s += P('M95 100L97 22H103L105 100Z', `url(#gm)`, `transform='rotate(${(i * 360) / spokes} 100 100)'`);
+    return pic(200, 200, s + C(100, 100, 18, 'url(#gm)') + C(100, 100, 8, '#b3122e') + C(97, 97, 2.5, '#ff8fa0'));
+  };
+  const balance = pic(200, 200, D(radial('bm', [[0, '#f4d793'], [1, '#b0812f']])) + C(100, 100, 92, 'none', "stroke='url(#bm)' stroke-width='9'") +
+    [0, 1, 2, 3, 4, 5, 6, 7].map((i) => C(100 + Math.cos(i * Math.PI / 4) * 92, 100 + Math.sin(i * Math.PI / 4) * 92, 5, '#d9b064')).join('') +
+    L('M100 12V188M12 100H188', 'url(#bm)', 5) + C(100, 100, 14, 'url(#bm)') + C(100, 100, 6, '#b3122e'));
+  const plate = (() => {
+    let s = D(grad('br', [[0, '#d5dbe2'], [0.5, '#8b96a5'], [1, '#c6cdd6']], 1, 1));
+    const cock = 'M381 88Q396 78 411 92Q396 128 362 158Q344 176 340 200Q338 236 300 236Q270 234 272 206Q274 182 300 176Q330 168 381 88Z';
+    const plate2 = 'M890 290Q894 220 950 196Q1010 172 1060 190V290Z';
+    s += `<clipPath id='ck'><path d='${plate2}'/></clipPath>` + P(plate2, 'url(#br)');
+    let perl = '';
+    for (let y = 70; y < 300; y += 16) for (let x = 260; x < 1070; x += 16) if (x < 420 || x > 880) perl += C(x + ((y / 16) % 2) * 8, y, 9, 'none', "stroke='#ffffff' stroke-width='.6' opacity='.22'");
+    s += `<g clip-path='url(#ck)'>${perl}</g>` + P(plate2, 'none', "stroke='#eef2f6' stroke-width='1.6' opacity='.8'");
+    s += [[950, 238], [1012, 214]].map(([x, y]) => C(x, y, 7, '#1f3f8f') + L(`M${x - 5} ${y}H${x + 5}`, '#8fb0ff', 1.6)).join('');
+    s += [[986, 262]].map(([x, y]) => C(x, y, 10, '#d9b064') + C(x, y, 6, '#b3122e') + C(x - 2, y - 2, 2, '#ff9fae')).join('');
+    return s;
+  })();
+  const geneva = (() => {
+    let s = '';
+    for (let i = -6; i < 22; i++) s += P(`M${i * 60} 290Q${i * 60 + 80} 145 ${i * 60 + 40} 0H${i * 60 + 70}Q${i * 60 + 110} 145 ${i * 60 + 30} 290Z`, '#ffffff', `opacity='${i % 2 ? 0.025 : 0.05}'`);
+    return s;
+  })();
+  scenes.push({ id: 176, name: 'מנגנון שעון', css: rad('ellipse at 60% 40%', '#24304a', '#151d30 55%', '#0b101c'), layers: [
+    full(geneva),
+    { kind: 'round', bg: gear(30, 66, 5, '#f2d48c', '#b8862f'), anim: 'spin', dur: 90, sz: '120cqh', at: '12% 92%', op: 0.9 },
+    { kind: 'round', bg: gear(24, 58, 4, '#f6dc9c', '#c2903a'), anim: 'spin', dur: 40, sz: '60cqh', at: '80% 26%' },
+    { kind: 'round', bg: gear(12, 30, 3, '#e8c97e', '#a87a2a', Math.PI / 12), anim: 'k4-spinr', dur: 20, sz: '30cqh', at: '80% 65.8%' },
+    { kind: 'round', bg: balance, anim: 'k4-balance', dur: 0.9, sz: '46cqh', at: '38% 36%' },
+    full(plate)
+  ]});
+
+  // 177. A velvet stage: the spotlight lands where the profile picture sits.
+  const curtain = (() => {
+    const n = 9, inner = (y) => (y < 190 ? 270 - (y / 190) * 172 : 98 + ((y - 190) / 100) * 86);
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const a = [], b = [];
+      for (let y = -10; y <= 300; y += 20) {
+        const ix = inner(Math.min(290, Math.max(0, y)));
+        a.push([-14 + (ix + 14) * (i / n), y]);
+        b.push([-14 + (ix + 14) * ((i + 1) / n), y]);
+      }
+      s += P(smooth(a) + smooth(b.slice().reverse()).replace('M', 'L') + 'Z', 'url(#fold)');
+    }
+    s += P('M84 178C96 172 112 176 116 188C112 200 96 204 84 198Z', '#d9ac54') + L('M100 186C104 198 102 214 96 226', '#d9ac54', 3) + P('M90 224H104L110 262H84Z', 'url(#tas)') + L('M88 232H106M86 244H108', '#8f6522', 1);
+    return D(grad('fold', [[0, '#3c0710'], [0.35, '#9e1f33'], [0.55, '#c43a4c'], [0.8, '#6d0f1e'], [1, '#33050d']], 1, 0), grad('tas', [[0, '#f4d58a'], [1, '#a87a2a']])) + s;
+  })();
+  const valance = (() => {
+    let s = D(grad('val', [[0, '#5d0b18'], [0.6, '#a92538'], [1, '#6a0e1c']])) + R(0, 0, W, 22, '#4a0812');
+    for (let i = 0; i < 6; i++) {
+      const x = i * (W / 6), w = W / 6;
+      s += P(`M${f1(x)} 14Q${f1(x + w / 2)} 74 ${f1(x + w)} 14Z`, 'url(#val)') + L(`M${f1(x)} 14Q${f1(x + w / 2)} 74 ${f1(x + w)} 14`, '#d9ac54', 2.4);
+      for (let k = 1; k < 12; k++) { const t = k / 12, xx = x + w * t, yy = 14 + 60 * 2 * t * (1 - t) * 1; s += L(`M${f1(xx)} ${f1(yy)}v7`, '#c89a46', 1.4, "opacity='.9'"); }
+    }
+    return s + L('M0 15H1040', '#d9ac54', 2);
+  })();
+  const motes = pic(20, 20, C(10, 10, 2, '#fff3d0', "opacity='.9'") + C(10, 10, 6, '#fff3d0', "opacity='.15'"));
+  scenes.push({ id: 177, name: 'וילון תיאטרון', css: lin('180deg', '#140609', '#1d0a0f 70%', '#2a1210'), layers: [
+    full(P('M0 250H1040V290H0Z', '#3a2214') + L('M0 250H1040', '#7a4a28', 1.5) + L('M120 290L300 250M330 290L410 250M520 290V250M710 290L630 250M920 290L740 250', '#2a180e', 1.2) + E(520, 268, 150, 22, '#ffe6b0', "opacity='.25'")),
+    full(D(grad('cone', [[0, '#fff1c8', 0.05], [1, '#fff1c8', 0.3]])) + P('M480 0H560L700 270H340Z', 'url(#cone)'), 'k4-breathe', 6),
+    items([[46, 40], [52, 62], [57, 30], [44, 78], [55, 84], [49, 22], [60, 70]].map(([x, y], i) => one(x, y, 2.6, motes, { d2: 5 + i * 0.7, w2: -i * 1.3 })), 'k4-mote'),
+    full(curtain, 'k4-curtl', 9),
+    full(`<g transform='translate(1040 0) scale(-1 1)'>${curtain}</g>`, 'k4-curtr', 10),
+    full(valance)
+  ]});
+
+  // 178. Crystal chandeliers glowing in a paneled ballroom.
+  const chandelier = (() => {
+    const drop = (x, y, s = 1) => `<g transform='translate(${f1(x)} ${f1(y)}) scale(${s})'>` + P('M0 0C3 4 4 8 0 13C-4 8 -3 4 0 0Z', 'url(#cr)') + L('M0 -4V0', '#d9b064', 0.6) + '</g>';
+    let s = D(grad('cr', [[0, '#ffffff'], [0.5, '#cfe4f5'], [1, '#8fb3d6']], 1, 1), grad('gb', [[0, '#f6dc9c'], [1, '#a87a2a']]), radial('fl', [[0, '#ffe6a6', 0.7], [1, '#ffe6a6', 0]]));
+    s += L('M100 0V54', '#c99a46', 1.6) + E(100, 62, 20, 9, 'url(#gb)') + P('M86 64Q100 98 114 64Z', 'url(#gb)');
+    const arms = [26, 52, 78, 122, 148, 174];
+    arms.forEach((x) => { s += L(`M100 70Q${f1((x + 100) / 2)} ${x === 78 || x === 122 ? 104 : 112} ${x} 94`, 'url(#gb)', 2.4); });
+    arms.forEach((x) => { s += C(x, 80, 16, 'url(#fl)') + R(x - 3, 82, 6, 12, '#f6efe0') + P(`M${x} 72C${x + 3} 76 ${x + 3} 80 ${x} 82C${x - 3} 80 ${x - 3} 76 ${x} 72Z`, '#ffd77a') + E(x, 95, 7, 2.5, 'url(#gb)'); });
+    for (let k = 0; k < arms.length - 1; k++) {
+      const a = arms[k], b = arms[k + 1];
+      for (let j = 1; j < 6; j++) { const t = j / 6, x = a + (b - a) * t, y = 97 + 16 * 4 * t * (1 - t); s += drop(x, y, 0.8); }
+    }
+    [[100, 104, 1.5], [88, 110, 1.1], [112, 110, 1.1], [100, 128, 1.8], [80, 124, 0.9], [120, 124, 0.9], [100, 156, 1.4]].forEach(([x, y, sc]) => { s += drop(x, y, sc); });
+    return pic(200, 200, s);
+  })();
+  const chGlints = (set) => pic(200, 200, set.map(([x, y, r]) => P(`M${x} ${y - r}C${x + 0.6} ${y - 0.6} ${x + 0.6} ${y - 0.6} ${x + r} ${y}C${x + 0.6} ${y + 0.6} ${x + 0.6} ${y + 0.6} ${x} ${y + r}C${x - 0.6} ${y + 0.6} ${x - 0.6} ${y + 0.6} ${x - r} ${y}C${x - 0.6} ${y - 0.6} ${x - 0.6} ${y - 0.6} ${x} ${y - r}Z`, '#ffffff')).join(''));
+  const panels = (() => {
+    let s = R(0, 196, W, 3, '#c99a46', "opacity='.55'") + R(0, 0, W, H, 'none');
+    for (let i = 0; i < 6; i++) {
+      const x = 22 + i * 172;
+      s += R(x, 212, 150, 64, 'none', "stroke='#c99a46' stroke-width='1.4' opacity='.45'") + R(x + 8, 220, 134, 48, 'none', "stroke='#c99a46' stroke-width='.7' opacity='.35'");
+      s += R(x, 30, 150, 150, 'none', "stroke='#c99a46' stroke-width='1' opacity='.18'");
+    }
+    return s;
+  })();
+  scenes.push({ id: 178, name: 'נברשת קריסטל', css: rad('ellipse at 28% 30%', '#6a2a3c', '#3a1424 50%', '#1e0a14'), layers: [
+    full(panels + D(radial('wg', [[0, '#ffcf8a', 0.32], [1, '#ffcf8a', 0]])) + E(290, 90, 260, 140, 'url(#wg)') + E(770, 60, 170, 90, 'url(#wg)', "opacity='.6'")),
+    items([one(76, 31, 62, chandelier, { d2: 9, w2: -3 })], 'k4-chand', { op: 0.75 }),
+    items([one(76, 31, 62, chGlints([[100, 128, 4], [52, 94, 3], [148, 100, 3]]), { d2: 9, w2: -3 })], 'k4-chandgl', { op: 0.75 }),
+    items([one(27, 47, 94, chandelier, { d2: 8 })], 'k4-chand'),
+    items([one(27, 47, 94, chGlints([[100, 104, 5], [80, 124, 3.5], [148, 102, 3.5], [40, 104, 3]]), { d2: 8 })], 'k4-chandgl'),
+    items([one(27, 47, 94, chGlints([[100, 156, 4.5], [112, 110, 3.5], [66, 104, 3.5], [160, 104, 3]]), { d2: 8 })], 'k4-chandgl2')
+  ]});
+
+  // 179. A fan of peacock feathers, swaying from both lower corners.
+  const feather = (ang, len) => {
+    const r = K.rng(Math.round(ang * 10 + 400));
+    let s = D(grad('ra', [[0, '#c8a24c'], [1, '#f2dd9a']]), radial('e1', [[0, '#0a1d5c'], [0.45, '#1d4fb0'], [0.62, '#139b9a'], [0.78, '#b58a3a'], [0.9, '#3d8f4a'], [1, '#3d8f4a', 0]]));
+    let barbs = '';
+    for (let i = 0; i < 46; i++) {
+      const t = 0.12 + (i / 46) * 0.82, y = 200 - len * t, w = 14 + 22 * Math.sin(t * Math.PI * 0.9);
+      const c = K.mix('#2f7a52', '#a2c25a', r());
+      barbs += L(`M100 ${f1(y)}Q${f1(100 - w * 0.6)} ${f1(y - 8)} ${f1(100 - w)} ${f1(y - 18 - r() * 6)}M100 ${f1(y)}Q${f1(100 + w * 0.6)} ${f1(y - 8)} ${f1(100 + w)} ${f1(y - 18 - r() * 6)}`, c, 0.7, "opacity='.75'");
+    }
+    const ey = 200 - len * 0.86;
+    s += barbs + L(`M100 200V${f1(200 - len * 0.96)}`, 'url(#ra)', 1.4) + E(100, ey, 20, 26, 'url(#e1)') + E(100, ey + 3, 7, 9, '#0a1d5c') + E(98, ey - 2, 2.2, 3, '#7fd4ff', "opacity='.6'");
+    return pic(400, 200, `<g transform='translate(100 0) rotate(${ang} 100 200)'>${s}</g>`);
+  };
+  const fan = [];
+  [-72, -55, -39, -23, -8].forEach((a, i) => fan.push(one(93, 50, 260, feather(a, 186 - (i % 2) * 14), { h: 0.5, d2: 7 + i * 0.6, w2: -i * 1.5 })));
+  [68, 50, 33, 17].forEach((a, i) => fan.push(one(7, 54, 244, feather(a, 184 - (i % 2) * 14), { h: 0.5, d2: 7.5 + i * 0.6, w2: -i * 1.7 - 2 })));
+  scenes.push({ id: 179, name: 'נוצות טווס', css: rad('ellipse at 50% 35%', '#0f4a52', '#0a2f3a 55%', '#061a22'), layers: [
+    full(D(radial('gl', [[0, '#d8b562', 0.16], [1, '#d8b562', 0]])) + E(520, 110, 380, 120, 'url(#gl)')),
+    items(fan, 'k4-feather'),
+    items([[38, 30, 6], [62, 24, 5], [50, 52, 4]].map(([x, y, s], i) => one(x, y, s, glint(), { d2: 3 + i * 0.6, w2: -i * 1.2 })), 'k4-glint')
+  ]});
+
+  // 180. Blue and white porcelain: peonies, vines and swallows painted in cobalt.
+  const peony = (cx, cy, R0) => {
+    let s = '';
+    [[1, 9, '#1c3b8a'], [0.72, 8, '#2a55ad'], [0.46, 7, '#4a79cc']].forEach(([k, n, c], ring) => {
+      const r = R0 * k;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 360 + ring * 17;
+        s += P(`M0 0C${f1(-r * 0.55)} ${f1(-r * 0.2)} ${f1(-r * 0.62)} ${f1(-r * 0.92)} ${f1(-r * 0.25)} ${f1(-r)}Q0 ${f1(-r * 0.86)} ${f1(r * 0.25)} ${f1(-r)}C${f1(r * 0.62)} ${f1(-r * 0.92)} ${f1(r * 0.55)} ${f1(-r * 0.2)} 0 0Z`, c, `transform='translate(${cx} ${cy}) rotate(${f1(a)})' stroke='#f4f1ea' stroke-width='1'`);
+      }
+    });
+    return s + C(cx, cy, R0 * 0.14, '#f4f1ea') + C(cx, cy, R0 * 0.07, '#1c3b8a');
+  };
+  const leaf = (x, y, s, a) => `<g transform='translate(${x} ${y}) rotate(${a}) scale(${s})'>` + P('M0 0C10 -10 30 -10 44 0C30 10 10 10 0 0Z', '#2a55ad', "stroke='#f4f1ea' stroke-width='.8'") + L('M2 0H40', '#f4f1ea', 0.8) + '</g>';
+  const porcelain = L('M-10 150C80 120 140 170 200 140S320 90 400 120 520 100 600 116 760 160 850 130 990 120 1050 140', '#2a55ad', 2.4) +
+    L('M400 120C410 96 440 92 446 108C450 120 436 124 432 116M760 150C770 174 800 176 804 160C806 150 794 148 790 156', '#2a55ad', 1.6) +
+    [[100, 136, 0.9, -30], [300, 112, 0.8, 200], [520, 98, 0.7, -20], [640, 118, 0.75, 160], [940, 124, 0.8, -40], [160, 160, 0.7, 30], [870, 140, 0.7, 210]].map((a) => leaf(...a)).join('') +
+    peony(170, 120, 52) + peony(880, 110, 58) + peony(560, 96, 26) + peony(320, 160, 22);
+  const border = (() => {
+    let s = R(0, 0, W, 26, '#1c3b8a') + R(0, 268, W, 22, '#1c3b8a') + L('M0 30H1040M0 264H1040', '#1c3b8a', 1.2);
+    for (let x = 0; x < W; x += 26) s += P(`M${x + 4} 20V6H${x + 20}V16H${x + 10}V11H${x + 15}`, 'none', "stroke='#f4f1ea' stroke-width='1.6'");
+    for (let x = 0; x < W; x += 40) s += L(`M${x} 284Q${x + 10} 272 ${x + 20} 280T${x + 40} 280`, '#f4f1ea', 1.4);
+    return s;
+  })();
+  const swallow = pic(60, 30, P('M30 16C24 8 12 4 2 6C12 9 20 13 26 19L18 28L30 21L42 28L34 19C40 13 48 9 58 6C48 4 36 8 30 16Z', '#1c3b8a'));
+  scenes.push({ id: 180, name: 'פורצלן', css: rad('ellipse at 50% 40%', '#fbfaf6', '#f1eee6 70%', '#e6e1d6'), layers: [
+    full(porcelain),
+    { kind: 'items', move: 'crossr', child: 'k4-flap', items: [[0, 40, 7, 26], [0, 56, 5, 30], [0, 36, 4.5, 34]].map(([x, y, s, d], i) => one(x, y, s, swallow, { h: 0.5, d, w: -f1(i * 9), d2: 0.5, w2: -i * 0.2 })) },
+    full(border),
+    sheen(10, 0.55, 112)
+  ]});
+
+  return scenes;
+}, 'anim4');
+
+  // ====================================================== anim5: טבע
+  A.register(ids([141,150], [182,185]), function (K) {
+  const { pic, stretch, lin, rad, grad, band, B, one } = K;
+  const P = (d, fill, extra = '') => `<path d='${d}' fill='${fill}' ${extra}/>`;
+  const S = (d, color, width = 1, extra = '') => P(d, 'none', `stroke='${color}' stroke-width='${width}' stroke-linecap='round' stroke-linejoin='round' ${extra}`);
+  const E = (x,y,rx,ry,c,extra='') => `<ellipse cx='${x}' cy='${y}' rx='${rx}' ry='${ry}' fill='${c}' ${extra}/>`;
+  const C = (x,y,r,c,extra='') => E(x,y,r,r,c,extra);
+  const G = (body,x=0,y=0,s=1,rot=0) => `<g transform='translate(${x} ${y}) scale(${s}) rotate(${rot})'>${body}</g>`;
+  const defs = (...g) => `<defs>${g.join('')}</defs>`;
+  const gradient = (id,a,b) => grad(id,[[0,a],[1,b]]);
+  const full = (body,more={}) => ({kind:'full',bg:stretch(800,224,body),...more});
+  const items = (child,arr,more={}) => ({kind:'items',move:'stay',child,items:arr,...more});
+  const obj = (x,y,s,img,d2=9,w2=0,h=1) => one(x,y,s,img,{d2,w2,h});
+  const scene = (id,name,css,layers) => ({id,name,css,layers});
+  const sun = (x,y,r,color) => C(x,y,r,color);
+  const birds = (color,coords) => coords.map(([x,y,s])=>G(S('M-9 2Q-4 -4 0 0Q4 -4 9 2',color,1.4),x,y,s)).join('');
+  const cloud = (x,y,s,color) => G(P('M-70 9Q-73 1 -59 -2Q-54 -19 -37 -13Q-29 -33 -10 -26Q5 -37 21 -19Q41 -25 49 -9Q74 -10 78 9Z',color),x,y,s);
+  const leaf = (color,vein='#f5cf8e') => P('M0 0C-23 -10 -25 -38 -5 -56C15 -47 23 -17 0 0Z',color)+S('M0 0L-5 -48M-2 -22L-14 -35M-3 -31L7 -43',vein,1.1,`opacity='.55'`);
+  const maple = (color) => P('M0 24L-3 6L-20 9L-16 -1L-27 -12L-11 -14L-13 -30L-3 -22L4 -41L12 -23L23 -29L22 -13L36 -10L24 0L27 10L9 6L4 24Z',color)+S('M2 23L5 -29M4 0L-17 -9M5 0L24 -9', '#ffe0a1',1.2,`opacity='.65'`);
+  function pine(x,y,h,c,snow) {
+    let b=S('M0 0V-100',c,3);
+    for(let i=0;i<7;i++) {
+      const yy=-94+i*12, w=7+i*3.4;
+      b+=P(`M0 ${yy-10}Q${w*.45} ${yy+1} ${w} ${yy+10}L${w*.44} ${yy+7}L${w*.69} ${yy+14}Q0 ${yy+8} ${-w} ${yy+12}Q${-w*.46} ${yy+1} 0 ${yy-10}Z`,c);
+      if(snow) b+=P(`M0 ${yy-10}Q${w*.25} ${yy-1} ${w*.72} ${yy+6}L${w*.3} ${yy+3}L${w*.45} ${yy+7}L0 ${yy+3}L${-w*.8} ${yy+8}Q${-w*.3} ${yy-1} 0 ${yy-10}Z`,snow);
+    }
+    return G(b,x,y,h/100);
+  }
+  const forest = (points,y,c,snow) => points.map(([x,h])=>pine(x,y,h,c,snow)).join('');
+  const ripple = (color) => pic(140,40,E(70,20,65,14,'none',`stroke='${color}' stroke-width='1.2'`)+E(70,20,48,9,'none',`stroke='${color}' stroke-width='.6'`));
+  const fish = (a,b) => pic(100,44,P('M15 22Q42 -2 76 15L96 7L90 22L96 36L75 29Q43 48 15 22Z',a)+P('M21 20Q43 5 72 18Q43 13 21 20Z',b)+P('M43 12L57 2L62 14M42 31L55 40L60 30',b)+C(24,20,1.5,'#173f45'));
+  const kelp = (x,y,h,c,light) => {
+    let b=S('M0 0C-18 -32 14 -62 -3 -100',c,3);
+    b+=P('M-2 -14Q-33 -13 -34 -44Q-12 -43 -2 -14M0 -34Q30 -34 26 -66Q8 -59 0 -34M-4 -53Q-30 -48 -27 -85Q-8 -78 -4 -53M-2 -73Q19 -73 15 -105Q1 -96 -2 -73',c);
+    b+=S('M-3 -16L-28 -38M1 -36L22 -60M-5 -57L-22 -79',light,.8);
+    return G(b,x,y,h/100);
+  };
+  const scenes=[];
+
+  // 141 — Wide, open swell; four periodic hand-drawn water planes.
+  const wave = (a,b,phase=0) => band(800,116,defs(gradient('w',a,b))+P('M0 25C100 5 135 5 200 25S335 45 400 25S535 5 600 25S735 45 800 25V116H0Z','url(#w)')+S('M0 25C100 5 135 5 200 25S335 45 400 25S535 5 600 25S735 45 800 25','#c3eee5',1.1,`opacity='.7'`)+S(`M${40+phase} 47q55 -10 101 -2m78 24q66 10 106 0m122 -32q45 -5 76 0m100 24q40 6 73 1`,'#afdcd7',1,`opacity='.3'`));
+  scenes.push(scene(141,'גלי ים',lin('180deg','#447d95','#b9d6d2 55%','#5ba4b2 56%','#184d6e'),[
+    full(sun(580,77,22,'#efe5b9')+cloud(240,54,.72,'#c5dad8')+cloud(675,43,.45,'#9abdc4')+birds('#3e6a7a',[[110,70,.8],[138,62,.6],[165,70,.55]])),
+    B(wave('#87c9c8','#498eaa'),48,{dir:-1,dur:150}),
+    B(wave('#46a8b4','#226c91',30),38,{dir:1,dur:105}),
+    B(wave('#227f99','#164c70',75),25,{dir:-1,dur:78}),
+    B(wave('#175b79','#113e5a',10),12,{dir:1,dur:62})
+  ]));
+
+  // 142 — A copper canopy frames a river winding into the light.
+  const autumn=defs(gradient('a','#bd8056','#754237'))+
+    P('M0 110Q100 57 220 111Q316 70 450 108Q619 61 800 97V224H0Z','#be9b72')+
+    P('M0 139Q176 87 327 144Q455 96 594 130Q716 100 800 131V224H0Z','#9d694d')+
+    P('M800 150Q588 128 483 152Q337 174 301 224H658Q516 196 575 171Q640 151 800 163Z','#d7bc8b')+
+    P('M0 149Q159 125 311 164Q225 193 207 224H0Z','url(#a)')+
+    P('M800 169Q665 150 600 180Q567 200 718 224H800Z','#704436')+
+    S('M800 156Q642 148 555 166M422 189Q382 204 382 213','#f1d6a3',1.5)+
+    P('M0 224V0H32L25 55L78 84L137 59L87 95L160 114L92 109L33 87L45 224Z','#523b31')+
+    S('M20 48Q93 44 157 13M81 42L110 0M85 86L161 82','#523b31',8)+
+    [[-6,34,1.4,60],[62,30,1.2,80],[116,18,1,100],[144,54,.9,130],[176,21,.85,110],[55,89,1,150],[108,84,.85,130],[13,103,1.2,60]].map(([x,y,s,r],i)=>G(maple(['#a34d35','#c0753c','#d99c51'][i%3]),x,y,s,r)).join('');
+  scenes.push(scene(142,'עלי שלכת',lin('180deg','#8b7767','#e8c997 65%','#b58b58'),[
+    full(autumn),
+    items('k5-leaf',[obj(27,32,9,pic(80,80,G(maple('#d79b53'),37,45,1,-30)),12,-3),obj(75,42,7,pic(80,80,G(maple('#ae5a3b'),37,45,1,35)),15,-8),obj(63,68,5,pic(80,80,G(maple('#d59a52'),37,45,1,90)),13,-4)])
+  ]));
+
+  // 143 — Engraved sand contours sit beneath a long sunlit knife edge.
+  let sand=defs(gradient('d1','#d49b6c','#c17b55'),gradient('d2','#b36a4c','#8f4e40'),gradient('d3','#895043','#5b3835'))+
+    sun(570,60,22,'#f2d8a0')+
+    P('M0 128Q155 83 308 116Q501 145 665 92Q751 72 800 89V224H0Z','url(#d1)')+
+    P('M0 171Q140 175 278 111Q374 138 492 156Q640 195 800 131V224H0Z','url(#d2)')+
+    P('M0 171Q147 172 278 111Q233 157 231 224H0Z','#e5b382')+
+    S('M0 171Q140 175 278 111Q374 138 492 156','#f3cea0',1.3)+
+    P('M260 224Q476 163 626 157Q699 161 800 193V224Z','url(#d3)')+
+    S('M260 224Q476 163 626 157Q699 161 800 193','#d39b75',1.2);
+  for(let i=0;i<10;i++) sand+=S(`M${-40+i*7} ${184+i*6}Q${90+i*5} ${190+i*3} ${235-i*3} ${146+i*7}`,'#b97d59',.65,`opacity='.48'`);
+  for(let i=0;i<7;i++) sand+=S(`M${430+i*19} 224Q${567+i*8} ${179+i*5} 830 ${205+i*6}`,'#b77b59',.7,`opacity='.45'`);
+  scenes.push(scene(143,'דיונות',lin('180deg','#9d7871','#e5bd90 68%','#c58a63'),[
+    full(sand),full(cloud(165,57,1.2,'#d9ac87'),{anim:'k5-cloud',dur:38,op:.3})
+  ]));
+
+  // 144 — Open mist valley, with tall foreground firs kept at the sides.
+  scenes.push(scene(144,'יער ערפילי',lin('180deg','#6d9694','#c7d8c6 62%','#4a7a73'),[
+    full(P('M0 127Q138 54 291 108Q440 68 577 113Q696 47 800 86V224H0Z','#83a59b')+forest([[12,65],[60,54],[104,86],[146,62],[187,52],[228,58],[304,61],[380,73],[444,50],[514,69],[596,83],[639,72],[692,96],[741,83],[793,98]],177,'#608d81')),
+    full(P('M0 170Q166 142 300 169Q454 202 604 154Q715 144 800 167V224H0Z','#466f64')+forest([[28,104],[85,126],[137,98],[186,87],[225,62],[584,86],[631,108],[685,127],[728,118],[786,139]],220,'#3a665d')),
+    full(defs(gradient('m','#d4e1ca00','#d4e1cabb'))+P('M-40 143Q137 118 315 156Q506 177 840 131V200Q530 175 315 197Q97 174 -40 202Z','url(#m)'),{anim:'k5-mist',dur:30}),
+    full(forest([[-8,193],[41,159],[102,116],[714,139],[780,196],[825,177]],236,'#244c45')+P('M0 218Q102 193 210 218Q540 240 800 208V224H0Z','#244c45')),
+    full(birds('#4c7770',[[425,80,.7],[449,73,.6],[476,78,.5]]))
+  ]));
+
+  // 145 — A sheltered kelp cove, with two deliberately grouped shoals.
+  scenes.push(scene(145,'דגים',lin('155deg','#4aabae','#16798b 45%','#123d5b'),[
+    full(P('M170 0L315 0L488 224H390Z','#9cddd0',`opacity='.10'`)+P('M360 0L414 0L604 224H530Z','#b5e2d4',`opacity='.06'`)+P('M0 176Q160 148 270 183T530 181T800 167V224H0Z','#236879')+P('M0 202Q161 174 329 207T800 192V224H0Z','#174e63')+kelp(42,229,176,'#246e72','#6ca492')+kelp(714,224,146,'#21666c','#71a58d')),
+    full(kelp(104,230,164,'#164f59','#3b847d')+kelp(18,238,215,'#143e4e','#3a7974')+kelp(768,232,190,'#123e4e','#36786f'),{anim:'k5-grass',dur:11}),
+    items('k5-swim',[[32,43,16],[40,52,12],[48,38,11],[56,47,9]].map(([x,y,s],i)=>obj(x,y,s,fish('#a9d7ca','#e1e4bc'),12+i,-i*3,.44))),
+    items('k5-swim',[obj(73,69,13,fish('#d5b36e','#edcd8c'),15,-6,.44),obj(66,75,9,fish('#bc9d63','#e0bd7d'),17,-3,.44)]),
+    full(S('M209 17q41 6 80 0m61 11q55 7 103 0m-336 9q30 4 53 0','#a5ddd2',1,`opacity='.3'`),{anim:'k5-water',dur:16})
+  ]));
+
+  // 146 — Meadow in sage and cream, with distinct painted butterfly wings.
+  const butterfly=(a,b)=>pic(90,70,
+    P('M44 34C24 -2 1 0 9 28Q12 42 37 42C9 43 20 69 34 58L44 39M46 34C66 -2 89 0 81 28Q78 42 53 42C81 43 70 69 56 58L46 39',a,`stroke='#4f4a38' stroke-width='2'`)+
+    P('M39 32Q20 10 17 18Q14 29 35 34M51 32Q70 10 73 18Q76 29 55 34M37 46Q25 47 28 53Q35 57 39 43M53 46Q65 47 62 53Q55 57 51 43',b)+
+    S('M45 21V49M44 24L38 16M46 24L52 16','#423e32',2)+C(45,24,2.5,'#423e32'));
+  const grass=(x,y,h,c)=>G(S('M0 0Q-4 -34 4 -65M0 -8Q-13 -32 -24 -35M0 -17Q16 -48 28 -49',c,1.5)+P('M-1 -8Q-24 -12 -27 -38Q-5 -29 -1 -8M0 -17Q3 -46 30 -52Q24 -27 0 -17',c),x,y,h/65);
+  const daisy=(x,y,s)=>G(S('M0 0Q-5 -25 1 -49','#58775c',1.6)+Array.from({length:8},(_,i)=>G(E(0,-8,3,8,'#f4edcb'),1,-49,1,i*45)).join('')+C(1,-49,4,'#cfab58'),x,y,s);
+  scenes.push(scene(146,'פרפרים',lin('180deg','#739b96','#d9dfb5 70%','#8fa778'),[
+    full(cloud(295,49,1.1,'#d3dcc0')+P('M0 160Q142 116 310 144Q498 93 800 155V224H0Z','#98b08b')+P('M0 187Q213 140 375 183Q591 126 800 167V224H0Z','#77966b')+P('M0 217Q200 170 416 219Q605 176 800 194V224H0Z','#4e7756')),
+    full([[12,64],[42,43],[86,68],[127,46],[638,44],[679,72],[728,53],[787,73]].map(([x,h])=>grass(x,232,h,'#41694d')).join('')+[[41,224,.95],[111,224,.66],[163,224,.52],[649,226,.75],[717,230,1],[771,229,.6]].map(a=>daisy(...a)).join(''),{anim:'k5-grass',dur:9}),
+    items('k5-wing',[obj(26,40,23,butterfly('#e7b564','#fff0bf'),2.3,-.4,.78),obj(70,30,17,butterfly('#ebe3c3','#b69c72'),2.8,-1.5,.78),obj(83,57,12,butterfly('#bd8c57','#f3d58e'),2.6,-2,.78)]),
+    items('k5-leaf',[obj(40,58,7,butterfly('#d6caa3','#f2ebcb'),11,-5,.78)])
+  ]));
+
+  // 147 — Warm wheat follows the slope; a single spreading tree anchors it.
+  const tree=(x,y,s)=>G(P('M-4 0L-2 -49L-21 -71L-15 -74L2 -57L16 -87L20 -84L7 -46L8 0Z','#596044')+
+    P('M-53 -63C-70 -68 -61 -87 -45 -88C-44 -104 -19 -111 -7 -99C4 -120 36 -110 37 -94C62 -93 72 -71 52 -64Q21 -52 -5 -62Q-32 -50 -53 -63Z','#788356')+
+    P('M-50 -86Q-35 -108 -7 -96Q15 -116 35 -93Q14 -96 2 -79Q-21 -90 -50 -86Z','#96a16b'),x,y,s);
+  const wheat=(x,y,h,c)=>{
+    let b=S('M0 0Q-3 -35 3 -70',c,1);
+    for(let i=0;i<5;i++) b+=P(`M${2-i*.3} ${-37-i*6}Q-13 ${-40-i*6} -10 ${-49-i*6}Q2 ${-46-i*6} ${2-i*.3} ${-37-i*6}M${2-i*.3} ${-40-i*6}Q15 ${-44-i*6} 12 ${-52-i*6}Q4 ${-49-i*6} ${2-i*.3} ${-40-i*6}`,c);
+    b+=S('M3 -64L5 -79M-9 -66L-12 -77M12 -66L16 -76',c,.6);
+    return G(b,x,y,h/80);
+  };
+  scenes.push(scene(147,'שדה חיטה',lin('180deg','#719ca6','#d6dac0 70%','#c3b273'),[
+    full(cloud(298,49,.85,'#e6e4cc')+cloud(576,37,.57,'#d7ddc9'),{anim:'k5-cloud',dur:42}),
+    full(P('M0 150Q183 123 329 143Q526 111 800 147V224H0Z','#9ba781')+P('M0 176Q208 131 414 174Q619 138 800 168V224H0Z','#c4b36c')+tree(619,159,1.12)+tree(698,160,.48)+P('M0 209Q163 162 374 204Q636 170 800 197V224H0Z','#b99952')+S('M0 181Q182 141 377 180M19 193Q176 154 346 189','#e6ce88',1.4)),
+    full(defs(...['#d8bb6d','#d1ab59','#e3c67e'].map((c,i)=>`<g id='ear${i}'>${wheat(0,0,80,c)}</g>`))+Array.from({length:59},(_,i)=>`<use href='#ear${i%3}' transform='translate(${i*14-7} 239) scale(${(33+(i%7)*4)/80})'/>`).join(''),{anim:'k5-grass',dur:8}),
+    full([[-5,69],[42,74],[95,59],[146,69],[673,64],[723,76],[777,68]].map(([x,h])=>wheat(x,238,h,'#ead18f')).join(''),{anim:'k5-grass',dur:6.8}),
+    full(birds('#657c73',[[389,70,.6],[415,63,.8],[443,69,.55]]))
+  ]));
+
+  // 148 — Top view: two koi, natural split pads and one quiet blossom.
+  // Recenter the rotated body in its picture; its original origin is the top-left.
+  const koiPic=(orange,angle)=>pic(150,180,`<g transform='translate(75 90) rotate(${angle}) translate(-65 -85)'>`+
+    P('M54 45Q28 29 29 45Q35 61 53 61M76 45Q101 29 102 45Q95 61 77 61','#dddcc4',`opacity='.75'`)+
+    P('M63 131Q36 147 40 160Q53 156 65 148Q76 157 91 160Q90 144 67 131','#e4e3ce')+
+    P('M65 12C35 17 40 70 52 93Q63 117 62 136L68 136Q68 114 79 91C94 56 94 17 65 12Z','#f1edda')+
+    P('M49 24Q65 8 80 27L74 43Q53 49 49 34M48 56Q64 45 77 58L72 73L53 78M61 87L78 81L71 108L65 115Z',orange)+
+    S('M66 47Q71 75 65 129','#bdbfa7',1)+C(48,29,1.8,'#284843')+C(82,29,1.8,'#284843')+S('M57 17Q65 21 73 17','#8a9b85',1)+'</g>');
+  const pad=(x,y,s,rot,c)=>G(E(0,5,33,22,'#102f35',`opacity='.28'`)+P('M0 0L-22 -23C-60 -11 -36 31 -1 29C41 31 55 -11 21 -26L0 0Z',c)+S('M0 0L1 23M0 0L-24 10M0 0L25 9M0 0L29 -9','#9ab482',.8,`opacity='.45'`),x,y,s,rot);
+  const lotus=(x,y,s)=>G(Array.from({length:7},(_,i)=>G(P('M0 0Q-16 -15 0 -34Q16 -15 0 0Z',i%2?'#ecd4c0':'#faf0d7'),0,0,1,i*51)).join('')+C(0,0,7,'#d7b96d'),x,y,s);
+  scenes.push(scene(148,'בריכת קוי',rad('ellipse at 30% 30%','#3d8883','#215b60 65%','#183e4b'),[
+    full(S('M-30 60Q150 24 265 67T535 68T840 45M-30 174Q110 130 264 177T559 181T840 160','#8cb7a0',1,`opacity='.18'`)+P('M0 0H85Q115 33 76 72Q36 100 0 112Z','#1c5156')+P('M800 224H681Q661 202 707 169Q752 145 800 164Z','#1a4b51')),
+    items('k5-water',[obj(26,48,61,ripple('#8bbfb0'),18,-7,.286),obj(70,61,53,ripple('#76afa1'),16,-2,.286)]),
+    items('k5-koi',[obj(27,44,47,koiPic('#cc693f',-32),18,-5,1.2),obj(69,60,39,koiPic('#df9f59',146),21,-11,1.2)]),
+    full(pad(53,40,.86,-27,'#6d986a')+pad(121,27,.53,14,'#87ab77')+pad(39,104,.51,50,'#567f5d')+pad(744,163,.85,30,'#71996a')+pad(686,198,.59,-45,'#548863')+pad(780,218,.8,16,'#537f5b')+lotus(738,155,.5)),
+    full(S('M291 40q45 -11 84 0m124 128q39 11 79 0m-396 25q37 5 70 0','#b8d4b5',1,`opacity='.24'`),{anim:'k5-water',dur:18})
+  ]));
+
+  // 149 — A high, narrow fall drops into a jade basin off the left third.
+  const falls=defs(gradient('f','#d5e4d1','#78b7b4'))+
+    P('M0 0H800V102L697 82L631 112L559 91L493 128L383 90L331 110L280 63L230 91L177 50L116 93L0 68Z','#5b8e80')+
+    P('M0 0H253L244 45L276 85L255 155L221 189L120 177L76 209H0Z','#355e54')+
+    P('M0 0H185L166 63L196 92L153 121L166 162L91 181L0 172Z','#244a44')+
+    P('M342 0H800V224L675 205L604 174L486 186L372 154L341 119L354 64Z','#355f55')+
+    P('M541 0H800V206L707 178L676 119L596 113L614 54Z','#244a44')+
+    P('M260 0H342L330 71L341 141Q338 171 357 187Q306 200 244 185Q273 154 268 122Z','url(#f)')+
+    P('M265 0H282L281 133L268 174L277 73Z','#e7edda',`opacity='.7'`)+
+    P('M319 0H333L321 87L332 173L312 143Z','#c0d9cd',`opacity='.6'`)+
+    P('M0 211Q136 174 250 191Q333 177 404 195Q607 183 800 213V224H0Z','#4b9290')+
+    E(297,194,86,8,'#9bc6b6',`opacity='.65'`)+
+    S('M203 203Q297 218 394 203M158 212Q298 231 432 212','#abd0bc',1.2)+
+    S('M42 50L139 41M58 119L121 110M376 84L461 99M555 150L605 145M711 63L780 76','#749482',2)+
+    P('M0 224V201L78 193L127 210L195 216L210 224M800 224V202L733 193L675 215L580 224','#1d4742');
+  scenes.push(scene(149,'מפל',lin('180deg','#8cb4a1','#c2d7b8'),[
+    full(falls),
+    {kind:'items',move:'fall',items:[35.2,36.5,38,39.1,40,37.1].map((x,i)=>({x,y:0,s:.7,h:16+(i%3)*5,img:pic(4,90,defs(gradient('stream','#ecf3df00','#ecf3dfaa'))+P('M1 0H3V90H1Z','url(#stream)')),d:3.4+(i%3)*.4,w:-i*.73})),mask:lin('180deg','#000 65%','transparent 84%')},
+    items('ripple',[obj(37,88,76,ripple('#cce0c5'),7,-3,.286)]),
+    full(kelp(15,230,91,'#396e59','#64956d')+kelp(750,233,80,'#3d775d','#699776'),{anim:'k5-grass',dur:12})
+  ]));
+
+  // 150 — Powdered firs and a clear winter river, without a glitter overlay.
+  const snowtrees=forest([[14,87],[77,71],[128,92],[193,65],[259,75],[329,64],[412,57],[477,67],[551,80],[616,91],[674,73],[747,103],[802,90]],169,'#8aabb4','#d1dfe0');
+  scenes.push(scene(150,'אורנים מושלגים',lin('180deg','#597f9a','#c6d4d7 72%','#e4e5dc'),[
+    full(sun(565,52,18,'#dfe3d5')+P('M0 133L94 73L136 93L201 53L292 132L374 81L441 131L541 77L618 121L704 63L800 118V224H0Z','#9db5c0')+P('M160 89L201 53L247 95L213 83L202 74L192 90L183 84Z','#d8e0de')+snowtrees),
+    full(P('M0 172Q122 151 259 173Q430 191 587 158Q727 145 800 162V224H0Z','#dce4e1')+P('M476 159Q384 180 422 194Q465 211 347 224H573Q530 204 484 193Q448 180 518 157Z','#7aadb9')+S('M476 159Q384 180 422 194Q465 211 347 224','#f3f0df',2)+forest([[20,148],[96,123],[165,94],[640,97],[708,141],[789,174]],211,'#416b7c','#e2e9e5')+P('M0 217Q155 192 300 224H0M800 210Q679 189 570 224H800Z','#eef0e4')),
+    {kind:'tile',bg:pic(240,170,[[15,27,1.1],[83,113,1.5],[162,45,1.2],[212,145,1],[45,157,.8],[131,88,.8]].map(([x,y,r])=>C(x,y,r,'#f1f3e9',`opacity='.7'`)).join('')),size:[240,170],anim:'pan',tx:240,ty:170,dur:65},
+    full(S('M420 187h43m-40 18h57m-66 9h35','#dce9e2',1),{anim:'k5-water',dur:15})
+  ]));
+
+  // 181 — A close, graphic flowering bough against a cool spring valley.
+  const blossom=(x,y,s,r=0)=>G(Array.from({length:5},(_,i)=>G(P('M0 2C-13 -7 -14 -18 -5 -20L0 -17L5 -20C14 -18 13 -7 0 2Z',i%2?'#f3d5cf':'#fae6d8'),0,0,1,i*72)).join('')+
+    Array.from({length:5},(_,i)=>G(S('M0 0V-8','#ba777c',.7)+C(0,-9,1.1,'#b56e76'),0,0,1,i*72)).join('')+C(0,0,2.5,'#c48383'),x,y,s,r);
+  // 182 — Wading herons, reed silhouettes, and long evening reflections.
+  const reeds=(x,y,s,c)=>G(S('M0 0Q3 -61 -7 -108M12 0Q21 -50 18 -82M-12 0Q-17 -52 -31 -73',c,1.5)+
+    S('M-7 -107L-9 -125M18 -81L17 -99',c,5)+P('M0 -12Q-25 -32 -27 -63Q-8 -45 0 -12M12 -19Q37 -48 40 -67Q19 -56 12 -19',c),x,y,s);
+  const heron=pic(110,160,
+    S('M51 94L49 141L35 147M65 94L64 136L77 145','#655b57',2)+
+    P('M22 74Q54 49 77 69L95 95Q57 111 31 90Z','#c2c7bb')+
+    P('M30 75Q57 58 80 77L95 95Q58 91 30 75Z','#7b9296')+
+    S('M37 77Q28 58 45 44Q66 28 58 15Q55 8 46 13','#dce0cc',10)+
+    S('M38 76Q29 59 48 43','#9eafa9',3)+
+    P('M43 10L59 10L48 14L27 14Z','#4f666b')+
+    P('M43 15L14 19L43 21Z','#c89c64')+C(47,15,1.4,'#293f46')+
+    S('M58 11L75 17','#334e58',1.5)+S('M45 79L67 88M51 74L75 85','#a3b4ae',1));
+  scenes.push(scene(182,'אנפות באגם',lin('180deg','#9b818b','#dbc0a7 53%','#ae9d91 54%','#687e80'),[
+    full(sun(285,65,24,'#e8d0ad')+P('M0 114Q138 93 272 116Q455 90 607 111T800 104V130H0Z','#938c85')+S('M0 137H800M159 151H430M494 165H741M56 186H226','#c1b5a2',1.4,`opacity='.65'`)+P('M0 224V202Q107 193 209 221M800 224V185Q720 184 652 224','#455c60')),
+    items('k5-breathe',[obj(71,57,36,heron,9,-3,1.45),obj(80,65,26,heron,11,-6,1.45)]),
+    full(reeds(23,235,1.05,'#4e6160')+reeds(79,237,.76,'#586c65')+reeds(775,233,.89,'#40575a')+reeds(730,237,.55,'#4a605e'),{anim:'k5-grass',dur:12}),
+    full(S('M525 202q37 6 74 0m18 10q32 5 57 0M210 143h101M237 151h67','#ddd0b2',1.2,`opacity='.5'`),{anim:'k5-water',dur:14}),
+    full(birds('#7c7779',[[134,55,.9],[164,47,.7],[194,56,.6]]))
+  ]));
+
+  // 183 — Fan coral and branching antlers, with a sandy central channel.
+  const coral=(x,y,s,c)=>G(S('M0 0Q-3 -31 4 -72M0 -18Q-28 -30 -28 -61M-18 -35L-42 -48L-46 -65M-29 -50L-16 -64M1 -36Q23 -41 29 -72M15 -44L37 -48L47 -65M5 -63L-5 -80M30 -68L43 -81',c,6)+S('M-46 -64L-44 -77M-29 -61L-33 -78M4 -72L12 -85M47 -64L55 -70',c,3),x,y,s);
+  const fan=(x,y,s)=>{
+    let b='';
+    for(let i=0;i<13;i++) {
+      const a=-Math.PI*.95+i*Math.PI*.9/12, ex=Math.cos(a)*63,ey=Math.sin(a)*77-18;
+      b+=S(`M0 0Q${ex*.08} ${ey*.5} ${ex} ${ey}`,'#c58b80',1.4);
+      b+=S(`M${ex*.4} ${ey*.7}Q${ex*.7-4} ${ey*.9} ${ex-7} ${ey+3}`,'#c58b80',.8);
+    }
+    for(let j=1;j<5;j++) b+=S(`M${-60*j/5} ${-22-j*6}Q0 ${-25-j*23} ${60*j/5} ${-22-j*6}`,'#c58b80',.7);
+    return G(b,x,y,s);
+  };
+  scenes.push(scene(183,'שונית אלמוגים',lin('180deg','#397f96','#24617f 60%','#163e5c'),[
+    full(P('M310 0H400L480 224H360Z','#8dc3ba',`opacity='.08'`)+P('M0 173Q110 120 232 181Q452 215 603 159Q714 132 800 165V224H0Z','#24536b')+P('M218 224Q339 176 505 194Q570 201 610 224Z','#7c9e9c')+fan(131,205,1.3)+fan(666,209,.85)),
+    full(coral(56,229,1.2,'#c58473')+coral(174,233,.68,'#e0a48a')+coral(745,231,1.28,'#b87978')+coral(679,229,.65,'#d79b87')),
+    full(P('M0 224V211Q28 184 67 204Q88 179 120 200Q139 179 161 211Q211 198 235 224Z','#234e60')+P('M568 224Q599 192 630 209Q658 180 689 200Q731 186 759 206Q781 195 800 211V224Z','#1d475a')+[[78,212,24],[121,223,18],[629,216,20],[709,223,24]].map(([x,y,s])=>G(S('M-15 0Q-19 -20 -12 -27M-7 0Q-11 -31 -5 -36M2 0Q0 -27 7 -33M10 0Q8 -21 17 -25','#8aa994',6),x,y,s/30)).join('')),
+    items('k5-swim',[obj(39,36,12,fish('#d9c38a','#eee0b4'),16,-5,.44),obj(48,43,9,fish('#d0b883','#eee0b4'),18,-9,.44),obj(58,31,10,fish('#d9c38a','#eee0b4'),17,-3,.44)])
+  ]));
+
+  // 184 — Contour-following rice terraces, separated by thin wet ledges.
+  const terracePaths=[
+    ['M0 107Q135 49 263 106Q354 140 448 108Q611 52 800 112','#849e79'],
+    ['M0 127Q151 70 274 126Q371 155 467 126Q647 73 800 131','#6e9068'],
+    ['M0 149Q163 94 287 147Q378 178 488 147Q660 100 800 153','#5a815a'],
+    ['M0 173Q157 117 288 169Q386 198 513 167Q685 121 800 177','#4b704c'],
+    ['M0 202Q159 144 295 193Q406 223 539 190Q675 151 800 201','#365c44'],
+    ['M0 229Q179 169 308 218Q415 248 569 215Q721 185 800 222','#284e3f']
+  ];
+  let terraces=P('M0 107Q120 41 263 106Q348 130 421 102Q603 12 800 101V224H0Z','#a7b291');
+  terracePaths.forEach(([d,c],i)=>{
+    terraces+=P(d+'V244H0Z',c)+S(d,['#cad0a1','#aebf8c','#a2b87c','#8eac70','#81a16b','#6e9461'][i],3.5)+S(d,c,1);
+  });
+  scenes.push(scene(184,'טרסות ירוקות',lin('180deg','#708f8d','#d5d7b0 73%','#a2b58b'),[
+    full(P('M0 104L121 45L202 90L311 34L432 101L580 54L704 94L800 67V224H0Z','#9fb3a2')+P('M0 126Q172 73 295 111Q467 71 601 111Q717 66 800 100V224H0Z','#91aa91')),
+    full(P('M39 86Q201 64 358 87Q513 56 721 74Q565 88 421 98Q221 95 39 86Z','#dbe0c4'),{anim:'k5-mist',dur:36,op:.4}),
+    full(terraces),
+    full(P('M640 94L641 70L647 70L649 94Z','#52694e')+P('M615 75L643 54L674 75Z','#475e4c')+P('M622 76H666V92H622Z','#a8ac7c')+P('M639 80H648V93H639Z','#52694e')+S('M616 75H674','#d1c794',1.5)+birds('#617d6e',[[204,44,.6],[229,39,.5]])),
+    full(S('M10 153Q153 113 263 156M483 158Q637 110 775 159M37 211Q168 169 284 209','#b8c48b',.8,`opacity='.5'`),{anim:'k5-water',dur:18})
+  ]));
+
+  // 185 — A small fox watches the last light from a heather-covered ridge.
+  const fox=pic(180,150,
+    P('M124 117C86 145 20 140 19 106Q18 87 34 84Q30 111 73 108L106 100Z','#b96c4e')+
+    P('M20 105Q17 87 34 84Q28 102 51 108L40 125Q21 122 20 105Z','#e5ceb0')+
+    P('M73 118Q60 88 83 59L111 49Q129 64 132 93L146 119Z','#cd855a')+
+    P('M94 79Q89 98 97 121H112L114 83Z','#ead3ad')+
+    P('M103 68L99 22L118 36L139 17L141 49L158 61L140 78L119 83Z','#d48e61')+
+    P('M103 29L107 49L116 40Z','#654c4d')+P('M136 26L126 40L137 47Z','#654c4d')+
+    P('M106 57L122 64L153 60L140 78L120 80Z','#eed8b3')+
+    P('M150 59L159 60L155 65Z','#353c49')+S('M134 52L140 53','#353c49',2)+
+    P('M120 91L130 119H145L144 124H122L111 95Z','#b37050')+P('M96 118H111V125H96Z','#5a4848'));
+  scenes.push(scene(185,'שועל בדמדומים',lin('180deg','#454f70','#9a7f91 63%','#ceaa9a'),[
+    full(sun(206,52,19,'#ddd5bc')+P('M0 145Q107 69 238 125Q385 77 510 130Q647 81 800 127V224H0Z','#777c8f')+P('M0 175Q151 106 292 167Q484 108 629 159Q738 121 800 146V224H0Z','#555f79')+P('M0 224Q131 156 325 206Q539 227 649 168Q735 153 800 184V224Z','#343e58')),
+    items('k5-breathe',[obj(77,66,49,fox,8,-2,.833)]),
+    full(P('M0 224Q128 192 225 224M533 224Q658 187 800 215V224Z','#2b354e')+[[30,229,42],[81,231,51],[138,233,30],[612,239,32],[762,235,41],[801,233,48]].map(([x,y,h])=>grass(x,y,h,'#414760')).join('')+[[43,204],[83,193],[119,217],[638,217],[773,204]].map(([x,y])=>G(S('M0 18V0','#56536b',1)+E(-2,0,3,5,'#998193')+E(2,7,3,4,'#87748c'),x,y)).join(''),{anim:'k5-grass',dur:14}),
+    full(cloud(436,49,.9,'#a59ca9'),{anim:'k5-cloud',dur:45,op:.25})
+  ]));
+
+  return scenes;
+}, 'anim5');
+
+  // ====================================================== gold: זהב
+  A.register(ids([151,160], [186,190]), function (K) {
+  const { pic, stretch, lin, rad, grad, radial, B, band, one } = K;
+  const W = 1040, H = 290;
+  const f1 = (n) => Math.round(n * 10) / 10;
+  const P = (d, f, e = '') => `<path d='${d}' fill='${f}' ${e}/>`;
+  const L = (d, c, w = 1, e = '') => P(d, 'none', `stroke='${c}' stroke-width='${w}' stroke-linecap='round' stroke-linejoin='round' ${e}`);
+  const C = (x, y, r, f, e = '') => `<circle cx='${f1(x)}' cy='${f1(y)}' r='${f1(r)}' fill='${f}' ${e}/>`;
+  const E = (x, y, rx, ry, f, e = '') => `<ellipse cx='${f1(x)}' cy='${f1(y)}' rx='${f1(rx)}' ry='${f1(ry)}' fill='${f}' ${e}/>`;
+  const R = (x, y, w, h, f, e = '') => `<rect x='${f1(x)}' y='${f1(y)}' width='${f1(w)}' height='${f1(h)}' fill='${f}' ${e}/>`;
+  const D = (...s) => `<defs>${s.join('')}</defs>`;
+  const poly = (pts, f, e = '') => P('M' + pts.map((p) => f1(p[0]) + ' ' + f1(p[1])).join('L') + 'Z', f, e);
+  const full = (s, anim = 'none', dur = 30, more = {}) => ({ kind: 'full', bg: stretch(W, H, s), anim, dur, ...more });
+  const items = (list, child, more = {}) => ({ kind: 'items', move: 'stay', child, items: list, ...more });
+  const sheen = (dur, a = 0.4, deg = 105) => ({ kind: 'wide', bg: lin(deg + 'deg', 'transparent 42%', `rgba(255,244,214,${a}) 50%`, 'transparent 58%'), anim: 'sheen', dur });
+  const GOLD = [[0, '#7a4a12'], [0.25, '#d9a441'], [0.45, '#fff0bd'], [0.6, '#e2b04e'], [0.82, '#9a6418'], [1, '#e9c46c']];
+  const gold = (id, x2 = 1, y2 = 1, stops = GOLD) => grad(id, stops, x2, y2);
+  const smooth = (pts) => {
+    let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+      d += `C${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])} ${f1(p2[1])}`;
+    }
+    return d;
+  };
+  const glow = (c, a = 0.5) => pic(100, 100, D(radial('g', [[0, c, a], [0.35, c, a * 0.35], [1, c, 0]])) + C(50, 50, 50, 'url(#g)'));
+  const glint = (c = '#fff1c4', core = '#ffffff') => pic(40, 40, D(radial('g', [[0, c, 0.6], [1, c, 0]])) + C(20, 20, 13, 'url(#g)') +
+    P('M20 2C21 15 25 19 38 20C25 21 21 25 20 38C19 25 15 21 2 20C15 19 19 15 20 2Z', core));
+  const starfield = (seed, n, c = '#f6e3b0', y1 = H) => {
+    const r = K.rng(seed);
+    let s = '';
+    for (let i = 0; i < n; i++) s += C(r() * W, r() * y1, 0.4 + r() * r() * 1.4, c, `opacity='${f1((0.25 + r() * 0.6) * 100) / 100}'`);
+    return s;
+  };
+  const scenes = [];
+
+  // 151. Molten gold flowing in three glossy layers.
+  const surface = (y0, a1, a2, ph, light) => {
+    const pts = [];
+    for (let x = 0; x <= 1040; x += 20) pts.push([x, y0 + a1 * Math.sin((x / 1040) * 2 * Math.PI + ph) + a2 * Math.sin((x / 1040) * 6 * Math.PI + ph * 2)]);
+    const d = smooth(pts);
+    const id = 'lq' + y0;
+    return band(1040, 290, D(grad(id, [[0, '#fff3c9'], [0.06, light], [0.3, '#b9801f'], [0.6, '#6e430c'], [1, '#3e2405']])) +
+      P(d + 'L1040 290L0 290Z', `url(#${id})`) + L(d, '#fff6d6', 2.2, "opacity='.85'") + P(d + 'L1040 290L0 290Z', 'none', "stroke='#fff2c4' stroke-width='10' opacity='.08' transform='translate(0 9)'"));
+  };
+  scenes.push({ id: 151, name: 'זהב נוזלי', css: lin('180deg', '#140b03', '#2b1906 60%', '#3a2307'), layers: [
+    full(D(radial('gl', [[0, '#f2c25c', 0.3], [1, '#f2c25c', 0]])) + E(300, 120, 420, 120, 'url(#gl)')),
+    B(surface(96, 16, 6, 0.3, '#f3cd75'), 100, { dir: -1, dur: 120, op: 0.75 }),
+    B(surface(150, 20, 7, 1.9, '#f6d384'), 100, { dir: 1, dur: 90 }),
+    B(surface(208, 18, 6, 3.6, '#ffdf96'), 100, { dir: -1, dur: 70 }),
+    sheen(8, 0.4),
+    items([[18, 34, 7], [47, 52, 6], [72, 31, 8], [90, 70, 6]].map(([x, y, s], i) => one(x, y, s, glint(), { d2: 2.6 + i * 0.5, w2: -i * 1.1 })), 'k6-glint')
+  ]});
+
+  // 152. Gold constellations under a slowly turning astrolabe.
+  const constellation = (pts, links) => L(links.map(([a, b]) => `M${pts[a][0]} ${pts[a][1]}L${pts[b][0]} ${pts[b][1]}`).join(''), '#e8c47a', 0.9, "opacity='.55'") +
+    pts.map(([x, y], i) => C(x, y, i % 3 ? 2 : 2.8, '#ffeab4') + C(x, y, 7, '#f2c25c', "opacity='.14'")).join('');
+  const astro = (() => {
+    let s = C(100, 100, 98, 'none', "stroke='#d9ad5a' stroke-width='1.4'") + C(100, 100, 90, 'none', "stroke='#d9ad5a' stroke-width='.6'") + C(100, 100, 70, 'none', "stroke='#d9ad5a' stroke-width='.8' stroke-dasharray='2 3'") + C(100, 100, 40, 'none', "stroke='#d9ad5a' stroke-width='.6'");
+    for (let a = 0; a < 360; a += 5) { const r = (a * Math.PI) / 180, k = a % 30 ? 94 : 86; s += L(`M${f1(100 + Math.cos(r) * k)} ${f1(100 + Math.sin(r) * k)}L${f1(100 + Math.cos(r) * 98)} ${f1(100 + Math.sin(r) * 98)}`, '#d9ad5a', a % 30 ? 0.5 : 1); }
+    for (let a = 15; a < 360; a += 30) { const r = (a * Math.PI) / 180; s += C(100 + Math.cos(r) * 80, 100 + Math.sin(r) * 80, 1.6, '#f2d48c'); }
+    s += P('M100 30L104 96L100 100L96 96Z', '#d9ad5a', "opacity='.8'") + P('M100 170L103 104L100 100L97 104Z', '#d9ad5a', "opacity='.5'") + L('M30 100H170', '#d9ad5a', 0.5);
+    return pic(200, 200, s);
+  })();
+  const consts = constellation([[70, 60], [122, 74], [166, 66], [206, 90], [216, 132], [276, 142], [292, 100]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]]) +
+    constellation([[420, 44], [468, 72], [520, 54], [562, 86], [612, 66], [528, 18]], [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5]]) +
+    constellation([[690, 196], [736, 154], [796, 172], [842, 132], [900, 160], [884, 214]], [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 2]]) +
+    constellation([[96, 214], [146, 192], [190, 224], [246, 204], [286, 232]], [[0, 1], [1, 2], [2, 3], [3, 4]]);
+  scenes.push({ id: 152, name: 'קבוצת כוכבים', css: rad('ellipse at 70% 20%', '#1d2c5a', '#0f1838 55%', '#080d22'), layers: [
+    full(starfield(152, 170)),
+    { kind: 'round', bg: astro, anim: 'spin', dur: 200, sz: '150cqh', at: '88% 18%', op: 0.45 },
+    full(consts),
+    full(D(radial('n', [[0, '#ffe7a8', 1], [1, '#ffe7a8', 0]])) + [[166, 66], [216, 132], [520, 54], [612, 66], [842, 132], [146, 192]].map(([x, y]) => C(x, y, 9, 'url(#n)', "opacity='.7'")).join(''), 'k6-tw', 4),
+    { kind: 'streak', bg: lin('90deg', 'transparent', 'rgba(255,233,170,.9)'), anim: 'shoot', dur: 11, delay: -3 }
+  ]});
+
+  // 153. Gold leaf flakes falling through warm darkness.
+  const flake = (seed) => {
+    const r = K.rng(seed), n = 5 + Math.floor(r() * 3), pts = [];
+    for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI, d = 10 + r() * 8; pts.push([20 + Math.cos(a) * d, 20 + Math.sin(a) * d * 0.8]); }
+    return pic(40, 40, D(gold('fk', 1, 1)) + poly(pts, 'url(#fk)') + L(`M${f1(pts[0][0])} ${f1(pts[0][1])}L${f1(pts[Math.floor(n / 2)][0])} ${f1(pts[Math.floor(n / 2)][1])}`, '#fff6d6', 0.8, "opacity='.7'"));
+  };
+  scenes.push({ id: 153, name: 'נצנצים', css: rad('ellipse at 50% 110%', '#4a3009', '#1f1306 55%', '#0d0803'), layers: [
+    full([[110, 70, 40], [300, 190, 28], [620, 60, 34], [880, 170, 46], [460, 120, 18], [990, 60, 22]].map(([x, y, r]) => C(x, y, r, '#f2c25c', "opacity='.07'") + C(x, y, r, 'none', "stroke='#f2c25c' stroke-width='1' opacity='.15'")).join(''), 'k6-drift', 28),
+    { kind: 'items', move: 'fall', child: 'k6-flake', items: [[5, 4.5], [13, 3.8], [21, 5], [29, 3.6], [37, 4.4], [45, 3.4], [57, 4.6], [64, 3.8], [72, 5], [80, 3.6], [88, 4.4], [96, 3.8]].map(([x, s], i) => one(x, 0, s, flake(i + 10), { d: 13 + (i % 4) * 2.5, w: -f1((i * 4.7) % 13), d2: 1.4 + (i % 3) * 0.5, w2: -i * 0.4 })), op: 0.6 },
+    { kind: 'items', move: 'fall', child: 'k6-flake', items: [[9, 9], [26, 7.5], [42, 10], [61, 8], [77, 9.5], [93, 7.5]].map(([x, s], i) => one(x, 0, s, flake(i + 40), { d: 8 + (i % 3) * 1.5, w: -f1((i * 3.1) % 8), d2: 1.1 + (i % 2) * 0.5, w2: -i * 0.3 })) },
+    items([[15, 30, 7], [34, 60, 5], [66, 22, 6], [84, 48, 8], [52, 40, 4.5], [24, 80, 5]].map(([x, y, s], i) => one(x, y, s, glint(), { d2: 2 + i * 0.45, w2: -i * 0.8 })), 'k6-glint'),
+    full(D(radial('pl', [[0, '#f6cf72', 0.35], [1, '#f6cf72', 0]])) + E(520, 300, 520, 60, 'url(#pl)'))
+  ]});
+
+  // 154. A golden sun throws slow rays over cut-paper clouds.
+  const rays = (() => {
+    let s = '';
+    for (let i = 0; i < 24; i++) { const a = (i / 24) * 2 * Math.PI, b = a + Math.PI / 24; s += P(`M100 100L${f1(100 + Math.cos(a) * 100)} ${f1(100 + Math.sin(a) * 100)}L${f1(100 + Math.cos(b) * 100)} ${f1(100 + Math.sin(b) * 100)}Z`, 'url(#ry)'); }
+    return pic(200, 200, D(radial('ry', [[0, '#fff0bd', 0.9], [0.5, '#f6c25a', 0.35], [1, '#f6c25a', 0]], " gradientUnits='userSpaceOnUse' cx='100' cy='100' r='100'")) + s);
+  })();
+  const sunDisc = pic(100, 100, D(radial('sd', [[0, '#fffbe8'], [0.55, '#ffe39a'], [0.9, '#f2b445'], [1, '#e09a2e']])) + C(50, 50, 46, 'url(#sd)') + C(50, 50, 46, 'none', "stroke='#fff4cf' stroke-width='1.5' opacity='.8'"));
+  const cloudBand = (y, c, rim, seed) => {
+    const r = K.rng(seed);
+    let d = `M0 ${y}`;
+    for (let x = 0; x < 1040; x += 104) { const h = 18 + r() * 26; d += `C${x + 18} ${y - h} ${x + 86} ${y - h} ${x + 104} ${y}`; }
+    return band(1040, 290, P(d + 'V290H0Z', c, "transform='translate(0 6)' opacity='.25'").replace(`fill='${c}'`, "fill='#3d1c04'") + P(d + 'V290H0Z', c) + L(d, rim, 1.6, "opacity='.9'"));
+  };
+  scenes.push({ id: 154, name: 'שמש זהב', css: lin('180deg', '#5a2c08', '#a4581a 45%', '#e0973a 75%', '#f4bd5c'), layers: [
+    { kind: 'round', bg: rays, anim: 'spin', dur: 140, sz: '280cqh', at: '24% 42%', op: 0.55 },
+    items([one(24, 42, 70, glow('#fff0bd', 0.6), { d2: 6 }), one(24, 42, 36, sunDisc, { d2: 6 })], 'k6-breathe'),
+    B(cloudBand(200, '#d68a34', '#ffe0a0', 1541), 100, { dir: -1, dur: 160 }),
+    B(cloudBand(234, '#b8692a', '#f7c77a', 1542), 100, { dir: 1, dur: 120 }),
+    B(cloudBand(264, '#8a4a1c', '#e9a75a', 1543), 100, { dir: -1, dur: 90 })
+  ]});
+
+  // 155. Honeycomb with glossy honey, a slow drip and two passing bees.
+  const comb = (() => {
+    const r = K.rng(155), rr = 24, w = Math.sqrt(3) * rr;
+    let cells = '', fill = '', shine = '';
+    for (let row = -1; row < 9; row++) for (let col = -1; col < 26; col++) {
+      const cx = col * w + (row % 2 ? w / 2 : 0), cy = row * rr * 1.5;
+      const k = cx / W, edge = k < 0.4 ? 1 - k / 0.4 : k > 0.66 ? (k - 0.66) / 0.34 : 0;
+      if (edge + (r() - 0.5) * 0.5 < 0.32) continue;
+      const pts = Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 6 + (i * Math.PI) / 3; return [cx + Math.cos(a) * (rr - 2), cy + Math.sin(a) * (rr - 2)]; });
+      cells += poly(pts, 'url(#wax)', "stroke='url(#gr)' stroke-width='3'");
+      if (r() < 0.55) {
+        fill += poly(pts.map(([x, y]) => [cx + (x - cx) * 0.82, cy + (y - cy) * 0.82]), 'url(#hn)');
+        shine += P(`M${f1(cx - rr * 0.45)} ${f1(cy - rr * 0.2)}Q${f1(cx - rr * 0.2)} ${f1(cy - rr * 0.6)} ${f1(cx + rr * 0.2)} ${f1(cy - rr * 0.5)}`, 'none', "stroke='#fff4cf' stroke-width='2.2' stroke-linecap='round' opacity='.75'");
+      }
+    }
+    return [D(grad('wax', [[0, '#3c2506'], [1, '#2a1904']]), gold('gr', 1, 1), radial('hn', [[0, '#ffd770'], [0.6, '#e9a52a'], [1, '#b56e10']], " cx='.4' cy='.35' r='.8'")) + cells + fill, shine];
+  })();
+  const drip = pic(20, 60, D(grad('dp', [[0, '#e9a52a'], [1, '#ffcf5e']])) + P('M6 0H14C14 22 16 40 16 46C16 54 13 58 10 58C7 58 4 54 4 46C4 40 6 22 6 0Z', 'url(#dp)') + E(8, 46, 2, 4, '#fff6d6', "opacity='.8'"));
+  const bee = pic(60, 40, D(grad('bb', [[0, '#ffd35a'], [1, '#d89a1f']])) + E(22, 14, 10, 7, '#f4f2ff', "opacity='.55' stroke='#ffffff' stroke-width='.6' class='w'") + E(34, 12, 9, 6, '#f4f2ff', "opacity='.5' stroke='#ffffff' stroke-width='.6'") +
+    E(30, 24, 15, 9, 'url(#bb)') + P('M24 16Q26 24 24 32M32 15Q34 24 32 33', 'none', "stroke='#2a1904' stroke-width='3.4'") + C(45, 22, 6, '#2a1904') + L('M13 24L8 24', '#2a1904', 2));
+  scenes.push({ id: 155, name: 'חלת דבש זהובה', css: rad('ellipse at 52% 40%', '#6a440c', '#341f05 60%', '#1a1003'), layers: [
+    full(comb[0]),
+    full(comb[1], 'k6-breathe', 5),
+    items([[8, 9], [22, 9], [85, 9]].map(([x, y], i) => one(x, y, 6, drip, { h: 3, d2: 6 + i * 1.3, w2: -i * 2.2 })), 'k6-drip'),
+    { kind: 'items', move: 'cross', child: 'k6-bee', items: [one(0, 30, 7, bee, { h: 0.67, d: 26, w: -4, d2: 0.9 }), one(0, 58, 5.5, bee, { h: 0.67, d: 34, w: -20, d2: 1.1, w2: -0.5 })] },
+    sheen(10, 0.25, 100)
+  ]});
+
+  // 156. Golden feathers drifting down through violet dusk.
+  const goldFeather = (seed) => {
+    const r = K.rng(seed);
+    let barbs = '';
+    for (let i = 0; i < 26; i++) {
+      const t = 0.1 + (i / 26) * 0.85, y = 112 - t * 100, w = 14 * Math.sin(t * Math.PI) + 3;
+      barbs += L(`M30 ${f1(y)}Q${f1(30 - w * 0.6)} ${f1(y - 3)} ${f1(30 - w)} ${f1(y - 10 - r() * 3)}M30 ${f1(y)}Q${f1(30 + w * 0.6)} ${f1(y - 3)} ${f1(30 + w)} ${f1(y - 10 - r() * 3)}`, '#fff0c2', 0.5, "opacity='.55'");
+    }
+    const vane = 'M30 8C46 22 48 64 36 104L30 112L24 104C12 64 14 22 30 8Z';
+    return pic(60, 120, D(gold('fv', 1, 0.3)) + P(vane, 'url(#fv)') + P('M30 50L44 46L40 52Z', '#1b1530', "opacity='.5'") + P('M30 76L17 72L20 78Z', '#1b1530', "opacity='.5'") + barbs + L('M30 4V118', '#fff6d8', 1.4));
+  };
+  scenes.push({ id: 156, name: 'נוצות זהב', css: rad('ellipse at 60% 25%', '#3a2a5a', '#1d1534 55%', '#0d0a1a'), layers: [
+    full(D(grad('bm', [[0, '#f2c25c', 0.16], [1, '#f2c25c', 0]])) + P('M760 -20H860L620 300H420Z', 'url(#bm)') + P('M900 -20H950L860 300H760Z', 'url(#bm)') + starfield(156, 50, '#f6e3b0', 160), 'k6-breathe', 8),
+    { kind: 'items', move: 'fall', child: 'k6-feather', items: [[8, 22, 22], [24, 16, 18], [37, 25, 25], [56, 18, 20], [71, 23, 23], [88, 19, 19], [95, 14, 17], [47, 13, 16]].map(([x, s, d], i) => one(x, 0, s, goldFeather(i + 156), { h: 2, d, w: -f1((i * 6.1) % d), d2: 3.2 + (i % 3) * 0.6, w2: -i * 0.9 })) },
+    { kind: 'items', move: 'fall', child: 'k6-mote', items: [[15, 1.6], [33, 1.2], [52, 1.8], [68, 1.3], [82, 1.6], [92, 1.1]].map(([x, s], i) => one(x, 0, s, glow('#ffe7a8', 0.9), { d: 12 + i, w: -i * 2.3, d2: 2, w2: -i * 0.5 })) },
+    items([[20, 26, 6], [62, 40, 7], [81, 22, 5]].map(([x, y, s], i) => one(x, y, s, glint(), { d2: 2.8 + i * 0.6, w2: -i * 1.3 })), 'k6-glint')
+  ]});
+
+  // 157. Gold seigaiha waves under a moon, with clouds and two cranes.
+  const seigaiha = (() => {
+    const arc = (cx, cy) => C(cx, cy, 30, '#0c1a3a') + [30, 23, 16, 9].map((r, i) => C(cx, cy, r, 'none', `stroke='url(#sg)' stroke-width='${i ? 1.4 : 2}'`)).join('');
+    return K.svgUrl(D(gold('sg', 1, 1)) + arc(30, 0) + arc(0, 15) + arc(60, 15) + arc(30, 30) + arc(0, 45) + arc(60, 45), 60, 30);
+  })();
+  const kumo = (x, y, s) => `<g transform='translate(${x} ${y}) scale(${s})'>` + P('M0 0C0 -14 18 -20 26 -10C30 -24 54 -24 58 -8C70 -14 84 -6 80 6H-6C-10 6 -8 0 0 0Z', '#0c1a3a', "stroke='url(#kg)' stroke-width='2'") + L('M14 -2C14 -8 22 -10 26 -6M44 -4C44 -12 54 -14 58 -8', '#e8c47a', 1.4) + '</g>';
+  const crane = pic(80, 40, D(gold('cg', 1, 0)) + P('M40 22C30 12 14 6 2 8C14 12 24 18 32 26ZM40 22C50 10 66 4 78 6C66 12 56 18 48 26Z', 'url(#cg)') + P('M20 24C30 22 46 22 58 25L76 23L60 28C46 30 30 29 20 24Z', '#f6e3b0') + C(74, 23, 2, '#d33b2f'));
+  scenes.push({ id: 157, name: 'גלים יפניים', css: lin('180deg', '#0a1530', '#0e1d40 60%', '#0c1a3a'), layers: [
+    full(D(radial('mn', [[0, '#fff6d6'], [0.7, '#f2d48c'], [1, '#d9a441']]), radial('mh', [[0, '#f2d48c', 0.3], [1, '#f2d48c', 0]])) + C(812, 92, 90, 'url(#mh)') + C(812, 92, 44, 'url(#mn)') + C(800, 82, 7, '#e2b04e', "opacity='.35'") + C(826, 104, 10, '#e2b04e', "opacity='.25'")),
+    B(band(1040, 290, D(gold('kg', 1, 0)) + kumo(80, 70, 1) + kumo(330, 40, 0.8) + kumo(560, 90, 0.9) + kumo(900, 150, 0.7)), 100, { dir: -1, dur: 150 }),
+    { kind: 'items', move: 'cross', child: 'k6-crane', items: [one(0, 36, 10, crane, { h: 0.5, d: 40, w: -10, d2: 1.6 }), one(0, 26, 7, crane, { h: 0.5, d: 40, w: -14, d2: 1.4, w2: -0.6 })] },
+    { kind: 'tile', bg: seigaiha, size: [42, 21], anim: 'pan', tx: 42, ty: 0, dur: 14, mask: 'linear-gradient(180deg, transparent 52%, #000 70%)' }
+  ]});
+
+  // 158. Gold fireworks over a city and its reflection.
+  const burst = (c1, c2, n, seed) => {
+    const r = K.rng(seed);
+    let s = D(radial('bc', [[0, c2, 0.5], [1, c2, 0]])) + C(100, 100, 30, 'url(#bc)');
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 2 * Math.PI + r() * 0.05, d = 70 + r() * 22, x = 100 + Math.cos(a) * d, y = 100 + Math.sin(a) * d + d * 0.08;
+      s += L(`M${f1(100 + Math.cos(a) * 22)} ${f1(100 + Math.sin(a) * 22)}Q${f1(100 + Math.cos(a) * d * 0.7)} ${f1(100 + Math.sin(a) * d * 0.7)} ${f1(x)} ${f1(y)}`, c1, 1.3, "opacity='.75'") + C(x, y, 2.4, c2);
+    }
+    return pic(200, 200, s);
+  };
+  const skyline = (() => {
+    const r = K.rng(158);
+    let s = '', x = 0;
+    while (x < W) {
+      const w = 22 + r() * 40, h = 30 + r() * 70;
+      s += R(x, 236 - h, w - 2, h, '#0b0d1c');
+      for (let yy = 236 - h + 7; yy < 230; yy += 9) for (let xx = x + 5; xx < x + w - 7; xx += 8) if (r() < 0.2) s += R(xx, yy, 2.5, 3.5, '#f2c25c', `opacity='${f1(0.4 + r() * 0.5)}'`);
+      x += w;
+    }
+    return s + R(0, 236, W, 54, '#0a0c1a') + L('M0 236H1040', '#3a3020', 1);
+  })();
+  scenes.push({ id: 158, name: 'זיקוקים', css: lin('180deg', '#060816', '#10162e 75%', '#1b1a26'), layers: [
+    full(starfield(158, 60, '#f6e3b0', 150) + skyline),
+    items([[14, 30, 62, '#f2c25c', '#fff0bd', 28], [78, 26, 70, '#e9b44c', '#fff6d6', 32], [44, 22, 46, '#f6d384', '#ffffff', 22], [62, 42, 40, '#e08a6a', '#ffd7c4', 20], [92, 46, 34, '#f2c25c', '#fff0bd', 18]].map(([x, y, s, c1, c2, n], i) => one(x, y, s, burst(c1, c2, n, 1580 + i), { d2: 3.4 + i * 0.35, w2: -i * 1.1 })), 'k6-burst'),
+    full([[146, 44], [811, 50], [458, 32], [645, 28], [957, 24]].map(([x, w]) => [0, 1, 2, 3, 4, 5].map((k) => L(`M${f1(x - w * (1 - k * 0.14) / 2 + (k % 2) * 4)} ${244 + k * 8}H${f1(x + w * (1 - k * 0.14) / 2 - (k % 2) * 3)}`, '#ffd98a', 1.4, `opacity='${f1((0.75 - k * 0.11) * 100) / 100}'`)).join('')).join(''), 'k6-ripple', 3)
+  ]});
+
+  // 159. A royal sunrise behind palace domes, over a golden sea.
+  const palace = (() => {
+    let s = D(grad('pl', [[0, '#3a1c36'], [1, '#1d0f22']]));
+    const tower = (x, top, w, roof) => R(x - w / 2, top, w, 250 - top, 'url(#pl)') + P(`M${x - w / 2 - 4} ${top}L${x} ${top - roof}L${x + w / 2 + 4} ${top}Z`, 'url(#pl)') + L(`M${x} ${top - roof}V${top - roof - 16}`, '#1d0f22', 1.4) + P(`M${x} ${top - roof - 16}L${x + 12} ${top - roof - 12}L${x} ${top - roof - 8}Z`, '#f2c25c') +
+      L(`M${x - w / 2 - 4} ${top}L${x} ${top - roof}L${x + w / 2 + 4} ${top}`, '#ffd98a', 1.2, "opacity='.6'") + R(x - 2.5, top + 16, 5, 9, '#f2c25c', "opacity='.7' rx='2.5'");
+    const wall = (x0, x1, top) => { let d = `M${x0} 250V${top}`; for (let x = x0; x < x1; x += 12) d += `H${x + 6}V${top - 7}H${x + 12}V${top}`; return P(d + `V250Z`, 'url(#pl)'); };
+    s += wall(640, 960, 196) + wall(700, 900, 160) + tower(800, 110, 44, 58) + tower(720, 150, 30, 40) + tower(880, 150, 30, 40) + tower(652, 176, 24, 30) + tower(948, 176, 24, 30);
+    s += P('M786 250V222Q800 206 814 222V250Z', '#f2c25c', "opacity='.4'");
+    for (let i = 0; i < 6; i++) s += R(712 + i * 34, 178, 5, 9, '#f2c25c', "opacity='.5' rx='2.5'");
+    return s;
+  })();
+  scenes.push({ id: 159, name: 'זריחה מלכותית', css: lin('180deg', '#2a1640', '#6e3456 38%', '#d07a4a 66%', '#f2b45c'), layers: [
+    { kind: 'round', bg: pic(200, 200, D(radial('r', [[0, '#fff0bd', 0.5], [1, '#fff0bd', 0]], " gradientUnits='userSpaceOnUse' cx='100' cy='100' r='100'")) + Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * 2 * Math.PI, b = a + Math.PI / 30; return P(`M100 100L${f1(100 + Math.cos(a) * 100)} ${f1(100 + Math.sin(a) * 100)}L${f1(100 + Math.cos(b) * 100)} ${f1(100 + Math.sin(b) * 100)}Z`, 'url(#r)'); }).join('')), anim: 'spin', dur: 220, sz: '320cqh', at: '77% 62%', op: 0.5 },
+    items([one(77, 62, 60, glow('#fff0bd', 0.7), { d2: 7 }), one(77, 62, 30, pic(100, 100, D(radial('s', [[0, '#fffbe8'], [0.6, '#ffe39a'], [1, '#f2a83c']])) + C(50, 50, 48, 'url(#s)')), { d2: 7 })], 'k6-breathe'),
+    full(P('M0 206L90 170 170 190 260 150 350 182 440 160 520 196 600 176V250H0Z', '#7a3f5a', "opacity='.8'") + L('M0 206L90 170 170 190 260 150 350 182 440 160 520 196 600 176', '#f6b16a', 1.2, "opacity='.7'") + P('M0 226L120 200 230 220 340 196 460 222 580 204 640 224V250H0Z', '#4e2440') + palace),
+    full(R(0, 246, 1040, 44, '#2a1430') + L('M0 246H1040', '#f6b16a', 1, "opacity='.5'")),
+    full(D(grad('gp', [[0, '#ffe39a', 0], [0.5, '#ffe39a', 0.95], [1, '#ffe39a', 0]], 1, 0)) + [[252, 70], [259, 58], [266, 84], [273, 50], [281, 96]].map(([y, w], i) => L(`M${800 - w + (i % 2) * 14} ${y}H${800 + w - (i % 2) * 10}`, 'url(#gp)', 1.6)).join(''), 'k6-ripple', 2.6),
+    { kind: 'items', move: 'crossr', child: 'k6-bird', items: [[0, 26, 3.4, 30], [0, 31, 2.6, 30], [0, 22, 2.2, 30]].map(([x, y, s, d], i) => one(x, y, s, pic(40, 20, P('M20 12C15 4 7 2 1 4C8 5 13 9 18 14L20 16L22 14C27 9 32 5 39 4C33 2 25 4 20 12Z', '#2a1430')), { h: 0.5, d, w: -f1(i * 1.4), d2: 0.45, w2: -i * 0.15 })) }
+  ]});
+
+  // 160. A total eclipse: fine gold corona streaks around a black disc.
+  const corona = (() => {
+    const r = K.rng(160);
+    let s = '';
+    for (let i = 0; i < 140; i++) {
+      const a = r() * 2 * Math.PI, l = 30 + r() * r() * 66, w = 0.4 + r() * 1.2;
+      s += L(`M${f1(100 + Math.cos(a) * 30)} ${f1(100 + Math.sin(a) * 30)}L${f1(100 + Math.cos(a) * (30 + l))} ${f1(100 + Math.sin(a) * (30 + l))}`, 'url(#cs)', w, `opacity='${f1((0.25 + r() * 0.6) * 100) / 100}'`);
+    }
+    return pic(200, 200, D(radial('cs', [[0.3, '#fff6d6', 1], [0.55, '#f2c25c', 0.6], [1, '#f2c25c', 0]], " gradientUnits='userSpaceOnUse' cx='100' cy='100' r='100'")) + s);
+  })();
+  const moon = pic(100, 100, D(radial('rim', [[0.88, '#000000', 0], [0.95, '#fff2c4', 0.9], [1, '#fff2c4', 0]])) + C(50, 50, 50, 'url(#rim)') + C(50, 50, 45, '#050302'));
+  scenes.push({ id: 160, name: 'ליקוי חמה', css: rad('circle at 70% 42%', '#3a2810', '#140d06 40%', '#050302'), layers: [
+    full(starfield(160, 120)),
+    items([one(70, 42, 96, glow('#f2c25c', 0.4), { d2: 6 })], 'k6-breathe'),
+    { kind: 'round', bg: corona, anim: 'spin', dur: 300, sz: '120cqh', at: '70% 42%' },
+    items([one(70, 42, 40, moon)], 'k6-pin'),
+    items([one(70, 42, 40, pic(100, 100, D(radial('dg', [[0, '#fff6d6', 0.9], [1, '#fff6d6', 0]])) + C(17, 17, 14, 'url(#dg)') + P('M17 3C17.6 14 20 16.4 31 17C20 17.6 17.6 20 17 31C16.4 20 14 17.6 3 17C14 16.4 16.4 14 17 3Z', '#ffffff')), { d2: 3.2 })], 'k6-ring')
+  ]});
+
+  // 186. A jewelled crown floating on deep velvet.
+  const crown = (() => {
+    let s = D(gold('cr', 1, 1), radial('rb', [[0, '#ff8a9a'], [0.6, '#c3122e'], [1, '#6a0516']], " cx='.35' cy='.3'"), radial('sp', [[0, '#9fc4ff'], [0.6, '#1f4fb8'], [1, '#0b2160']], " cx='.35' cy='.3'"), radial('em', [[0, '#9ff0c4'], [0.6, '#12935a'], [1, '#05452a']], " cx='.35' cy='.3'"), radial('pr', [[0, '#ffffff'], [0.7, '#efe6dc'], [1, '#bba99a']], " cx='.35' cy='.3'"));
+    s += P('M30 150L20 70L62 110L80 50L100 100L120 50L138 110L180 70L170 150Z', 'url(#cr)') + P('M30 150L20 70L62 110L80 50L100 100L120 50L138 110L180 70L170 150Z', 'none', "stroke='#fff2c4' stroke-width='1.4' opacity='.8'");
+    s += R(26, 140, 148, 26, 'url(#cr)', "rx='4'") + L('M30 146H170M30 160H170', '#7a4a12', 1, "opacity='.6'");
+    s += [[20, 70], [80, 50], [120, 50], [180, 70], [100, 100]].map(([x, y]) => C(x, y - 6, 7, 'url(#pr)')).join('') + C(100, 30, 8, 'url(#cr)') + L('M100 16V44M88 30H112', 'url(#cr)', 5);
+    s += E(100, 153, 9, 7, 'url(#rb)') + E(62, 153, 7, 6, 'url(#sp)') + E(138, 153, 7, 6, 'url(#sp)') + E(40, 153, 5, 5, 'url(#em)') + E(160, 153, 5, 5, 'url(#em)') + E(100, 124, 7, 9, 'url(#em)') + E(62, 128, 5, 6, 'url(#rb)') + E(138, 128, 5, 6, 'url(#rb)');
+    return pic(200, 180, s);
+  })();
+  scenes.push({ id: 186, name: 'כתר מלכותי', css: rad('ellipse at 74% 45%', '#5a1830', '#2c0a1a 55%', '#14040b'), layers: [
+    { kind: 'round', bg: pic(200, 200, D(radial('r', [[0, '#ffe39a', 0.35], [1, '#ffe39a', 0]], " gradientUnits='userSpaceOnUse' cx='100' cy='100' r='100'")) + Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * 2 * Math.PI, b = a + Math.PI / 20; return P(`M100 100L${f1(100 + Math.cos(a) * 100)} ${f1(100 + Math.sin(a) * 100)}L${f1(100 + Math.cos(b) * 100)} ${f1(100 + Math.sin(b) * 100)}Z`, 'url(#r)'); }).join('')), anim: 'spin', dur: 160, sz: '200cqh', at: '76% 46%', op: 0.6 },
+    full(P('M0 290C120 230 260 250 380 290Z', '#000000', "opacity='.25'") + [[120, 80], [220, 150], [80, 200], [330, 60]].map(([x, y]) => P(`M${x} ${y - 14}C${x + 4} ${y - 4} ${x + 4} ${y - 4} ${x + 12} ${y}C${x + 4} ${y + 4} ${x + 4} ${y + 4} ${x} ${y + 14}C${x - 4} ${y + 4} ${x - 4} ${y + 4} ${x - 12} ${y}C${x - 4} ${y - 4} ${x - 4} ${y - 4} ${x} ${y - 14}Z`, '#e8c47a', "opacity='.18'")).join('')),
+    items([one(76, 46, 66, crown, { h: 0.9, d2: 6 })], 'k6-float'),
+    items([[71, 37, 8], [80, 37, 7], [76, 26, 9], [69, 58, 6], [84, 58, 6]].map(([x, y, s], i) => one(x, y, s, glint(), { d2: 2.4 + i * 0.4, w2: -i * 0.9 })), 'k6-glintf'),
+    { kind: 'items', move: 'rise', child: 'k6-mote', items: [[8, 1.4, 14], [20, 1.1, 18], [33, 1.6, 16], [46, 1.2, 20], [58, 1.5, 15], [92, 1.2, 19]].map(([x, s, d], i) => one(x, 0, s, glow('#ffe7a8', 0.9), { d, w: -i * 2.7, d2: 2, w2: -i * 0.4 })) }
+  ]});
+
+  // 187. Gold coins tumbling down past two neat stacks.
+  const coin = pic(60, 60, D(gold('cn', 1, 1), gold('cn2', 0, 1)) + C(30, 30, 28, 'url(#cn)') + C(30, 30, 22, 'url(#cn2)') + C(30, 30, 22, 'none', "stroke='#7a4a12' stroke-width='1' opacity='.6'") +
+    P('M30 16L33.5 25.5L43.5 26L35.6 32L38.4 41.6L30 36L21.6 41.6L24.4 32L16.5 26L26.5 25.5Z', '#fff0bd', "opacity='.9'") + P('M14 22A18 18 0 0 1 26 12', 'none', "stroke='#fff6d6' stroke-width='2' stroke-linecap='round' opacity='.8'"));
+  const stack = (x, n, y0) => {
+    let s = '';
+    for (let i = 0; i < n; i++) { const y = y0 - i * 9; s += R(x - 34, y - 4, 68, 9, 'url(#sk)') + E(x, y - 4, 34, 7, 'url(#st)') + L(`M${x - 34} ${y + 5}H${x + 34}`, '#6a400e', 0.8, "opacity='.5'"); }
+    return s;
+  };
+  scenes.push({ id: 187, name: 'מטבעות זהב', css: rad('ellipse at 50% 30%', '#2a3550', '#141c30 55%', '#0a0e1a'), layers: [
+    full(D(radial('gw', [[0, '#f2c25c', 0.22], [1, '#f2c25c', 0]])) + E(150, 250, 220, 90, 'url(#gw)') + E(900, 250, 220, 90, 'url(#gw)')),
+    { kind: 'items', move: 'fall', child: 'k6-flip', items: [[30, 7, 9], [41, 5.5, 11], [54, 8.5, 8], [63, 6.5, 10], [72, 7.5, 9.5], [36, 5, 12], [58, 5, 13], [68, 5.5, 11.5]].map(([x, s, d], i) => one(x, 0, s, coin, { d, w: -f1((i * 3.9) % d), d2: 0.5 + (i % 3) * 0.15, w2: -i * 0.2 })) },
+    full(D(gold('sk', 1, 0, [[0, '#8a5614'], [0.3, '#f2cf7a'], [0.5, '#fff0bd'], [0.75, '#c98f2a'], [1, '#7a4a12']]), gold('st', 1, 1)) + stack(110, 9, 280) + stack(190, 6, 286) + stack(880, 8, 282) + stack(960, 11, 286) + stack(810, 4, 290)),
+    items([[10.6, 52, 7], [18.3, 70, 6], [92.3, 41, 7], [84.6, 60, 5]].map(([x, y, s], i) => one(x, y, s, glint(), { d2: 2.4 + i * 0.5, w2: -i * 1.1 })), 'k6-glint')
+  ]});
+
+  // 188. Gold filigree butterflies over dark emerald, among line-drawn vines.
+  const butterfly = (seed) => {
+    const r = K.rng(seed), tint = K.mix('#f2c25c', '#fff0bd', r());
+    const wing = 'M50 50C40 20 14 8 6 22C0 34 18 48 46 54C22 58 12 72 20 84C30 94 44 78 50 58';
+    const inner = 'M48 50C38 30 22 22 16 30C12 38 26 46 44 52M46 56C30 62 24 70 28 78C34 84 42 74 48 60';
+    return pic(100, 100, D(grad('bw', [[0, tint, 0.85], [1, '#b9801f', 0.6]], 1, 1)) +
+      `<g class='l'>${P(wing + 'Z', 'url(#bw)')}${L(wing, '#fff0bd', 1.2)}${L(inner, '#7a4a12', 0.9, "opacity='.6'")}${C(22, 26, 3, '#fff6d6', "opacity='.8'")}</g>` +
+      `<g transform='translate(100 0) scale(-1 1)'>${P(wing + 'Z', 'url(#bw)')}${L(wing, '#fff0bd', 1.2)}${L(inner, '#7a4a12', 0.9, "opacity='.6'")}${C(22, 26, 3, '#fff6d6', "opacity='.8'")}</g>` +
+      E(50, 56, 3, 16, '#5a3608') + L('M49 40C46 30 42 26 38 24M51 40C54 30 58 26 62 24', '#e8c47a', 0.9));
+  };
+  const vine = (flip) => `<g transform='${flip ? 'translate(1040 0) scale(-1 1)' : ''}'>` + L('M-10 280C40 220 30 160 90 120S150 40 120 -10', 'url(#vg)', 2) + L('M60 160C30 150 20 130 26 116C40 120 54 136 60 160ZM94 112C120 100 136 108 140 120C124 126 104 122 94 112ZM110 50C90 40 86 24 92 12C104 20 110 34 110 50Z', '#e8c47a', 1.2) +
+    [[42, 216], [100, 84]].map(([x, y]) => [0, 72, 144, 216, 288].map((a) => E(x, y - 7, 4, 7, 'none', `stroke='#e8c47a' stroke-width='1' transform='rotate(${a} ${x} ${y})'`)).join('') + C(x, y, 2.4, '#f2c25c')).join('') + '</g>';
+  scenes.push({ id: 188, name: 'פרפרי זהב', css: rad('ellipse at 50% 40%', '#0f3a32', '#0a2620 55%', '#05140f'), layers: [
+    full(D(gold('vg', 1, 1)) + vine(false) + vine(true), 'k6-breathe', 8, { op: 0.8 }),
+    items([[24, 36, 34], [70, 28, 28], [87, 62, 22], [40, 66, 18], [56, 22, 15]].map(([x, y, s], i) => one(x, y, s, butterfly(188 + i), { d2: 5 + i * 0.9, w2: -i * 1.7 })), 'k6-wander'),
+    items([[24, 36, 34], [70, 28, 28], [87, 62, 22], [40, 66, 18], [56, 22, 15]].map(([x, y, s], i) => one(x, y, s, glow('#ffe39a', 0.25), { d2: 5 + i * 0.9, w2: -i * 1.7 })), 'k6-wander'),
+    items([[14, 20, 5], [62, 48, 4.5], [92, 30, 5]].map(([x, y, s], i) => one(x, y, s, glint(), { d2: 2.6 + i * 0.5, w2: -i * 1.2 })), 'k6-glint')
+  ]});
+
+  // 189. A golden lotus opening on dark water, with quiet rings.
+  const lotus = (() => {
+    let s = D(gold('lt', 1, 1), grad('lf', [[0, '#fff0bd', 0.35], [1, '#d9a441', 0.08]]));
+    const petal = (a, len, w) => `<g transform='rotate(${a} 100 120)'>` + P(`M100 120C${100 - w} ${120 - len * 0.4} ${100 - w * 0.6} ${120 - len * 0.85} 100 ${120 - len}C${100 + w * 0.6} ${120 - len * 0.85} ${100 + w} ${120 - len * 0.4} 100 120Z`, 'url(#lf)', "stroke='url(#lt)' stroke-width='1.6'") + L(`M100 118V${120 - len * 0.85}`, '#f2d48c', 0.7, "opacity='.6'") + '</g>';
+    [[-70, 54, 16], [70, 54, 16], [-48, 66, 18], [48, 66, 18], [-24, 76, 18], [24, 76, 18], [0, 84, 18]].forEach(([a, l, w]) => { s += petal(a, l, w); });
+    s += E(100, 124, 70, 9, 'none', "stroke='url(#lt)' stroke-width='1.4'") + E(100, 124, 54, 6, 'none', "stroke='url(#lt)' stroke-width='.8' opacity='.7'");
+    return pic(200, 140, s);
+  })();
+  const ring = pic(240, 60, E(120, 30, 118, 28, 'none', "stroke='#e8c47a' stroke-width='1.6'"));
+  scenes.push({ id: 189, name: 'לוטוס זהוב', css: lin('180deg', '#0c1424', '#101a2e 55%', '#0a1220'), layers: [
+    full(starfield(189, 50, '#f6e3b0', 120) + R(0, 168, W, 122, '#081020') + L('M0 168H1040', '#3a4a6a', 1, "opacity='.6'") + D(radial('rf', [[0, '#f2c25c', 0.28], [1, '#f2c25c', 0]])) + E(208, 200, 110, 34, 'url(#rf)') + E(842, 200, 80, 26, 'url(#rf)')),
+    items([...[0, 1, 2].map((k) => one(20, 62, 60, ring, { h: 0.25, d2: 9, w2: -k * 3 })), ...[0, 1, 2].map((k) => one(81, 63, 44, ring, { h: 0.25, d2: 9, w2: -(k * 3 + 1.5) }))], 'k6-ring2'),
+    items([one(20, 42, 64, lotus, { h: 0.7, d2: 7 }), one(81, 48, 46, lotus, { h: 0.7, d2: 8, w2: -3 })], 'k6-bloom'),
+    full(L('M168 196H252M180 212H240M196 228H224M822 200H870M832 214H860', '#f2d48c', 1.2, "opacity='.55'"), 'k6-ripple', 4),
+    items([[16, 22, 5], [27, 30, 4], [77, 26, 4.5]].map(([x, y, s], i) => one(x, y, s, glint(), { d2: 2.6 + i * 0.5, w2: -i })), 'k6-glint')
+  ]});
+
+  // 190. A gold hourglass: grains fall from the neck onto the growing mound.
+  const hourglass = pic(120, 200, D(gold('hg', 1, 0), grad('gl', [[0, '#ffffff', 0.25], [0.5, '#ffffff', 0.06], [1, '#ffffff', 0.18]], 1, 0), grad('sand', [[0, '#f6d384'], [1, '#c98f2a']])) +
+    P('M26 20C26 70 56 86 58 100C56 114 26 130 26 180H94C94 130 64 114 62 100C64 86 94 70 94 20Z', 'url(#gl)') +
+    P('M36 52C40 72 54 84 58 96H62C66 84 80 72 84 52Z', 'url(#sand)') + P('M32 180C34 160 46 150 60 146C74 150 86 160 88 180Z', 'url(#sand)') +
+    P('M26 20C26 70 56 86 58 100C56 114 26 130 26 180H94C94 130 64 114 62 100C64 86 94 70 94 20Z', 'none', "stroke='#fff6d6' stroke-width='1.4' opacity='.75'") + L('M33 28C34 64 50 80 54 92', '#ffffff', 2, "opacity='.45'") +
+    R(10, 6, 100, 14, 'url(#hg)', "rx='4'") + R(10, 180, 100, 14, 'url(#hg)', "rx='4'") + R(14, 20, 6, 160, 'url(#hg)') + R(100, 20, 6, 160, 'url(#hg)') + C(17, 13, 3, '#fff0bd') + C(103, 13, 3, '#fff0bd') + C(17, 187, 3, '#fff0bd') + C(103, 187, 3, '#fff0bd'));
+  const grain = pic(10, 10, C(5, 5, 3.5, '#f6d384'));
+  const dial = (() => {
+    let s = C(100, 100, 96, 'none', "stroke='#d9ad5a' stroke-width='1.2'") + C(100, 100, 80, 'none', "stroke='#d9ad5a' stroke-width='.6'");
+    for (let i = 0; i < 60; i++) { const a = (i / 60) * 2 * Math.PI, k = i % 5 ? 90 : 82; s += L(`M${f1(100 + Math.cos(a) * k)} ${f1(100 + Math.sin(a) * k)}L${f1(100 + Math.cos(a) * 96)} ${f1(100 + Math.sin(a) * 96)}`, '#d9ad5a', i % 5 ? 0.5 : 1.4); }
+    return pic(200, 200, s);
+  })();
+  scenes.push({ id: 190, name: 'שעון חול', css: rad('ellipse at 76% 50%', '#2a2a4a', '#16162c 55%', '#0a0a18'), layers: [
+    { kind: 'round', bg: dial, anim: 'spin', dur: 120, sz: '150cqh', at: '76% 50%', op: 0.35 },
+    full(starfield(190, 60, '#f6e3b0')),
+    items([one(76, 50, 50, glow('#f2c25c', 0.3), { d2: 6 }), one(76, 50, 84, glow('#f2c25c', 0.18), { d2: 6 })], 'k6-breathe'),
+    items([one(76, 50, 50, hourglass, { h: 200 / 120 })], 'k6-pin'),
+    items([0, 1, 2, 3, 4, 5].map((k) => one(76, 50.6, 1.1, grain, { d2: 0.9, w2: -k * 0.15 })), 'k6-grain'),
+    items([[16, 30, 6], [30, 66, 5], [58, 22, 5]].map(([x, y, s], i) => one(x, y, s, glint(), { d2: 2.6 + i * 0.5, w2: -i * 1.2 })), 'k6-glint')
+  ]});
+
+  return scenes;
+}, 'gold');
+
+  // ====================================== new subjects in older collections
+  const GROUP = { 161: 'anim1', 166: 'anim2', 168: 'anim2', 181: 'anim5' };
+  A.register([161, 166, 168, 181], function (K) {
+    const scenes = (function () {
+  const { pic, stretch, lin, rad, grad, radial, B, band, one } = K;
+  const W = 1040, H = 290;
+  const f1 = (n) => Math.round(n * 10) / 10;
+  const P = (d, f, e = '') => `<path d='${d}' fill='${f}' ${e}/>`;
+  const L = (d, c, w = 1, e = '') => P(d, 'none', `stroke='${c}' stroke-width='${w}' stroke-linecap='round' stroke-linejoin='round' ${e}`);
+  const C = (x, y, r, f, e = '') => `<circle cx='${f1(x)}' cy='${f1(y)}' r='${f1(r)}' fill='${f}' ${e}/>`;
+  const E = (x, y, rx, ry, f, e = '') => `<ellipse cx='${f1(x)}' cy='${f1(y)}' rx='${f1(rx)}' ry='${f1(ry)}' fill='${f}' ${e}/>`;
+  const R = (x, y, w, h, f, e = '') => `<rect x='${f1(x)}' y='${f1(y)}' width='${f1(w)}' height='${f1(h)}' fill='${f}' ${e}/>`;
+  const D = (...s) => `<defs>${s.join('')}</defs>`;
+  const full = (s, anim = 'none', dur = 30, more = {}) => ({ kind: 'full', bg: stretch(W, H, s), anim, dur, ...more });
+  const items = (list, child, more = {}) => ({ kind: 'items', move: 'stay', child, items: list, ...more });
+  const glow = (c, a = 0.5) => pic(100, 100, D(radial('g', [[0, c, a], [0.35, c, a * 0.35], [1, c, 0]])) + C(50, 50, 50, 'url(#g)'));
+  const starfield = (seed, n, c, y1 = H, big = 1.4) => {
+    const r = K.rng(seed);
+    let s = '';
+    for (let i = 0; i < n; i++) s += C(r() * W, r() * y1, 0.35 + r() * r() * big, c, `opacity='${f1((0.25 + r() * 0.65) * 100) / 100}'`);
+    return s;
+  };
+  const scenes = [];
+
+  // 161. A lit Ferris wheel on a pier; the gondolas stay level as it turns.
+  const N = 8;
+  const wheel = (() => {
+    let s = D(radial('hb', [[0, '#fff3cf'], [1, '#c9905a']]));
+    s += C(100, 100, 90, 'none', "stroke='#e7c9d8' stroke-width='2.4'") + C(100, 100, 82, 'none', "stroke='#e7c9d8' stroke-width='1'") + C(100, 100, 30, 'none', "stroke='#e7c9d8' stroke-width='1'");
+    for (let k = 0; k < N; k++) {
+      const a = (k / N) * 2 * Math.PI, b = a + Math.PI / N;
+      s += L(`M100 100L${f1(100 + Math.cos(a) * 90)} ${f1(100 + Math.sin(a) * 90)}`, '#e7c9d8', 1.4) + L(`M${f1(100 + Math.cos(a) * 82)} ${f1(100 + Math.sin(a) * 82)}L${f1(100 + Math.cos(b) * 30)} ${f1(100 + Math.sin(b) * 30)}`, '#e7c9d8', 0.6, "opacity='.7'");
+    }
+    for (let i = 0; i < 40; i++) { const a = (i / 40) * 2 * Math.PI; s += C(100 + Math.cos(a) * 90, 100 + Math.sin(a) * 90, 2, i % 2 ? '#ffd98a' : '#ff9fc8') + C(100 + Math.cos(a) * 90, 100 + Math.sin(a) * 90, 4.5, i % 2 ? '#ffd98a' : '#ff9fc8', "opacity='.25'"); }
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * 2 * Math.PI; s += C(100 + Math.cos(a) * 56, 100 + Math.sin(a) * 56, 1.4, '#fff3cf'); }
+    return pic(200, 200, s + C(100, 100, 9, 'url(#hb)'));
+  })();
+  const gondola = (c) => pic(40, 40, L('M20 20V25', '#e7c9d8', 1) + P('M12 25H28L27 34Q20 37 13 34Z', c) + R(14, 27, 12, 4, '#fff1c8', "opacity='.85' rx='1'") + P('M11 25Q20 21 29 25Z', '#3a2f55'));
+  const wx = 28, wy = 42, WR = 31; // centre (% of width, % of height) and rim radius (cqh)
+  const pier = (() => {
+    const hx = wx * 10.4, hy = wy * 2.9;
+    let s = starfield(161, 90, '#e8e4ff', 200);
+    const r = K.rng(1611);
+    let x = 470;
+    while (x < W) { const w = 18 + r() * 30, h = 14 + r() * 40; s += R(x, 238 - h, w - 2, h, '#231f45'); for (let k = 0; k < 3; k++) if (r() < 0.7) s += R(x + 4 + r() * (w - 10), 238 - h + 4 + r() * (h - 8), 2.5, 3, '#ffd98a', "opacity='.6'"); x += w; }
+    s += R(0, 238, W, 52, '#16142e') + R(0, 236, W, 4, '#2c2652') + L('M0 228H1040', '#3a3366', 1.2) + L(Array.from({ length: 27 }, (_, i) => `M${i * 40} 228V238`).join(''), '#3a3366', 1);
+    s += P(`M${hx - 66} 238L${hx - 4} ${hy}H${hx + 4}L${hx + 66} 238H${hx + 54}L${hx} ${hy + 16}L${hx - 54} 238Z`, '#2c2652') + L(`M${hx - 44} 196H${hx + 44}M${hx - 24} 160H${hx + 24}`, '#2c2652', 3);
+    s += L('M600 120Q700 170 800 128Q880 166 960 122', '#5a4a7a', 1) + [620, 650, 680, 710, 740, 770, 820, 850, 880, 910, 940].map((xx, i) => { const y = xx < 800 ? 120 + 4 * 50 * ((xx - 600) / 200) * (1 - (xx - 600) / 200) * 1 : 128 + 4 * 38 * ((xx - 800) / 160) * (1 - (xx - 800) / 160); return C(xx, y + 2, 2.2, i % 2 ? '#ffd98a' : '#ff9fc8') + C(xx, y + 2, 6, i % 2 ? '#ffd98a' : '#ff9fc8', "opacity='.2'"); }).join('');
+    s += P('M820 238V206L860 186L900 206V238Z', '#2c2652') + P('M812 208L860 176L908 208Z', '#4a3a6e') + L('M812 208L860 176L908 208', '#ffd98a', 1.2) + [826, 846, 866, 886].map((xx) => R(xx, 214, 8, 14, '#ffd98a', "opacity='.45' rx='2'")).join('');
+    return s;
+  })();
+  const reflections = (() => {
+    const hx = wx * 10.4;
+    let s = '';
+    for (let k = 0; k < 7; k++) s += L(`M${f1(hx - 70 + k * 6)} ${250 + k * 6}H${f1(hx + 70 - k * 8)}`, k % 2 ? '#ffd98a' : '#ff9fc8', 1.4, `opacity='${f1((0.55 - k * 0.06) * 100) / 100}'`);
+    for (let k = 0; k < 4; k++) s += L(`M${830 + k * 4} ${252 + k * 8}H${890 - k * 4}`, '#ffd98a', 1.2, `opacity='${f1((0.5 - k * 0.1) * 100) / 100}'`);
+    return s;
+  })();
+  scenes.push({ id: 161, name: 'גלגל ענק', css: lin('180deg', '#121a38', '#272a56 55%', '#4e3560 82%', '#251d40'), layers: [
+    full(pier),
+    items([one(wx, wy, 90, glow('#ff9fc8', 0.3), { d2: 5 })], 'kx-breathe'),
+    { kind: 'round', bg: wheel, anim: 'spin', dur: 48, sz: f1((WR * 2) / 0.9) + 'cqh', at: `${wx}% ${wy}%` },
+    items(Array.from({ length: N }, (_, k) => one(wx, wy, 15, gondola(k % 2 ? '#ff8fb8' : '#ffc76a'), { d2: 48, w2: -f1((k / N) * 48 * 100) / 100 })), 'kx-ride'),
+    full(reflections, 'kx-shimmer', 3)
+  ]});
+
+  // 166. The Milky Way rising over desert mesas.
+  const galaxy = (() => {
+    let s = D(radial('mw', [[0, '#f3e6ff', 0.5], [0.45, '#b9a6e6', 0.22], [1, '#7a6ac0', 0]]), radial('core', [[0, '#fff0dc', 0.75], [0.5, '#f5c09a', 0.28], [1, '#f5c09a', 0]]), radial('pk', [[0, '#e9a2c8', 0.3], [1, '#e9a2c8', 0]]));
+    s += `<g transform='rotate(-9 520 150)'>` + E(520, 150, 680, 84, 'url(#mw)') + E(300, 160, 260, 70, 'url(#pk)') + E(420, 150, 320, 36, 'url(#core)') + E(700, 146, 220, 22, 'url(#core)', "opacity='.7'");
+    const r = K.rng(166);
+    for (let i = 0; i < 560; i++) { const x = -120 + r() * 1280, g = (r() + r() + r() - 1.5) * 46; s += C(x, 150 + g, 0.3 + r() * r() * 1.1, '#fff6ea', `opacity='${f1((0.3 + r() * 0.6) * 100) / 100}'`); }
+    s += P('M-100 156C40 140 160 166 300 150S520 138 640 156 860 160 1140 146C980 152 860 166 700 162S440 150 300 160 60 162 -100 156Z', '#0b0d26', "opacity='.55'");
+    s += P('M180 146C240 138 300 150 360 142C320 152 260 156 180 146ZM560 150C620 144 690 158 760 150C700 162 630 160 560 150Z', '#0b0d26', "opacity='.45'");
+    return s + '</g>';
+  })();
+  const mesas = P('M0 240C18 238 30 232 40 222L50 212C54 208 60 207 68 207H118C126 207 130 210 134 216L146 232C160 240 220 240 280 238C296 236 304 226 312 210L320 198C324 192 330 190 340 190H404C414 190 420 194 424 202L436 226C446 238 520 240 600 238C616 236 626 228 634 222C640 218 650 216 660 216H690C700 216 706 220 712 228C724 238 860 240 1040 238V290H0Z', '#120f22') +
+    L('M50 212C54 208 60 207 68 207H118C126 207 130 210 134 216M320 198C324 192 330 190 340 190H404C414 190 420 194 424 202M634 222C640 218 650 216 660 216H690C700 216 706 220 712 228', '#8a76b0', 1.2, "opacity='.6'") + L('M76 207L72 232M100 207L104 236M352 190L346 228M388 190L394 232', '#1e1a36', 1.4) + P('M0 252Q260 240 520 252T1040 250V290H0Z', '#0a0816') +
+    L('M860 252V214M860 226Q850 220 846 206M860 222Q872 214 874 200', '#0a0816', 4) + L('M846 206Q842 200 846 196M874 200Q878 194 874 190', '#0a0816', 3);
+  scenes.push({ id: 166, name: 'שביל החלב', css: lin('180deg', '#04050e', '#0b0f2c 45%', '#1d1a3c 78%', '#3a2a48'), layers: [
+    full(starfield(1661, 220, '#e9e6ff')),
+    full(galaxy, 'kx-breathe2', 14),
+    full(starfield(1662, 26, '#ffffff', 230, 2.2), 'kx-tw', 4),
+    { kind: 'streak', bg: lin('90deg', 'transparent', 'rgba(255,255,255,.85)'), anim: 'shoot', dur: 13, delay: -6 },
+    full(mesas)
+  ]});
+
+  // 168. Kites over a green hill on a breezy day.
+  const kite = (body, tail, c2) => pic(100, 300, L('M50 52Q60 180 50 300', '#ffffff', 0.9, "opacity='.75'") + body + L(tail, c2, 1.6) +
+    [0.3, 0.55, 0.8].map((t, i) => `<g transform='translate(${f1(50 - 30 * t + (i % 2 ? 8 : -6))} ${f1(78 + 80 * t)})'>` + P('M0 0L-7 -4V4ZM0 0L7 -4V4Z', c2) + '</g>').join(''));
+  const diamondKite = kite(P('M50 6L78 40L50 80L22 40Z', '#ff6b6b') + P('M50 6L78 40H50Z', '#ffb36b') + P('M50 40H22L50 80Z', '#ffb36b') + L('M50 6V80M22 40H78', '#7a2a2a', 1.2, "opacity='.6'"), 'M50 80C40 100 60 116 46 136S40 168 30 190', '#ffd36b');
+  const deltaKite = kite(P('M50 10L92 62L50 52L8 62Z', '#4f7cff') + P('M50 10L50 52L8 62Z', '#7fe0ff') + L('M50 10V56', '#1f3a8a', 1.4, "opacity='.6'"), 'M50 56C60 80 40 100 54 122S60 150 50 176', '#ffffff');
+  const starKite = kite(P('M50 4L60 30L88 32L66 50L74 78L50 62L26 78L34 50L12 32L40 30Z', '#ffd24a') + P('M50 4L60 30L50 62Z', '#ff9f3a', "opacity='.7'"), 'M50 64C38 88 60 104 46 128S38 160 44 184', '#ff6b9a');
+  const cloud = (x, y, s, c) => `<g transform='translate(${x} ${y}) scale(${s})'>` + P('M0 40C0 28 12 22 24 26C26 10 48 4 60 16C68 6 90 8 94 24C108 22 118 32 116 42Z', c) + '</g>';
+  scenes.push({ id: 168, name: 'עפיפונים', css: lin('180deg', '#4a9bd6', '#87c6ec 45%', '#c9e9f6 80%', '#e6f4ec'), layers: [
+    B(band(1040, 290, cloud(60, 40, 1.2, '#ffffff') + cloud(380, 80, 0.8, '#f3fbff') + cloud(640, 30, 1, '#ffffff') + cloud(900, 96, 0.7, '#f3fbff')), 100, { dir: -1, dur: 140, op: 0.9 }),
+    full(P('M0 232Q200 196 420 222T820 206 1040 216V290H0Z', '#8fca7a') + P('M0 250Q260 224 540 246T1040 238V290H0Z', '#6fb460') + P('M0 268Q300 252 620 268T1040 262V290H0Z', '#57a04c') + L('M0 232Q200 196 420 222T820 206 1040 216', '#c6e8a8', 1.4, "opacity='.7'")),
+    items([one(18, 50, 30, diamondKite, { h: 3, d2: 3.6 }), one(68, 56, 24, deltaKite, { h: 3, d2: 3.1, w2: -1.2 }), one(87, 47, 28, starKite, { h: 3, d2: 4, w2: -2.1 })], 'kx-kite')
+  ]});
+
+  // 181. A bamboo grove with soft light and drifting leaves.
+  const stalks = (list, c, hi, node, leafC) => {
+    let s = '';
+    list.forEach(([x, w, lean]) => {
+      const top = -10, bot = 300, dx = lean;
+      s += P(`M${x - w / 2} ${bot}L${x - w / 2 + dx} ${top}H${x + w / 2 + dx}L${x + w / 2} ${bot}Z`, c) + L(`M${x - w / 4} ${bot}L${x - w / 4 + dx} ${top}`, hi, w * 0.18, "opacity='.5'");
+      for (let y = 30 + (x % 37); y < 290; y += 46 + (x % 13)) { const xx = x + dx * (1 - (y - top) / (bot - top)); s += L(`M${f1(xx - w / 2 - 1)} ${y}H${f1(xx + w / 2 + 1)}`, node, 1.8); if ((y + x) % 3 === 0) s += leaves(xx + w / 2, y, leafC, (x + y) % 2 ? 1 : -1); }
+    });
+    return s;
+  };
+  const leaves = (x, y, c, dir) => [0, 1, 2].map((i) => P(`M0 0C${10 * dir} -6 ${30 * dir} -6 ${44 * dir} ${4 + i * 6}C${28 * dir} 2 ${12 * dir} 4 0 0Z`, c, `transform='translate(${f1(x)} ${y}) rotate(${(i - 1) * 16 * dir})'`)).join('');
+  const bambooLeaf = pic(40, 16, P('M2 8C10 2 26 2 38 8C26 13 10 13 2 8Z', '#5f9a4e') + L('M4 8H36', '#a8d48a', 0.7));
+  scenes.push({ id: 181, name: 'יער במבוק', css: lin('180deg', '#dfeccf', '#b4d6a6 45%', '#7fb07a 80%', '#5e9160'), layers: [
+    full(stalks([[60, 10, 4], [150, 8, -3], [250, 9, 2], [340, 7, -2], [440, 9, 3], [560, 8, -2], [650, 10, 2], [760, 8, -3], [860, 9, 3], [960, 8, -2]], '#b5d3a0', '#dcefc8', '#9cbf88', '#a6c992')),
+    full(D(grad('ray', [[0, '#fffbe6', 0.5], [1, '#fffbe6', 0]])) + P('M560 -10H640L420 300H300Z', 'url(#ray)') + P('M700 -10H740L620 300H560Z', 'url(#ray)'), 'kx-breathe2', 9),
+    full(stalks([[110, 16, -6], [300, 14, 5], [480, 15, -4], [700, 16, 6], [900, 14, -5]], '#6f9e5c', '#a9cf8c', '#557f47', '#6aa055'), 'kx-sway', 11),
+    full(stalks([[20, 30, 10], [86, 22, -6], [960, 28, -10], [1024, 24, 8]], '#3f6e3c', '#6fa060', '#2e552c', '#3f7a3a'), 'kx-sway2', 9),
+    { kind: 'items', move: 'fall', child: 'kx-leaf', items: [[14, 5, 14], [33, 4, 17], [52, 5.5, 15], [71, 4.5, 18], [88, 5, 16], [44, 4, 20]].map(([x, s, d], i) => one(x, 0, s, bambooLeaf, { h: 0.4, d, w: -f1((i * 4.3) % d), d2: 1.8 + (i % 3) * 0.4, w2: -i * 0.5 })) },
+    B(band(1040, 80, P('M0 50C120 30 240 52 380 40S640 28 780 44 980 36 1040 46V80H0Z', '#ffffff', "opacity='.35'")), 30, { dir: -1, dur: 60 })
+  ]});
+
+  return scenes;
+})();
+    for (const s of scenes) s.group = GROUP[s.id];
+    return scenes;
+  });
 })(typeof window !== 'undefined' ? window : globalThis);
 
   });
@@ -29195,18 +31427,40 @@ details.more > summary { display: none; }
   // ones are joined lines, which brighten and thicken where you are.
   const POP = new Set([101, 106, 107, 108]);
 
+  // Each tile is drawn once into a small bitmap, and frames copy that: drawing
+  // the SVG itself every frame (at a new size each frame, when a shape grows)
+  // makes the browser draw the vector again each time, which a phone can't
+  // keep up with: smooth for a while, then stuck, again and again.
   const imgCache = new Map();
   function tileImg(p, body, ink, scale) {
     const key = p.id + '|' + ink + '|' + scale + '|' + (body === p.g ? 'g' : 't');
-    let im = imgCache.get(key);
-    if (im) return im;
-    const s = `<svg xmlns='http://www.w3.org/2000/svg' width='${p.t.w * scale}' height='${p.t.h * scale}' viewBox='0 0 ${p.t.w} ${p.t.h}'>${body.replace(/'C'/g, `'${ink}'`)}</svg>`;
-    im = new Image();
+    let art = imgCache.get(key);
+    if (art) return art;
+    const W = Math.round(p.t.w * scale);
+    const H = Math.round(p.t.h * scale);
+    const s = `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${p.t.w} ${p.t.h}' preserveAspectRatio='none'>${body.replace(/'C'/g, `'${ink}'`)}</svg>`;
+    const im = new Image();
+    art = { src: null, wait: [] };
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        c.getContext('2d').drawImage(im, 0, 0, W, H);
+        art.src = c;
+      } catch (e) {
+        art.src = im;
+      }
+      const w = art.wait;
+      art.wait = [];
+      w.forEach((f) => f());
+    };
     im.src = 'data:image/svg+xml,' + encodeURIComponent(s);
-    if (imgCache.size > 80) imgCache.clear();
-    imgCache.set(key, im);
-    return im;
+    if (imgCache.size > 160) imgCache.clear();
+    imgCache.set(key, art);
+    return art;
   }
+  const AUTO_MS = 32; // previews that move by themselves: about 30 frames a second is plenty
 
   const handles = new Set();
   let raf = 0;
@@ -29293,7 +31547,7 @@ details.more > summary { display: none; }
       const scale = Math.ceil(dpr * 1.7);
       const base = tileImg(p, p.t.body, ink, scale);
       const glow = tileImg(p, p.g, ink, scale);
-      for (const im of [base, glow]) if (!im.complete) im.addEventListener('load', () => ((h.dirty = true), kick()), { once: true });
+      for (const art of [base, glow]) if (!art.src) art.wait.push(() => ((h.dirty = true), kick()));
       h.p = p;
       h.look = { base, glow, a, top: Math.min(1, a * (c ? 2.6 : 3.4)), ga: c ? 0.7 : dark ? 0.5 : 0.4, pop: POP.has(p.id) };
       h.dirty = true;
@@ -29385,7 +31639,12 @@ details.more > summary { display: none; }
       h.fx = nx;
       h.fy = ny;
       h.s = Math.abs(ns - ts) < 0.002 ? ts : ns;
-      if (h.dirty) draw();
+      if (h.dirty) {
+        // one moving by itself: skip frames in between (it asks again)
+        if (o.auto && more && t - (h.drawn || 0) < AUTO_MS) return true;
+        h.drawn = t;
+        draw();
+      }
       return more;
     };
 
@@ -29397,8 +31656,10 @@ details.more > summary { display: none; }
       const H = h.H;
       ctx.setTransform(h.dpr, 0, 0, h.dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      if (!L.base.complete || !L.base.naturalWidth) return;
-      const glowOk = L.glow.complete && L.glow.naturalWidth;
+      const base = L.base.src;
+      const glow = L.glow.src;
+      if (!base) return;
+      const glowOk = !!glow;
       const R = o.auto ? Math.max(70, Math.min(W, H) * 0.55) : fine() ? 160 : 200;
       const y0 = -(h.top % th) - th;
       for (let y = y0; y < H + th; y += th) {
@@ -29411,7 +31672,7 @@ details.more > summary { display: none; }
           const f = h.s > 0 && d2 < 1 ? h.s * (1 - d2) * (1 - d2) : 0;
           if (f < 0.01) {
             ctx.globalAlpha = L.a;
-            ctx.drawImage(L.base, x, y, w, th);
+            ctx.drawImage(base, x, y, w, th);
             continue;
           }
           let bx = x;
@@ -29430,10 +31691,10 @@ details.more > summary { display: none; }
             by = py - bh / 2;
           }
           ctx.globalAlpha = (L.a + (L.top - L.a) * f) * (glowOk ? 1 - 0.55 * f : 1);
-          ctx.drawImage(L.base, bx, by, bw, bh);
+          ctx.drawImage(base, bx, by, bw, bh);
           if (glowOk) {
             ctx.globalAlpha = L.ga * f;
-            ctx.drawImage(L.glow, bx, by, bw, bh);
+            ctx.drawImage(glow, bx, by, bw, bh);
           }
         }
       }
@@ -29529,7 +31790,7 @@ details.more > summary { display: none; }
     box.setAttribute('aria-hidden', 'true');
     const own = COLORS[Number(color)] || null;
     const lightOf = (i) => (own ? (pale(own) ? (k.light || k.colors)[i % (k.light || k.colors).length] : own) : (k.light || k.colors)[i % (k.light || k.colors).length]);
-    const r = rand(k.id * 31 + 7);
+    const r = rand(k.id * 31 + 7 + (Number(m.seed) || 0) * 1009); // seed: another layout of the same sparkles
     const count = Math.max(1, Math.round(k.n * m.n));
     const shapes = Array.isArray(k.shape) ? k.shape : [k.shape];
     for (let i = 0; i < count; i++) {
@@ -29685,6 +31946,12 @@ details.more > summary { display: none; }
     palette:
       'M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',
     close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+    // the designer's tabs
+    tabBg: 'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',
+    tabFrame: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z',
+    tabName: 'M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z',
+    tabMore: 'M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z',
+    lock: 'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z',
     check: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
     reset:
       'M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z',
@@ -29725,7 +31992,8 @@ details.more > summary { display: none; }
       return n;
     };
     const id = 'stx-badge-' + ++badgeSeq;
-    const grad = add(add(svg, 'defs', {}), 'linearGradient', { id, x1: '0', y1: '0', x2: '0', y2: '1' });
+    const defsEl = add(svg, 'defs', {});
+    const grad = add(defsEl, 'linearGradient', { id, x1: '0', y1: '0', x2: '0', y2: '1' });
     if (gold) {
       // the golden tag (a reward at 1,000 flowers): metal with a light that passes over it
       add(grad, 'stop', { offset: '0', 'stop-color': '#ffe08a' });
@@ -29735,8 +32003,14 @@ details.more > summary { display: none; }
       add(svg, 'rect', { x: '2', y: '1.6', width: '22', height: '5.4', rx: '2.7', fill: '#fff', opacity: '.35' });
       add(svg, 'path', { d: 'M8.6 4.3v7.4M4.9 8h7.4M17.4 4.3v7.4M13.7 8h7.4', stroke: '#6b4300', 'stroke-width': '2.5', 'stroke-linecap': 'round', fill: 'none', opacity: '.35', transform: 'translate(0 .7)' });
       add(svg, 'path', { d: 'M8.6 4.3v7.4M4.9 8h7.4M17.4 4.3v7.4M13.7 8h7.4', stroke: '#fff', 'stroke-width': '2.5', 'stroke-linecap': 'round', fill: 'none' });
+      // the light passing over it, drawn inside the tag itself (cut to its shape)
+      const sg = add(defsEl, 'linearGradient', { id: id + 's', x1: '0', y1: '0', x2: '1', y2: '0' });
+      add(sg, 'stop', { offset: '0', 'stop-color': '#fff', 'stop-opacity': '0' });
+      add(sg, 'stop', { offset: '0.5', 'stop-color': '#fff', 'stop-opacity': '.85' });
+      add(sg, 'stop', { offset: '1', 'stop-color': '#fff', 'stop-opacity': '0' });
+      add(add(defsEl, 'clipPath', { id: id + 'c' }), 'rect', { x: '0.5', y: '0.5', width: '25', height: '15', rx: '7.5' });
+      add(add(svg, 'g', { 'clip-path': `url(#${id}c)` }), 'rect', { class: 'stx-pf-gold-shine', x: '0', y: '-2', width: '9', height: '20', fill: `url(#${id}s)` });
       b.appendChild(svg);
-      b.appendChild(el('i', 'stx-pf-gold-shine'));
       return b;
     }
     add(grad, 'stop', { offset: '0', 'stop-color': '#1bd598' });
@@ -29840,7 +32114,7 @@ details.more > summary { display: none; }
     if (style) {
       node.style.setProperty('background', style.css, 'important');
       node.setAttribute('data-stx-look', key);
-      node.classList.toggle('stx-pf-light', style.light);
+      node.classList.toggle('stx-pf-light', !!style.light);
     } else {
       node.style.removeProperty('background');
       node.removeAttribute('data-stx-look');
@@ -30018,10 +32292,12 @@ details.more > summary { display: none; }
   }
 
   /**
-   * Sparkles over the whole profile page (a reward at 1,000 flowers): a layer
-   * as wide as the profile (on a computer only the profile's column, not the
-   * page behind it) that stays on screen while the profile scrolls.
+   * Sparkles along the whole profile page (a reward at 1,000 flowers), as wide
+   * as the profile (on a computer only the profile's column). They're part of
+   * the page and scroll with it: blocks one screen tall, one under the other,
+   * each with its own layout; blocks off screen aren't drawn at all.
    */
+  const SPK_MAX_BLOCKS = 14;
   function pageSparkle(root, sp) {
     if (!root) return;
     let host = root.querySelector(':scope > .stx-spk-page');
@@ -30038,8 +32314,27 @@ details.more > summary { display: none; }
     }
     root.classList.add('stx-spk-host');
     const light = !isDark(root);
-    const L = setSparkle(host, sp, { n: 1.4, size: 1.1, dur: 2.2 }, light ? 'l' : 'd');
-    if (L) L.classList.toggle('stx-spk-onlight', light);
+    const key = [sp.id, sp.color, light ? 'l' : 'd'].join('.');
+    if (host.getAttribute('data-stx-spk') !== key) {
+      host.textContent = '';
+      host.setAttribute('data-stx-spk', key);
+    }
+    const bh = Math.max(480, Math.round(innerHeight || 800));
+    const total = root.offsetHeight || bh;
+    const n = Math.min(SPK_MAX_BLOCKS, Math.max(1, Math.ceil(total / bh)));
+    if (host.getAttribute('data-stx-h') !== String(bh)) {
+      host.setAttribute('data-stx-h', String(bh));
+      host.style.setProperty('--stx-spk-h', bh + 'px');
+      [...host.children].forEach((b, i) => (b.style.top = i * bh + 'px'));
+    }
+    while (host.children.length > n) host.lastElementChild.remove();
+    for (let i = host.children.length; i < n; i++) {
+      const L = SP.layersFor(sp.id, sp.color, { n: 1.4, size: 1.1, dur: 2.2, seed: i });
+      if (!L) return;
+      L.classList.toggle('stx-spk-onlight', light);
+      L.style.top = i * bh + 'px';
+      host.appendChild(L);
+    }
   }
 
   /** Is the page behind a node dark (the theme)? */
@@ -30075,11 +32370,35 @@ details.more > summary { display: none; }
     h.set(pattern.id, pattern.color, pattern.level, dark);
     return true;
   }
+  // The tabs under the profile, by their names (the order could change).
+  const TAB_SPOTS = [
+    [/תודות/, 'thanks'],
+    [/פעילות/, 'activity'],
+    [/אודות/, 'about'],
+  ];
+  /** Where a pattern can show: [node, spot bit], the top first. */
+  function patternSpots(card, root) {
+    const out = [];
+    const top = card.querySelector(':scope > .content');
+    if (top) out.push([top, PF.SPOTS.top]);
+    const g = root && root.querySelector('mat-tab-group.profile-page-tabs');
+    if (!g) return out;
+    // before 1.4 it lay behind all the tabs at once: take that off
+    const wrap = g.querySelector('.mat-tab-body-wrapper');
+    if (wrap && wrap.hasAttribute('data-stx-pat')) out.push([wrap, 0]);
+    const labels = [...g.querySelectorAll('.mat-tab-label')];
+    const bodies = [...g.querySelectorAll('mat-tab-body')];
+    labels.forEach((l, i) => {
+      const t = TAB_SPOTS.find(([rx]) => rx.test(l.textContent || ''));
+      if (t && bodies[i]) out.push([bodies[i], PF.SPOTS[t[1]]]);
+    });
+    return out;
+  }
   function paintPattern(card, root, pattern) {
-    const spots = [card.querySelector(':scope > .content'), root && root.querySelector('mat-tab-group.profile-page-tabs .mat-tab-body-wrapper')].filter(Boolean);
-    for (const n of spots) {
-      const dark = pattern ? isDark(n) : false;
-      const key = pattern && PT ? [pattern.id, pattern.color, pattern.level, dark ? 'd' : 'l'].join('.') : '';
+    for (const [n, bit] of patternSpots(card, root)) {
+      const here = !!pattern && !!(bit & (pattern.spots || PF.SPOTS_ALL));
+      const dark = here ? isDark(n) : false;
+      const key = here && PT ? [pattern.id, pattern.color, pattern.level, dark ? 'd' : 'l'].join('.') : '';
       if ((n.getAttribute('data-stx-pat') || '') === key && (!key || !PT.isLive(pattern.id) || n.querySelector(':scope > .stx-pat-cv'))) continue;
       const img = key ? PT.imageOf(pattern.id, pattern.color, pattern.level, dark) : '';
       const live = setLive(n, img ? pattern : null, dark);
@@ -30330,7 +32649,15 @@ details.more > summary { display: none; }
   function fitTextarea() {
     const ta = document.querySelector('app-user-profile .profile-text-status textarea');
     if (!ta) return;
-    const room = PF.MAX_TEXT - PF.encode(myStyle()).length;
+    // and for the saved settings (sync.js), which ride right after it
+    let kept = 0;
+    try {
+      const st = JSON.parse(localStorage.getItem(MINE_KEY + ':' + myId()) || 'null');
+      kept = st && typeof st.sync === 'string' ? st.sync.length : 0;
+    } catch (e) {
+      kept = 0;
+    }
+    const room = PF.MAX_TEXT - PF.encode(myStyle()).length - kept;
     if (ta.maxLength !== room) ta.maxLength = room;
   }
 
@@ -30662,18 +32989,19 @@ details.more > summary { display: none; }
 
     // tabs, like the site's own
     const TABS = [
-      { id: 'bg', name: 'רקע' },
-      { id: 'frame', name: 'מסגרת' },
-      { id: 'name', name: 'שם' },
-      { id: 'more', name: 'עוד' },
+      { id: 'bg', name: 'רקע', icon: 'tabBg' },
+      { id: 'frame', name: 'מסגרת', icon: 'tabFrame' },
+      { id: 'name', name: 'שם', icon: 'tabName' },
+      { id: 'more', name: 'אפקטים', icon: 'tabMore' },
     ];
     const tabs = el('div', 'stx-pf-tabs');
     tabs.setAttribute('role', 'tablist');
     const ink = el('span', 'stx-pf-ink');
     const tabEls = TABS.map((t) => {
-      const b = el('button', 'stx-pf-tab', t.name);
+      const b = el('button', 'stx-pf-tab');
       b.type = 'button';
       b.setAttribute('role', 'tab');
+      b.append(icon(t.icon), el('span', 'stx-pf-tab-t', t.name));
       b.addEventListener('click', () => {
         tab = t.id;
         render();
@@ -30706,6 +33034,27 @@ details.more > summary { display: none; }
       seen.set(node, paint);
       io.observe(node);
     };
+    // A live background's scene is kept only while its tile is near the view:
+    // with all 90 drawn at once a phone runs out of room for them, and the
+    // preview and the top of the window flicker as you scroll.
+    const nearFns = new WeakMap();
+    const nearObs =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver(
+            (list) => {
+              for (const e of list) {
+                const f = nearFns.get(e.target);
+                if (f) f(e.isIntersecting);
+              }
+            },
+            { root: panes, rootMargin: '160px 0px' }
+          )
+        : null;
+    const whileNear = (node, fn) => {
+      if (!nearObs) return fn(true);
+      nearFns.set(node, fn);
+      nearObs.observe(node);
+    };
 
     // --- background: one color, or one of the backgrounds
     const paneBg = el('div', 'stx-pf-pane');
@@ -30722,10 +33071,14 @@ details.more > summary { display: none; }
       t.title = name;
       t.setAttribute('aria-label', name);
       const sw = el('span', 'stx-pf-tile-bg');
-      whenSeen(t, () => {
-        sw.style.background = typeof css === 'function' ? css() : css;
-        if (anim) setAnim(sw, anim);
-      });
+      if (anim) {
+        sw.style.background = css;
+        whileNear(t, (on) => setAnim(sw, on ? anim : 0));
+      } else {
+        whenSeen(t, () => {
+          sw.style.background = typeof css === 'function' ? css() : css;
+        });
+      }
       const ck = el('span', 'stx-pf-tile-ck');
       ck.appendChild(icon('check'));
       t.append(sw, ck, el('span', 'stx-pf-tile-name', name));
@@ -30738,9 +33091,24 @@ details.more > summary { display: none; }
     const tiles = BG.list.map((b) => ({ b, t: tileOf(b.name, () => b.css, () => choose({ header: { kind: 'bg', id: b.id } })) }));
     // the animated backgrounds (rewards of the flower path), those you have first
     const animTiles = [];
+    const animHeads = [];
     if (AN && RF) {
+      let lastGroup = null;
       for (const b of AN.list) {
         const reward = ownerOf('bg', b.id);
+        // a heading for each collection: its name, and what opens it
+        if (b.group !== lastGroup) {
+          lastGroup = b.group;
+          const g = (AN.GROUPS || []).find((x) => x.id === b.group);
+          const h = el('div', 'stx-pf-grid-h');
+          h.appendChild(el('span', 'stx-pf-grid-ht', 'רקעים חיים: ' + (g ? g.name : '')));
+          const side = el('button', 'stx-pf-grid-hs');
+          side.type = 'button';
+          side.addEventListener('click', () => !canUse(reward) && openPath(reward));
+          h.appendChild(side);
+          grid.appendChild(h);
+          animHeads.push({ h, side, reward, n: AN.list.filter((x) => x.group === b.group).length });
+        }
         const pick = () => (canUse(reward) ? choose({ header: { kind: 'bg', id: b.id } }) : openPath(reward));
         animTiles.push({ b, reward, t: tileOf(b.name, b.css, pick, b.id) });
       }
@@ -30842,15 +33210,17 @@ details.more > summary { display: none; }
 
     // --- more: a wallpaper behind the profile, sparkles, the profile's theme and Spotify players
     const paneMore = el('div', 'stx-pf-pane');
-    const patSec = section('טפט לפרופיל');
-    patSec.appendChild(el('div', 'stx-pf-note-sm', 'טפט עדין מאחורי השם, הנתונים והתוכן שמתחת ללשוניות (לא מאחורי הרקע העליון והתיאור). טפטים חיים זזים עם העכבר, ובטלפון עם הגלילה.'));
+    const patSec = section('דפוס חוזר');
+    patSec.appendChild(el('div', 'stx-pf-note-sm', 'דפוס עדין שחוזר על עצמו, מאחורי השם והנתונים, ואם תרצו גם בלשוניות שמתחת. דפוסים חיים זזים עם העכבר, ובטלפון עם הגלילה.'));
+    const SPOT = PF.SPOTS;
+    const spotsOf = () => (draft.pattern && draft.pattern.spots) || SPOT.top; // a new one: only the top
     const pgrid = el('div', 'stx-pf-pgrid');
     const darkMenu = () => isDark(box);
     const pvVars = [];
     const patTile = (p) => {
       const t = el('button', 'stx-pf-ptile');
       t.type = 'button';
-      const name = p ? p.name : 'בלי טפט';
+      const name = p ? p.name : 'בלי דפוס';
       t.title = name;
       t.setAttribute('aria-label', name);
       if (!p) {
@@ -30867,7 +33237,7 @@ details.more > summary { display: none; }
       t.addEventListener('click', () => {
         if (reward && !canUse(reward)) return openPath(reward);
         const cur = draft.pattern || { color: 0, level: 2 };
-        choose({ pattern: p ? { id: p.id, color: cur.color, level: cur.level } : null });
+        choose({ pattern: p ? { id: p.id, color: cur.color, level: cur.level, spots: spotsOf() } : null });
       });
       pgrid.appendChild(t);
       return { p, t, key: '', reward };
@@ -30886,7 +33256,7 @@ details.more > summary { display: none; }
       b.addEventListener('click', () => {
         if (!patOk()) return openPath('patterns');
         const cur = draft.pattern || { id: PT.list[0].id, level: 2 };
-        choose({ pattern: { id: cur.id, color: i, level: cur.level } });
+        choose({ pattern: { id: cur.id, color: i, level: cur.level, spots: spotsOf() } });
       });
       pcolors.appendChild(b);
       return b;
@@ -30900,16 +33270,44 @@ details.more > summary { display: none; }
       b.addEventListener('click', () => {
         if (!patOk()) return openPath('patterns');
         const cur = draft.pattern || { id: PT.list[0].id, color: 0 };
-        choose({ pattern: { id: cur.id, color: cur.color, level: i + 1 } });
+        choose({ pattern: { id: cur.id, color: cur.color, level: i + 1, spots: spotsOf() } });
       });
       plevel.appendChild(b);
       return b;
     });
     patSec.appendChild(plevel);
+    // where it shows: each place on or off on its own (one at least)
+    patSec.appendChild(el('div', 'stx-pf-sub', 'איפה הדפוס יופיע'));
+    const pspots = el('div', 'stx-pf-plevel stx-pf-pspots');
+    const pspotEls = [
+      [SPOT.top, 'למעלה', 'מאחורי השם והנתונים'],
+      [SPOT.thanks, 'קיר התודות', 'בלשונית קיר התודות'],
+      [SPOT.activity, 'פעילות', 'בלשונית פעילות'],
+      [SPOT.about, 'אודות', 'בלשונית אודות'],
+    ].map(([bit, name, hint]) => {
+      const b = el('button', '', name);
+      b.type = 'button';
+      b.title = hint;
+      b.addEventListener('click', () => {
+        if (!draft.pattern) return;
+        const now = spotsOf() ^ bit;
+        if (!now) {
+          // the last place on: it stays (no pattern = "בלי דפוס" above)
+          b.classList.remove('stx-pf-nudge');
+          void b.offsetWidth;
+          b.classList.add('stx-pf-nudge');
+          return;
+        }
+        choose({ pattern: Object.assign({}, draft.pattern, { spots: now }) });
+      });
+      pspots.appendChild(b);
+      return { b, bit };
+    });
+    patSec.appendChild(pspots);
 
     // sparkles over your header (1,000 flowers)
     const spkSec = section('ניצוצות');
-    spkSec.appendChild(el('div', 'stx-pf-note-sm', 'ניצוצות קטנים שמרחפים על כל הפרופיל, גם כשגוללים.'));
+    spkSec.appendChild(el('div', 'stx-pf-note-sm', 'ניצוצות קטנים שמרחפים לאורך כל הפרופיל, כחלק מהעמוד.'));
     const sgrid = el('div', 'stx-pf-sgrid');
     const spkTile = (k) => {
       const t = el('button', 'stx-pf-stile');
@@ -31113,7 +33511,7 @@ details.more > summary { display: none; }
       } else if (tab === 'more') {
         const p = draft.pattern && PT ? PT.byId(draft.pattern.id) : null;
         const k = draft.sparkle && SP ? SP.byId(draft.sparkle.id) : null;
-        label = [p ? 'טפט: ' + p.name : '', k ? 'ניצוצות: ' + k.name : ''].filter(Boolean).join(' · ') || (draft.spotify ? 'נגן Spotify בתיאור' : 'בלי טפט');
+        label = [p ? 'דפוס: ' + p.name : '', k ? 'ניצוצות: ' + k.name : ''].filter(Boolean).join(' · ') || (draft.spotify ? 'נגן Spotify בתיאור' : 'בלי דפוס');
       } else label = look ? look.name : 'רקע רגיל';
       pvLabel.textContent = label;
       pvLabel.dir = /^#/.test(label) ? 'ltr' : 'rtl';
@@ -31148,14 +33546,18 @@ details.more > summary { display: none; }
         t.setAttribute('aria-pressed', String(on));
         lockTile(t, reward);
       }
-      // the ones you can choose come first
-      if (animTiles.length && bgGroup === 'anim') {
-        const order = animTiles.slice().sort((a, b2) => (canUse(a.reward) ? 0 : 1) - (canUse(b2.reward) ? 0 : 1));
-        const sig = order.map((x) => x.b.id).join(',');
-        if (grid.getAttribute('data-stx-order') !== sig) {
-          grid.setAttribute('data-stx-order', sig);
-          for (const x of order) grid.appendChild(x.t);
+      for (const { h, side, reward, n } of animHeads) {
+        h.hidden = bgGroup !== 'all' && bgGroup !== 'anim';
+        const open = canUse(reward);
+        const r = RF.REWARDS.find((x) => x.id === reward);
+        const txt = open ? n + ' רקעים' : 'נפתח ב-' + (r ? r.at.toLocaleString('en-US') : '') + ' פרחים';
+        if (side.textContent !== txt) {
+          side.textContent = '';
+          if (!open) side.appendChild(icon('lock'));
+          side.appendChild(document.createTextNode(txt));
         }
+        side.classList.toggle('stx-pf-grid-locked', !open);
+        side.disabled = open;
       }
 
       // frames
@@ -31197,6 +33599,12 @@ details.more > summary { display: none; }
       }
       pcolorEls.forEach((b, i) => b.classList.toggle('stx-on', !!draft.pattern && draft.pattern.color === i));
       plevelEls.forEach((b, i) => b.classList.toggle('stx-on', !!draft.pattern && draft.pattern.level === i + 1));
+      for (const { b, bit } of pspotEls) {
+        const on = !!draft.pattern && !!(spotsOf() & bit);
+        b.classList.toggle('stx-on', on);
+        b.setAttribute('aria-pressed', String(on));
+        b.disabled = !draft.pattern;
+      }
       for (const it of stiles) {
         const on = it.k ? !!draft.sparkle && draft.sparkle.id === it.k.id : !draft.sparkle;
         it.t.classList.toggle('stx-on', on);
@@ -31479,26 +33887,54 @@ details.more > summary { display: none; }
     return r.bottom > -400 && r.top < innerHeight + 600 && (r.width || r.height);
   };
 
+  // A frame sticks out of its picture, and Stips cuts some boxes around small
+  // pictures (a post's name area is as tall as the picture and hides what
+  // overflows it). So the frame goes in the nearest box above them that
+  // doesn't cut; never past a box that scrolls, so it still scrolls along.
+  const MINI = new WeakMap();
+  const SIZED = new WeakSet();
+  const sized = typeof ResizeObserver === 'function' ? new ResizeObserver(() => schedule()) : null;
+  function miniHost(av) {
+    let host = av;
+    let n = av.parentElement;
+    for (let k = 0; n && n !== document.body && k < 6; k++, n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      const ov = cs.overflowX + ' ' + cs.overflowY;
+      if (/auto|scroll/.test(ov)) break;
+      if (/hidden|clip/.test(ov) && n.parentElement) host = n.parentElement;
+    }
+    if (host !== av && getComputedStyle(host).position === 'static') host.classList.add('stx-pf-mini-host');
+    return host;
+  }
+
   /** A small frame around a picture (in a post or the side menu). */
   function paintMini(av, id) {
     const f = id ? FR.frameById(id) : null;
-    let fr = av.querySelector(':scope > .stx-pf-mini');
+    let fr = MINI.get(av) || av.querySelector(':scope > .stx-pf-mini');
     av.classList.toggle('stx-pf-has-mini', !!f);
     if (!f) {
       if (fr) fr.remove();
+      MINI.delete(av);
       return;
     }
     if (!fr) {
       fr = el('span', 'stx-pf-mini');
       fr.setAttribute('aria-hidden', 'true');
-      av.appendChild(fr);
     }
+    if (!fr.isConnected || !fr.parentElement.contains(av)) miniHost(av).appendChild(fr);
+    MINI.set(av, fr);
     if (fr.getAttribute('data-stx-frame') !== String(f.id)) {
       fr.style.setProperty('background-image', f.css, 'important');
       fr.setAttribute('data-stx-frame', String(f.id));
     }
     const pic = av.querySelector('.img') || av.querySelector('img');
-    const at = pic && offsetIn(pic, av);
+    // a picture can be hidden when painted (the side menu, closed) and get its
+    // size later without anything added to the page: measure again then
+    if (pic && sized && !SIZED.has(pic)) {
+      SIZED.add(pic);
+      sized.observe(pic);
+    }
+    const at = pic && offsetIn(pic, fr.parentElement);
     if (!at || !pic.offsetWidth) return;
     const w = pic.offsetWidth;
     const h = pic.offsetHeight;
@@ -31673,6 +34109,687 @@ details.more > summary { display: none; }
 })();
 
   });
+  run("src/sync.js", function (chrome) {
+/*
+ * Stips++ — saving this device's settings to your Stips account, and restoring
+ * them on any other device (the page "שמירה ושחזור" in the settings screen).
+ *
+ * Everything here is done only when you ask: nothing is saved, restored or
+ * applied by itself. The configurations live in your profile description,
+ * invisible, next to your profile look; the page hook reads and writes them
+ * (page-hook.js, sync-format.js), here is only the screen:
+ *
+ *   - "המכשיר הזה": save it, update its saved copy, or save it again as new
+ *   - every saved configuration: what is different from this device, restore
+ *     all of it or only what you pick (with undo), rename, delete
+ *
+ * Settings this device has no use for (the app's own settings on a computer)
+ * and settings from a newer Stips++ are shown as such and never applied, and
+ * updating a configuration never drops them.
+ *
+ *   StipsSync.open(dialog)   draw the page over the settings screen
+ *   StipsSync.popView()      the phone's back button: close it (true if it was open)
+ *   StipsSync.hint(fn)       fn(text) with a short line for the settings row
+ */
+(function () {
+  'use strict';
+  if (window.top !== window) return;
+  if (globalThis.StipsSync) return;
+  const S = globalThis.StipsSettings;
+  const SF = globalThis.StipsSyncFormat;
+  if (!S || !SF) return;
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const ico = (name, cls) => `<span class="material-icons${cls ? ' ' + cls : ''}" aria-hidden="true">${name}</span>`;
+
+  // ------------------------------------------------------------ device ---
+
+  const HOST = () => (globalThis.StipsPlusHost && globalThis.StipsPlusHost.kind) || 'extension';
+  const IS_APP = () => HOST() === 'app';
+  function device() {
+    const ua = navigator.userAgent || '';
+    let phone = false;
+    try {
+      phone = /Android|iPhone|iPod|Mobile/i.test(ua) || matchMedia('(hover: none) and (pointer: coarse)').matches;
+    } catch (e) {
+      /* a computer */
+    }
+    const kind = HOST() === 'app' ? 'app' : HOST() === 'userscript' ? 'userscript' : 'extension';
+    const browser =
+      kind === 'app' ? 'chrome'
+        : /SamsungBrowser/i.test(ua) ? 'samsung'
+          : /OPR\/|Opera/i.test(ua) ? 'opera'
+            : /Edg(A|iOS)?\//i.test(ua) ? 'edge'
+              : /Firefox|FxiOS/i.test(ua) ? 'firefox'
+                : /Chrome|CriOS|Chromium/i.test(ua) ? 'chrome'
+                  : /Safari/i.test(ua) ? 'safari'
+                    : 'other';
+    return SF.normPlat({ kind, phone: kind === 'app' || phone, browser });
+  }
+  const platIcon = (p) => (p.kind === 'app' ? 'phone_android' : p.phone ? 'smartphone' : 'laptop');
+  const nameOf = (c) => c.name || SF.platName(c.plat);
+
+  /** This device's settings, as they would be saved. */
+  function mine() {
+    const me = device();
+    return SF.fromSettings((k) => {
+      const s = SF.BY_KEY.get(k);
+      if (s && s.app && !IS_APP()) return undefined;
+      return S.get(k);
+    }, me.phone);
+  }
+
+  // what a configuration would set here: [{ s, now, then, ok, why }]
+  function differences(c) {
+    const out = [];
+    for (const s of SF.SETTINGS) {
+      if (!S.DEFS[s.key]) continue;
+      const then = SF.valueOf(c.values, s, c.plat.phone, S.defaultOf(s.key));
+      const now = S.get(s.key);
+      if (then === undefined) {
+        out.push({ s, now, then, ok: false, why: 'newer' });
+        continue;
+      }
+      if (then === now) continue;
+      if (s.app && !IS_APP()) {
+        // only worth a word if the configuration actually changed it
+        if (c.values.has(s.id)) out.push({ s, now, then, ok: false, why: 'app' });
+        continue;
+      }
+      out.push({ s, now, then, ok: true });
+    }
+    return out;
+  }
+  const unknownCount = (c) => Array.from(c.values.keys()).filter((id) => !SF.BY_ID.has(id)).length;
+
+  // the settings screen's own titles and labels (settings-ui.js)
+  function rowInfo(key) {
+    const UI = globalThis.StipsSettingsUi;
+    if (UI && UI.SECTIONS) {
+      for (const sec of UI.SECTIONS) {
+        for (const r of sec.rows) if (r[0] === key) return { icon: r[1], title: r[2], choices: r[4] && r[4].choices ? r[4].choices : null, section: sec.title };
+      }
+    }
+    return { icon: 'tune', title: key, choices: null, section: '' };
+  }
+  function label(key, v) {
+    if (typeof v === 'boolean') return v ? 'פועל' : 'כבוי';
+    if (key === 'theme') {
+      const T = globalThis.StipsThemes;
+      const t = T && T.THEMES && T.THEMES.find((x) => x.id === v);
+      return t ? t.name : String(v);
+    }
+    const info = rowInfo(key);
+    const c = info.choices && info.choices.find((x) => x[0] === v);
+    return c ? c[1] : String(v);
+  }
+
+  function when(day) {
+    const d = SF.today() - day;
+    if (d <= 0) return 'היום';
+    if (d === 1) return 'אתמול';
+    if (d === 2) return 'שלשום';
+    if (d < 7) return 'לפני ' + d + ' ימים';
+    if (d < 14) return 'לפני שבוע';
+    if (d < 31) return 'לפני ' + Math.floor(d / 7) + ' שבועות';
+    if (d < 61) return 'לפני חודש';
+    if (d < 365) return 'לפני ' + Math.floor(d / 30) + ' חודשים';
+    return new Date(SF.dayToTime(day)).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  const many = (n, one, more) => (n === 1 ? one : n + ' ' + more);
+
+  // ------------------------------------------------------------ bridge ---
+
+  let reqN = 0;
+  const waiting = new Map();
+  window.addEventListener('stx:sync-done', (e) => {
+    let d = null;
+    try {
+      d = JSON.parse(String(e.detail));
+    } catch (err) {
+      return;
+    }
+    const w = d && waiting.get(d.req);
+    if (!w) return;
+    waiting.delete(d.req);
+    if (d.ok) w.ok(d.state);
+    else w.bad(new Error(d.error || 'save'));
+  });
+  function ask(op, args) {
+    return new Promise((ok, bad) => {
+      const req = 'sync' + Date.now().toString(36) + ++reqN;
+      waiting.set(req, { ok, bad });
+      window.dispatchEvent(new CustomEvent('stx:sync', { detail: JSON.stringify({ req, op, args: args || {} }) }));
+      setTimeout(() => {
+        if (!waiting.has(req)) return;
+        waiting.delete(req);
+        bad(new Error('timeout'));
+      }, 30000);
+    });
+  }
+
+  // which saved configuration is this device's (kept here, per account)
+  const LINK = 'stipsPlusSyncLink';
+  function readLink(me) {
+    try {
+      const all = JSON.parse(localStorage.getItem(LINK) || '{}') || {};
+      return all[me] || null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function writeLink(me, id) {
+    try {
+      const all = JSON.parse(localStorage.getItem(LINK) || '{}') || {};
+      if (id == null) delete all[me];
+      else all[me] = { id, plat: device() };
+      localStorage.setItem(LINK, JSON.stringify(all));
+    } catch (e) {
+      /* then it is just not marked */
+    }
+  }
+
+  const ERRORS = {
+    signin: 'צריך להתחבר לסטיפס כדי לשמור הגדרות בחשבון',
+    too_long: 'אין מקום לשמירה נוספת בחשבון. אפשר למחוק שמירה ישנה, או לקצר את התיאור בפרופיל',
+    full: 'אפשר לשמור עד 24 מכשירים. אפשר למחוק שמירה ישנה ולנסות שוב',
+    newer: 'השמירות נוצרו בגרסה חדשה יותר של סטיפס++. כדי לשנות אותן צריך לעדכן',
+    corrupt: 'השמירות בחשבון נפגמו',
+    gone: 'השמירה הזו כבר נמחקה במכשיר אחר',
+    busy: 'השמירות השתנו בזמן הזה במכשיר אחר. כדאי לנסות שוב',
+  };
+  const errText = (e) => ERRORS[e && e.message] || 'לא הצלחתי להגיע לסטיפס. כדאי לבדוק את החיבור ולנסות שוב';
+
+  // ------------------------------------------------------------- state ---
+
+  let state = null; // { me, status, configs, used, room }
+  let view = null;
+  let under = [];
+  let open_ = null; // the configuration that is open
+  let picked = null; // Set of keys picked for restoring (null = all)
+  let mode = null; // { kind: 'rename' | 'delete', id }
+  let busy = '';
+  let loadErr = null;
+  const hints = new Set();
+
+  function take(st) {
+    const store = st.store ? SF.fromJson(st.store) : { configs: [] };
+    state = { me: st.me, status: st.status, configs: store.configs, used: st.used, room: st.room };
+    const link = readLink(st.me);
+    if (link && (!state.configs.some((c) => c.id === link.id) || (state.status === 'ok' && !SF.samePlat(SF.normPlat(link.plat), device())))) {
+      if (state.status === 'ok' || state.status === 'none') writeLink(st.me, null);
+    }
+    tellHints();
+  }
+  const linked = () => {
+    if (!state) return null;
+    const l = readLink(state.me);
+    return l ? state.configs.find((c) => c.id === l.id) || null : null;
+  };
+
+  window.addEventListener('stx:sync-state', (e) => {
+    try {
+      take(JSON.parse(String(e.detail)));
+      if (view) draw();
+    } catch (err) {
+      /* ignore */
+    }
+  });
+
+  function hintText() {
+    if (!state || state.status === 'none' || !state.configs.length) return 'שומרים כאן את ההגדרות, ומשחזרים בכל מכשיר';
+    const n = state.configs.length;
+    const l = linked();
+    return many(n, 'שמירה אחת בחשבון', 'שמירות בחשבון') + (l ? ' · המכשיר הזה נשמר ' + when(l.day) : '');
+  }
+  function tellHints() {
+    const t = hintText();
+    hints.forEach((fn) => {
+      try {
+        fn(t);
+      } catch (e) {
+        /* gone */
+      }
+    });
+  }
+  function hint(fn) {
+    hints.add(fn);
+    fn(hintText());
+    if (!state) ask('get').then(take, () => {});
+    return () => hints.delete(fn);
+  }
+
+  // -------------------------------------------------------------- view ---
+
+  function open(dialog) {
+    if (view && view.isConnected) return;
+    view = document.createElement('div');
+    view.className = 'stx-sy';
+    view.setAttribute('role', 'region');
+    view.setAttribute('aria-labelledby', 'stx-sy-h');
+    view.innerHTML =
+      '<div class="stx-s-bar">' +
+      '<button type="button" class="stx-s-back stx-sy-back" aria-label="חזרה להגדרות">' + ico('arrow_forward') + '</button>' +
+      '<h2 id="stx-sy-h">שמירה ושחזור הגדרות</h2>' +
+      '</div>' +
+      '<div class="stx-sy-body" tabindex="-1"></div>' +
+      '<div class="stx-sy-snack" role="status" aria-live="polite"></div>';
+    dialog.appendChild(view);
+    // what is under it can't be reached by Tab or a screen reader meanwhile
+    under = Array.from(dialog.children).filter((n) => n !== view && !n.classList.contains('stx-s-reload'));
+    under.forEach((n) => (n.inert = true));
+    open_ = null;
+    picked = null;
+    mode = null;
+    loadErr = null;
+    view.addEventListener('click', onClick);
+    view.addEventListener('change', onChange);
+    view.addEventListener('keydown', onKey);
+    draw();
+    const v = view;
+    requestAnimationFrame(() => {
+      if (view !== v) return; // closed before its first frame (a quick back)
+      v.classList.add('stx-sy-in');
+      v.querySelector('.stx-sy-back').focus({ preventScroll: true });
+    });
+    try {
+      history.pushState(Object.assign({}, history.state, { stxSync: true }), '');
+    } catch (e) {
+      /* fine without */
+    }
+    refresh();
+  }
+
+  function shut() {
+    if (!view) return;
+    const v = view;
+    view = null;
+    under.forEach((n) => (n.inert = false));
+    under = [];
+    v.classList.remove('stx-sy-in');
+    setTimeout(() => v.remove(), 220);
+    const row = document.querySelector('[data-act="sync"]');
+    if (row) row.focus({ preventScroll: true });
+  }
+  /** The back arrow: through history, so the phone's back button and the arrow are one way. */
+  function back() {
+    if (history.state && history.state.stxSync) history.back();
+    else shut();
+  }
+  function popView() {
+    if (!view) return false;
+    shut();
+    return true;
+  }
+
+  function refresh() {
+    loadErr = null;
+    if (!state) draw();
+    return ask('get').then(
+      (st) => {
+        take(st);
+        if (view) draw();
+      },
+      (e) => {
+        loadErr = e;
+        if (view) draw();
+      }
+    );
+  }
+
+  let snackTimer = 0;
+  let undo = null;
+  function snack(text, undoFn) {
+    if (!view) return;
+    const box = view.querySelector('.stx-sy-snack');
+    undo = undoFn || null;
+    box.innerHTML = `<span>${esc(text)}</span>` + (undo ? '<button type="button" data-act="undo">ביטול</button>' : '');
+    box.classList.remove('stx-sy-snack-in');
+    void box.offsetWidth;
+    box.classList.add('stx-sy-snack-in');
+    clearTimeout(snackTimer);
+    snackTimer = setTimeout(() => box.classList.remove('stx-sy-snack-in'), undo ? 7000 : 3200);
+  }
+
+  // ------------------------------------------------------------ drawing ---
+
+  function draw() {
+    if (!view) return;
+    const body = view.querySelector('.stx-sy-body');
+    const keepScroll = body.scrollTop;
+    const focusId = document.activeElement && view.contains(document.activeElement) ? document.activeElement.getAttribute('data-focus') : null;
+    body.innerHTML = content();
+    body.scrollTop = keepScroll;
+    if (focusId) {
+      const f = body.querySelector(`[data-focus="${focusId}"]`);
+      if (f) f.focus({ preventScroll: true });
+    }
+    const input = body.querySelector('.stx-sy-rename input');
+    if (input && document.activeElement !== input) {
+      input.focus();
+      input.select();
+    }
+  }
+
+  function content() {
+    if (!state && !loadErr) return skeleton();
+    if (loadErr && !state) {
+      if (loadErr.message === 'signin') return empty('account_circle', 'צריך להתחבר', ERRORS.signin, '');
+      return empty('cloud_off', 'לא הצלחתי לטעון את השמירות', errText(loadErr), '<button type="button" class="stx-sy-btn stx-sy-pri" data-act="retry" data-focus="retry">לנסות שוב</button>');
+    }
+    let h = thisDevice();
+    if (state.status === 'unsupported') h += banner('system_update', ERRORS.newer, '');
+    else if (state.status === 'corrupt') h += banner('report', 'השמירות בחשבון נפגמו ואי אפשר לקרוא אותן. ההגדרות במכשיר הזה לא השתנו.', '<button type="button" class="stx-sy-btn" data-act="clear" data-focus="clear">ניקוי השמירות</button>');
+    if (state.status === 'ok' && state.configs.length) {
+      const list = state.configs.slice().sort((a, b) => b.day - a.day || b.id - a.id);
+      h += `<h3 class="stx-sy-h3">שמורות בחשבון <span>${list.length}</span></h3>`;
+      h += '<div class="stx-sy-list">' + list.map(card).join('') + '</div>';
+    } else if (state.status === 'none' || (state.status === 'ok' && !state.configs.length)) {
+      h += empty('devices', 'עוד אין הגדרות שמורות', 'שומרים בחשבון הסטיפס את ההגדרות של המכשיר, ומשחזרים אותן בכל מכשיר אחר: מחשב, טלפון או האפליקציה.', '');
+    }
+    h += '<p class="stx-sy-foot">' + ico('lock_outline') + '<span>רק הגדרות סטיפס++ נשמרות, בלי סיסמאות ובלי פרטים אישיים. שום דבר לא נשמר או משתנה לבד: רק כשבוחרים לשמור או לשחזר.</span></p>';
+    return h;
+  }
+
+  function skeleton() {
+    return '<div class="stx-sy-skel" aria-busy="true" aria-label="טוען"><i></i><i></i><i></i></div>';
+  }
+  function empty(icon, title, text, action) {
+    return `<div class="stx-sy-empty"><div class="stx-sy-art">${ico(icon)}</div><h4>${esc(title)}</h4><p>${esc(text)}</p>${action}</div>`;
+  }
+  function banner(icon, text, action) {
+    return `<div class="stx-sy-banner">${ico(icon)}<span>${esc(text)}</span>${action}</div>`;
+  }
+
+  function thisDevice() {
+    const me = device();
+    const l = state && state.status === 'ok' ? linked() : null;
+    const now = mine();
+    const changed = now.size;
+    let sub;
+    let actions;
+    const canWrite = state && (state.status === 'ok' || state.status === 'none');
+    if (l) {
+      const diff = differences(l).filter((d) => d.ok).length;
+      const same = diff === 0;
+      sub = `שמור בשם <b>${esc(nameOf(l))}</b> · עודכן ${esc(when(l.day))}` + (same ? '' : ' · <em>יש שינויים שלא נשמרו</em>');
+      actions =
+        `<button type="button" class="stx-sy-btn stx-sy-pri" data-act="update" data-id="${l.id}" data-focus="update"${same || !canWrite ? ' disabled' : ''}>${same ? ico('check') + 'הכל שמור' : ico('cloud_upload') + 'עדכון השמירה'}</button>` +
+        `<button type="button" class="stx-sy-btn" data-act="save" data-focus="save-new"${canWrite ? '' : ' disabled'}>שמירה כחדשה</button>`;
+    } else {
+      sub = 'ההגדרות של המכשיר הזה עוד לא שמורות בחשבון';
+      actions = `<button type="button" class="stx-sy-btn stx-sy-pri" data-act="save" data-focus="save"${canWrite ? '' : ' disabled'}>${ico('cloud_upload')}שמירה בחשבון</button>`;
+    }
+    return (
+      `<section class="stx-sy-me${busy === 'save' || busy === 'update' ? ' stx-sy-busy' : ''}">` +
+      `<div class="stx-sy-me-top"><span class="stx-sy-dev">${ico(platIcon(me))}</span>` +
+      `<span class="stx-sy-me-txt"><span class="stx-sy-tag">המכשיר הזה</span><b class="stx-sy-me-name">${esc(SF.platName(me))}</b>` +
+      `<span class="stx-sy-sub">${sub}</span>` +
+      `<span class="stx-sy-sub stx-sy-faint">${changed ? many(changed, 'הגדרה אחת שונתה', 'הגדרות שונו') + ' מברירת המחדל' : 'כל ההגדרות בברירת המחדל'}</span></span></div>` +
+      `<div class="stx-sy-actions">${actions}</div></section>`
+    );
+  }
+
+  function card(c) {
+    const isOpen = open_ === c.id;
+    const l = linked();
+    const isMe = l && l.id === c.id;
+    const diffs = differences(c);
+    const ok = diffs.filter((d) => d.ok);
+    const unk = unknownCount(c);
+    const renaming = mode && mode.kind === 'rename' && mode.id === c.id;
+    const deleting = mode && mode.kind === 'delete' && mode.id === c.id;
+    const title = renaming
+      ? `<span class="stx-sy-rename"><input type="text" maxlength="${SF.NAME_MAX}" value="${esc(c.name || '')}" placeholder="${esc(SF.platName(c.plat))}" aria-label="שם חדש" data-id="${c.id}"></span>`
+      : `<b class="stx-sy-name">${esc(nameOf(c))}</b>`;
+    const meta = `${esc(c.name ? SF.platName(c.plat) + ' · ' : '')}${esc(when(c.day))}`;
+    let summary;
+    if (state.status !== 'ok') summary = '';
+    else if (!ok.length) summary = `<span class="stx-sy-same">${ico('check_circle')}זהה למכשיר הזה</span>`;
+    else summary = `<span class="stx-sy-count">${many(ok.length, 'הבדל אחד', 'הבדלים')}</span>`;
+    let h =
+      `<article class="stx-sy-card${isOpen ? ' stx-sy-open' : ''}${isMe ? ' stx-sy-mine' : ''}${busy === 'c' + c.id ? ' stx-sy-busy' : ''}" data-id="${c.id}">` +
+      `<div class="stx-sy-head"${renaming ? '' : ` role="button" tabindex="0" aria-expanded="${isOpen}" data-act="toggle" data-id="${c.id}" data-focus="t${c.id}"`}>` +
+      `<span class="stx-sy-dev">${ico(platIcon(c.plat))}</span>` +
+      `<span class="stx-sy-txt">${title}<span class="stx-sy-meta">${meta}${isMe ? ' · <span class="stx-sy-tag">המכשיר הזה</span>' : ''}</span></span>` +
+      (renaming ? '' : summary + ico('expand_more', 'stx-sy-chev')) +
+      '</div>';
+    if (renaming) {
+      h += `<div class="stx-sy-actions stx-sy-inline"><button type="button" class="stx-sy-btn stx-sy-pri" data-act="rename-ok" data-id="${c.id}">שמירת השם</button><button type="button" class="stx-sy-btn" data-act="cancel">ביטול</button></div>`;
+    }
+    h += `<div class="stx-sy-more"><div class="stx-sy-more-in">`;
+    if (isOpen && !renaming) {
+      if (deleting) {
+        h += `<div class="stx-sy-confirm" role="alertdialog" aria-label="מחיקה">${ico('delete_outline')}<span>למחוק את <b>${esc(nameOf(c))}</b> מהחשבון? ההגדרות במכשירים לא ישתנו.</span>` +
+          `<button type="button" class="stx-sy-btn stx-sy-danger" data-act="delete-ok" data-id="${c.id}" data-focus="del-ok">מחיקה</button><button type="button" class="stx-sy-btn" data-act="cancel" data-focus="del-no">ביטול</button></div>`;
+      } else {
+        h += diffList(c, diffs, unk);
+        const sel = picked ? ok.filter((d) => picked.has(d.s.key)).length : ok.length;
+        h += '<div class="stx-sy-actions">';
+        if (ok.length) {
+          const all = sel === ok.length;
+          h += `<button type="button" class="stx-sy-btn stx-sy-pri" data-act="restore" data-id="${c.id}" data-focus="restore"${sel ? '' : ' disabled'}>${ico('settings_backup_restore')}${all ? 'שחזור הכל' : 'שחזור ' + many(sel, 'הגדרה אחת', 'הגדרות')}</button>`;
+        }
+        if (!isMe && state.status === 'ok') h += `<button type="button" class="stx-sy-btn" data-act="update" data-id="${c.id}" title="לשמור כאן את ההגדרות של המכשיר הזה">החלפה בהגדרות של המכשיר הזה</button>`;
+        if (state.status === 'ok') {
+          h += `<span class="stx-sy-grow"></span><button type="button" class="stx-sy-icon" data-act="rename" data-id="${c.id}" aria-label="שינוי שם" title="שינוי שם">${ico('edit')}</button>`;
+          h += `<button type="button" class="stx-sy-icon stx-sy-icon-del" data-act="delete" data-id="${c.id}" aria-label="מחיקה" title="מחיקה">${ico('delete_outline')}</button>`;
+        }
+        h += '</div>';
+      }
+    }
+    h += '</div></div></article>';
+    return h;
+  }
+
+  function diffList(c, diffs, unk) {
+    const ok = diffs.filter((d) => d.ok);
+    const no = diffs.filter((d) => !d.ok);
+    let h = '';
+    if (!ok.length && !no.length && !unk) return '<p class="stx-sy-note">' + ico('check_circle') + 'ההגדרות כאן זהות לשמירה הזו. אין מה לשחזר.</p>';
+    if (ok.length) {
+      const allOn = !picked || ok.every((d) => picked.has(d.s.key));
+      h += `<div class="stx-sy-dhead"><span>מה ישתנה במכשיר הזה</span>` +
+        (ok.length > 1 ? `<button type="button" class="stx-sy-link" data-act="pick-all" data-focus="pick-all">${allOn ? 'ניקוי הבחירה' : 'בחירת הכל'}</button>` : '') + '</div>';
+      h += '<ul class="stx-sy-diff">';
+      for (const d of ok) {
+        const info = rowInfo(d.s.key);
+        const on = !picked || picked.has(d.s.key);
+        h += `<li><label class="stx-sy-ditem${on ? '' : ' stx-sy-off'}">` +
+          `<input type="checkbox" data-key="${d.s.key}"${on ? ' checked' : ''}><span class="stx-sy-box">${ico('check')}</span>` +
+          `${ico(info.icon, 'stx-sy-dico')}<span class="stx-sy-dtitle">${esc(info.title)}</span>` +
+          `<span class="stx-sy-dval"><s>${esc(label(d.s.key, d.now))}</s>${ico('arrow_back', 'stx-sy-arrow')}<b>${esc(label(d.s.key, d.then))}</b></span></label></li>`;
+      }
+      h += '</ul>';
+    }
+    const app = no.filter((d) => d.why === 'app');
+    const newer = no.filter((d) => d.why === 'newer').length + unk;
+    if (app.length) h += `<p class="stx-sy-note">${ico('phone_android')}${esc(many(app.length, 'הגדרה אחת שייכת', 'הגדרות שייכות'))} לאפליקציה בלבד ${app.length === 1 ? 'ולא תשוחזר' : 'ולא ישוחזרו'} כאן: ${esc(app.map((d) => rowInfo(d.s.key).title).join(', '))}. ${app.length === 1 ? 'היא נשמרת' : 'הן נשמרות'} בחשבון כמו שהן.</p>`;
+    if (newer) h += `<p class="stx-sy-note">${ico('new_releases')}${esc(many(newer, 'הגדרה אחת', 'הגדרות'))} מגרסה חדשה יותר של סטיפס++. ${newer === 1 ? 'היא נשמרת' : 'הן נשמרות'} בחשבון, ותשוחזרנה אחרי עדכון.</p>`;
+    return h;
+  }
+
+  // ------------------------------------------------------------ actions ---
+
+  function onKey(e) {
+    if (e.key === 'Escape') {
+      if (mode) {
+        e.stopPropagation();
+        mode = null;
+        draw();
+        return;
+      }
+      e.stopPropagation();
+      back();
+      return;
+    }
+    if (e.key === 'Enter' && e.target.matches('.stx-sy-rename input')) {
+      e.preventDefault();
+      rename(Number(e.target.dataset.id), e.target.value);
+      return;
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.stx-sy-head[role="button"]')) {
+      e.preventDefault();
+      e.target.click();
+    }
+  }
+
+  function onChange(e) {
+    const box = e.target.closest('input[type="checkbox"][data-key]');
+    if (!box) return;
+    const c = state.configs.find((x) => x.id === open_);
+    if (!c) return;
+    const ok = differences(c).filter((d) => d.ok).map((d) => d.s.key);
+    if (!picked) picked = new Set(ok);
+    if (box.checked) picked.add(box.dataset.key);
+    else picked.delete(box.dataset.key);
+    box.closest('.stx-sy-ditem').setAttribute('data-focus', 'k' + box.dataset.key);
+    box.setAttribute('data-focus', 'k' + box.dataset.key);
+    draw();
+  }
+
+  function onClick(e) {
+    if (e.target.closest('.stx-sy-back')) return back();
+    const a = e.target.closest('[data-act]');
+    if (!a || a.disabled) return;
+    const id = a.dataset.id != null ? Number(a.dataset.id) : null;
+    const act = a.dataset.act;
+    if (act === 'retry') return refresh();
+    if (act === 'undo') {
+      const fn = undo;
+      undo = null;
+      view.querySelector('.stx-sy-snack').classList.remove('stx-sy-snack-in');
+      if (fn) fn();
+      return;
+    }
+    if (act === 'toggle') {
+      open_ = open_ === id ? null : id;
+      picked = null;
+      mode = null;
+      draw();
+      if (open_ != null) {
+        const el = view.querySelector(`.stx-sy-card[data-id="${id}"]`);
+        if (el) setTimeout(() => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
+      }
+      return;
+    }
+    if (act === 'pick-all') {
+      const c = state.configs.find((x) => x.id === open_);
+      const ok = differences(c).filter((d) => d.ok).map((d) => d.s.key);
+      const allOn = !picked || ok.every((k) => picked.has(k));
+      picked = allOn ? new Set() : null;
+      draw();
+      return;
+    }
+    if (act === 'cancel') {
+      mode = null;
+      draw();
+      return;
+    }
+    if (act === 'rename') {
+      mode = { kind: 'rename', id };
+      draw();
+      return;
+    }
+    if (act === 'rename-ok') {
+      const input = view.querySelector('.stx-sy-rename input');
+      rename(id, input ? input.value : '');
+      return;
+    }
+    if (act === 'delete') {
+      mode = { kind: 'delete', id };
+      draw();
+      const ok = view.querySelector('[data-act="delete-ok"]');
+      if (ok) ok.focus({ preventScroll: true });
+      return;
+    }
+    if (act === 'delete-ok') return remove(id);
+    if (act === 'save') return save();
+    if (act === 'update') return update(id);
+    if (act === 'restore') return restore(id);
+    if (act === 'clear') {
+      if (window.confirm('לנקות את השמירות שנפגמו? ההגדרות במכשיר הזה לא ישתנו.')) run('clear', {}, 'clear', () => snack('השמירות נוקו'));
+    }
+  }
+
+  function run(op, args, tag, done) {
+    if (busy) return Promise.resolve();
+    busy = tag;
+    draw();
+    return ask(op, args).then(
+      (st) => {
+        busy = '';
+        take(st);
+        if (done) done(st);
+        draw();
+      },
+      (e) => {
+        busy = '';
+        if (e.message === 'gone' || e.message === 'busy') refresh();
+        draw();
+        snack(errText(e));
+      }
+    );
+  }
+
+  const values = () => Array.from(mine().entries());
+
+  function save() {
+    run('save', { plat: device(), values: values() }, 'save', (st) => {
+      writeLink(st.me, st.id);
+      open_ = null;
+      snack('ההגדרות של המכשיר הזה נשמרו בחשבון');
+    });
+  }
+  function update(id) {
+    const c = state.configs.find((x) => x.id === id);
+    run('update', { id, plat: device(), values: values() }, id === (linked() || {}).id ? 'update' : 'c' + id, (st) => {
+      writeLink(st.me, id);
+      snack(c ? `"${nameOf(c)}" עודכנה עם ההגדרות של המכשיר הזה` : 'עודכן');
+    });
+  }
+  function rename(id, name) {
+    mode = null;
+    const c = state.configs.find((x) => x.id === id);
+    const clean = SF.cleanName(name);
+    if (c && (clean || null) === (c.name || null)) return draw();
+    run('rename', { id, name: clean }, 'c' + id, () => snack('השם נשמר'));
+  }
+  function remove(id) {
+    const c = state.configs.find((x) => x.id === id);
+    mode = null;
+    run('delete', { id }, 'c' + id, (st) => {
+      if ((readLink(st.me) || {}).id === id) writeLink(st.me, null);
+      open_ = null;
+      snack(c ? `"${nameOf(c)}" נמחקה מהחשבון` : 'נמחקה');
+    });
+  }
+
+  function restore(id) {
+    const c = state.configs.find((x) => x.id === id);
+    if (!c) return;
+    const todo = differences(c).filter((d) => d.ok && (!picked || picked.has(d.s.key)));
+    if (!todo.length) return;
+    const before = todo.map((d) => [d.s.key, S.get(d.s.key)]);
+    for (const d of todo) S.set(d.s.key, d.then);
+    picked = null;
+    draw();
+    snack(`${many(todo.length, 'הגדרה אחת שוחזרה', 'הגדרות שוחזרו')} מ"${nameOf(c)}"`, () => {
+      for (const [k, v] of before) S.set(k, v);
+      draw();
+      snack('השחזור בוטל');
+    });
+  }
+
+  // the screen follows the settings (a restore, or a change in another tab)
+  S.watch('*', () => {
+    if (view) draw();
+  });
+
+  globalThis.StipsSync = { open, popView, hint, isOpen: () => !!view, _device: device, _differences: differences };
+})();
+
+  });
   run("src/settings-ui.js", function (chrome) {
 /*
  * Stips++ — the settings screen.
@@ -31734,6 +34851,10 @@ details.more > summary { display: none; }
     {
       id: 'path', title: 'מסלול הפרחים', path: true,
       rows: [['flowerPath', 'local_florist', 'מסלול הפרחים', '', 'path']],
+    },
+    {
+      id: 'sync', title: 'בכל המכשירים', sync: true,
+      rows: [['sync', 'devices', 'שמירה ושחזור הגדרות', '', 'sync']],
     },
     {
       id: 'look', title: 'מראה',
@@ -31847,6 +34968,14 @@ details.more > summary { display: none; }
         '<span class="material-icons stx-s-chev" aria-hidden="true">chevron_left</span>' +
         '</button>';
     }
+    if (kind === 'sync') {
+      return '<button type="button" class="stx-s-row stx-s-link stx-s-sync" data-act="sync">' +
+        '<span class="material-icons stx-s-ico" aria-hidden="true">' + icon + '</span>' +
+        '<span class="stx-s-txt"><span class="stx-s-title">' + esc(title) + '</span>' +
+        '<span class="stx-s-hint" data-sync-say></span></span>' +
+        '<span class="material-icons stx-s-chev" aria-hidden="true">chevron_left</span>' +
+        '</button>';
+    }
     if (kind === 'updates') {
       return '<div class="stx-s-row stx-s-upd">' +
         '<span class="material-icons stx-s-ico" aria-hidden="true">' + icon + '</span>' +
@@ -31905,7 +35034,7 @@ details.more > summary { display: none; }
       '<h2 id="stx-s-heading">הגדרות סטיפס++</h2>' +
       '</div>' +
       '<div class="stx-s-body">' +
-      SECTIONS.filter((sec) => (!sec.app || IS_APP()) && (!sec.path || RW())).map(
+      SECTIONS.filter((sec) => (!sec.app || IS_APP()) && (!sec.path || RW()) && (!sec.sync || globalThis.StipsSync)).map(
         (sec) =>
           `<section class="stx-s-sec" data-sec="${sec.id}"><h3>${esc(sec.title)}</h3>` +
           (sec.hint ? `<p class="stx-s-sechint">${esc(sec.hint)}</p>` : '') +
@@ -31948,6 +35077,10 @@ details.more > summary { display: none; }
         return;
       }
       const act = e.target.closest('[data-act]');
+      if (act && act.dataset.act === 'sync') {
+        if (globalThis.StipsSync) globalThis.StipsSync.open(p.querySelector('.stx-s'));
+        return;
+      }
       if (act && act.dataset.act === 'path') {
         if (RW()) RW().open();
         return;
@@ -32073,9 +35206,12 @@ details.more > summary { display: none; }
     update();
     const unS = S.watch('*', update);
     const unR = RW() ? RW().onChange(() => update()) : null;
+    const say = panel.querySelector('[data-sync-say]');
+    const unY = say && globalThis.StipsSync ? globalThis.StipsSync.hint((t) => (say.textContent = t)) : null;
     unwatch = () => {
       unS();
       if (unR) unR();
+      if (unY) unY();
     };
     requestAnimationFrame(() => {
       panel.classList.add('stx-s-in');
@@ -32093,6 +35229,8 @@ details.more > summary { display: none; }
   }
 
   function onPop() {
+    // the page inside (שמירה ושחזור) goes first
+    if (globalThis.StipsSync && globalThis.StipsSync.popView()) return;
     window.removeEventListener('popstate', onPop);
     close(true);
   }
@@ -32107,7 +35245,8 @@ details.more > summary { display: none; }
     setTimeout(() => p.remove(), 180);
     if (fromHistory !== true) {
       window.removeEventListener('popstate', onPop);
-      if (history.state && history.state.stxSettings) history.back();
+      if (globalThis.StipsSync && globalThis.StipsSync.popView() && history.state && history.state.stxSync) history.go(-2);
+      else if (history.state && history.state.stxSettings) history.back();
     }
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
@@ -34221,6 +37360,13 @@ details.more > summary { display: none; }
 
   // The "what's new" for each version, shown once after updating to it.
   const NOTES = {
+    '1.4.0': [
+      ['palette', 'עיצוב הפרופיל, מחדש', 'לשוניות עם סמלים, קטגוריות שנשארות למעלה, כותרת לכל קולקציה, וגלילה חלקה גם בטלפון'],
+      ['animation', '15 רקעים חיים בכל קולקציה', '30 רקעים חדשים, ו-12 מסגרות חדשות במסלול: ארבע בכל קולקציה'],
+      ['texture', 'דפוס חוזר, איפה שבוחרים', 'למעלה, בקיר התודות, בפעילות או באודות. ניצוצות שהם חלק מהעמוד'],
+      ['devices', 'שמירה ושחזור הגדרות', 'שומרים את ההגדרות בחשבון, ומשחזרים אותן בכל מכשיר. רק כשבוחרים'],
+      ['build', 'תיקונים', 'מסגרות שלמות בשאלות, דפוסים חלקים, תג הזהב בלי קפיצות, ומה שנקרא בעדכון חי נעלם מיד'],
+    ],
     '1.3.2': [
       ['local_florist', 'מסלול פרחים פשוט', 'רשימה אחת ברורה: מה פתוח, מה הבא בתור, ולחיצה על פרס מראה אותו'],
       ['animation', 'רקעים חיים יפים יותר', 'כל 60 צוירו מחדש: נופים עם עומק, עננים טבעיים ותנועה רגועה'],

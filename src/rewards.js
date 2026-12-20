@@ -535,7 +535,7 @@
           if (!c.live) c.live = PT.live(c.card, { auto: true });
           c.live.set(p.id, 12, 3, dark());
         }
-        cap.textContent = 'תג זהב' + (s ? ' · ניצוצות: ' + s.name : '') + (p ? ' · טפט חי: ' + p.name : '');
+        cap.textContent = 'תג זהב' + (s ? ' · ניצוצות: ' + s.name : '') + (p ? ' · דפוס חי: ' + p.name : '');
       };
       ms = 3400;
     } else if (r.id === 'agree') {
@@ -851,6 +851,8 @@
         it.row.classList.toggle('stx-rw-claimed', s === 'claimed');
         it.row.classList.toggle('stx-rw-locked', s === 'locked');
         it.row.classList.toggle('stx-rw-next', it.r.id === nid && s === 'locked');
+        // how far the path has filled towards it (its row's top half is 30px)
+        it.row.style.setProperty('--rw-step', it.r.id === nid ? Math.round(p.stepPct * 0.3) + 'px' : '0px');
         const isOpen = it.r.id === openId;
         it.row.classList.toggle('stx-on', isOpen);
         it.rh.setAttribute('aria-expanded', isOpen ? 'true' : 'false');

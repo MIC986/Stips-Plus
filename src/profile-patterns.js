@@ -124,18 +124,40 @@
   // ones are joined lines, which brighten and thicken where you are.
   const POP = new Set([101, 106, 107, 108]);
 
+  // Each tile is drawn once into a small bitmap, and frames copy that: drawing
+  // the SVG itself every frame (at a new size each frame, when a shape grows)
+  // makes the browser draw the vector again each time, which a phone can't
+  // keep up with: smooth for a while, then stuck, again and again.
   const imgCache = new Map();
   function tileImg(p, body, ink, scale) {
     const key = p.id + '|' + ink + '|' + scale + '|' + (body === p.g ? 'g' : 't');
-    let im = imgCache.get(key);
-    if (im) return im;
-    const s = `<svg xmlns='http://www.w3.org/2000/svg' width='${p.t.w * scale}' height='${p.t.h * scale}' viewBox='0 0 ${p.t.w} ${p.t.h}'>${body.replace(/'C'/g, `'${ink}'`)}</svg>`;
-    im = new Image();
+    let art = imgCache.get(key);
+    if (art) return art;
+    const W = Math.round(p.t.w * scale);
+    const H = Math.round(p.t.h * scale);
+    const s = `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${p.t.w} ${p.t.h}' preserveAspectRatio='none'>${body.replace(/'C'/g, `'${ink}'`)}</svg>`;
+    const im = new Image();
+    art = { src: null, wait: [] };
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = H;
+        c.getContext('2d').drawImage(im, 0, 0, W, H);
+        art.src = c;
+      } catch (e) {
+        art.src = im;
+      }
+      const w = art.wait;
+      art.wait = [];
+      w.forEach((f) => f());
+    };
     im.src = 'data:image/svg+xml,' + encodeURIComponent(s);
-    if (imgCache.size > 80) imgCache.clear();
-    imgCache.set(key, im);
-    return im;
+    if (imgCache.size > 160) imgCache.clear();
+    imgCache.set(key, art);
+    return art;
   }
+  const AUTO_MS = 32; // previews that move by themselves: about 30 frames a second is plenty
 
   const handles = new Set();
   let raf = 0;
@@ -222,7 +244,7 @@
       const scale = Math.ceil(dpr * 1.7);
       const base = tileImg(p, p.t.body, ink, scale);
       const glow = tileImg(p, p.g, ink, scale);
-      for (const im of [base, glow]) if (!im.complete) im.addEventListener('load', () => ((h.dirty = true), kick()), { once: true });
+      for (const art of [base, glow]) if (!art.src) art.wait.push(() => ((h.dirty = true), kick()));
       h.p = p;
       h.look = { base, glow, a, top: Math.min(1, a * (c ? 2.6 : 3.4)), ga: c ? 0.7 : dark ? 0.5 : 0.4, pop: POP.has(p.id) };
       h.dirty = true;
@@ -314,7 +336,12 @@
       h.fx = nx;
       h.fy = ny;
       h.s = Math.abs(ns - ts) < 0.002 ? ts : ns;
-      if (h.dirty) draw();
+      if (h.dirty) {
+        // one moving by itself: skip frames in between (it asks again)
+        if (o.auto && more && t - (h.drawn || 0) < AUTO_MS) return true;
+        h.drawn = t;
+        draw();
+      }
       return more;
     };
 
@@ -326,8 +353,10 @@
       const H = h.H;
       ctx.setTransform(h.dpr, 0, 0, h.dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      if (!L.base.complete || !L.base.naturalWidth) return;
-      const glowOk = L.glow.complete && L.glow.naturalWidth;
+      const base = L.base.src;
+      const glow = L.glow.src;
+      if (!base) return;
+      const glowOk = !!glow;
       const R = o.auto ? Math.max(70, Math.min(W, H) * 0.55) : fine() ? 160 : 200;
       const y0 = -(h.top % th) - th;
       for (let y = y0; y < H + th; y += th) {
@@ -340,7 +369,7 @@
           const f = h.s > 0 && d2 < 1 ? h.s * (1 - d2) * (1 - d2) : 0;
           if (f < 0.01) {
             ctx.globalAlpha = L.a;
-            ctx.drawImage(L.base, x, y, w, th);
+            ctx.drawImage(base, x, y, w, th);
             continue;
           }
           let bx = x;
@@ -359,10 +388,10 @@
             by = py - bh / 2;
           }
           ctx.globalAlpha = (L.a + (L.top - L.a) * f) * (glowOk ? 1 - 0.55 * f : 1);
-          ctx.drawImage(L.base, bx, by, bw, bh);
+          ctx.drawImage(base, bx, by, bw, bh);
           if (glowOk) {
             ctx.globalAlpha = L.ga * f;
-            ctx.drawImage(L.glow, bx, by, bw, bh);
+            ctx.drawImage(glow, bx, by, bw, bh);
           }
         }
       }

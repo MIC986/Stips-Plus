@@ -60,6 +60,10 @@
       rows: [['flowerPath', 'local_florist', 'מסלול הפרחים', '', 'path']],
     },
     {
+      id: 'sync', title: 'בכל המכשירים', sync: true,
+      rows: [['sync', 'devices', 'שמירה ושחזור הגדרות', '', 'sync']],
+    },
+    {
       id: 'look', title: 'מראה',
       rows: [
         ['theme', 'palette', 'ערכת נושא', '', 'themes'],
@@ -171,6 +175,14 @@
         '<span class="material-icons stx-s-chev" aria-hidden="true">chevron_left</span>' +
         '</button>';
     }
+    if (kind === 'sync') {
+      return '<button type="button" class="stx-s-row stx-s-link stx-s-sync" data-act="sync">' +
+        '<span class="material-icons stx-s-ico" aria-hidden="true">' + icon + '</span>' +
+        '<span class="stx-s-txt"><span class="stx-s-title">' + esc(title) + '</span>' +
+        '<span class="stx-s-hint" data-sync-say></span></span>' +
+        '<span class="material-icons stx-s-chev" aria-hidden="true">chevron_left</span>' +
+        '</button>';
+    }
     if (kind === 'updates') {
       return '<div class="stx-s-row stx-s-upd">' +
         '<span class="material-icons stx-s-ico" aria-hidden="true">' + icon + '</span>' +
@@ -229,7 +241,7 @@
       '<h2 id="stx-s-heading">הגדרות סטיפס++</h2>' +
       '</div>' +
       '<div class="stx-s-body">' +
-      SECTIONS.filter((sec) => (!sec.app || IS_APP()) && (!sec.path || RW())).map(
+      SECTIONS.filter((sec) => (!sec.app || IS_APP()) && (!sec.path || RW()) && (!sec.sync || globalThis.StipsSync)).map(
         (sec) =>
           `<section class="stx-s-sec" data-sec="${sec.id}"><h3>${esc(sec.title)}</h3>` +
           (sec.hint ? `<p class="stx-s-sechint">${esc(sec.hint)}</p>` : '') +
@@ -272,6 +284,10 @@
         return;
       }
       const act = e.target.closest('[data-act]');
+      if (act && act.dataset.act === 'sync') {
+        if (globalThis.StipsSync) globalThis.StipsSync.open(p.querySelector('.stx-s'));
+        return;
+      }
       if (act && act.dataset.act === 'path') {
         if (RW()) RW().open();
         return;
@@ -397,9 +413,12 @@
     update();
     const unS = S.watch('*', update);
     const unR = RW() ? RW().onChange(() => update()) : null;
+    const say = panel.querySelector('[data-sync-say]');
+    const unY = say && globalThis.StipsSync ? globalThis.StipsSync.hint((t) => (say.textContent = t)) : null;
     unwatch = () => {
       unS();
       if (unR) unR();
+      if (unY) unY();
     };
     requestAnimationFrame(() => {
       panel.classList.add('stx-s-in');
@@ -417,6 +436,8 @@
   }
 
   function onPop() {
+    // the page inside (שמירה ושחזור) goes first
+    if (globalThis.StipsSync && globalThis.StipsSync.popView()) return;
     window.removeEventListener('popstate', onPop);
     close(true);
   }
@@ -431,7 +452,8 @@
     setTimeout(() => p.remove(), 180);
     if (fromHistory !== true) {
       window.removeEventListener('popstate', onPop);
-      if (history.state && history.state.stxSettings) history.back();
+      if (globalThis.StipsSync && globalThis.StipsSync.popView() && history.state && history.state.stxSync) history.go(-2);
+      else if (history.state && history.state.stxSettings) history.back();
     }
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }

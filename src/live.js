@@ -827,6 +827,32 @@
     }
     writeLiveRead(rows);
   }
+  const liveWrites = new Set(); // answers shown, still being written down as seen
+
+  /**
+   * The bell's count just went up (page-hook.js holds it a moment): if the
+   * open question has a new answer, show it now and write it down as seen,
+   * so the count Stips is about to draw already leaves it out.
+   */
+  async function checkNow() {
+    const now = current();
+    if (!now || now.kind !== 'answers' || !now.list || now.list.isLoadingItems || document.hidden || !enabled('answers')) return false;
+    for (let i = 0; busy && i < 25; i++) await new Promise((r) => setTimeout(r, 100));
+    if (!busy) {
+      busy = true;
+      due.answers = Date.now() + every('answers');
+      try {
+        await pollAnswers(now.list);
+      } catch (e) {
+        // the next round tries again
+      } finally {
+        busy = false;
+      }
+    }
+    await Promise.all([...liveWrites]);
+    return true;
+  }
+
   function writeLiveRead(rows) {
     if (!rows.length) return;
     try {
@@ -850,7 +876,9 @@
     if (!raws.length || dead(l)) return;
     const added = addToList(l, raws, false);
     if (!added.length) return;
-    rememberLiveRead(l, raws).catch(() => {}); // counted as before
+    const w = rememberLiveRead(l, raws).catch(() => {}); // counted as before
+    liveWrites.add(w);
+    w.then(() => liveWrites.delete(w));
     flash(added);
     const first = added[0];
     if (go) {
@@ -1162,5 +1190,5 @@
     if (!document.hidden) setTimeout(() => tick(true), 800);
   });
 
-  root.StipsLive = { onList: (fn) => listHooks.push(fn), inZone, dead, unseen: () => unseenAns.size, noteBelow, plainAnswer, tick: () => tick(true), current, lists, grids, words, plain, refresh, zone: () => (ngZone ? ngZone.name : ""), busy: () => busy };
+  root.StipsLive = { onList: (fn) => listHooks.push(fn), checkNow, inZone, dead, unseen: () => unseenAns.size, noteBelow, plainAnswer, tick: () => tick(true), current, lists, grids, words, plain, refresh, zone: () => (ngZone ? ngZone.name : ""), busy: () => busy };
 })(typeof window !== 'undefined' ? window : globalThis);

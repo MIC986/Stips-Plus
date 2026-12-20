@@ -151,7 +151,20 @@ assert.ok(!PF.isPlain({ gold: true }) && !PF.isPlain({ theme: 2 }) && !PF.isPlai
 // an older Stips++ reading a 1.3.1 block keeps what it knows (unknown fields are skipped)
 assert.strictEqual(PF.parse(PF.encode(full131)).status, 'ok');
 assert.ok(PF.encode(full13).length < 120, '1.3 look is short: ' + PF.encode(full13).length);
-assert.deepStrictEqual(PF.normalize({ pattern: { id: 2 } }).pattern, { id: 2, color: 0, level: 2 }, 'pattern defaults');
+assert.deepStrictEqual(PF.normalize({ pattern: { id: 2 } }).pattern, { id: 2, color: 0, level: 2, spots: 15 }, 'pattern defaults');
+// 1.4: where the pattern shows; a block from before 1.4 (no spots) shows everywhere
+{
+  const only = { pattern: { id: 5, color: 3, level: 2, spots: PF.SPOTS.top | PF.SPOTS.about } };
+  const back = PF.parse(PF.encode(only) + 'hi');
+  assert.deepStrictEqual(back.style.pattern, { id: 5, color: 3, level: 2, spots: 9 }, 'spots kept');
+  const all = PF.encode({ pattern: { id: 5, color: 3, level: 2 } });
+  const allSp = PF.encode({ pattern: { id: 5, color: 3, level: 2, spots: 15 } });
+  assert.strictEqual(all, allSp, 'all spots: same block as before 1.4');
+  assert.ok(PF.encode(only).length > all.length, 'one more byte only when not everywhere');
+  assert.strictEqual(PF.parse(all + 'x').style.pattern.spots, 15);
+  assert.strictEqual(PF.normalize({ pattern: { id: 1, spots: 0 } }).pattern.spots, 15, 'no spots: all');
+  assert.strictEqual(PF.normalize({ pattern: { id: 1, spots: 99 } }).pattern.spots, 15);
+}
 assert.ok(!PF.isPlain({ pattern: { id: 1 } }) && !PF.isPlain({ spotify: true }));
 
 // --- page hook

@@ -674,6 +674,32 @@ const WIN_PASTE = (sel) => `
     check(su.rows === 'version,updateCheck,whatsNewPopup' && su.btn, 'the updates section: version with "check now", and the two switches', su);
     check(su.noPopup, 'with "what\'s new" off, no window after an update', su);
 
+    console.log('— settings: saving and restoring settings (on your account)');
+    const sy = await b.ev(`
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const until = async (f, ms) => { const end = Date.now() + ms; while (Date.now() < end) { const v = f(); if (v) return v; await wait(100); } return null; };
+      StipsSettingsUi.open();
+      await wait(400);
+      const row = document.querySelector('.stx-s-sec[data-sec=sync] [data-act=sync]');
+      const r = { row: !!row };
+      if (row) {
+        row.click();
+        const me = await until(() => document.querySelector('.stx-sy-me'), 4000);
+        r.me = me ? me.querySelector('.stx-sy-tag').textContent : null;
+        r.save = !!(me && me.querySelector('[data-act=save]'));
+        const foot = document.querySelector('.stx-sy-foot');
+        r.foot = !!foot && /בלי סיסמאות/.test(foot.textContent);
+        r.popped = StipsSync.popView();
+        await wait(300);
+        r.gone = !document.querySelector('.stx-sy-me');
+      }
+      StipsSettingsUi.close();
+      await wait(300);
+      return r;`);
+    check(sy.row && sy.me === 'המכשיר הזה' && sy.save, 'the page opens with this device and "save to the account"', sy);
+    check(sy.foot, 'it says passwords and personal details are never saved', sy);
+    check(sy.popped && sy.gone, 'back closes it', sy);
+
     console.log('— the welcome (the app shows it the first time)');
     const ob = await b.ev(`
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -111,13 +111,13 @@ html.stx-rw-lock, html.stx-rw-lock body { overflow: hidden !important; }
 .stx-rw-sum-ic { width: 24px; height: 24px; align-self: center; color: #ff7aa6; }
 .stx-rw-sum-next { margin-top: 8px; font-size: 13.5px; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }
 .stx-rw-sum .stx-rw-meter { margin-top: 10px; }
-.stx-rw-meter { position: relative; height: 6px; border-radius: 3px; overflow: hidden; background: var(--st-surface-2, #e8eaed); }
+.stx-rw-meter { position: relative; height: 8px; border-radius: 4px; overflow: hidden; background: var(--st-surface-2, #e8eaed); }
 .stx-rw-meter[hidden] { display: none; }
 .stx-rw-meter-fill {
   position: absolute;
   inset: 0 0 0 auto;
   border-radius: inherit;
-  background: var(--rw-accent);
+  background: linear-gradient(to left, #09c286, color-mix(in srgb, #09c286 55%, #ff8fb4));
   transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .stx-rw-claimall {
@@ -139,7 +139,8 @@ html.stx-rw-lock, html.stx-rw-lock body { overflow: hidden !important; }
 .stx-rw-claimall[hidden] { display: none; }
 .stx-rw-claimall svg { width: 17px; height: 17px; }
 
-/* the rewards, one under the other, like a settings list */
+/* the rewards, one under the other: a path that runs through their marks,
+   green as far as your flowers reach */
 .stx-rw-list {
   margin: 12px 16px 0;
   background: var(--st-surface, #fff);
@@ -147,8 +148,24 @@ html.stx-rw-lock, html.stx-rw-lock body { overflow: hidden !important; }
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   overflow: hidden;
 }
-.stx-rw-row { position: relative; }
-.stx-rw-row + .stx-rw-row { border-top: 1px solid var(--st-border, rgba(0, 0, 0, 0.07)); }
+.stx-rw-row { position: relative; --rw-line: var(--st-surface-2, #e3e6ea); --rw-done: #09c286; }
+.stx-rw-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 32.5px;
+  width: 3px;
+  background: var(--rw-line);
+}
+.stx-rw-row:first-child::before { top: 30px; }
+.stx-rw-row:last-child::before { bottom: auto; height: 30px; }
+.stx-rw-row:only-child::before { display: none; }
+.stx-rw-claimed::before, .stx-rw-claimable::before { background: var(--rw-done); }
+/* the one you're on the way to: the line fills towards it */
+.stx-rw-next::before { background: linear-gradient(var(--rw-done) var(--rw-step, 0px), var(--rw-line) var(--rw-step, 0px)); }
+/* a thin line between rows, from the text onwards (the path runs where the marks are) */
+.stx-rw-row + .stx-rw-row > .stx-rw-rowhead { background-image: linear-gradient(var(--st-border, rgba(0, 0, 0, 0.07)), var(--st-border, rgba(0, 0, 0, 0.07))); background-repeat: no-repeat; background-position: right 66px top; background-size: calc(100% - 66px) 1px; }
 .stx-rw-rowhead {
   display: flex;
   align-items: center;
@@ -157,12 +174,14 @@ html.stx-rw-lock, html.stx-rw-lock body { overflow: hidden !important; }
   min-height: 60px;
   padding: 8px 14px;
   border: 0;
-  background: transparent;
+  background-color: transparent;
   color: inherit;
   text-align: right;
   cursor: pointer;
+  position: relative;
+  transition: background-color 0.15s;
 }
-.stx-rw-rowhead:hover { background: color-mix(in srgb, var(--st-text, #000) 4%, transparent); }
+.stx-rw-rowhead:hover { background-color: color-mix(in srgb, var(--st-text, #000) 4%, transparent); }
 .stx-rw-rowhead:focus-visible { outline: 2px solid var(--rw-accent); outline-offset: -2px; }
 .stx-rw-mark {
   position: relative;
@@ -176,6 +195,10 @@ html.stx-rw-lock, html.stx-rw-lock body { overflow: hidden !important; }
   color: #fff;
 }
 .stx-rw-mark-ic { width: 21px; height: 21px; }
+.stx-rw-claimed .stx-rw-mark, .stx-rw-claimable .stx-rw-mark { box-shadow: 0 0 0 3px var(--st-surface, #fff); }
+/* waiting to be collected: a soft ring that breathes */
+.stx-rw-claimable .stx-rw-mark::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--c1) 70%, transparent); animation: stx-rw-ring 2.2s ease-out infinite; }
+@keyframes stx-rw-ring { 0% { transform: scale(1); opacity: 0.9; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
 .stx-rw-locked .stx-rw-mark { background: var(--st-surface-2, #eceef1); color: var(--st-text-faint, #9aa0a6); }
 .stx-rw-rowtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .stx-rw-rtitle { font-size: 14.5px; font-weight: bold; color: var(--st-text, rgba(0, 0, 0, 0.87)); }
@@ -526,7 +549,8 @@ html.stx-rw-lock, html.stx-rw-lock body { overflow: hidden !important; }
 /* ---------------------------------------------------- profile patterns --- */
 
 app-user-profile .profile-avatar-card > .content.stx-pat,
-app-user-profile .mat-tab-body-wrapper.stx-pat {
+app-user-profile .mat-tab-body-wrapper.stx-pat,
+app-user-profile mat-tab-body.stx-pat {
   background-repeat: repeat !important;
   background-position: center top !important;
 }
@@ -602,6 +626,12 @@ app-user-profile .mat-tab-body-wrapper.stx-pat {
   cursor: pointer;
 }
 .stx-pf-plevel button.stx-on { background: var(--st-accent, #09c286); color: #fff; font-weight: bold; }
+.stx-pf-pspots { flex-wrap: wrap; }
+.stx-pf-pspots button { min-width: calc(25% - 6px); }
+.stx-pf-pspots button:disabled { opacity: 0.45; cursor: default; }
+.stx-pf-pspots button.stx-on::before { content: '✓ '; }
+@keyframes stx-pf-nudge { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.stx-pf-nudge { animation: stx-pf-nudge 0.25s 2; }
 .stx-pf-sub { font-size: 12.5px; font-weight: bold; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); margin-top: 14px; }
 
 /* the path button in the menu's title bar */
@@ -674,21 +704,20 @@ html.stx-pf-lock .stx-rw-warn-page { display: none; }
 /* drawn on a canvas behind the content (profile-patterns.js live()): its own shapes react */
 
 .stx-pat-live { isolation: isolate; }
-app-user-profile .profile-avatar-card > .content.stx-pat-live, app-user-profile .mat-tab-body-wrapper.stx-pat-live,
+app-user-profile .profile-avatar-card > .content.stx-pat-live, app-user-profile .mat-tab-body-wrapper.stx-pat-live, app-user-profile mat-tab-body.stx-pat-live,
 .stx-pf-ptile.stx-pat-live, .stx-pf-preview.stx-pat-live { position: relative; }
-.stx-pat-cv { position: absolute; left: 0; top: 0; z-index: -1; display: block; pointer-events: none; }
+.stx-pat-cv { position: absolute !important; left: 0; top: 0; z-index: -1 !important; display: block; margin: 0 !important; pointer-events: none; }
 .stx-rw-pv-pat, .stx-rw-pv-goldcard { position: relative; isolation: isolate; }
-.stx-rw-pv-goldcard.stx-pat-live > * { position: relative; }
+.stx-rw-pv-goldcard.stx-pat-live > :not(.stx-pat-cv) { position: relative; }
 
 /* ---------------------------------------------------- sparkles (1,000) --- */
 
 .stx-spk { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
-/* over the whole profile page: as wide and tall as the profile, and the
-   sparkles themselves stay on screen while it scrolls (sticky inside a box that
-   clips without becoming a scroll box, so sticky still works) */
+/* along the whole profile page, scrolling with it: blocks one screen tall, one
+   under the other; a block off screen isn't drawn (content-visibility) */
 app-user-profile.stx-spk-host { position: relative; }
 .stx-spk-page { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; overflow: clip; }
-.stx-spk-page > .stx-spk { position: sticky; inset: auto; top: 0; display: block; width: 100%; height: 100vh; max-height: 100%; }
+.stx-spk-page > .stx-spk { inset: auto 0; height: var(--stx-spk-h, 100vh); content-visibility: auto; contain-intrinsic-size: auto var(--stx-spk-h, 100vh); }
 .stx-pf-preview > .stx-spk { z-index: 3; }
 .stx-spk > i { position: absolute; top: 0; height: 100%; width: 0; animation: var(--d) linear var(--w) infinite; will-change: transform; }
 .stx-spk > i > b { position: absolute; left: 0; display: block; background: var(--c); opacity: var(--o, 0.9); transform: translateX(-50%); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
@@ -733,16 +762,10 @@ app-user-profile .profile-avatar-card > .background { isolation: isolate; }
 
 /* ------------------------------------------------------- the golden tag --- */
 
-.stx-pf-gold { position: relative; overflow: hidden; border-radius: 999px; filter: drop-shadow(0 1px 1.5px rgba(150, 95, 0, 0.35)); }
-.stx-pf-gold-shine {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.85) 50%, transparent 65%);
-  transform: translateX(-130%);
-  animation: stx-pf-goldshine 3.6s ease-in-out infinite;
-  pointer-events: none;
-}
-@keyframes stx-pf-goldshine { 0%, 55% { transform: translateX(-130%); } 85%, 100% { transform: translateX(130%); } }
+.stx-pf-gold { position: relative; border-radius: 999px; filter: drop-shadow(0 1px 1.5px rgba(150, 95, 0, 0.35)); }
+/* the light inside the tag's own picture (in its units: the tag is 26 wide) */
+.stx-pf-gold-shine { transform: translateX(-12px) skewX(-20deg); animation: stx-pf-goldshine 3.6s ease-in-out infinite; }
+@keyframes stx-pf-goldshine { 0%, 55% { transform: translateX(-12px) skewX(-20deg); } 85%, 100% { transform: translateX(32px) skewX(-20deg); } }
 
 /* ------------------------------------------- the menu: sparkles, themes --- */
 
@@ -788,6 +811,6 @@ app-user-profile .profile-avatar-card > .background { isolation: isolate; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stx-spk, .stx-pf-gold-shine { display: none; }
+  .stx-spk, .stx-pf-gold-shine, .stx-rw-claimable .stx-rw-mark::after { display: none; }
 }
 .stx-pf-locked .stx-pf-stile-bg, .stx-pf-locked .stx-pf-ttile-sw { filter: saturate(0.55) brightness(0.97); opacity: 0.72; }

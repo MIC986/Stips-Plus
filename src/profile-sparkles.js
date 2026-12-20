@@ -78,7 +78,7 @@
     box.setAttribute('aria-hidden', 'true');
     const own = COLORS[Number(color)] || null;
     const lightOf = (i) => (own ? (pale(own) ? (k.light || k.colors)[i % (k.light || k.colors).length] : own) : (k.light || k.colors)[i % (k.light || k.colors).length]);
-    const r = rand(k.id * 31 + 7);
+    const r = rand(k.id * 31 + 7 + (Number(m.seed) || 0) * 1009); // seed: another layout of the same sparkles
     const count = Math.max(1, Math.round(k.n * m.n));
     const shapes = Array.isArray(k.shape) ? k.shape : [k.shape];
     for (let i = 0; i < count; i++) {

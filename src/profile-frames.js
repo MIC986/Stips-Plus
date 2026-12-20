@@ -1211,7 +1211,7 @@
         for (let i = 0; i < 9; i++) {
           const a = side * (52 + i * 10.5 + k * 3);
           const len = 25 - Math.abs(i - 3) * 1.7 - k * 5.5;
-          w += place(a, 73.5 - k * 0.5, feather(r1(len)), a + side * (30 - i * 2), 1.2);
+          w += place(a, 73.5 - k * 0.5, feather(r1(len)), a + side * (30 - i * 2), 1.02);
         }
       }
     }
@@ -1219,8 +1219,8 @@
       defs(lin('wf', [[0, '#ffffff'], [0.7, '#f4efe2'], [1, '#d9ccab']], 0, 1, 0, 0), lin('hl', [[0, '#fff6cf'], [0.5, '#f2cf63'], [1, '#c99a2e']]), SHADOW, BAND_DEFS) +
         `<g filter='url(#ds)'>${w}</g>` +
         ring(72, '#f2e6c4', 1.6) +
-        `<ellipse class='hb' cx='100' cy='12' rx='26' ry='5.5' fill='none' stroke='url(#hl)' stroke-width='2.6' filter='url(#ds)'/>`,
-      `@keyframes hb{50%{transform:translateY(-2px)}}.hb{animation:hb 4s ease-in-out infinite}`
+        `<ellipse class='hb' cx='100' cy='15' rx='26' ry='5.5' fill='none' stroke='url(#hl)' stroke-width='2.6' filter='url(#ds)'/>`,
+      `@keyframes hb{50%{transform:translateY(-1.5px)}}.hb{animation:hb 4s ease-in-out infinite}`
     );
   }
 
@@ -1367,6 +1367,306 @@
     { id: 'hobby', name: 'תחביבים' },
   ];
   // ids are saved in profiles: never reuse or renumber one (1–33 came before 1.2, drawn again in it)
+  // ------------------------------------- new in 1.4.0: four per set ---
+
+  // frames 1
+
+  /** Wildflowers on a green vine. */
+  function wildflowers() {
+    const petals = (n, r, c) => {
+      let s = '';
+      for (let i = 0; i < n; i++) s += `<ellipse cx='0' cy='${r1(-r * 0.55)}' rx='${r1(r * (n > 6 ? 0.26 : 0.38))}' ry='${r1(r * 0.55)}' fill='${c}' transform='rotate(${r1((i * 360) / n)})'/>`;
+      return s;
+    };
+    const kinds = [['#ff8fab', '#ffd166', 5], ['#ffe066', '#c77d2a', 9], ['#9cc3ff', '#fff3b0', 5], ['#ffffff', '#ffc94a', 9], ['#d3b4f0', '#fff3b0', 5], ['#ff9f6e', '#ffe08a', 6]];
+    let leaves = '';
+    let flowers = '';
+    for (let i = 0; i < 48; i++) {
+      const a = i * 7.5 + 3;
+      leaves += place(a, 77 + (i % 2 ? 2 : -2), `<path d='M0 0C3 -2.2 7 -2 9.4 0C7 2 3 2.2 0 0Z' fill='${i % 3 ? '#74b25e' : '#4f8a45'}'/><path d='M.6 0H8' stroke='#2f6b33' stroke-width='.35' opacity='.6'/>`, a + (i % 2 ? 55 : -55));
+    }
+    for (let i = 0; i < 14; i++) {
+      const [c, mid, n] = kinds[i % kinds.length];
+      const r = i % 2 === 0 ? 8 : 6.4;
+      const a = (i * 360) / 14;
+      flowers += place(a, 77.5, petals(n, r, c) + `<circle r='${r1(r * 0.28)}' fill='${mid}'/>` + `<circle cx='${r1(-r * 0.1)}' cy='${r1(-r * 0.1)}' r='${r1(r * 0.1)}' fill='#fff' opacity='.75'/>`, a + 12);
+    }
+    return svg(
+      defs(SHADOW) +
+        ring(77, '#4f8a45', 1.6) +
+        `<g filter='url(#ds)'>${leaves}${flowers}</g>`
+    );
+  }
+
+
+  /** A string of small bulbs on a wire, lighting up one after another. */
+  function fairyLights() {
+    const C = ['#ffd166', '#ff6b8b', '#5ce1ff', '#8dff8a', '#c79bff', '#ff9f4a'];
+    const n = 24;
+    let bulbs = '';
+    let glows = '';
+    for (let i = 0; i < n; i++) {
+      const a = (i * 360) / n;
+      const c = C[i % C.length];
+      const k = 'b' + (i % 4);
+      glows += place(a, 84.6, `<circle r='5.4' fill='${c}' class='${k}'/>`, a);
+      bulbs += place(a, 79.4, `<rect x='-1.5' y='-.6' width='3' height='3' rx='.6' fill='#3b4150'/><path d='M0 -1C3 -1 3.4 4.6 0 8.6C-3.4 4.6 -3 -1 0 -1Z' transform='translate(0 2) scale(1 -1) translate(0 -9.6)' fill='${c}' stroke='#fff' stroke-opacity='.45' stroke-width='.4'/><ellipse cx='-.9' cy='5.4' rx='.6' ry='1.3' fill='#fff' opacity='.75'/>`, a + 180);
+    }
+    return svg(
+      defs(blur('lg', 2.4)) +
+        `<path d='${wavy(78, 1.6, 24, Math.PI / 2, 1)}' fill='none' stroke='#2b2f3a' stroke-width='1.2'/>` +
+        `<path d='${wavy(78, 1.6, 24, Math.PI / 2, 1)}' fill='none' stroke='#8a93a6' stroke-width='.4' opacity='.6'/>` +
+        `<g filter='url(#lg)' opacity='.75'>${glows}</g>` +
+        bulbs,
+      `@keyframes gl{0%,100%{opacity:.25}50%{opacity:1}}.b0,.b1,.b2,.b3{animation:gl 2.4s ease-in-out infinite}.b1{animation-delay:-.6s}.b2{animation-delay:-1.2s}.b3{animation-delay:-1.8s}`
+    );
+  }
+
+
+
+  /** A sailor's twisted rope with a brass shackle. */
+  function sailorRope() {
+    let twist = '';
+    for (let i = 0; i < 64; i++) {
+      const a = (i * 360) / 64;
+      twist += place(a, 76.5, `<path d='M-2.6 3.3Q0 0 2.6 -3.3' fill='none' stroke='#7d5a2c' stroke-width='1.3' stroke-linecap='round'/><path d='M-1.2 3.2Q1 0.6 3.4 -2.4' fill='none' stroke='#f2d9a6' stroke-width='.7' stroke-linecap='round' opacity='.8'/>`, a);
+    }
+    return svg(
+      defs(lin('rp', [[0, '#e8c98f'], [0.5, '#c79b58'], [1, '#9a7038']]), metal('gold'), BAND_DEFS, SHADOW) +
+        ring(76.5, '#000', 8.4, `stroke-opacity='.3' filter='url(#bs)'`) +
+        ring(76.5, 'url(#rp)', 7) +
+        twist +
+        ring(73, '#6e4c22', 0.6, `stroke-opacity='.7'`) +
+        ring(80, '#6e4c22', 0.6, `stroke-opacity='.7'`) +
+        `<g filter='url(#ds)' transform='translate(100 181)'><path d='M-7 -4V3A7 7 0 0 0 7 3V-4' fill='none' stroke='url(#m)' stroke-width='3.2'/><rect x='-9.5' y='-6.5' width='19' height='3.4' rx='1.7' fill='url(#m)' stroke='#7a5413' stroke-width='.5'/></g>`
+    );
+  }
+
+  /** A band of night sky with three small worlds on it. */
+  function planetBand() {
+    const world = (x, y, r, g, ringed) =>
+      (ringed ? `<ellipse cx='${x}' cy='${y}' rx='${r1(r * 1.9)}' ry='${r1(r * 0.55)}' fill='none' stroke='#f3d9a4' stroke-width='1' transform='rotate(-20 ${x} ${y})'/>` : '') +
+      `<circle cx='${x}' cy='${y}' r='${r}' fill='url(#${g})'/>` + `<circle cx='${r1(x - r * 0.35)}' cy='${r1(y - r * 0.35)}' r='${r1(r * 0.28)}' fill='#fff' opacity='.55'/>`;
+    const rnd = seeded(110);
+    let stars = '';
+    for (let i = 0; i < 26; i++) { const [x, y] = at(rnd() * 360, 72.5 + rnd() * 9); stars += `<circle cx='${x}' cy='${y}' r='${r1(0.35 + rnd() * 0.5)}' fill='#fff' class='tw${i % 3 ? ' tw2' : i % 2 ? ' tw3' : ''}'/>`; }
+    const [x1, y1] = at(20, 77);
+    const [x2, y2] = at(140, 77);
+    const [x3, y3] = at(255, 77);
+    return svg(
+      defs(around('sky', [[0.7, '#1c1a4a'], [0.77, '#2b2f7a'], [0.84, '#141236']]), radial('p1', [[0, '#bfe9ff'], [1, '#2d66c8']], 0.35, 0.3, 0.8), radial('p2', [[0, '#ffd8a8'], [1, '#c46a2a']], 0.35, 0.3, 0.8), radial('p3', [[0, '#ffc2d4'], [1, '#b0406e']], 0.35, 0.3, 0.8), BAND_DEFS, SHADOW) +
+        ring(77, '#000', 12, `stroke-opacity='.3' filter='url(#bs)'`) +
+        ring(77, 'url(#sky)', 10.5) +
+        ring(71.9, '#9fb3ff', 0.7, `opacity='.8'`) + ring(82.1, '#9fb3ff', 0.7, `opacity='.8'`) +
+        stars +
+        `<g class='o1' filter='url(#ds)'>${world(x1, y1, 4.4, 'p1')}</g><g class='o2' filter='url(#ds)'>${world(x2, y2, 3.6, 'p2', true)}</g><g class='o3' filter='url(#ds)'>${world(x3, y3, 3, 'p3')}</g>`,
+      SPIN('o1', 40) + SPIN('o2', 40) + SPIN('o3', 40) + TWINKLE
+    );
+  }
+
+
+  // frames 2
+
+  /** Seashells, starfish and small pearls on a ring of sand. */
+  function seashells() {
+    const scallop = (() => {
+      let r = '';
+      for (let k = -3; k <= 3; k++) r += `<path d='M0 4.6L${r1(k * 2.3)} -6.2' stroke='#c46a4a' stroke-width='.45' opacity='.7'/>`;
+      return `<path d='M0 4.6L-8 -3.4C-6 -8 6 -8 8 -3.4Z' fill='url(#sh1)' stroke='#b0563a' stroke-width='.5' stroke-linejoin='round'/>${r}<path d='M-2.4 4.6L-3.4 6.4H3.4L2.4 4.6Z' fill='#e9a184' stroke='#b0563a' stroke-width='.4'/>`;
+    })();
+    const starfish = (() => {
+      let d = '';
+      for (let i = 0; i < 10; i++) {
+        const a = rad(i * 36);
+        const r = i % 2 ? 2.6 : 7.4;
+        d += (i ? 'L' : 'M') + r1(r * Math.sin(a)) + ' ' + r1(-r * Math.cos(a));
+      }
+      let dots = '';
+      for (let i = 0; i < 5; i++) dots += `<circle cx='${r1(4 * Math.sin(rad(i * 72)))}' cy='${r1(-4 * Math.cos(rad(i * 72)))}' r='.55' fill='#fff1d6'/>`;
+      return `<path d='${d}Z' fill='url(#sf1)' stroke='#c4542a' stroke-width='.55' stroke-linejoin='round'/>${dots}<circle r='.8' fill='#fff1d6'/>`;
+    })();
+    const snail = `<path d='M-6 3C-6 -3 -1 -6.4 3 -4.4C6.4 -2.6 5.4 2.2 2 2.2C-.4 2.2 -.8 -1 1.2 -1.4' fill='none' stroke='#8a5a8c' stroke-width='1.2' stroke-linecap='round'/><path d='M-6 3C-6 -3 -1 -6.4 3 -4.4C6.4 -2.6 5.4 2.2 2 2.2L-6 3Z' fill='url(#sn1)' opacity='.9'/><path d='M-6 3C-6 -3 -1 -6.4 3 -4.4C6.4 -2.6 5.4 2.2 2 2.2C-.4 2.2 -.8 -1 1.2 -1.4' fill='none' stroke='#6e3f73' stroke-width='.6'/>`;
+    const rnd = seeded(127);
+    let sand = '';
+    for (let i = 0; i < 60; i++) { const [x, y] = at(rnd() * 360, 72.6 + rnd() * 7.2); sand += `<circle cx='${x}' cy='${y}' r='${r1(0.3 + rnd() * 0.35)}'/>`; }
+    let s = '';
+    const kinds = [scallop, starfish, snail];
+    for (let i = 0; i < 9; i++) {
+      const a = i * 40 + 20;
+      s += place(a, 82, kinds[i % 3], a + (i % 3 === 1 ? 10 : 0), i % 3 === 1 ? 1.4 : 1.55);
+      s += `<circle cx='${at(a + 20, 81)[0]}' cy='${at(a + 20, 81)[1]}' r='2.1' fill='url(#pe)' filter='url(#ds)'/>`;
+    }
+    return svg(
+      defs(around('sand', [[0.71, '#e9cf9c'], [0.76, '#f6e3b8'], [0.8, '#d9b77c']]), lin('sh1', [[0, '#ffe2cf'], [0.6, '#f5a98a'], [1, '#d4714f']], 0, 0, 0, 1), lin('sf1', [[0, '#ffb27a'], [1, '#e8613a']]), lin('sn1', [[0, '#f3d6f0'], [1, '#b788b8']]), radial('pe', [[0, '#ffffff'], [0.6, '#f2ece2'], [1, '#c9bfae']], 0.35, 0.3, 0.8), BAND_DEFS, SHADOW) +
+        ring(76.2, '#000', 9, `stroke-opacity='.22' filter='url(#bs)'`) +
+        ring(76.2, 'url(#sand)', 8) +
+        `<g fill='#b8935a' opacity='.55'>${sand}</g>` +
+        ring(72.2, '#fff6df', 0.8) +
+        `<g filter='url(#ds)'>${s}</g>`
+    );
+  }
+
+
+
+  /** Saturn's rings: the far half passes behind the picture, the near half in front. */
+  function saturnRings() {
+    const rings = (stroke) =>
+      `<g transform='rotate(-18 100 100)' fill='none'>` +
+      `<ellipse cx='100' cy='100' rx='95' ry='27' stroke='${stroke || '#c9a46a'}' stroke-width='4.2' opacity='.9'/>` +
+      `<ellipse cx='100' cy='100' rx='89' ry='24.5' stroke='${stroke || '#f3dcae'}' stroke-width='3.4'/>` +
+      `<ellipse cx='100' cy='100' rx='83.5' ry='22.4' stroke='${stroke || '#a98e6a'}' stroke-width='2' opacity='.85'/></g>`;
+    return svg(
+      defs(
+        `<mask id='bk' maskUnits='userSpaceOnUse' x='0' y='0' width='200' height='200'><rect width='200' height='200' fill='#fff'/><circle cx='100' cy='100' r='70.5' fill='#000'/><g transform='rotate(-18 100 100)'><rect x='0' y='100' width='200' height='100' fill='#fff'/></g></mask>`,
+        BAND_DEFS
+      ) +
+        ring(71.5, '#f3d9a4', 1.8, `opacity='.85'`) +
+        ring(74, '#f3d9a4', 0.6, `opacity='.4'`) +
+        `<g mask='url(#bk)'><g filter='url(#bs)' opacity='.35'>${rings('#000')}</g>${rings()}</g>` +
+        sparkle(...at(300, 92), 2.6, '#fff8e0', 'tw') + sparkle(...at(110, 90), 2.2, '#fff8e0', 'tw tw2'),
+      TWINKLE
+    );
+  }
+
+  /** A copper band with brass gears meshing at two corners. */
+  function copperGears() {
+    const gear = (teeth, R) => {
+      let d = '';
+      for (let i = 0; i < teeth; i++) {
+        const a = (i / teeth) * 2 * Math.PI;
+        const da = Math.PI / teeth;
+        [[a - da * 0.62, R * 0.8], [a - da * 0.36, R], [a + da * 0.36, R], [a + da * 0.62, R * 0.8]].forEach(([b, r], k) => { d += (i || k ? 'L' : 'M') + r1(r * Math.sin(b)) + ' ' + r1(-r * Math.cos(b)); });
+      }
+      let spokes = '';
+      for (let k = 0; k < 4; k++) spokes += `<rect x='-.7' y='${r1(-R * 0.62)}' width='1.4' height='${r1(R * 1.24)}' fill='#7a5413' transform='rotate(${k * 45})'/>`;
+      return `<path d='${d}Z' fill='url(#m)' stroke='#7a5413' stroke-width='.5'/><circle r='${r1(R * 0.62)}' fill='#c99a44' stroke='#7a5413' stroke-width='.5'/>${spokes}<circle r='${r1(R * 0.2)}' fill='url(#m)' stroke='#5a3c0e' stroke-width='.5'/>`;
+    };
+    const spot = (x, y, cls, teeth, R, turn = 0) => `<g transform='translate(${r1(x)} ${r1(y)}) rotate(${turn})'><g class='${cls}'>${gear(teeth, R)}</g></g>`;
+    // two pairs: a big and a small gear, their teeth meshing
+    const pair = (a, big, small, c1, c2) => {
+      const [x, y] = at(a, 84);
+      const b = rad(a + 90);
+      const dist = (big + small) * 0.9;
+      return spot(x, y, c1, 12, big) + spot(x + dist * Math.sin(b), y - dist * Math.cos(b), c2, 8, small, 22.5);
+    };
+    return svg(
+      defs(metal('gold'), lin('cu', METALS.rose.s), BAND_DEFS, SHADOW) +
+        ring(76, '#000', 8, `stroke-opacity='.3' filter='url(#bs)'`) +
+        ring(76, 'url(#cu)', 6) +
+        ring(73, '#7d413b', 0.6, `stroke-opacity='.75'`) +
+        ring(79, '#7d413b', 0.6, `stroke-opacity='.75'`) +
+        beads(24, 76, 0.9, '#7d413b', 0.8) +
+        `<g filter='url(#ds)'>${pair(30, 11, 7.4, 'g1', 'g2')}${pair(208, 11, 7.4, 'g1', 'g2')}</g>`,
+      `.g1,.g2{transform-box:fill-box;transform-origin:center}@keyframes gr{to{transform:rotate(360deg)}}@keyframes gl{to{transform:rotate(-360deg)}}.g1{animation:gr 18s linear infinite}.g2{animation:gl 12s linear infinite}`
+    );
+  }
+
+
+  /** Peacock feathers fanning out all round, each with its eye. */
+  function peacockEyes() {
+    let back = '';
+    let front = '';
+    const feather = (len, s) => {
+      let barbs = '';
+      for (let k = -4; k <= 4; k++) barbs += `<path d='M0 0Q${r1(k * 1.2)} ${r1(-len * 0.5)} ${r1(k * 2.1)} ${r1(-len * 0.92)}' fill='none' stroke='#7fbf4f' stroke-width='.4' opacity='.75'/>`;
+      return `<g transform='scale(${s})'>${barbs}<path d='M0 ${r1(-len * 0.45)}C5.6 ${r1(-len * 0.55)} 6 ${r1(-len - 1)} 0 ${r1(-len - 2)}C-6 ${r1(-len - 1)} -5.6 ${r1(-len * 0.55)} 0 ${r1(-len * 0.45)}Z' fill='url(#e1)'/>` +
+        `<ellipse cx='0' cy='${r1(-len * 0.8)}' rx='3.4' ry='4.2' fill='#c9963a'/><ellipse cx='0' cy='${r1(-len * 0.79)}' rx='2.6' ry='3.3' fill='#14a3a0'/><ellipse cx='0' cy='${r1(-len * 0.77)}' rx='1.5' ry='2' fill='#0b2a6e'/><path d='M0 0V${r1(-len * 0.5)}' stroke='#d9e8a0' stroke-width='.5'/></g>`;
+    };
+    for (let i = 0; i < 18; i++) {
+      const a = i * 20;
+      back += place(a + 10, 72.5, `<use href='#pb'/>`, a + 10);
+      front += place(a, 72.5, `<use href='#pf'/>`, a);
+    }
+    return svg(
+      defs(lin('e1', [[0, '#d6e05a'], [0.55, '#3e9a52'], [1, '#1f6b46']], 0, 0, 0, 1), `<g id='pf'>${feather(16, 1)}</g><g id='pb'>${feather(14, 0.82)}</g>`, BAND_DEFS, SHADOW) +
+        `<g filter='url(#ds)'><g opacity='.85'>${back}</g>${front}</g>` +
+        ring(72.6, '#0f5f6a', 3.2) + ring(72.6, '#4fd1c5', 0.9, `opacity='.85'`) +
+        sparkle(...at(318, 93), 2.6, '#f1ffe8', 'tw') + sparkle(...at(140, 93), 2.2, '#f1ffe8', 'tw tw2'),
+      TWINKLE
+    );
+  }
+
+
+  // gold
+
+  /** Gold filigree scrolls round a fine band. */
+  function goldFiligree() {
+    const scroll = `<path d='M-11 0C-11 -5 -6 -8 -2.5 -5.4C0 -3.6 -1.4 -0.6 -3.6 -1.4M11 0C11 -5 6 -8 2.5 -5.4C0 -3.6 1.4 -0.6 3.6 -1.4M-11 0C-8 3 -3 2.6 0 0C3 2.6 8 3 11 0' fill='none' stroke='url(#fg)' stroke-width='1.3' stroke-linecap='round'/><circle cy='-9.4' r='1.2' fill='url(#fg)'/>`;
+    let s = '';
+    for (let i = 0; i < 12; i++) s += place(i * 30, 82, scroll, i * 30);
+    return svg(
+      defs(metal('gold'), lin('fg', [[0, '#fff2c2'], [0.5, '#d9a441'], [1, '#a9761f']]), BAND_DEFS, SHINE_DEFS, SHADOW) +
+        band(75.5, 3.6, 'gold') +
+        `<g filter='url(#ds)'>${s}</g>` +
+        beads(12, 82, 0.9, '#fbe5a0', 1, null).replace(/<g /, `<g transform='rotate(15 100 100)' `) +
+        shine(75.5, 3),
+      SPIN('sh', 10)
+    );
+  }
+
+  /** Ruby baguettes and small diamonds set in gold. */
+  function goldRuby() {
+    const e = METALS.gold.edge;
+    let s = '';
+    for (let i = 0; i < 8; i++) {
+      const a = i * 45;
+      s += place(a, 76.5, `<rect x='-5.2' y='-2.6' width='10.4' height='5.2' rx='.6' fill='url(#m)' stroke='${e}' stroke-width='.5'/><rect x='-4.2' y='-1.8' width='8.4' height='3.6' fill='url(#em)'/><path d='M-4.2 -1.8L-2.8 -.6H2.8L4.2 -1.8M-4.2 1.8L-2.8 .6H2.8L4.2 1.8M-2.8 -.6V.6M2.8 -.6V.6' fill='none' stroke='#ffd8de' stroke-width='.35' opacity='.7'/>`, a + 90);
+      s += gem(...at(a + 22.5, 76.5), 2.4, e);
+    }
+    return svg(
+      defs(metal('gold'), lin('em', [[0, '#ff9aa8'], [0.5, '#c8102e'], [1, '#5c0014']]), stone('#ffffff', '#e8f3ff', '#9cb8d8'), BAND_DEFS, SHINE_DEFS, SHADOW) +
+        band(76.5, 6.4, 'gold') +
+        shine(76.5, 5) +
+        `<g filter='url(#ds)'>${s}</g>` +
+        sparkle(...at(315, 76.5), 3, '#fff', 'tw') + sparkle(...at(135, 76.5), 2.6, '#fff', 'tw tw2'),
+      SPIN('sh', 12) + TWINKLE
+    );
+  }
+
+  /** Art deco: a stepped gold band with four sunburst fans. */
+  function goldDeco() {
+    let rays = '';
+    for (let k = 0; k < 9; k++) {
+      const b = rad(-80 + k * 20);
+      const L = k % 2 ? 11 : 15.5;
+      rays += `<path d='M0 0L${r1(L * Math.sin(b - 0.07))} ${r1(-L * Math.cos(b - 0.07))}L${r1(L * Math.sin(b + 0.07))} ${r1(-L * Math.cos(b + 0.07))}Z' fill='url(#m)' stroke='#7a5413' stroke-width='.3'/>`;
+    }
+    const fan = rays + `<path d='M-6 0A6 6 0 0 1 6 0Z' fill='url(#m)' stroke='#7a5413' stroke-width='.5'/>`;
+    let s = '';
+    for (const a of [45, 135, 225, 315]) s += place(a, 78.4, fan, a);
+    for (const a of [0, 90, 180, 270]) s += place(a, 79.6, `<path d='M-6 2.4H6V0H3.6V-2.4H1.4V-4.6H-1.4V-2.4H-3.6V0H-6Z' fill='url(#m)' stroke='#7a5413' stroke-width='.4'/>`, a);
+    return svg(
+      defs(metal('gold'), BAND_DEFS, SHINE_DEFS, SHADOW) +
+        band(74.4, 3.4, 'gold') +
+        ring(78.6, 'url(#m)', 1) +
+        ring(81.4, '#c99a3e', 0.6, `opacity='.8'`) +
+        `<g filter='url(#ds)'>${s}</g>` +
+        shine(74.4, 3),
+      SPIN('sh', 9)
+    );
+  }
+
+
+  /** A gold lotus: two rings of wide petals opening round the picture. */
+  function goldLotus() {
+    let back = '';
+    let front = '';
+    const petal = (len, w, g) => `<path d='M0 2C${w} ${r1(-len * 0.15)} ${r1(w * 0.95)} ${r1(-len * 0.7)} 0 ${-len}C${r1(-w * 0.95)} ${r1(-len * 0.7)} ${-w} ${r1(-len * 0.15)} 0 2Z' fill='url(#${g})' stroke='#8a5a14' stroke-width='.5'/><path d='M0 0V${r1(-len * 0.8)}M0 ${r1(-len * 0.2)}L${r1(w * 0.45)} ${r1(-len * 0.65)}M0 ${r1(-len * 0.2)}L${r1(-w * 0.45)} ${r1(-len * 0.65)}' fill='none' stroke='#fff3c4' stroke-width='.45' opacity='.7'/>`;
+    for (let i = 0; i < 12; i++) {
+      const a = i * 30;
+      back += place(a + 15, 72, petal(17, 7.6, 'p2'), a + 15);
+      front += place(a, 72, petal(13, 6.4, 'p1'), a);
+    }
+    return svg(
+      defs(lin('p1', [[0, '#fff4cc'], [0.45, '#efc865'], [1, '#b07c22']], 0, 0, 0, 1), lin('p2', [[0, '#f8db8a'], [0.6, '#bf8a2c'], [1, '#7a5413']], 0, 0, 0, 1), metal('gold'), BAND_DEFS, SHADOW) +
+        `<g filter='url(#ds)'>${back}${front}</g>` +
+        band(72.2, 2.6, 'gold') +
+        sparkle(...at(330, 92), 3, '#fff8d6', 'tw') + sparkle(...at(60, 91), 2.4, '#fff8d6', 'tw tw2') + sparkle(...at(190, 92), 2.4, '#fff8d6', 'tw tw3'),
+      TWINKLE
+    );
+  }
+
+
   const FRAMES = [
     { id: 34, group: 'classic', name: 'זהב', make: plainMetal('gold') },
     { id: 35, group: 'classic', name: 'כסף', make: plainMetal('silver') },
@@ -1428,18 +1728,30 @@
     { id: 104, group: 'energy', name: 'הולוגרמה', make: holoRing },
     { id: 105, group: 'energy', name: 'פריזמה', make: prismBeam },
     { id: 106, group: 'classic', name: 'פסיפס', make: mosaic },
+    { id: 107, group: 'nature', name: 'פרחי בר', make: wildflowers },
+    { id: 108, group: 'fun', name: 'שרשרת אורות', make: fairyLights },
+    { id: 109, group: 'classic', name: 'חבל ימאים', make: sailorRope },
+    { id: 110, group: 'sky', name: 'כוכבי לכת', make: planetBand },
     { id: 121, group: 'energy', name: 'עוף החול', make: phoenix },
     { id: 122, group: 'energy', name: 'קשקשי דרקון', make: dragonScales },
     { id: 123, group: 'sky', name: 'אסטרולב', make: astrolabe },
     { id: 124, group: 'sky', name: 'ערפילית', make: nebula },
     { id: 125, group: 'fun', name: 'כנפי מלאך', make: angelWings },
     { id: 126, group: 'hobby', name: 'רונות', make: runes },
+    { id: 127, group: 'nature', name: 'צדפים', make: seashells },
+    { id: 128, group: 'sky', name: 'טבעות שבתאי', make: saturnRings },
+    { id: 129, group: 'hobby', name: 'גלגלי שיניים', make: copperGears },
+    { id: 130, group: 'lux', name: 'נוצות טווס', make: peacockEyes },
     { id: 141, group: 'lux', name: 'זהב טהור', make: goldPure },
     { id: 142, group: 'sky', name: 'שמש זהב', make: goldSun },
     { id: 143, group: 'lux', name: 'יהלומים בזהב', make: goldDiamonds },
     { id: 144, group: 'lux', name: 'כתר כוכבים', make: goldStarsCrown },
     { id: 145, group: 'sky', name: 'אבק זהב', make: goldDust },
     { id: 146, group: 'classic', name: 'שעון זהב', make: goldBezel },
+    { id: 147, group: 'lux', name: 'פיליגרן זהב', make: goldFiligree },
+    { id: 148, group: 'lux', name: 'אודם וזהב', make: goldRuby },
+    { id: 149, group: 'classic', name: 'ארט דקו זהב', make: goldDeco },
+    { id: 150, group: 'nature', name: 'לוטוס זהב', make: goldLotus },
   ];
   // each picture is drawn the first time it's needed (not all of them when the page opens)
   const lazy = (o, make) => {
@@ -1503,7 +1815,9 @@
   const gradCss = (g) => `linear-gradient(90deg, ${g.stops.join(', ')})`;
 
 
-  const api = { list, GROUPS, frameById, NAME_GRADS, gradById, gradCss };
+  // the drawing kit, for building frames (tools/ and tests)
+  const kit = { r1, rad, at, svg, seeded, stopsOf, lin, radial, around, blur, SHADOW, defs, ring, arc, near, place, beads, wavy, circlePath, star, sparkle, TWINKLE, HEART, METALS, metal, band, BAND_DEFS, shine, SHINE_DEFS, gem, STILL, SPIN };
+  const api = { list, GROUPS, frameById, NAME_GRADS, gradById, gradCss, kit };
   root.StipsProfileFrames = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
