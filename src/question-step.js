@@ -11,6 +11,9 @@
  *
  * It shows for whoever has the question reward (1,250 flowers), unless they
  * turned it off (settings: questionStep), and never for an anonymous question.
+ *
+ * Editing a question of yours has the same choices: a line in Stips's edit
+ * form ("עיצוב השאלה") opens them in a window, and Stips's own "שמירה" saves.
  */
 (function () {
   'use strict';
@@ -331,60 +334,24 @@
       return;
     }
     if (open) hide();
-    let look = QF.normalize(info.look || {});
-    const node = el('div', 'stx-qstep');
-    node.setAttribute('role', 'group');
-    node.setAttribute('aria-label', 'איך השאלה תיראה');
-    const head = el('div', 'stx-qs-title');
-    const plainBtn = button('stx-qs-plainbtn', 'בלי עיצוב');
-    head.append(el('span', '', 'איך השאלה תיראה?'), el('small', '', 'לא חובה'), plainBtn);
-    const pv = previewOf(info.title || 'השאלה שלך');
-    const pick = picker(
-      () => look,
-      (next) => {
-        look = QF.normalize(next);
-        render();
-      },
-      (tab) => {
-        pv.setTab(tab);
-        pv.render(look);
-      }
-    );
-    const note = el('div', 'stx-qs-note');
-    note.setAttribute('role', 'status');
     // the way on and the way back are the bar's own: Stips's "שליחה" and its arrow
-    plainBtn.addEventListener('click', () => {
-      look = QF.normalize({});
-      render();
-    });
-
-    // Stips keeps 2,000 characters for the details, and the look needs a few of them
     const text = String(info.text || '');
-    function render() {
-      const plain = QF.isPlain(look);
-      const over = plain ? 0 : QF.encode(look).length + text.length - QF.MAX_TEXT;
-      note.hidden = over <= 0;
-      if (over > 0) note.textContent = 'הפירוט ארוך מדי בשביל העיצוב הזה. אפשר לחזור ולקצר אותו ב-' + over + ' תווים, או להמשיך: השאלה תישלח בלי עיצוב.';
-      plainBtn.hidden = plain;
-      pick.render();
-      pv.render(look);
-      tell('stx:qstep-look', { look: plain || over > 0 ? null : look });
-    }
-
-    const body = el('div', 'stx-qs-body');
-    body.append(head, pv.node, pick.node);
-    node.append(body, note);
+    const d = designer({
+      title: info.title,
+      look: info.look,
+      over: (look) => QF.over(text, look),
+      overNote: (n) => 'הפירוט ארוך מדי בשביל העיצוב הזה. אפשר לחזור ולקצר אותו ב-' + n + ' תווים, או להמשיך: השאלה תישלח בלי עיצוב.',
+      onLook: (look, fits) => tell('stx:qstep-look', { look: fits ? look : null }),
+    });
+    const node = d.node;
     form.after(node);
     host.classList.add('stx-qs-on');
     if (document.activeElement && form.contains(document.activeElement)) document.activeElement.blur();
-    const unwatch = RW() ? RW().onChange(render) : null;
     open = {
       host,
       node,
       close() {
-        if (typeof unwatch === 'function') unwatch();
-        pick.stop();
-        pv.stop();
+        d.stop();
         node.remove();
         host.classList.remove('stx-qs-on');
       },
@@ -399,7 +366,65 @@
       n.scrollTop = 0;
       break;
     }
-    render();
+    d.render();
+  }
+
+  /**
+   * The whole choice: the copy of the question, the tabs, and what is wrong.
+   * o: { title, look, over(look) -> characters missing, overNote(n), onLook(look | null, fits) }
+   */
+  function designer(o) {
+    let look = QF.normalize(o.look || {});
+    const node = el('div', 'stx-qstep');
+    node.setAttribute('role', 'group');
+    node.setAttribute('aria-label', 'איך השאלה תיראה');
+    const head = el('div', 'stx-qs-title');
+    const plainBtn = button('stx-qs-plainbtn', 'בלי עיצוב');
+    head.append(el('span', '', 'איך השאלה תיראה?'), el('small', '', 'לא חובה'), plainBtn, el('small', 'stx-qs-who', 'את העיצוב רואים עם סטיפס++. בלי התוסף רואים רק שורה קצרה עליו בסוף הפירוט.'));
+    const pv = previewOf(o.title || 'השאלה שלך');
+    const pick = picker(
+      () => look,
+      (next) => {
+        look = QF.normalize(next);
+        render();
+      },
+      (tab) => {
+        pv.setTab(tab);
+        pv.render(look);
+      }
+    );
+    const note = el('div', 'stx-qs-note');
+    note.setAttribute('role', 'status');
+    plainBtn.addEventListener('click', () => {
+      look = QF.normalize({});
+      render();
+    });
+
+    // Stips keeps 2,000 characters for the details, and the look needs about 50 of them
+    function render() {
+      const plain = QF.isPlain(look);
+      const over = o.over(look);
+      note.hidden = !over;
+      if (over) note.textContent = o.overNote(over);
+      plainBtn.hidden = plain;
+      pick.render();
+      pv.render(look);
+      o.onLook(plain ? null : look, !over);
+    }
+
+    const body = el('div', 'stx-qs-body');
+    body.append(head, pv.node, pick.node);
+    node.append(body, note);
+    const unwatch = RW() ? RW().onChange(render) : null;
+    return {
+      node,
+      render,
+      stop() {
+        if (typeof unwatch === 'function') unwatch();
+        pick.stop();
+        pv.stop();
+      },
+    };
   }
 
   function hide() {
@@ -433,9 +458,175 @@
     else hide();
   });
 
-  // the form closed with our step open in it
+  // ------------------------------------------------- editing a question ---
+
+  let line = null; // our line in the edit form: { id, node, close }
+  let lineWait = 0;
+
+  function mayEdit(info) {
+    if (!info.uid || info.uid !== UI.myId() || !RW() || !RW().usable('question')) return false;
+    return !S || S.on('questionStep') || !QF.isPlain(globalThis.StipsQuestionLook.rawOf(info.id));
+  }
+
+  /** What a look has, in a few words. */
+  function inWords(look) {
+    const T = globalThis.StipsThemes;
+    const b = QB.byId(look.border);
+    const p = look.pattern && PT.byId(look.pattern.id);
+    const th = look.theme && T ? T.THEMES.find((x) => x.id === UI.THEME_IDS[look.theme - 1]) : null;
+    return [b && 'מסגרת ' + b.name, p && 'דפוס ' + p.name, th && 'ערכת ' + th.name].filter(Boolean).join(' · ');
+  }
+
+  function showLine(info, tries) {
+    clearTimeout(lineWait);
+    if (line) line.close();
+    if (!mayEdit(info)) return;
+    const box = [...document.querySelectorAll('app-item-editor form textarea[name="text_content"]')].find((n) => {
+      const q = n.form && n.form.querySelector('textarea[name="q"]');
+      return q && n.getClientRects().length && (tries > 30 || q.value.trim() === String(info.title).trim());
+    });
+    if (!box) {
+      if ((tries || 0) < 40) lineWait = setTimeout(() => showLine(info, (tries || 0) + 1), 50);
+      return;
+    }
+    const was = QF.normalize(globalThis.StipsQuestionLook.rawOf(info.id) || {});
+    let look = was;
+    const node = button('stx-qe');
+    const pic = el('span', 'stx-qe-pic');
+    const words = el('span', 'stx-qe-t');
+    const sub = el('small');
+    words.append(el('b', '', 'עיצוב השאלה'), sub);
+    node.append(pic, words, el('span', 'stx-qe-go', 'שינוי'));
+    const render = () => {
+      const plain = QF.isPlain(look);
+      sub.textContent = (plain ? 'בלי עיצוב' : inWords(look)) + (QF.same(look, was) ? '' : ' (יישמר עם השאלה)');
+      node.classList.toggle('stx-qe-new', !QF.same(look, was));
+      pic.classList.toggle('stx-qe-none', plain);
+      pic.textContent = '';
+      UI.setWallpaper(pic, plain ? null : look.pattern, UI.isDark(node), { auto: true });
+      if (plain) pic.appendChild(UI.icon('tabTheme'));
+      else globalThis.StipsQuestionLook.setBorder(pic, look.border, 0.55);
+    };
+    node.addEventListener('click', () => {
+      const text = () => QF.strip(box.value || '');
+      openWindow({
+        title: (box.form.querySelector('textarea[name="q"]') || {}).value || info.title,
+        look,
+        over: (l) => QF.over(text(), l),
+        done(next) {
+          look = QF.normalize(next || {});
+          tell('stx:qedit-look', { id: info.id, look: QF.isPlain(look) ? null : look });
+          render();
+        },
+        back: node,
+      });
+    });
+    box.form.after(node);
+    render();
+    line = {
+      id: info.id,
+      node,
+      close() {
+        line = null;
+        if (win) win.close();
+        UI.setWallpaper(pic, null);
+        node.remove();
+      },
+    };
+  }
+
+  let win = null; // the open window: { node, close }
+
+  /** The choices in a window over the page. o: { title, look, over(look), done(look), back: focus goes back there } */
+  function openWindow(o) {
+    if (win) win.close();
+    let look = o.look;
+    let fits = true;
+    const back = el('div', 'stx-poll-back stx-qe-back');
+    const dlg = el('div', 'stx-poll-dialog stx-qe-dialog');
+    dlg.setAttribute('role', 'dialog');
+    dlg.setAttribute('aria-modal', 'true');
+    dlg.setAttribute('aria-label', 'עיצוב השאלה');
+    const foot = el('div', 'stx-poll-dfoot');
+    const cancel = button('stx-poll-btn stx-qe-cancel', 'ביטול');
+    const ok = button('stx-poll-btn stx-poll-save', 'אישור');
+    foot.append(cancel, ok);
+    const d = designer({
+      title: o.title,
+      look,
+      over: o.over,
+      overNote: (n) => 'הפירוט ארוך מדי בשביל עיצוב. צריך לקצר אותו ב-' + n + ' תווים, או לבחור "בלי עיצוב".',
+      onLook(next, room) {
+        look = next;
+        fits = room;
+        ok.disabled = !fits;
+      },
+    });
+    const scroll = el('div', 'stx-qe-body');
+    scroll.appendChild(d.node);
+    dlg.append(scroll, foot);
+    back.appendChild(dlg);
+    const close = () => {
+      if (!win) return;
+      win = null;
+      document.removeEventListener('keydown', onKey, true);
+      d.stop();
+      back.classList.remove('stx-show');
+      document.documentElement.classList.remove('stx-poll-lock');
+      setTimeout(() => back.remove(), 180);
+      if (o.back && o.back.isConnected) o.back.focus({ preventScroll: true });
+    };
+    const onKey = (e) => {
+      if (document.querySelector('.stx-rw-back')) return; // the flower path is open over it
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+      } else if (e.key === 'Tab') {
+        const f = [...dlg.querySelectorAll('button:not([disabled])')].filter((n) => n.offsetParent !== null);
+        const at = f.indexOf(document.activeElement);
+        if (e.shiftKey ? at <= 0 : at === f.length - 1) {
+          e.preventDefault();
+          f[e.shiftKey ? f.length - 1 : 0].focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKey, true);
+    cancel.addEventListener('click', close);
+    ok.addEventListener('click', () => {
+      const chosen = look;
+      close();
+      o.done(chosen);
+    });
+    back.addEventListener('mousedown', (e) => (back.__down = e.target === back));
+    back.addEventListener('click', (e) => e.target === back && back.__down && close());
+    win = { node: back, close };
+    document.body.appendChild(back);
+    document.documentElement.classList.add('stx-poll-lock');
+    d.render();
+    requestAnimationFrame(() => back.classList.add('stx-show'));
+    cancel.focus({ preventScroll: true });
+  }
+
+  window.addEventListener('stx:qedit', (e) => {
+    let info = null;
+    try {
+      info = JSON.parse(String(e.detail));
+    } catch (err) {
+      return;
+    }
+    if (!info) return;
+    if (info.open) showLine(info, 0);
+    else {
+      clearTimeout(lineWait);
+      if (line && line.id === info.id) line.close();
+    }
+  });
+
+  // the form closed with our step (or our line) open in it
   new MutationObserver(() => {
     if (open && !open.node.isConnected) hide();
+    if (line && !line.node.isConnected) line.close();
   }).observe(document.documentElement, { childList: true, subtree: true });
 
   globalThis.StipsQuestionStep = { picker, previewOf };

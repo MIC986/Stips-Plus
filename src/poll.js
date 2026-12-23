@@ -111,8 +111,9 @@
   function otherKind(text, what) {
     const other = what === 'סקר' ? 'דירוג' : 'סקר';
     const has = String(text || '').split('\n').some((l) => {
-      const m = /^מהות\s*[:：]\s*(סקר|דירוג)(?![\u05d0-\u05ea])/.exec(l.replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim());
-      return !!m && m[1] === other;
+      // "מהות: סקר" on top; and the line on how to answer, which both have (a rating has only that)
+      const m = /^(?:מהות\s*[:：]\s*|ה)(סקר|דירוג)(?![\u05d0-\u05ea])(.*)/.exec(l.replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim());
+      return !!m && m[1] === other && (l.includes('מהות') || m[2].startsWith(' נוסף באמצעות סטיפס++'));
     });
     return has ? 'בשאלה הזאת כבר יש ' + other + '. אפשר להסיר אותו ואז להוסיף ' + what : '';
   }

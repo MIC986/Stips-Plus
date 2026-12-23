@@ -83,7 +83,7 @@
   const MAX_ITEMS = 200;
   const WATCH = new Set([
     'notifications.list', 'messages.list', 'messages.from_user', 'messages.count', 'user.get_app_user',
-    'objectlist', 'omniobj', 'profile.page_data',
+    'objectlist', 'omniobj', 'profile.page_data', 'user.login',
   ]);
   const MINE_DAYS = 21; // questions you answered are watched this long
   const MINE_SCAN = 5; // at most this many are checked when the bell rings
@@ -614,8 +614,49 @@
     return out.join('\n');
   }
   let voteStamp = 0;
+  // your own vote, just made (vote-ledger.js): the numbers kept follow at once
+  const VL = root.StipsVoteLedger || null;
+  if (VL)
+    VL.onVote((id, v) => {
+      try {
+        const all = JSON.parse(sessionStorage.getItem(VOTES_KEY) || '{}') || {};
+        let hit = '';
+        for (const a of Object.keys(all)) {
+          for (const k of Object.keys((all[a] && all[a].pages) || {})) {
+            for (const e of all[a].pages[k] || []) if (e && Number(e.id) === id) Object.assign(e, v), (hit = a);
+          }
+        }
+        if (!hit) return;
+        sessionStorage.setItem(VOTES_KEY, JSON.stringify(all));
+        tell('stx:votes', { ask: hit, gone: [] });
+      } catch (e) {
+        // full or blocked
+      }
+    });
+  // The answers Stips loaded for the last few questions, whole, for the parts
+  // that need more than the numbers (mentions.js): not asked for again.
+  const answersHere = new Map(); // ask -> Map(id -> { id, text, revised, anon, userid, name, stamp })
+  function keepAnswers(j, params) {
+    const ask = String(params.askid);
+    const all = (!params.fromid && Number(params.page || 1) === 1) || !answersHere.has(ask) ? new Map() : answersHere.get(ask);
+    for (const x of j.data) {
+      const d = x && x.data;
+      if (!d || (x.objType && x.objType !== 'ans')) continue;
+      const p = (x.extra && x.extra.item_profile) || {};
+      all.set(Number(d.id), { id: d.id, text: String(d.a || ''), revised: !!d.revision_flg, anon: !!(d.anonflg || p.anonflg), userid: p.anonflg ? 0 : Number(p.userid || 0), name: p.nickname || d.name || '', stamp: p.photostamp || '' });
+    }
+    answersHere.delete(ask);
+    answersHere.set(ask, all);
+    if (answersHere.size > 6) answersHere.delete(answersHere.keys().next().value);
+  }
+  root.addEventListener && root.addEventListener('stx:answers?', (e) => {
+    const all = answersHere.get(String(e.detail));
+    if (all) tell('stx:answers', { ask: String(e.detail), list: Array.from(all.values()).sort((a, b) => a.id - b.id) });
+  });
+
   function keepVotes(j, params, live) {
     if (!params || params.method !== 'ans.for_item' || !params.askid || !Array.isArray(j.data)) return false;
+    if (!live) keepAnswers(j, params);
     const items = [];
     for (const x of j.data) {
       const d = x && x.data;
@@ -796,8 +837,8 @@
 
   // ---------------------------------------------- how questions look ---
   //
-  // A question's own look (its border, wallpaper and theme) rides invisibly at
-  // the start of its details (question-format.js). It's taken out of whatever
+  // A question's own look (its border, wallpaper and theme) is one line at the
+  // end of its details (question-format.js). It's taken out of whatever
   // brings questions before the site shows the text, and kept for this tab
   // (question-look.js draws it): { q<askId>: { l: look, u: the asker } }.
   // An anonymous question never has one. When the site saves a question's
@@ -887,12 +928,16 @@
       if (look && !d.anonflg) block = QF.encode(look);
     } else {
       if (typeof d.text_content !== 'string') return qs;
+      // chosen in the edit form just now (undefined: not touched there), or the one it has
+      const now = root.StipsAskForm && root.StipsAskForm.takeEdit ? root.StipsAskForm.takeEdit(d.id) : undefined;
       const kept = askLooks()['q' + d.id];
-      block = kept ? kept.k || QF.encode(kept.l) : '';
+      block = now !== undefined ? QF.encode(now) : kept ? kept.k || QF.encode(kept.l) : '';
     }
     const text = typeof d.text_content === 'string' ? d.text_content : '';
-    if (!block || QF.parse(text).block || block.length + text.length > QF.MAX_TEXT) return qs;
-    d.text_content = block + text;
+    if (!block || QF.parse(text).block) return qs;
+    const whole = QF.join(text, block);
+    if (whole.length > QF.MAX_TEXT) return qs;
+    d.text_content = whole;
     parts[at] = 'omniobj=' + encodeURIComponent(JSON.stringify(om).replace(/\+/g, '~MODU_PLUS_SIGN~'));
     return parts.join('&');
   }
@@ -1394,8 +1439,22 @@
       }
       // cards of questions and answers: each one's link is in the text itself (card-format.js)
       const sp = splitMine(before);
-      const vis = CF ? CF.apply(sp.visible, p.status === 'ok' ? p.style.cards : [], s.cards) : sp.visible;
-      const done = await writeMyLook(me, s, before, p, vis !== sp.visible ? sp.s.block + vis : null);
+      const was = p.status === 'ok' ? p.style.cards : [];
+      const cards = s.cards;
+      s.cards = CF ? cards.map((c) => ({ ask: c.ask, ans: c.ans })) : cards; // their places and texts are in the description
+      const text = (list) => (CF ? CF.apply(sp.visible, was, list, PF.MAX_TEXT - PF.encode(s).length - sp.s.block.length) : sp.visible);
+      const write = (vis) => writeMyLook(me, s, before, p, vis !== sp.visible ? sp.s.block + vis : null);
+      let vis = text(cards);
+      let done;
+      try {
+        done = await write(vis);
+      } catch (e) {
+        // an answer with something Stips doesn't keep in a description: the links alone
+        const bare = text(cards.map((c) => (c.ans ? { ...c, say: '' } : c)));
+        if (String(e && e.message) !== 'verify' || bare === vis) throw e;
+        vis = bare;
+        done = await write(vis);
+      }
       if (vis !== sp.visible) reloadProfile();
       return done;
     });
@@ -1674,6 +1733,7 @@
           links = this;
           delete Object.prototype[TRAP];
           document.documentElement.setAttribute('data-stx-nav', '1');
+          setTimeout(askBeforeLeaving, 0, this);
         }
       },
     });
@@ -1683,6 +1743,46 @@
     }, 30e3);
   } catch (e) {
     links = null;
+  }
+
+  /**
+   * Stips asks "האם ברצונך לסגור את המסך הנוכחי?" before a question being
+   * written is closed, but only when it was opened over one of the main pages.
+   * Over a profile or a question (another layer), "back" just showed that one
+   * and what was written was gone. Here it asks there too, the same way.
+   */
+  function askBeforeLeaving(l) {
+    const m = l.modalService;
+    const proto = m && Object.getPrototypeOf(m);
+    if (!proto || proto.__stxAsk || typeof proto.displayLayer !== 'function' || typeof proto.open !== 'function') return;
+    Object.defineProperty(proto, '__stxAsk', { value: true });
+    const show = proto.displayLayer;
+    const open = proto.open;
+    let opening = false; // a new page, not the way back
+    proto.open = function () {
+      opening = true;
+      try {
+        return open.apply(this, arguments);
+      } finally {
+        opening = false;
+      }
+    };
+    proto.displayLayer = function (layer) {
+      const here = this.elasticLayer;
+      if (opening || !this.closeLock || !this.openFlg || !here || !layer || here === layer || !/^\/post\/ask/.test(String(here.url)) || !this.dialogsService || !this.genderTextPipe) return show.apply(this, arguments);
+      const stay = () => setTimeout(() => this.location.forward(), 40); // (the site fixes the address 10 ms from now)
+      if (this.closeLockConfirmOpen) return stay();
+      this.closeLockConfirmOpen = true;
+      const message = this.genderTextPipe.transform('האם ברצונך לסגור את המסך הנוכחי?');
+      this.dialogsService.showConfirm({ message, noHistoryStatePush: true }).subscribe((yes) => {
+        if (yes) {
+          this.deactivateCloseLock();
+          show.call(this, layer);
+        } else stay();
+        setTimeout(() => (this.closeLockConfirmOpen = false), 100);
+      });
+      return undefined;
+    };
   }
 
   // Stips's profile page, the same way: its constructor sets a name of its own.
@@ -1806,11 +1906,12 @@
     else if (info.name === 'messages.from_user') changed = onConversation(j);
     else if (info.name === 'notifications.list') changed = onNotifications(j, info.params);
     else if (info.name === 'messages.count') changed = onCount(j);
-    else if (info.name === 'user.get_app_user') changed = rememberMe(j);
+    else if (info.name === 'user.get_app_user' || info.name === 'user.login') changed = rememberMe(j); // (the login says who you are too)
     else if (info.name === 'objectlist') {
+      const fixed = !!VL && !!info.params && info.params.method === 'ans.for_item' && VL.fix(j.data, info.at);
       keepVotes(j, info.params, info.live);
       if (info.params && /^penfriendsitem/.test(String(info.params.method || ''))) keepPen(j);
-      changed = onAnswerList(j, info.params);
+      changed = onAnswerList(j, info.params) || fixed;
     }
     else if (info.name === 'omniobj') {
       onPenPost(j, info);
@@ -1989,7 +2090,12 @@
       const info = requestInfo(this.__stxUrl, body);
       if (info && WATCH.has(info.name)) {
         this.__stx = info;
-        ensureMe();
+        info.at = performance.now(); // when it was asked for (vote-ledger.js)
+        if (info.name !== 'user.login') ensureMe();
+      }
+      if (info && VL && info.name === 'item.vote' && info.params && info.params.objType === 'ans') {
+        const args = arguments;
+        return void VL.send(this, info.params.id, () => origSend.apply(this, args));
       }
     } catch (e) {
       this.__stx = null;

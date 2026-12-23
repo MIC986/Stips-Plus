@@ -138,21 +138,21 @@
     if (!force && (!seen || seen === now || !U.newer(now, seen))) return write(SEEN_KEY, now);
     if (!force && S && !S.on('whatsNewPopup')) return write(SEEN_KEY, now);
     if (document.documentElement.classList.contains('stx-ob-open')) return setTimeout(() => whatsNew(force), 3000);
-    const notes = U.NOTES[now];
+    const story = U.story(now); // this version, then the small ones before it
     write(SEEN_KEY, now);
-    if (!notes || document.querySelector('.stx-up-scrim')) return; // one at a time
+    if (!story.length || document.querySelector('.stx-up-scrim')) return; // one at a time
     const scrim = document.createElement('div');
     scrim.className = 'stx-up-scrim';
-    const big = notes.some((n) => n[3]);
+    const big = story.some((s) => s.notes.some((n) => n[3]));
     scrim.innerHTML =
       '<div class="stx-up-card' + (big ? ' stx-up-big' : '') + '" role="dialog" aria-modal="true" aria-labelledby="stx-up-title">' +
       '<div class="stx-up-head"><div class="stx-up-title" id="stx-up-title">מה חדש בסטיפס++</div>' +
       '<div class="stx-up-sub">גרסה ' + esc(now) + '</div></div>' +
       '<ul class="stx-up-list" data-stx-raw>' +
-      notes.map(([icon, title, line, pic], i) =>
+      story.map(({ version: v, notes }, k) => (story.length > 1 ? '<li class="stx-up-ver"><b>' + (k ? 'גרסה ' : 'חדש בגרסה ') + esc(v) + '</b></li>' : '') + notes.map(([icon, title, line, pic], i) =>
         (big && !pic && i && notes[i - 1][3] ? '<li class="stx-up-also">ועוד</li>' : '') +
         '<li' + (pic ? ' class="stx-up-feat"><div class="stx-up-pic" data-pic="' + esc(pic) + '" aria-hidden="true"></div><div class="stx-up-row">' : '>') +
-        mi(icon) + '<div class="stx-up-words"><b>' + esc(title) + '</b><span>' + esc(line) + '</span></div>' + (pic ? '</div>' : '') + '</li>').join('') +
+        mi(icon) + '<div class="stx-up-words"><b>' + esc(title) + '</b><span>' + esc(line) + '</span></div>' + (pic ? '</div>' : '') + '</li>').join('')).join('') +
       '</ul>' +
       '<div class="stx-up-actions"><a class="stx-up-more" target="_blank" rel="noopener" href="' + esc(U.RELEASES + '/tag/v' + now) + '">כל השינויים</a>' +
       '<button type="button" class="stx-up-ok">הבנתי</button></div>' +

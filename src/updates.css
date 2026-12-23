@@ -68,7 +68,7 @@
 /* a big version: each main feature with a live picture of it */
 .stx-up-big { width: min(480px, 100%); }
 .stx-up-big .stx-up-list { padding: 0 0 10px; overscroll-behavior: contain; scrollbar-width: thin; background: var(--st-bg, #f5f5f5); }
-.stx-up-big .stx-up-list li:not(.stx-up-feat):not(.stx-up-also) { background: var(--st-surface, #fff); }
+.stx-up-big .stx-up-list li:not(.stx-up-feat):not(.stx-up-also):not(.stx-up-ver) { background: var(--st-surface, #fff); }
 .stx-up-list li.stx-up-feat { display: block; margin: 0 0 8px; padding: 0; background: var(--st-surface, #fff); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
 .stx-up-row { display: flex; align-items: flex-start; padding: 14px 24px 16px; }
 .stx-up-row > .material-icons { color: var(--st-accent, #09c286) !important; }
@@ -99,6 +99,9 @@
 .stx-up-p1 > span:last-child { display: block; margin-top: 3px; font-size: 12px; line-height: 1.3; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }
 .stx-up-bgs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; max-width: none !important; }
 .stx-up-bgs canvas { display: block; width: 100%; height: 84px; object-fit: cover; }
+/* the small updates before this one, each under its number, which stays in sight while you read it */
+.stx-up-list li.stx-up-ver { position: sticky; top: 0; z-index: 2; margin: 0; padding: 10px 24px; background: color-mix(in srgb, var(--st-accent, #09c286) 10%, var(--st-surface, #fff)); }
+.stx-up-list li.stx-up-ver b { font-size: 14px; font-weight: bold; color: color-mix(in srgb, var(--st-accent, #09c286) 72%, var(--st-text, #000)); }
 .stx-up-list li.stx-up-also { padding: 14px 24px 8px; background: var(--st-surface, #fff); font-size: 14px; font-weight: bold; color: var(--st-accent, #09c286); }
 @media (max-width: 480px) {
   .stx-up-big .stx-up-list li:not(.stx-up-feat), .stx-up-big .stx-up-row, .stx-up-big .stx-up-head { padding-inline: 18px; }

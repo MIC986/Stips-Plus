@@ -178,5 +178,8 @@
   if (document.body) start();
   else document.addEventListener('DOMContentLoaded', start, { once: true });
 
-  globalThis.StipsQuestionLook = { lookOf, allowed, setBorder, refresh };
+  /** The look a question was saved with, whatever its owner may use (null: none). */
+  const rawOf = (id) => (looks['q' + id] && looks['q' + id].l) || null;
+
+  globalThis.StipsQuestionLook = { lookOf, rawOf, allowed, setBorder, refresh };
 })();

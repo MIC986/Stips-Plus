@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Stips++",
   "short_name": "Stips++",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "פיצ'רים נוספים לסטיפס: תגובה לתגובה, תיוג @, אימוג'י, סקרים, חיפוש גיפים וסטיקרים, ערכות נושא, תמונות וסרטונים, ייצוא שאלות וניקוי קיר התודות.",
   "permissions": [
     "storage"
@@ -28,6 +28,7 @@
       ],
       "js": [
         "src/net.js",
+        "src/speed.js",
         "src/markers.js",
         "src/mention-format.js",
         "src/emoji-names.js",
@@ -40,6 +41,7 @@
         "src/sync-format.js",
         "src/pen-history-format.js",
         "src/chat-quote-format.js",
+        "src/vote-ledger.js",
         "src/page-hook.js",
         "src/time-format.js",
         "src/saved-format.js",

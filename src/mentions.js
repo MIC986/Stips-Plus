@@ -118,6 +118,12 @@
   function me() {
     // A good answer is kept 5 minutes, a failed one (not loaded yet) 10 seconds.
     if (mePromise && Date.now() - meAt < (meOk ? 5 * 60e3 : 10e3)) return mePromise;
+    // the site's own login said it a moment ago (page-hook.js)
+    const said = savedMe(5 * 60e3);
+    if (said) {
+      meNow = said;
+      return Promise.resolve(said);
+    }
     meAt = Date.now();
     meOk = false;
     mePromise = api('user.get_app_user')
@@ -145,12 +151,15 @@
   let meNow = null; // last known, for synchronous checks
 
   // The page hook also notes the user from the site's own request.
-  function savedMe() {
+  function savedMe(within = 864e5) {
     const b = store.get('stipsPlusMentionInbox', null);
     const m = b && b.me;
-    return m && Number(m.id) && Date.now() - (m.at || 0) < 864e5 ? { id: Number(m.id), name: m.name || '' } : null;
+    return m && Number(m.id) && Date.now() - (m.at || 0) < within ? { id: Number(m.id), name: m.name || '' } : null;
   }
-  me().then((m) => (meNow = m));
+  // who you are comes with the site's login; asked for only if that didn't tell
+  meNow = savedMe();
+  window.addEventListener('stx:me', () => (meNow = savedMe() || meNow));
+  setTimeout(() => me().then((m) => (meNow = m || meNow)), 6000);
 
   // -------------------------------------------------------------- people ---
   //
@@ -359,7 +368,29 @@
 
   const q = { id: '', answers: null, loading: null, revisions: new Map(), version: 0 };
 
-  async function fetchAnswers(id) {
+  /** The answers as the site itself loaded them, when all of them are there (page-hook.js). */
+  function answersHere(id, shown) {
+    const A = globalThis.StipsAnswers;
+    if (!A || !A.state(String(id)).complete) return null;
+    let got = null;
+    const take = (e) => {
+      try {
+        const d = JSON.parse(e.detail);
+        if (d.ask === String(id)) got = d.list;
+      } catch (err) {
+        got = null;
+      }
+    };
+    window.addEventListener('stx:answers', take);
+    window.dispatchEvent(new CustomEvent('stx:answers?', { detail: String(id) }));
+    window.removeEventListener('stx:answers', take);
+    if (!Array.isArray(got) || got.length < shown) return null;
+    return got.map((a) => ({ id: a.id, text: a.text, revised: a.revised, anon: a.anon, userid: a.userid, name: a.name, photo: photoUrl(a.userid, a.stamp) }));
+  }
+
+  async function fetchAnswers(id, shown) {
+    const here = answersHere(id, shown);
+    if (here) return here;
     const all = [];
     for (let page = 1; page <= 40; page++) {
       const j = await api('objectlist', { askid: Number(id), method: 'ans.for_item', page });
@@ -382,9 +413,9 @@
     return all;
   }
 
-  function loadQuestion(id) {
+  function loadQuestion(id, shown) {
     if (q.loading) return q.loading;
-    q.loading = fetchAnswers(id)
+    q.loading = fetchAnswers(id, shown)
       .then((answers) => {
         if (askId() !== id) return;
         q.answers = answers;
@@ -482,9 +513,10 @@
         peopleVersion++;
       }
       readPagePeople(list);
-      if (aid && nodes.length !== lastCount) {
+      // (nothing drawn yet: Stips is still asking for the answers itself)
+      if (aid && nodes.length && nodes.length !== lastCount) {
         lastCount = nodes.length;
-        loadQuestion(aid);
+        loadQuestion(aid, nodes.length);
       }
     },
     decorateHtml(node, html) {

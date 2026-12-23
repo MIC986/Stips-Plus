@@ -167,7 +167,7 @@
     const question = {
       id: qd.id != null ? String(qd.id) : '',
       title: cleanText(qd.q),
-      text: cleanText(qd.text_content),
+      text: cleanText(root.StipsQuestionFormat ? root.StipsQuestionFormat.strip(qd.text_content) : qd.text_content),
       author: person(qAnon, qd.name, qp),
       tags: Array.isArray(qd.tagslist) ? qd.tagslist.map((t) => cleanText(t)).filter(Boolean) : [],
       time: qd.time || '',

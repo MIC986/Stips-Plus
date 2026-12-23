@@ -467,6 +467,15 @@ assert.strictEqual(H.load().me.name, 'דני');
   assert.strictEqual(H.withAskLook(del), del);
   const long = body({ objType: 'ask', data: { id: 71, text_content: 'א'.repeat(1995) } }, 'PUT');
   assert.strictEqual(H.withAskLook(long), long, 'no room: the words come first');
+  // chosen in the edit form: a new look, or none
+  const was = globalThis.StipsAskForm;
+  let now = { border: 9, pattern: null, theme: 2 };
+  globalThis.StipsAskForm = { takeEdit: (id) => (Number(id) === 71 || Number(id) === 72 ? now : undefined) };
+  const edited = (id) => QF.parse(textOf(H.withAskLook(body({ objType: 'ask', data: { id, text_content: 'א' } }, 'POST'))));
+  assert.deepStrictEqual([edited(71).look, edited(72).look, edited(71).clean], [now, now, 'א'], 'the new look goes out');
+  now = null;
+  assert.strictEqual(edited(71).status, 'none', 'taken off');
+  globalThis.StipsAskForm = was;
 }
 
 console.log('ok: page hook tests passed');

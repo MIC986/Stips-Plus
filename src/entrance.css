@@ -1,6 +1,20 @@
-/* Stips++ — the light two of the profile entrances add for a moment (entrance.js) */
+/* Stips++ — the lights and shades some profile entrances add for a moment (entrance.js).
+   Nothing here changes while it plays: only transform and opacity move, from the script. */
 .stx-en-light { position: absolute; z-index: 5; display: block; pointer-events: none; }
 .stx-en-sweep { top: 0; left: 0; right: 0; overflow: hidden; }
 .stx-en-sweep > i { position: absolute; top: -10%; bottom: -10%; right: 0; width: 38%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12) 25%, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0.12) 75%, transparent); }
-.stx-en-ring { color: var(--st-accent, #09c286); filter: drop-shadow(0 0 7px currentColor); }
-.stx-en-ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.stx-en-curtain, .stx-en-dusk, .stx-en-shade, .stx-en-haze { inset: 0; overflow: hidden; }
+.stx-en-curtain > i { position: absolute; top: 0; bottom: 0; width: 50.5%; }
+.stx-en-curtain > .stx-en-left { left: 0; background-image: linear-gradient(to left, rgba(0, 0, 0, 0.16), transparent 26px); }
+.stx-en-curtain > .stx-en-right { right: 0; background-image: linear-gradient(to right, rgba(0, 0, 0, 0.16), transparent 26px); }
+.stx-en-dusk { background: linear-gradient(#070b24, #1b1440 60%, #4a2145); }
+.stx-en-shade { background: #000; }
+.stx-en-sun { border-radius: 50%; z-index: 0; background: radial-gradient(circle, rgba(255, 236, 170, 0.95) 22%, rgba(255, 190, 92, 0.55) 42%, rgba(255, 150, 80, 0) 70%); }
+.stx-en-ghost > .stx-en-copy { position: absolute !important; inset: 0 !important; top: 0 !important; margin: 0 !important; filter: blur(9px); }
+.stx-en-petals > i { position: absolute; left: 50%; top: 50%; width: 13px; height: 20px; margin: -10px -6.5px; border-radius: 80% 10% 80% 10% / 60% 10% 60% 10%; background: linear-gradient(160deg, #ffd3e6, #f06aa6); }
+.stx-en-petals > i:nth-child(3n) { background: linear-gradient(160deg, #fff0c2, #ffb84d); }
+.stx-en-petals > i:nth-child(3n + 1) { background: linear-gradient(160deg, #d9fbe9, #2fcf97); }
+.stx-en-ring { color: var(--st-accent, #09c286); }
+.stx-en-ring > i, .stx-en-ring > b { position: absolute; inset: 0; border-radius: 50%; }
+.stx-en-ring > i { background: conic-gradient(transparent 25%, currentColor 92%, #fff 98%, transparent); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); }
+.stx-en-ring > b { border: 3px solid currentColor; box-sizing: border-box; box-shadow: 0 0 12px currentColor; }

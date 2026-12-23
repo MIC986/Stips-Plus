@@ -444,7 +444,19 @@
    * empty space after the last answer. Fit the fixed height to the list as it
    * is now, the same way Stips sets it.
    */
+  const locked = new Set();
+  /** Once for a burst of changes, together with the frame's own layout. */
   function fitLockedHeight(list) {
+    if (!locked.size) {
+      requestAnimationFrame(() => {
+        const all = Array.from(locked);
+        locked.clear();
+        for (const l of all) if (l.isConnected) fitLockedNow(l);
+      });
+    }
+    locked.add(list);
+  }
+  function fitLockedNow(list) {
     const box = list.closest('.item-list');
     if (!box || !box.style.minHeight) return;
     const sc = box.closest('.item-screen-scroll-wrapper') || document.scrollingElement;

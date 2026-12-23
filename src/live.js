@@ -69,6 +69,7 @@
 
   trap('infiniteScollVisibleItemIndex', (l) => {
     if (Array.isArray(l.items) && l.dataToItemService) caught(l);
+    if (root.StipsSpeed && root.StipsSpeed.onList && Array.isArray(l.items)) root.StipsSpeed.onList(l);
   });
   // Stips's flower under an answer: it reads "flowered" once, when it's made,
   // so a flower that comes later needs it to look again (calcComponentParams)

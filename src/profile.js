@@ -85,6 +85,16 @@
     }
   }
 
+  /** Your description as it is written (without the invisible look), or null when it isn't known yet. */
+  function myText() {
+    try {
+      const st = JSON.parse(localStorage.getItem(MINE_KEY + ':' + myId()) || 'null');
+      return st && typeof st.vis === 'string' ? st.vis : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   window.addEventListener('stx:profile-look', (e) => {
     let d = null;
     try {
@@ -348,9 +358,16 @@
       h = av.clientHeight;
     }
     if (!w || !h) return;
-    const size = Math.min(w, h) * FRAME_SCALE;
+    // as many whole pixels on each side, so both land on the screen's pixels alike
+    const pic1 = Math.min(w, h);
+    const size = pic1 + 2 * Math.round((pic1 * FRAME_SCALE - pic1) / 2);
     const px = (v) => Math.round(v * 100) / 100 + 'px';
-    fr.style.setProperty('left', px(at.x + w / 2 - size / 2), 'important');
+    // The picture sits in the middle of the card, often on half a pixel, which
+    // offsetLeft rounds away: in the middle, the frame is centered the same way
+    // (and stays there whatever the width).
+    const mid = at.x + w / 2;
+    const middle = Math.abs(mid - host.clientWidth / 2) <= 1.5;
+    fr.style.setProperty('left', middle ? 'calc(50% - ' + px(size / 2) + ')' : px(mid - size / 2), 'important');
     fr.style.setProperty('top', px(at.y + h / 2 - size / 2), 'important');
     fr.style.setProperty('width', px(size), 'important');
     fr.style.setProperty('height', px(size), 'important');
@@ -613,8 +630,9 @@
     const text = root.querySelector('.profile-text-status .content .text:not(.stx-sp-copy)');
     const copy = root.querySelector('.profile-text-status .stx-sp-copy');
     const src = text ? linesOf(text) : '';
-    const links = spotify && text && RF ? RF.spotifyLinks(src, SP_MAX) : [];
     const CF = globalThis.StipsCardFormat;
+    // an answer's text is there for people without Stips++: a song in it isn't yours
+    const links = spotify && text && RF ? RF.spotifyLinks(CF ? src.split('\n').filter((l) => !CF.isSay(l)).join('\n') : src, SP_MAX) : [];
     const shown = text && CF && globalThis.StipsCards && SETTING('profileCards') ? cards.filter((c) => CF.links(src).some((l) => l.ask === c.ask)) : [];
     if (!links.length && !shown.length) {
       if (copy) copy.remove();
@@ -644,13 +662,47 @@
     for (const c of n.childNodes) t += c.nodeType === 3 ? c.nodeValue : c.nodeName === 'BR' ? '\n' : linesOf(c);
     return t;
   }
+  /** Takes out "תשובה מוצגת: ..." under the link of an answer that is shown as a card. */
+  function dropSaid(out, cards) {
+    const CF = globalThis.StipsCardFormat;
+    const line = []; // the nodes of the line being read
+    let text = '';
+    let above = false; // the line before it is such a link
+    const nodes = [];
+    (function walk(n) {
+      for (const c of n.childNodes) c.nodeType !== 1 || c.nodeName === 'BR' || !c.querySelector('br') ? nodes.push(c) : walk(c);
+    })(out);
+    const end = (br) => {
+      if (above && CF.isSay(text)) {
+        for (const n of line) n.remove();
+        if (br) br.remove();
+        above = false;
+      } else {
+        const l = CF.links(text);
+        above = l.length === 1 && l[0].len === text.trim().length && cards.some((c) => c.ans && c.ask === l[0].ask);
+      }
+      line.length = 0;
+      text = '';
+    };
+    for (const n of nodes) {
+      if (n.nodeName === 'BR') {
+        end(n);
+        continue;
+      }
+      line.push(n);
+      text += n.nodeType === 3 ? n.nodeValue.replace(/\n/g, ' ') : n.nodeType === 1 ? n.textContent : '';
+    }
+    end(null);
+  }
   /** A copy of the description with Spotify players and question cards in the places of their links. */
   function richCopy(text, links, cards) {
     const out = text.cloneNode(true);
     out.classList.add('stx-sp-copy');
+    out.classList.remove('stx-sp-src'); // Stips wrote a new text into the same element: it is still marked as hidden
     out.removeAttribute('id');
     const done = new Set();
     const CF = globalThis.StipsCardFormat;
+    if (cards.some((c) => c.ans)) dropSaid(out, cards);
     const once = (key, make) => {
       if (done.has(key)) return document.createTextNode('');
       done.add(key);
@@ -795,8 +847,9 @@
   }
 
   // ------------------------------------------------------- the entrance ---
-  // Once for each time a profile opens, and only right when it opens: a look
-  // that is known late just shows.
+  // Once for each time a profile opens, and only when it opens: a look that is
+  // known later than LATE just shows (on a phone's network it takes a while).
+  const LATE = 1600;
   const EN = globalThis.StipsEntrance;
   const opened = new WeakMap(); // profile page -> { uid, at, done }
   function comeIn(header, uid, raw, style) {
@@ -805,10 +858,10 @@
     let o = opened.get(root);
     if (!o || o.uid !== uid) opened.set(root, (o = { uid, at: performance.now(), done: false }));
     if (o.done || raw === undefined) return;
-    if (style && raw && raw.entrance && !style.entrance && performance.now() - o.at < 900) return; // their flowers are on the way
+    if (style && raw && raw.entrance && !style.entrance && performance.now() - o.at < LATE) return; // their flowers are on the way
     o.done = true;
-    if (!style || !style.entrance || performance.now() - o.at > 900 || document.hidden || !EN.allowed()) return;
-    EN.play(EN.partsOf(root), style.entrance);
+    if (!style || !style.entrance || performance.now() - o.at > LATE || document.hidden || !EN.allowed()) return;
+    EN.play(EN.partsOf(root), style.entrance, { wait: 650 });
   }
   /** A profile is opening: draw its look in the same frame it appears, not a moment later. */
   function whenOpens(uid) {
@@ -1195,7 +1248,14 @@
       if (menuApi && startTab) menuApi.setTab(startTab);
       return;
     }
-    const saved = myStyle();
+    const saved = PF.normalize(myStyle());
+    // where each card stands among the description's lines; one whose link was deleted is gone
+    const CF = globalThis.StipsCardFormat;
+    const placed = CF ? CF.layout(myText(), saved.cards) : null;
+    if (placed && myText() != null) saved.cards = placed.cards.map(({ ask, ans, at }) => ({ ask, ans, at }));
+    const sameLook = (a, b) => PF.same(a, b) && a.cards.every((c, i) => c.at === b.cards[i].at);
+    // an answer card from before its text was written under the link: worth saving once
+    const untold = () => !!placed && draft.cards.some((c) => c.ans && placed.cards.some((p) => p.ask === c.ask && !p.said && !p.inline));
     if (RW()) RW().adopt(saved);
     let draft = PF.normalize(saved);
     let tab = startTab || 'bg';
@@ -1736,7 +1796,7 @@
 
     // questions and answers as cards in the description (1,100 flowers)
     const qcSec = section('שאלות ותשובות בפרופיל');
-    qcSec.appendChild(el('div', 'stx-pf-note-sm', 'כרטיסים שמופיעים בתיאור הפרופיל. מי שאין לו סטיפס++ רואה במקומם קישור רגיל לשאלה.'));
+    qcSec.appendChild(el('div', 'stx-pf-note-sm', 'כרטיסים שמופיעים בתיאור הפרופיל, בכל מקום שבוחרים. מי שאין לו סטיפס++ רואה במקומם קישור רגיל לשאלה, ומתחתיו את התשובה שמוצגת.'));
     const qcBox = el('div', 'stx-pf-qcbox');
     const QC = globalThis.StipsCards;
     let qk = null;
@@ -1966,7 +2026,7 @@
       if (QC && tab === 'show') {
         const may = canUse('qcards') || draft.cards.length > 0;
         if (may && !qk) {
-          qk = QC.picker({ me: uid, get: () => draft.cards, set: (cards) => choose({ cards }), note: (t) => toast(t) });
+          qk = QC.picker({ me: uid, get: () => draft.cards, set: (cards) => choose({ cards }), text: () => (placed ? placed.lines.join('\n') : ''), note: (t) => toast(t) });
           qcBox.appendChild(qk.node);
         } else if (qk) qk.render();
         qcBox.hidden = !may;
@@ -1991,15 +2051,18 @@
       nameColors.update(draft.name && draft.name.kind === 'color' ? draft.name.color : '');
       badgeInput.checked = !draft.hideBadge;
 
-      ok.disabled = busy || PF.same(draft, saved);
+      ok.disabled = busy || (sameLook(draft, saved) && !untold());
       resetBtn.disabled = busy || PF.isPlain(draft);
     }
 
     resetBtn.addEventListener('click', () => choose({ header: null, frame: null, name: null, pattern: null, sparkle: null, theme: 0, spotify: false, gold: false, entrance: 0, cards: [] }));
     const unsub = RW() ? RW().onChange(() => render()) : null;
 
+    let after = null; // what to do once it's closed (closeMenu)
     function close() {
       if (busy) return;
+      if (after) setTimeout(after, 0);
+      after = null;
       if (io) io.disconnect();
       if (stopPlay) stopPlay();
       if (unsub) unsub();
@@ -2028,7 +2091,8 @@
       ok.prepend(el('span', 'stx-pf-spin'));
       render();
       try {
-        const style = await save({ ...draft, claims: (draft.claims | (RW() ? RW().mask() : 0)) >>> 0 });
+        const cards = QC && draft.cards.length ? await QC.withTexts(draft.cards) : draft.cards;
+        const style = await save({ ...draft, cards, claims: (draft.claims | (RW() ? RW().mask() : 0)) >>> 0 });
         looks[uid] = style;
         busy = false;
         close();
@@ -2072,7 +2136,7 @@
     /** Back: straight out when there is nothing to lose. */
     function leave() {
       if (busy) return;
-      if (PF.same(draft, saved) || !ask.hidden) return close();
+      if (sameLook(draft, saved) || !ask.hidden) return close();
       ask.hidden = false;
       askLeave.focus({ preventScroll: true });
     }
@@ -2087,6 +2151,12 @@
     document.documentElement.classList.add('stx-pf-lock');
     document.body.appendChild(back);
     menuApi = {
+      // choices not saved yet: it asks about them first, and `then` waits for the answer
+      close(then) {
+        after = then || null;
+        if (busy || (!sameLook(draft, saved) && ask.hidden)) leave();
+        else close();
+      },
       setTab(t) {
         if (!PANES[t]) return;
         tab = t;
@@ -2118,6 +2188,8 @@
     lockTile,
     canUse,
     openPath,
+    /** Closes the designer, if it's open. */
+    closeMenu: (then) => (menuApi ? menuApi.close(then) : then && then()),
     /**
      * May this person use a reward, by their own flowers? 'yes' | 'no' | 'wait'
      * (not known yet: they're being looked up, and onPeople is told).
@@ -2377,8 +2449,10 @@
 
   function paintPosts() {
     const on = SETTING('looksInPosts');
-    for (const ip of document.querySelectorAll(POST_SEL)) {
-      const who = postUser(ip);
+    // first look at the whole page, then change it: mixed, every post costs a layout
+    const posts = Array.from(document.querySelectorAll(POST_SEL), (ip) => ({ ip, who: postUser(ip) }));
+    if (on) for (const { ip, who } of posts) if (who && !lookOf(who.uid).fresh && near(ip)) want(who.uid);
+    for (const { ip, who } of posts) {
       const av = ip.querySelector('app-profile-avatar');
       if (!who || !on) {
         if (ip.classList.contains('stx-pf-post')) {
@@ -2389,7 +2463,6 @@
         continue;
       }
       const look = lookOf(who.uid);
-      if (!look.fresh && near(ip)) want(who.uid);
       const style = look.style ? PF.normalize(look.style) : null;
       if (!style && !ip.classList.contains('stx-pf-post')) continue;
       ip.classList.toggle('stx-pf-post', !!style);

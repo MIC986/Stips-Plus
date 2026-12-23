@@ -703,7 +703,10 @@
       if (b) QB.paint(q, b.id, 0.55);
       T.appendChild(c);
     } else if (r.kind === 'entrance') {
-      T.append(el('i', 'stx-rw-th-en'), avatar(), lines(2));
+      // a tiny profile coming up into its place: everything on one middle line
+      const rise = el('span', 'stx-rw-th-rise');
+      rise.append(avatar(), el('i'));
+      T.append(el('i', 'stx-rw-th-en'), rise);
     } else if (r.id === 'agree') T.appendChild(el('b', '', '93%'));
     else if (r.id === 'spotify') {
       const eq = el('span', 'stx-rw-pv-eq');
@@ -949,10 +952,7 @@
       }
       if (r.kind === 'question' || r.kind === 'qborder') {
         b.textContent = 'לשאול שאלה ולעצב אותה';
-        b.addEventListener('click', () => {
-          close();
-          window.dispatchEvent(new CustomEvent('stx:navigate', { detail: '/post/ask' }));
-        });
+        b.addEventListener('click', askQuestion);
         return b;
       }
       const tab = { frame: 'frame', bg: 'bg', name: 'name', pattern: 'more', entrance: 'more', gold: 'more', theme: 'show', feature: 'show' }[r.kind];
@@ -964,6 +964,31 @@
         UI.open(tab, r.id);
       });
       return b;
+    }
+
+    /** To Stips's question form: nothing of ours, nor the side menu, stays over it. */
+    function askQuestion() {
+      close();
+      if (/^\/post\/ask/.test(location.pathname)) return; // it's right behind
+      const UI = globalThis.StipsProfileUI;
+      if (UI && UI.closeMenu) UI.closeMenu(openForm);
+      else openForm();
+    }
+    function openForm() {
+      const go = () => window.dispatchEvent(new CustomEvent('stx:navigate', { detail: '/post/ask' }));
+      const SU = globalThis.StipsSettingsUi;
+      if (!SU || !document.documentElement.classList.contains('stx-s-open')) return go();
+      // the settings screen has its own step in the history: once that's gone
+      let went = false;
+      const once = () => {
+        if (went) return;
+        went = true;
+        window.removeEventListener('popstate', once);
+        setTimeout(go, 30);
+      };
+      window.addEventListener('popstate', once);
+      setTimeout(once, 500);
+      SU.close();
     }
 
     function doClaim(ids) {

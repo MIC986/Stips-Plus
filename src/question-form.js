@@ -24,6 +24,12 @@
  *         stx:qstep-next                        <- its "continue" button
  *
  * <html data-stx-qstep="1"> (set by question-step.js): the step is wanted.
+ *
+ * Editing a question of yours (Stips's own "עריכה"): question-step.js adds a
+ * line for the look to the edit form, and what is chosen there goes out when
+ * the form is saved.
+ *         stx:qedit { open, id, uid, title }    -> the edit form opened or closed
+ *         stx:qedit-look { id, look }           <- a look chosen there (null: none)
  */
 (function (root) {
   'use strict';
@@ -99,23 +105,85 @@
     };
   }
 
-  // The form's constructor sets a name nothing else uses.
-  const TRAP = 'questionMinLength';
-  try {
-    Object.defineProperty(Object.prototype, TRAP, {
-      configurable: true,
-      set(v) {
-        Object.defineProperty(this, TRAP, { value: v, writable: true, configurable: true, enumerable: true });
-        try {
-          patch(Object.getPrototypeOf(this));
-        } catch (e) {
-          // the form works as before
-        }
-      },
-    });
-  } catch (e) {
-    // can't watch: the form works as before
+  // ------------------------------------------- the edit form of an item ---
+
+  let editing = null; // the item whose edit form is open
+  let edited = null; // the look of the question being saved from it: { id, look, at }
+
+  /** The question an item editor holds, if a look may go with it: { id, uid, title }. */
+  function askIn(c) {
+    const it = c.item;
+    const o = it && it.objType === 'ask' && it.omniObject;
+    if (!o || !o.data || !o.data.id) return null;
+    const p = (o.extra && o.extra.item_profile) || {};
+    if (o.data.anonflg || o.data.super_anonflg || p.anonflg) return null;
+    return { id: Number(o.data.id), uid: Number(p.userid) || 0, title: String(o.data.q || '') };
   }
+  function edit(c, on) {
+    if (!on && !c.__stxEdit) return;
+    c.__stxEdit = on;
+    c.__stxLook = undefined;
+    const q = askIn(c);
+    if (on) editing = c;
+    else if (editing === c) editing = null;
+    if (q) tell('stx:qedit', Object.assign({ open: on }, q));
+  }
+
+  function patchEditor(proto) {
+    if (!proto || proto.__stxEditor || typeof proto.setView !== 'function' || typeof proto.saveInDb !== 'function') return;
+    Object.defineProperty(proto, '__stxEditor', { value: true });
+    const view = proto.setView;
+    const save = proto.saveInDb;
+    const gone = proto.ngOnDestroy;
+    proto.setView = function (name) {
+      const r = view.apply(this, arguments);
+      try {
+        if (name === 'edit' || this.__stxEdit) edit(this, name === 'edit');
+      } catch (e) {
+        // the edit form without our line
+      }
+      return r;
+    };
+    proto.saveInDb = function (o) {
+      edited = null;
+      try {
+        const q = this.__stxEdit && !(o && o.restore) && this.__stxLook !== undefined ? askIn(this) : null;
+        if (q) edited = { id: q.id, look: this.__stxLook, at: Date.now() };
+      } catch (e) {
+        // saved with the look it has
+      }
+      return save.apply(this, arguments);
+    };
+    proto.ngOnDestroy = function () {
+      try {
+        edit(this, false);
+      } catch (e) {
+        // it is going away anyway
+      }
+      return gone ? gone.apply(this, arguments) : undefined;
+    };
+  }
+
+  // Each one's constructor sets a name nothing else uses.
+  function trap(name, fn) {
+    try {
+      Object.defineProperty(Object.prototype, name, {
+        configurable: true,
+        set(v) {
+          Object.defineProperty(this, name, { value: v, writable: true, configurable: true, enumerable: true });
+          try {
+            fn(Object.getPrototypeOf(this));
+          } catch (e) {
+            // the form works as before
+          }
+        },
+      });
+    } catch (e) {
+      // can't watch: the form works as before
+    }
+  }
+  trap('questionMinLength', patch);
+  trap('itemsEditConfig', patchEditor);
 
   root.addEventListener('stx:qstep-look', (e) => {
     try {
@@ -128,7 +196,24 @@
     if (form) inZone(() => form && form.goToNextStep());
   });
 
+  root.addEventListener('stx:qedit-look', (e) => {
+    try {
+      const d = JSON.parse(String(e.detail));
+      const q = editing && askIn(editing);
+      if (q && q.id === Number(d.id)) editing.__stxLook = d.look || null;
+    } catch (err) {
+      // ignore
+    }
+  });
+
   root.StipsAskForm = {
+    /** The look chosen for this question in its edit form, being saved now (once; undefined: not touched). */
+    takeEdit(id) {
+      const p = edited;
+      if (!p || p.id !== Number(id)) return undefined;
+      edited = null;
+      return Date.now() - p.at < 60e3 ? p.look : undefined;
+    },
     /** The look for the question being saved now (once). */
     takeLook() {
       const p = pending;

@@ -16,8 +16,16 @@ const X = require('../src/export-format.js');
   assert.strictEqual(p.status, 'ok');
   assert.deepStrictEqual(p.look, look);
   assert.strictEqual(p.clean, text, 'the visible text is untouched');
-  assert.ok(kept.endsWith(text) && /^[\u200b\u200c\u200d\u2060\ufeff]+$/.test(kept.slice(0, -text.length)), 'all that is added is invisible');
+  // Stips's server keeps only plain characters in a question (checked on 441 real ones)
+  assert.strictEqual(kept, text + '\n\nעיצוב השאלה נוסף באמצעות סטיפס++ (118-105-9-3-5)', 'one readable line at the end');
+  assert.ok(/^[\u05d0-\u05ea0-9 +()-]+$/.test(QF.encode(look)), 'nothing in it that Stips takes out');
   assert.ok(QF.encode(look).length <= 60, 'small: ' + QF.encode(look).length);
+  assert.strictEqual(QF.parse(kept + '\r\n  ').clean, text, 'a tail Stips or a form may add');
+  assert.deepStrictEqual([QF.parse(kept + '\nעוד משהו').clean, QF.parse(kept + '\nעוד משהו').look], [text + '\nעוד משהו', look], 'written under it on a device without Stips++');
+  assert.deepStrictEqual(QF.parse('עיצוב השאלה נוסף באמצעות סטיפס++ (3-0-0-0-0-7-1)').look, { border: 3, pattern: null, theme: 0 }, 'a newer line with more in it');
+  for (const s of ['עיצוב השאלה נוסף באמצעות סטיפס++', 'אמרו לי: עיצוב השאלה נוסף באמצעות סטיפס++ (1-2-3-1-0)', 'עיצוב השאלה נוסף באמצעות סטיפס++ (1-2)']) assert.strictEqual(QF.parse(s).status, 'none', 'just words: ' + s);
+  assert.deepStrictEqual([QF.over('א'.repeat(1950), look), QF.over('א'.repeat(1900), look)], [1950 + 2 + QF.encode(look).length - 2000, 0], 'room for it in the details');
+  assert.strictEqual(QF.over('א'.repeat(2000), null), 0);
   assert.strictEqual(QF.put(text, null), text, 'no look: nothing added');
   assert.strictEqual(QF.put(kept, null), text, 'taking a look off');
   assert.deepStrictEqual(QF.parse(QF.put(kept, { border: 3 })).look, { border: 3, pattern: null, theme: 0 }, 'one look at a time');
@@ -25,9 +33,6 @@ const X = require('../src/export-format.js');
   assert.strictEqual(QF.parse('').status, 'none');
   assert.strictEqual(QF.parse(null).clean, '');
   assert.deepStrictEqual(QF.parse(QF.encode(look)).look, look, 'a question with no words in its details');
-  // broken: hidden, and no look
-  const b = kept.slice(0, 9) + (kept[9] === '\u200b' ? '\u200c' : '\u200b') + kept.slice(10);
-  assert.deepStrictEqual([QF.parse(b).status, QF.parse(b).look, QF.parse(b).clean], ['corrupt', null, text]);
   // a profile's block isn't a question's, and the other way round
   const prof = PF.encode({ frame: 7 });
   assert.strictEqual(QF.parse(prof + 'שלום').status, 'none');
@@ -38,21 +43,31 @@ const X = require('../src/export-format.js');
   // together with a poll or a rating
   const poll = PL.build({ question: 'מה עדיף?', options: ['ים', 'הרים'], multi: false });
   assert.deepStrictEqual(PL.parse(QF.parse(QF.put(poll, look)).clean).options.map((o) => o.text || o), ['ים', 'הרים']);
-  assert.ok(PL.parse(QF.put(poll, look)), 'a poll is read even with the look before it');
+  assert.ok(PL.parse(QF.put(poll, look)), 'a poll is read even with the look after it');
   assert.ok(R.parse(QF.put(R.build({ subject: 'הציור שלי', max: 10 }), look)), 'and a rating');
-  // an exported question has no invisible leftovers
-  assert.ok(!/[\u200b\u200d\u2060\ufeff]/.test(X.cleanText ? X.cleanText(kept) : ''), 'export: clean');
+  // an exported question has the words only
+  assert.ok(!X.build({ question: { data: { id: 5, q: 'ש', text_content: kept } }, answers: [] }, {}).question.text.includes('סטיפס++'), 'export: clean');
 }
 
 // --- a rating in the details
 {
   const t = R.build({ subject: 'הציור שלי', max: 10 });
-  assert.ok(t.startsWith('מהות: דירוג\n') && t.includes('8/10') && t.includes('מהשורה השנייה'), 'clear to anyone');
+  assert.ok(t.startsWith('הציור שלי\n\nהדירוג נוסף') && !t.includes('מהות') && t.includes('8/10') && t.includes('מהשורה השנייה'), 'clear to anyone');
   assert.deepStrictEqual((({ subject, max }) => ({ subject, max }))(R.parse(t)), { subject: 'הציור שלי', max: 10 });
   const all = R.put('עוד פרטים\nhttps://youtu.be/abc', { subject: 'א', max: 5 });
   assert.strictEqual(R.without(all), 'עוד פרטים\nhttps://youtu.be/abc');
   assert.strictEqual(R.parse(R.put(all, { subject: 'ב', max: 10 })).max, 10, 'an edited rating replaces the old one');
-  assert.strictEqual((R.put(all, { subject: 'ב', max: 10 }).match(/מהות/g) || []).length, 1);
+  assert.strictEqual((R.put(all, { subject: 'ב', max: 10 }).match(/הדירוג נוסף/g) || []).length, 1);
+  // ratings from before 2.0.1 start with a line of their own
+  const old = 'מהות: דירוג\n\n' + t + '\n\nתודה';
+  assert.deepStrictEqual((({ subject, max }) => ({ subject, max }))(R.parse(old)), { subject: 'הציור שלי', max: 10 });
+  assert.strictEqual(R.without(old), 'תודה');
+  assert.ok(!R.put(old, { subject: 'ב', max: 10 }).includes('מהות'), 'edited: written the new way');
+  // words written above it stay yours
+  const above = 'היי לכולם\n\n' + t + '\nתודה';
+  assert.strictEqual(R.parse(above).subject, 'הציור שלי');
+  assert.strictEqual(R.without(above), 'היי לכולם\n\nתודה');
+  assert.strictEqual(R.parse(t.split('\n').slice(1).join('\n')), null, 'nothing to rate');
   assert.strictEqual(R.parse('סתם שאלה'), null);
   assert.strictEqual(R.parse('מהות: דירוג\n\nבלי הסבר'), null);
   assert.ok(R.clean({ subject: '  ' }).error && !R.clean({ subject: 'x' }).error);

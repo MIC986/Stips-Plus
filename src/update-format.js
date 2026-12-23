@@ -41,6 +41,16 @@
   // The "what's new" for each version, shown once after updating to it.
   const NOTES = {
     // a 4th part: a live picture of it (updates.js)
+    '2.0.1': [
+      ['flash_on', 'סטיפס מהיר וחלק יותר', 'עמודים שחזרתם אליהם עולים מהר יותר, והגלילה בשאלות ובתשובות חלקה, גם לעומת סטיפס הרגיל'],
+      ['format_paint', 'עיצוב השאלה נשמר, וגם בעריכה', 'השרת של סטיפס מחק את העיצוב מכל שאלה שנשלחה. עכשיו הוא נשמר, ובעריכה של שאלה קיימת אפשר להוסיף, לשנות או להסיר אותו'],
+      ['swap_vert', 'הכרטיסים בפרופיל, איפה שרוצים', 'גוררים שאלה או תשובה למקום שלה בתיאור: בהתחלה, בין השורות או בסוף'],
+      ['style', 'כרטיסים מלאים יותר', 'רואים כמה נעצו וכמה ענו, וכמה פלוסים ומינוסים קיבלה תשובה. בלי סטיפס++ רואים גם את התשובה עצמה'],
+      ['forum', 'כל התשובות שלך', 'בבחירת תשובה לפרופיל נמצאות כולן, גם הישנות וגם תגובות לתשובות'],
+      ['thumbs_up_down', 'פלוסים ומינוסים מדויקים', 'הצבעה על תשובה כבר לא מבלבלת את המספרים, גם כשתשובות מתעדכנות באותו רגע'],
+      ['motion_photos_on', 'כניסה לפרופיל, חלקה גם בטלפון', 'כל עשר הכניסות נבנו מחדש כדי שלא ייתקעו'],
+      ['build', 'תיקונים', 'המסגרת יושבת בדיוק על התמונה, "לשאול שאלה" מהמסלול פותח את הטופס, דירוג בלי שורת "מהות", והגרף בפעילות וחיפוש התמונה קריאים בכל ערכת נושא'],
+    ],
     '2.0.0': [
       ['format_paint', 'שאלות מעוצבות', 'מסגרת שרואים בכל מקום, דפוס מאחורי התשובות וערכת נושא משלה. בוחרים בשלב חדש כששואלים, מ-1,250 פרחים', 'question'],
       ['star', 'שאלות דירוג', 'בתפריט הקטן של טופס השאלה: הוספת דירוג. עונים בלחיצה על ציון, ורואים את הממוצע. בלי סטיפס++ מדרגים בכתיבה', 'rating'],
@@ -167,7 +177,24 @@
     ],
   };
 
-  const api = { REPO, LATEST_API, RELEASES, APK_RX, parse, compare, newer, release, NOTES };
+  /**
+   * What the popup shows after updating to `v`: its own news, and under it those
+   * of every smaller update before it, down to the version they belong to
+   * (2.0.2 -> 2.0.2, 2.0.1, 2.0.0). Newest first: [{ version, notes }].
+   */
+  function story(v) {
+    const at = parse(v);
+    if (!at) return [];
+    return Object.keys(NOTES)
+      .filter((k) => {
+        const x = parse(k);
+        return x[0] === at[0] && x[1] === at[1] && x[2] <= at[2];
+      })
+      .sort((a, b) => compare(b, a))
+      .map((k) => ({ version: k, notes: NOTES[k] }));
+  }
+
+  const api = { REPO, LATEST_API, RELEASES, APK_RX, parse, compare, newer, release, NOTES, story };
   root.StipsUpdateFormat = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

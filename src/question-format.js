@@ -1,27 +1,21 @@
 /*
- * Stips++ — how a question's own look is kept inside its description.
+ * Stips++ — how a question's own look is kept inside its details.
  *
- * The same way as a profile's look (profile-format.js): a short run of
- * invisible characters at the very start of the question's details
- * ("text_content"), so it goes wherever the question goes and nothing is kept
- * anywhere but in Stips:
+ * Stips's server keeps only plain characters in a question: letters, digits
+ * and everyday punctuation. Invisible characters, which carry a profile's look
+ * (profile-format.js), are taken out of a question before it is saved. So the
+ * look is one short readable line at the end of the details, like the line a
+ * poll and a rating have:
  *
- *   U+FEFF  digits…  U+FEFF        digits: U+200B=0 U+200C=1 U+200D=2 U+2060=3
+ *   עיצוב השאלה נוסף באמצעות סטיפס++ (118-105-9-3-5)
  *
- * Every 4 digits are one byte (base 4, high digits first). The bytes are
+ * and Stips++ takes the line out before anyone who has it sees the text. The
+ * numbers are, in this order:
  *
- *   0xB5 (a question's look)   version<<4   fields…   crc8 of all before it
+ *   border (question-borders.js) - pattern (profile-patterns.js) - its color -
+ *   its level - theme (a profile theme's number)
  *
- * Each field is one byte  tag<<4 | length  and then its data:
- *
- *   1 border    its number (question-borders.js)
- *   2 pattern   its number (profile-patterns.js), color<<2 | level
- *   3 theme     the theme the question is read in (a profile theme's number)
- *
- * Fields this version doesn't know are skipped. The start is used because
- * Stips's lists may cut a long description at its end, and the border has to
- * show in the lists. The edges may be lost (an editor that trims them): the
- * first byte and the checksum say it's ours all the same.
+ * with 0 for "none". Numbers after these, from a newer Stips++, are skipped.
  *
  * An anonymous question never carries a look: the look can only be checked
  * against its owner's flowers, and a rare look could hint at who asked.
@@ -34,36 +28,10 @@
   'use strict';
   if (root.StipsQuestionFormat) return;
 
-  const DIGITS = ['\u200b', '\u200c', '\u200d', '\u2060'];
-  const EDGE = '\ufeff';
-  const MAGIC = 0xb5;
-  const VERSION = 1;
-  const T = { BORDER: 1, PATTERN: 2, THEME: 3 };
   const MAX_TEXT = 2000; // Stips's limit for a question's details
-  const BLOCK_RE = /^[ \t\r\n]*\ufeff?([\u200b\u200c\u200d\u2060]{8,})\ufeff?/;
-
-  function crc8(bytes) {
-    let c = 0;
-    for (const b of bytes) {
-      c ^= b;
-      for (let k = 0; k < 8; k++) c = c & 0x80 ? ((c << 1) ^ 0x07) & 0xff : (c << 1) & 0xff;
-    }
-    return c;
-  }
-  function toDigits(bytes) {
-    let s = '';
-    for (const b of bytes) for (let shift = 6; shift >= 0; shift -= 2) s += DIGITS[(b >> shift) & 3];
-    return s;
-  }
-  function fromDigits(s) {
-    const out = [];
-    for (let i = 0; i + 4 <= s.length; i += 4) {
-      let b = 0;
-      for (let k = 0; k < 4; k++) b = (b << 2) | DIGITS.indexOf(s[i + k]);
-      out.push(b);
-    }
-    return out;
-  }
+  const START = 'עיצוב השאלה נוסף באמצעות סטיפס++';
+  // a line of its own, wherever it is (someone may write under it on a device without Stips++)
+  const LINE_RE = /(^|\n)[ \t]*עיצוב השאלה נוסף באמצעות סטיפס\+\+ ?\((\d{1,3}(?:-\d{1,3}){4,12})\)[ \t\r]*(?=\n|$)/;
 
   const okId = (id) => Number.isInteger(Number(id)) && Number(id) > 0 && Number(id) < 256;
 
@@ -89,54 +57,45 @@
   };
   const same = (a, b) => JSON.stringify(normalize(a)) === JSON.stringify(normalize(b));
 
-  /** The invisible block for a look ('' for a plain one). */
+  /** The line for a look ('' for a plain one). */
   function encode(look) {
     const l = normalize(look);
     if (isPlain(l)) return '';
-    const bytes = [MAGIC, VERSION << 4];
-    if (l.border) bytes.push((T.BORDER << 4) | 1, l.border);
-    if (l.pattern) bytes.push((T.PATTERN << 4) | 2, l.pattern.id, (l.pattern.color << 2) | l.pattern.level);
-    if (l.theme) bytes.push((T.THEME << 4) | 1, l.theme);
-    bytes.push(crc8(bytes));
-    return EDGE + toDigits(bytes) + EDGE;
+    const p = l.pattern || { id: 0, color: 0, level: 0 };
+    return START + ' (' + [l.border, p.id, p.color, p.level, l.theme].join('-') + ')';
   }
 
   /**
-   * Split a question's details into the block and the text people see.
-   * status: 'none', 'ok', 'unsupported' (a newer Stips++ wrote it) or 'corrupt'.
+   * Split a question's details into the look's line and the text people see.
+   * status: 'none' or 'ok'.
    */
   function parse(text) {
     const raw = typeof text === 'string' ? text : '';
-    const none = { status: 'none', look: null, block: '', clean: raw };
-    const m = BLOCK_RE.exec(raw);
-    if (!m) return none;
-    const bytes = fromDigits(m[1]);
-    if (bytes[0] !== MAGIC) return none; // someone else's invisible characters: left alone
-    const block = m[0];
-    const clean = raw.slice(block.length);
-    const bad = { status: 'corrupt', look: null, block, clean };
-    if (m[1].length % 4 || bytes.length < 3) return bad;
-    const body = bytes.slice(0, -1);
-    if (crc8(body) !== bytes[bytes.length - 1]) return bad;
-    if (body[1] >> 4 !== VERSION) return { status: 'unsupported', look: null, block, clean };
-    const l = normalize(null);
-    for (let i = 2; i < body.length; ) {
-      const tag = body[i] >> 4;
-      const len = body[i] & 15;
-      const d = body.slice(i + 1, i + 1 + len);
-      if (d.length !== len) return bad;
-      i += 1 + len;
-      if (tag === T.BORDER && len >= 1) l.border = d[0];
-      else if (tag === T.PATTERN && len >= 2 && d[0]) l.pattern = { id: d[0], color: (d[1] >> 2) & 15, level: d[1] & 3 || 2 };
-      else if (tag === T.THEME && len >= 1) l.theme = d[0];
-    }
-    return { status: 'ok', look: l, block, clean };
+    const m = raw.indexOf(START) === -1 ? null : LINE_RE.exec(raw);
+    if (!m) return { status: 'none', look: null, block: '', clean: raw };
+    const n = m[2].split('-').map(Number);
+    const before = raw.slice(0, m.index).replace(/\s+$/, '');
+    const after = raw.slice(m.index + m[0].length).replace(/^\s+/, '');
+    return {
+      status: 'ok',
+      look: normalize({ border: n[0], pattern: n[1] ? { id: n[1], color: n[2], level: n[3] } : null, theme: n[4] }),
+      block: m[0].trim(),
+      clean: before + (before && after ? '\n' : '') + after,
+    };
   }
   const strip = (text) => parse(text).clean;
-  /** The details with this look at their start (whatever look was there is replaced). */
-  const put = (text, look) => encode(look) + strip(text);
 
-  const api = { MAGIC, MAX_TEXT, encode, parse, strip, put, normalize, isPlain, same, crc8 };
+  /** The details with this line at their end. */
+  function join(text, line) {
+    const t = String(text || '').replace(/\s+$/, '');
+    return line ? (t ? t + '\n\n' : '') + line : String(text || '');
+  }
+  /** The details with this look (whatever look was there is replaced). */
+  const put = (text, look) => join(strip(text), encode(look));
+  /** How many characters of Stips's limit are missing for this look with this text (0: it fits). */
+  const over = (text, look) => (isPlain(look) ? 0 : Math.max(0, put(text, look).length - MAX_TEXT));
+
+  const api = { START, MAX_TEXT, encode, parse, strip, join, put, over, normalize, isPlain, same };
   root.StipsQuestionFormat = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
+})(typeof globalThis !== 'undefined' ? globalThis : this);

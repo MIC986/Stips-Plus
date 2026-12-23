@@ -16,6 +16,16 @@
   if (window.top !== window) return;
   if (globalThis.StipsThemes) return;
 
+  // The chart in a profile's "פעילות" is drawn by Google with colors of its own:
+  // black numbers, and a white box when you point at a day, on any theme.
+  const CHART = `
+__ON__ .google-visualization-tooltip { background: var(--st-surface) !important; border-color: var(--st-border-strong) !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important; }
+__ON__ .google-visualization-tooltip, __ON__ .google-visualization-tooltip * { color: var(--st-text) !important; }
+__ON__ google-chart svg text { fill: var(--st-text-dim) !important; }
+__ON__ google-chart svg rect[fill="#333333"] { fill: var(--st-border-strong) !important; }
+__ON__ google-chart svg rect[fill="#3f51b5"] { fill: var(--st-accent) !important; }
+`;
+
   const KEY_THEME = 'stipsPlusTheme';
   const KEY_FAB = 'stipsPlusThemeButton'; // "off" hides the floating button
 
@@ -338,6 +348,17 @@
   :not(#stx-firm) rl-tag-input { box-shadow: 0 1px var(--st-border-strong) !important; }
   :not(#stx-firm) rl-tag-input.ng2-tag-input-focus { box-shadow: 0 2px var(--st-accent) !important; }
 
+  /* The search in the photo picker of a new question, and the one in the list's
+     bar: Stips paints them white while you type, whatever is behind the words */
+  :not(#stx-firm) .second-navbar .search-area.active,
+  :not(#stx-firm) .sections-navbar .search-plugin .search-area.active { background: var(--st-surface) !important; }
+  :not(#stx-firm) .second-navbar .search-area.active .search-photo-input,
+  :not(#stx-firm) .sections-navbar .search-plugin .search-area.active input { color: var(--st-text) !important; caret-color: var(--st-accent) !important; }
+  :not(#stx-firm) .second-navbar .search-area.active .search-photo-input::placeholder,
+  :not(#stx-firm) .sections-navbar .search-plugin .search-area.active input::placeholder { color: var(--st-text-dim) !important; opacity: 1; }
+  :not(#stx-firm) .second-navbar .search-area.active .search-button,
+  :not(#stx-firm) .sections-navbar .search-plugin .search-area.active :is(.clear-search, mat-icon) { color: var(--st-text) !important; }
+
   /* Pin and comment counts, and an answer's score: numbers that read on every theme */
   :not(#stx-firm) .info-icons:not(.theme-two-column-squares .info-icons) { color: var(--st-text-faint) !important; }
   :not(#stx-firm) app-item-votes .score { color: var(--st-text-dim) !important; }
@@ -454,6 +475,7 @@
     style.textContent =
       themeBlocks() + '\n' +
       (globalThis.StipsThemeBase || '').split('__ON__').join(ON) + '\n' +
+      CHART.split('__ON__').join(ON) + '\n' +
       scope(FIXES) + '\n' +
       OWN_CSS;
     (document.head || rootEl()).appendChild(style);

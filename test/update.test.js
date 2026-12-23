@@ -30,5 +30,16 @@ eq(U.release(rel({ prerelease: true })), null, 'a pre-release: no');
 eq(U.release(rel({ tag_name: 'nightly' })), null, 'a tag that is not a version: no');
 eq(!!U.NOTES['1.0.0'] && U.NOTES['1.0.0'].length > 0, true, "what's new for this version");
 
+// the card after an update: this version, then the smaller ones of the same x.y, newest first
+const vs = (v) => U.story(v).map((s) => s.version);
+eq(vs('2.0.1'), ['2.0.1', '2.0.0'], 'a small version tells about the big one too');
+eq(vs('2.0.0'), ['2.0.0'], 'a big one tells about itself');
+eq(vs('1.2.3'), ['1.2.3', '1.2.2', '1.2.1', '1.2.0'], 'all the way down, newest first');
+eq(vs('1.4.1'), ['1.4.1', '1.4.0'], 'never into another x.y');
+eq(U.story('1.2.3').every((s) => s.notes === U.NOTES[s.version]), true, 'with their notes');
+eq(vs('9.9.9'), [], 'nothing to tell');
+const now = require('../manifest.json').version;
+eq(vs(now)[0], now, 'this version has notes');
+
 console.log(bad ? bad + ' FAILED of ' + n : 'update: ' + n + ' checks passed');
 process.exit(bad ? 1 : 0);

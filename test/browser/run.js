@@ -587,7 +587,7 @@ const WIN_PASTE = (sel) => `
       await wait(400);
       const card = document.querySelector('.stx-up-card');
       const items = card ? card.querySelectorAll('.stx-up-list li').length : 0;
-      const want = StipsUpdateFormat.NOTES[StipsUpdates.version()].filter((n) => n[3]).length;
+      const want = StipsUpdateFormat.story(StipsUpdates.version()).flatMap((s) => s.notes).filter((n) => n[3]).length;
       const list = card && card.querySelector('.stx-up-list');
       if (list) for (let y = 0; y <= list.scrollHeight; y += 200) (list.scrollTop = y), await wait(60);
       const pics = card ? [...card.querySelectorAll('.stx-up-pic')].filter((p) => p.firstChild && p.offsetHeight > 60).length : 0;
@@ -965,7 +965,7 @@ const WIN_PASTE = (sel) => `
       check(await b.waitFor('document.querySelector("#res-rate .stx-rate-res")', 3000), 'a results answer shows as a results card');
       await b.shotOf(path.join(SHOTS, '11c-rating-results.png'), '#res-rate');
       await b.ev(`StipsSettings.set('ratings', false); return 1`);
-      check(await b.waitFor('!document.querySelector(".stx-rate") && /מהות: דירוג/.test(document.querySelector(".page-item-card .text-content > section").textContent)', 3000), 'with ratings off, the question is plain text again');
+      check(await b.waitFor('!document.querySelector(".stx-rate") && /הדירוג נוסף באמצעות/.test(document.querySelector(".page-item-card .text-content > section").textContent)', 3000), 'with ratings off, the question is plain text again');
       await b.ev(`StipsSettings.set('ratings', true); return 1`);
       check(await b.waitFor(`document.querySelector('${V}')`, 3000), 'and back on');
       // the second page of the answers never comes

@@ -5,12 +5,12 @@
  * description, so everyone can read it, with or without Stips++, and nothing
  * is kept anywhere but in Stips:
  *
- *   מהות: דירוג
- *
  *   <what is rated>
  *
  *   הדירוג נוסף באמצעות סטיפס++. איך עונים: בשורה הראשונה של התשובה כותבים
  *   רק ציון מ-1 עד 10, בצורה הזאת: 8/10. ...
+ *
+ * (Until 2.0.1 it also started with "מהות: דירוג"; those are read too.)
  *
  * Answers are plain answers: the score alone on the first line ("8/10"), and
  * anything else from the second line on. Scores count from anyone, however
@@ -20,7 +20,6 @@
   'use strict';
   if (root.StipsRatingFormat) return;
 
-  const HEAD = 'מהות: דירוג';
   const HEAD_RX = /^מהות\s*[:：]\s*דירוג\s*[.!]?$/;
   const NOTE_START = 'הדירוג נוסף באמצעות סטיפס++';
   const NOTE_RX = /מ-?\s*1\s+עד\s+(\d{1,3})/;
@@ -56,27 +55,26 @@
   /** The rating as the text that goes into the question's description. */
   function build(r) {
     const { rating } = clean(r);
-    return [HEAD, '', rating.subject, '', note(rating.max)].join('\n');
+    return [rating.subject, '', note(rating.max)].join('\n');
   }
 
   /** The rating in a question's description ({ subject, max, start, end }: the lines it takes), or null. */
   function parse(text) {
     const ls = lines(text).map((l) => tidyLine(l));
-    let i = 0;
-    while (i < ls.length && !ls[i]) i++;
-    if (i >= ls.length || !HEAD_RX.test(ls[i])) return null;
-    let n = -1;
-    for (let j = i + 1; j < ls.length; j++) {
-      if (ls[j].startsWith(NOTE_START)) {
-        n = j;
-        break;
-      }
+    const n = ls.findIndex((l) => l.startsWith(NOTE_START));
+    if (n < 1) return null;
+    let i = ls.findIndex(Boolean);
+    const old = HEAD_RX.test(ls[i]);
+    if (!old) {
+      // what is rated: the line right above how to answer
+      i = n - 1;
+      while (i >= 0 && !ls[i]) i--;
+      if (i < 0) return null;
     }
-    if (n < 0) return null;
     const m = NOTE_RX.exec(ls[n]);
     const max = m ? Number(m[1]) : 0;
     if (!SCALES.includes(max)) return null;
-    const subject = tidyLine(ls.slice(i + 1, n).filter(Boolean).join(' '), MAX_SUBJECT);
+    const subject = tidyLine(ls.slice(old ? i + 1 : i, n).filter(Boolean).join(' '), MAX_SUBJECT);
     if (!subject) return null;
     return { subject, max, start: i, end: n + 1 };
   }
@@ -176,7 +174,7 @@
   /** What goes into the answer box: the score, then a line for the rest. */
   const answerFor = (r, value) => value + '/' + r.max + '\n';
 
-  const api = { HEAD, NOTE_START, SCALES, MAX_SUBJECT, example, note, tidyLine, clean, build, parse, without, put, score, tally, avgText, ratingsText, answerFor, RES_HEAD, resultsText, parseResults };
+  const api = { NOTE_START, SCALES, MAX_SUBJECT, example, note, tidyLine, clean, build, parse, without, put, score, tally, avgText, ratingsText, answerFor, RES_HEAD, resultsText, parseResults };
   root.StipsRatingFormat = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

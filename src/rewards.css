@@ -254,8 +254,10 @@ html.stx-rw-lock, html.stx-rw-lock body { overflow: hidden !important; }
 .stx-rw-th-q { position: relative; display: flex; align-items: center; gap: 6px; width: 74%; height: 66%; box-sizing: border-box; padding: 0 11px; background: var(--st-surface, #fff); border-radius: 3px; }
 .stx-rw-th-feature .stx-rw-th-q { padding: 0 8px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16); }
 .stx-rw-th-q > svg { width: 17px; height: 17px; color: var(--rw-accent); }
-.stx-rw-th-entrance { padding: 0 10px; box-sizing: border-box; }
-.stx-rw-th-en { position: absolute; right: 25px; top: 50%; width: 42px; height: 42px; margin: -21px; border-radius: 50%; border: 2px solid var(--c2); opacity: 0.5; box-shadow: 0 0 0 5px color-mix(in srgb, var(--c1) 22%, transparent); }
+.stx-rw-th-en { position: absolute; top: 0; left: 0; right: 0; height: 42%; background: linear-gradient(100deg, var(--c1), var(--c2)); opacity: 0.75; }
+.stx-rw-th-rise { position: absolute; left: 0; right: 0; top: 6px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.stx-rw-th-rise .stx-rw-av { width: 26px; height: 26px; font-size: 12px; box-shadow: 0 0 0 2px var(--st-surface, #fff); }
+.stx-rw-th-rise > i { width: 34px; height: 4px; border-radius: 2px; background: var(--st-text, #000); opacity: 0.25; }
 
 /* previews of question looks, entrances and cards */
 .stx-rw-pv .stx-qs-pv { width: 100%; }

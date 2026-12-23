@@ -149,52 +149,72 @@
 
   const COARSE = window.matchMedia ? matchMedia('(pointer: coarse)') : null;
 
-  /** Room on the left for the votes (and the reply button), the rest for the name. */
+  /**
+   * Room on the left for the votes (and the reply button), the rest for the name.
+   * All the answers of one look at the page together: first everything is
+   * measured, then written, so the page is laid out twice and not twice for
+   * every answer (on a phone that was half the time a question took to settle).
+   */
+  let toFit = [];
+  let wide = innerWidth; // (asking for it lays the page out: once is enough)
+  window.addEventListener('resize', () => (wide = innerWidth));
   function fit(bottom, area) {
     // nothing that matters changed since the last time: no measuring (measuring is what costs)
     const flower = bottom.querySelector(':scope > .profile-area app-item-flower .ans-flower-button');
-    const sig = innerWidth + '|' + area.textContent + '|' + area.childElementCount + '|' + !!bottom.querySelector(':scope > .stx-reply-btn') + '|' + (flower ? flower.className : '') + '|' + document.documentElement.getAttribute('data-stx-off');
+    const reply = bottom.querySelector(':scope > .stx-reply-btn');
+    const sig = wide + '|' + area.textContent + '|' + area.childElementCount + '|' + !!reply + '|' + (flower ? flower.className : '') + '|' + document.documentElement.getAttribute('data-stx-off');
     if (bottom.__stxFit === sig) return;
     bottom.__stxFit = sig;
-    const w = Math.ceil(area.getBoundingClientRect().width);
-    if (!(w > 0)) {
-      bottom.__stxFit = ''; // not drawn yet: measure again next time
-      bottom.style.removeProperty('--stx-votes-w');
-      bottom.style.removeProperty('--stx-side-w');
-      setAttr(bottom, 'data-stx-fit', null);
-      return;
-    }
-    setVar(bottom, '--stx-votes-w', w + 'px');
-    const reply = bottom.querySelector(':scope > .stx-reply-btn');
-    // on a narrow screen the reply button shows only its arrow, so the name still fits
-    // (a touch screen keeps a wider gap before "הגב": threads.css)
+    toFit.push({ bottom, area, reply });
+  }
+  function fitAll() {
+    const all = toFit;
+    toFit = [];
+    if (!all.length) return;
+    // a touch screen keeps a wider gap before "הגב": threads.css
     const replyW = COARSE && COARSE.matches ? 104 : 90;
-    setAttr(bottom, 'data-stx-tight', reply && bottom.clientWidth - w - replyW < 170 ? '' : null);
-    flowerRoom(bottom, w);
-    const box = bottom.getBoundingClientRect();
-    const side = reply ? Math.ceil(reply.getBoundingClientRect().right - box.left) : w + 6;
-    setVar(bottom, '--stx-side-w', side + 'px');
-    // (CSS looks for this, not for the variable in style="": matching on style="" is slow for the whole page)
-    setAttr(bottom, 'data-stx-fit', '');
+    for (const f of all) {
+      f.w = Math.ceil(f.area.getBoundingClientRect().width);
+      if (!(f.w > 0)) continue;
+      f.room = f.bottom.clientWidth;
+      f.flower = flowerRoom(f.bottom, f.w, f.room, replyW);
+    }
+    for (const f of all) {
+      const { bottom, w } = f;
+      if (!(w > 0)) {
+        bottom.__stxFit = ''; // not drawn yet: measure again next time
+        bottom.style.removeProperty('--stx-votes-w');
+        bottom.style.removeProperty('--stx-side-w');
+        setAttr(bottom, 'data-stx-fit', null);
+        continue;
+      }
+      setVar(bottom, '--stx-votes-w', w + 'px');
+      // on a narrow screen the reply button shows only its arrow, so the name still fits
+      setAttr(bottom, 'data-stx-tight', f.flower || (f.reply && f.room - w - replyW < 170) ? '' : null);
+      setAttr(bottom, 'data-stx-flower-tight', f.flower ? '' : null);
+    }
+    for (const f of all) if (f.w > 0) f.side = f.reply ? Math.ceil(f.reply.getBoundingClientRect().right - f.bottom.getBoundingClientRect().left) : f.w + 6;
+    for (const f of all) {
+      if (!(f.w > 0)) continue;
+      setVar(f.bottom, '--stx-side-w', f.side + 'px');
+      // (CSS looks for this, not for the variable in style="": matching on style="" is slow for the whole page)
+      setAttr(f.bottom, 'data-stx-fit', '');
+    }
   }
 
   /** Stips's "שלח פרח" (on answers to your own question): when the name, the
    *  flower, "הגב" and the votes don't fit in one row, the flower keeps only its
    *  picture and "הגב" only its arrow, so it all stays one row, as Stips has it. */
-  function flowerRoom(bottom, w) {
+  function flowerRoom(bottom, w, room, replyW) {
     const pa = bottom.querySelector(':scope > .profile-area');
     const btn = pa && pa.querySelector('app-item-flower .ans-flower-button:not(.after-send):not(.after-send-2)');
-    const ip = pa && pa.querySelector('app-item-profile .item-profile');
-    let tight = false;
-    if (btn && ip) {
-      // measured once at full size, so the decision doesn't flip once it's smaller
-      if (!btn.dataset.stxW && !bottom.hasAttribute('data-stx-flower-tight')) btn.dataset.stxW = String(Math.ceil(btn.getBoundingClientRect().width));
-      const flowerW = Number(btn.dataset.stxW) || 0;
-      const profW = Math.max(ip.scrollWidth, Math.ceil(ip.getBoundingClientRect().width));
-      tight = flowerW > 0 && profW + flowerW + 10 > bottom.clientWidth - (w + 6 + (COARSE && COARSE.matches ? 104 : 90)) - 6;
-    }
-    setAttr(bottom, 'data-stx-flower-tight', tight ? '' : null);
-    if (tight) setAttr(bottom, 'data-stx-tight', '');
+    const ip = btn && pa.querySelector('app-item-profile .item-profile');
+    if (!ip) return false;
+    // measured once at full size, so the decision doesn't flip once it's smaller
+    if (!btn.dataset.stxW && !bottom.hasAttribute('data-stx-flower-tight')) btn.dataset.stxW = String(Math.ceil(btn.getBoundingClientRect().width));
+    const flowerW = Number(btn.dataset.stxW) || 0;
+    const profW = Math.max(ip.scrollWidth, Math.ceil(ip.getBoundingClientRect().width));
+    return flowerW > 0 && profW + flowerW + 10 > room - (w + 6 + replyW) - 6;
   }
 
   function setVar(n, k, v) {
@@ -216,11 +236,16 @@
           if (!area) return;
           const seen = shown(area);
           if (!seen) return;
-          const e = list.length ? V.pick(list, i, { score: seen.score, vote: seen.vote, name: nameOf(item), text: textOf(item) }) : null;
+          // the answer says which one it is (vote-ledger.js); else it's found by what it shows
+          const id = (item.getAttribute('data-stx-item') || '').slice(4);
+          const mine = id && list.find((x) => String(x.id) === id);
+          const e = mine || (list.length ? V.pick(list, i, { score: seen.score, vote: seen.vote, name: nameOf(item), text: textOf(item) }) : null);
           draw(host, area, seen, e ? V.live(e, seen.vote) : null);
         });
       });
+      fitAll();
     } finally {
+      toFit = [];
       observer.takeRecords();
     }
   }
