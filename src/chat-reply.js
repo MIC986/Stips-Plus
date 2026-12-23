@@ -142,13 +142,27 @@
     q.classList.toggle('stx-cq-mine', mine);
   }
 
+  let flashEnd = 0;
   function flashMessage(box) {
     const m = box.closest('.chat-message') || box;
+    // the bubble itself lights up (its round corners, not the whole row's box)
+    const b = box.closest('.msg-content') || m;
     m.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    m.classList.remove('stx-cq-flash');
-    void m.offsetWidth;
-    m.classList.add('stx-cq-flash');
-    setTimeout(() => m.classList.remove('stx-cq-flash'), 1600);
+    clearTimeout(flashEnd);
+    for (const o of document.querySelectorAll('.stx-cq-flash')) o.classList.remove('stx-cq-flash');
+    // once it has scrolled into view
+    let lit = false;
+    const light = () => {
+      if (lit) return;
+      lit = true;
+      seen.disconnect();
+      void b.offsetWidth;
+      b.classList.add('stx-cq-flash');
+      flashEnd = setTimeout(() => b.classList.remove('stx-cq-flash'), 1700);
+    };
+    const seen = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && light(), { threshold: 0.6 });
+    seen.observe(b);
+    setTimeout(light, 900);
   }
 
   document.addEventListener(

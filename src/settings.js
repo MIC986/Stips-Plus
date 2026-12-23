@@ -45,6 +45,10 @@
     votesShare: [false], // "96%" next to the score: off at first
     threads: [true],
     polls: [true], // "הוספת סקר" when asking; questions with a poll: vote and see the results
+    ratings: [true], // "הוספת דירוג" when asking; questions with a rating: rate and see the results
+    questionLooks: [true], // borders and wallpapers people gave their questions (question-look.js)
+    questionThemes: [true], // a question's own theme while it is open
+    questionStep: [true], // the step "how will it look" when asking, for who has the reward
     newMarks: [true],
     savedItems: [true], // "שמירה" in the arrow of a question / answer, and שאלות > שלי > שמרתי (lists.js)
     noAnswersTab: [true], // the "ללא תשובות" tab next to "חדשות"
@@ -79,13 +83,15 @@
     looks: [true],
     looksInPosts: [true],
     profileThemes: [true], // a profile's own theme (a reward) while it is open
+    profileCards: [true], // questions and answers as cards in a profile's description
+    profileEntrance: [true], // a profile comes in with its owner's entrance (a reward) when it opens
     // tools
     exportButton: [true],
     thanksTools: [true],
   };
 
   // the parts that <html data-stx-off> lists when they are off
-  const CSS_FLAGS = ['logoMark', 'times', 'limit', 'votesShare', 'threads', 'newMarks', 'gifButton', 'media', 'mediaVideos', 'looks', 'looksInPosts', 'exportButton', 'thanksTools', 'mentions', 'polls', 'savedItems', 'pinnedMark', 'chatReply'];
+  const CSS_FLAGS = ['logoMark', 'times', 'limit', 'votesShare', 'threads', 'newMarks', 'gifButton', 'media', 'mediaVideos', 'looks', 'looksInPosts', 'exportButton', 'thanksTools', 'mentions', 'polls', 'ratings', 'savedItems', 'pinnedMark', 'chatReply'];
 
   function readJson(key) {
     try {

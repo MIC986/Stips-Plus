@@ -123,7 +123,15 @@ async function launch({ width = 1280, height = 860, port = 9333, real = false, a
       } catch (e) {
         /* gone */
       }
+      const gone = new Promise((r) => proc.once('exit', r));
       proc.kill();
+      await Promise.race([gone, new Promise((r) => setTimeout(r, 3000))]);
+      // a test's own browser profile is thrown away with it
+      try {
+        fs.rmSync(profile, { recursive: true, force: true, maxRetries: 6, retryDelay: 150 });
+      } catch {
+        // still held: the next run cleans it
+      }
       await sleep(300);
     },
   };

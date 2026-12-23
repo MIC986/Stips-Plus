@@ -7,11 +7,12 @@
  * A wallpaper is saved as its number, a color (0 = the theme's own: dark
  * lines on a light page, light lines on a dark one; 1–15 = COLORS) and a
  * strength (1–3). The lines are always faint, so text stays easy to read in
- * both themes. A live one (101+) is drawn on a canvas (live()), and its
- * shapes grow and light up near the mouse (on a phone, as you scroll).
- * Numbers are fixed: never reuse or renumber one.
+ * both themes. A live one is drawn on a canvas (live()) and moves slowly by
+ * itself (pattern-scenes.js). The same patterns serve questions too
+ * (question-look.js). Numbers are fixed: never reuse or renumber one.
  *
- * Numbers: 1–40 first set (500), 41–100 second set (800), 101–140 live (1,000).
+ * Numbers: 1–40 first set (500), 41–100 second set (800), 101–140 live (1,000),
+ * 141–180 more live ones (1,350).
  */
 (function (root) {
   'use strict';
@@ -57,30 +58,26 @@
     { id: 55, name: 'פולקה', t: T(40, 40, `<g fill='C'><circle cx='10' cy='10' r='4'/><circle cx='30' cy='30' r='2.2'/><circle cx='30' cy='10' r='1.2'/><circle cx='10' cy='30' r='1.2'/></g>`) },
     { id: 56, name: 'ספירלות', t: T(32, 32, `<path d='M15 16a1 1 0 1 1 2 0a2.5 2.5 0 1 1-5 0a4 4 0 1 1 8 0a5.5 5.5 0 1 1-11 0' fill='none' stroke='C' stroke-width='1.1' stroke-linecap='round'/>`) },
 
-    // 1,000 flowers: live, with a brighter layer (g) that follows the mouse
-    {
-      id: 101,
-      name: 'כוכבים מנצנצים',
-      t: T(40, 40, `<g fill='C'><circle cx='8' cy='8' r='1.1'/><circle cx='28' cy='20' r='1.1'/><circle cx='16' cy='32' r='1.1'/><circle cx='34' cy='4' r='.7'/></g>`),
-      g: `<g fill='C'><path d='M8 2.5L9.3 6.7L13.5 8L9.3 9.3L8 13.5L6.7 9.3L2.5 8L6.7 6.7Z'/><path d='M28 15L29 19L33 20L29 21L28 25L27 21L23 20L27 19Z'/><path d='M16 27.5L17 31L20.5 32L17 33L16 36.5L15 33L11.5 32L15 31Z'/></g>`,
-    },
-    { id: 102, name: 'רשת ניאון', t: T(24, 24, `<path d='M0 .5H24M.5 0V24' stroke='C' stroke-width='1'/>`), g: `<path d='M0 .5H24M.5 0V24' stroke='C' stroke-width='1.8'/><g fill='C'><circle cx='.5' cy='.5' r='2.4'/><circle cx='24.5' cy='.5' r='2.4'/><circle cx='.5' cy='24.5' r='2.4'/><circle cx='24.5' cy='24.5' r='2.4'/></g>` },
-    { id: 103, name: 'קשקשי דרקון', t: T(24, 12, `<path d='M0 12A12 12 0 0 1 24 12M-12 0A12 12 0 0 1 12 0M12 0A12 12 0 0 1 36 0' fill='none' stroke='C' stroke-width='1.1'/>`), g: `<path d='M0 12A12 12 0 0 1 24 12M-12 0A12 12 0 0 1 12 0M12 0A12 12 0 0 1 36 0' fill='none' stroke='C' stroke-width='2.2'/><circle cx='12' cy='7' r='1.4' fill='C'/>` },
-    {
-      id: 104,
-      name: 'חלת דבש',
-      t: T(28, 48.5, `<path d='M14 0L28 8.1V24.3L14 32.3L0 24.3V8.1ZM14 32.3V48.5M0 48.5V56.6M28 48.5V56.6' fill='none' stroke='C' stroke-width='1.1'/>`),
-      g: `<g fill='C'><path d='M14 6.5L22.4 11.3V21.1L14 25.9L5.6 21.1V11.3Z'/><path d='M0 30.75L8.4 35.55V45.35L0 50.15L-8.4 45.35V35.55Z'/><path d='M28 30.75L36.4 35.55V45.35L28 50.15L19.6 45.35V35.55Z'/><path d='M0 -17.75L8.4 -12.95V-3.15L0 1.65L-8.4 -3.15V-12.95Z'/><path d='M28 -17.75L36.4 -12.95V-3.15L28 1.65L19.6 -3.15V-12.95Z'/></g>`,
-    },
-    { id: 105, name: 'גלים', t: T(40, 16, `<path d='M0 8C10 1 10 1 20 8S30 15 40 8' fill='none' stroke='C' stroke-width='1.4'/>`), g: `<path d='M0 8C10 1 10 1 20 8S30 15 40 8' fill='none' stroke='C' stroke-width='3' stroke-linecap='round'/>` },
-    { id: 106, name: 'יהלומים', t: T(24, 32, `<path d='M12 2L22 16L12 30L2 16Z' fill='none' stroke='C' stroke-width='1.1' stroke-linejoin='round'/>`), g: `<path d='M12 7L18.5 16L12 25L5.5 16Z' fill='C'/><path d='M0 -2V2M-2 0H2M24 -2V2M22 0H26M0 30V34M-2 32H2M24 30V34M22 32H26' stroke='C' stroke-width='1.2'/>` },
-    {
-      id: 107,
-      name: 'פריחה',
-      t: T(40, 40, `<g fill='C'><circle cx='10' cy='8.4' r='1.6'/><circle cx='11.5' cy='10.5' r='1.6'/><circle cx='10' cy='12.4' r='1.6'/><circle cx='8.5' cy='10.5' r='1.6'/><circle cx='30' cy='28.4' r='1.6'/><circle cx='31.5' cy='30.5' r='1.6'/><circle cx='30' cy='32.4' r='1.6'/><circle cx='28.5' cy='30.5' r='1.6'/></g>`),
-      g: `<g fill='C'><circle cx='10' cy='6.6' r='2.8'/><circle cx='13.4' cy='10.4' r='2.8'/><circle cx='10' cy='14' r='2.8'/><circle cx='6.6' cy='10.4' r='2.8'/><circle cx='30' cy='26.6' r='2.8'/><circle cx='33.4' cy='30.4' r='2.8'/><circle cx='30' cy='34' r='2.8'/><circle cx='26.6' cy='30.4' r='2.8'/></g>`,
-    },
-    { id: 108, name: 'אדוות', t: T(30, 30, `<circle cx='15' cy='15' r='8' fill='none' stroke='C' stroke-width='1.2'/>`), g: `<circle cx='15' cy='15' r='3.5' fill='C'/><circle cx='15' cy='15' r='11.5' fill='none' stroke='C' stroke-width='1.6'/>` },
+    // 1,000 flowers: live (pattern-scenes.js moves them; the tile is how they rest)
+    { id: 101, live: true, name: 'כוכבים מנצנצים', t: T(40, 40, `<g fill='C'><path d='M8 2.5L9.3 6.7L13.5 8L9.3 9.3L8 13.5L6.7 9.3L2.5 8L6.7 6.7Z'/><path d='M28 15L29 19L33 20L29 21L28 25L27 21L23 20L27 19Z'/></g>`) },
+    { id: 102, live: true, name: 'רשת ניאון', t: T(30, 30, `<path d='M0 .5H30M.5 0V30' stroke='C' stroke-width='1'/>`) },
+    { id: 103, live: true, name: 'קשקשי דרקון', t: T(24, 12, `<path d='M0 12A12 12 0 0 1 24 12M-12 0A12 12 0 0 1 12 0M12 0A12 12 0 0 1 36 0' fill='none' stroke='C' stroke-width='1.1'/>`) },
+    { id: 104, live: true, name: 'חלת דבש', t: T(28, 48.5, `<path d='M14 0L28 8.1V24.3L14 32.3L0 24.3V8.1ZM14 32.3V48.5M0 48.5V56.6M28 48.5V56.6' fill='none' stroke='C' stroke-width='1.1'/>`) },
+    { id: 105, live: true, name: 'גלים', t: T(40, 16, `<path d='M0 8C10 1 10 1 20 8S30 15 40 8' fill='none' stroke='C' stroke-width='1.4'/>`) },
+    { id: 106, live: true, name: 'יהלומים', t: T(24, 32, `<path d='M12 2L22 16L12 30L2 16Z' fill='none' stroke='C' stroke-width='1.1' stroke-linejoin='round'/>`) },
+    { id: 107, live: true, name: 'פריחה', t: T(40, 40, `<g fill='C'><circle cx='10' cy='7' r='2.6'/><circle cx='13' cy='10' r='2.6'/><circle cx='10' cy='13' r='2.6'/><circle cx='7' cy='10' r='2.6'/><circle cx='30' cy='27' r='2.6'/><circle cx='33' cy='30' r='2.6'/><circle cx='30' cy='33' r='2.6'/><circle cx='27' cy='30' r='2.6'/></g>`) },
+    { id: 108, live: true, name: 'אדוות', t: T(17, 17, `<circle cx='8.5' cy='8.5' r='1.7' fill='C'/>`) },
+    // 1,350 flowers: more live ones
+    { id: 141, live: true, name: 'גחליליות', t: T(48, 44, `<g fill='C'><circle cx='10' cy='10' r='2'/><circle cx='34' cy='30' r='2.6'/><circle cx='34' cy='30' r='6' opacity='.3'/></g>`) },
+    { id: 142, live: true, name: 'קבוצות כוכבים', t: T(60, 60, `<path d='M8 12L34 22L52 48M34 22L18 46' fill='none' stroke='C' stroke-width='.9'/><g fill='C'><circle cx='8' cy='12' r='2'/><circle cx='34' cy='22' r='2.6'/><circle cx='52' cy='48' r='2'/><circle cx='18' cy='46' r='2'/></g>`) },
+    { id: 143, live: true, name: 'קווי גובה', t: T(60, 40, `<path d='M0 10C15 0 30 22 60 10M0 24C20 14 34 36 60 24M0 36C16 28 36 46 60 36' fill='none' stroke='C' stroke-width='1.1'/>`) },
+    { id: 144, live: true, name: 'בועות', t: T(48, 48, `<g fill='none' stroke='C' stroke-width='1.2'><circle cx='14' cy='14' r='7'/><circle cx='36' cy='34' r='4'/><circle cx='12' cy='38' r='2.6'/></g>`) },
+    { id: 145, live: true, name: 'עלי כותרת', t: T(44, 44, `<g fill='C'><path d='M12 18C6 14 7 6 12 5C17 6 18 14 12 18Z'/><path d='M32 40C25 38 24 31 28 28C34 28 36 35 32 40Z'/></g>`) },
+    { id: 146, live: true, name: 'גשם קל', t: T(36, 44, `<path d='M10 4L7 18M26 24L23 38' stroke='C' stroke-width='1.4' stroke-linecap='round'/>`) },
+    { id: 147, live: true, name: 'מניפות', t: T(32, 16, `<path d='M0 16A16 16 0 0 1 32 16M4 16A12 12 0 0 1 28 16M8 16A8 8 0 0 1 24 16M12 16A4 4 0 0 1 20 16' fill='none' stroke='C' stroke-width='1'/>`) },
+    { id: 148, live: true, name: 'פסיפס', t: T(34, 58.8, `<g fill='C'><path d='M17 1L33 29H1Z' opacity='.7'/><path d='M0 59L16 31H-16ZM34 59L50 31H18Z' opacity='.4'/></g>`) },
+    { id: 149, live: true, name: 'משי', t: T(80, 26, `<path d='M0 6C20 0 40 14 80 6M0 19C20 13 40 27 80 19' fill='none' stroke='C' stroke-width='1.1'/>`) },
+    { id: 150, live: true, name: 'מסלולים', t: T(56, 56, `<g fill='none' stroke='C' stroke-width='1'><circle cx='28' cy='28' r='10'/><circle cx='28' cy='28' r='20'/></g><g fill='C'><circle cx='38' cy='28' r='2.6'/><circle cx='14' cy='14' r='2.6'/><circle cx='28' cy='28' r='2'/></g>`) },
   ];
   const byIdMap = new Map(LIST.map((p) => [p.id, p]));
   const byId = (id) => byIdMap.get(Number(id)) || null;
@@ -101,73 +98,49 @@
     return `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
   }
 
-  const isLive = (id) => Number(id) > 100 && !!(byId(id) && byId(id).g);
-
-  /** A live wallpaper's bright layer (shown around the mouse), or ''. */
-  function revealOf(id, color, dark) {
-    const p = byId(id);
-    if (!p || !p.g) return '';
-    const c = COLORS[Number(color)] || null;
-    const ink = c || (dark ? '#ffffff' : '#000000');
-    const a = c ? 0.55 : dark ? 0.32 : 0.26;
-    const body = p.g.replace(/'C'/g, `'${ink}'`);
-    const s = `<svg xmlns='http://www.w3.org/2000/svg' width='${p.t.w}' height='${p.t.h}' viewBox='0 0 ${p.t.w} ${p.t.h}'><g opacity='${a}'>${body}</g></svg>`;
-    return `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
-  }
+  const SCENES = () => root.StipsPatternScenes || null;
+  const isLive = (id) => !!(byId(id) && byId(id).live);
 
   // ------------------------------------------------------------ live ones ---
   //
-  // A live wallpaper is drawn on a canvas behind the content, one tile at a
-  // time, so its own shapes react: near the mouse (on a phone, in the middle
-  // of the screen while you scroll) they grow and light up into their
-  // brighter form. "pop" wallpapers have separate shapes that grow; "glow"
-  // ones are joined lines, which brighten and thicken where you are.
-  const POP = new Set([101, 106, 107, 108]);
+  // A live wallpaper is drawn on a canvas behind the content: 30 times a second
+  // is smooth for something this slow, and easy on a phone. The canvas covers
+  // only what's on screen (and a little more) and moves along the box as the
+  // page scrolls; what isn't on screen isn't drawn at all.
+  const FPS = 30;
+  // quiet and lit strength, by level: [the theme's own color], [a chosen one]
+  const LIVE_A = { auto: [0, 0.055, 0.085, 0.125], color: [0, 0.08, 0.13, 0.19] };
+  const LIVE_P = { auto: [0, 0.2, 0.33, 0.5], color: [0, 0.24, 0.4, 0.6] };
+  const MAX_PIXELS = 2.6e6; // of one canvas: a big window gets fewer dots to an inch, not fewer frames
 
-  // Each tile is drawn once into a small bitmap, and frames copy that: drawing
-  // the SVG itself every frame (at a new size each frame, when a shape grows)
-  // makes the browser draw the vector again each time, which a phone can't
-  // keep up with: smooth for a while, then stuck, again and again.
-  const imgCache = new Map();
-  function tileImg(p, body, ink, scale) {
-    const key = p.id + '|' + ink + '|' + scale + '|' + (body === p.g ? 'g' : 't');
-    let art = imgCache.get(key);
-    if (art) return art;
-    const W = Math.round(p.t.w * scale);
-    const H = Math.round(p.t.h * scale);
-    const s = `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${p.t.w} ${p.t.h}' preserveAspectRatio='none'>${body.replace(/'C'/g, `'${ink}'`)}</svg>`;
-    const im = new Image();
-    art = { src: null, wait: [] };
-    im.onload = () => {
-      try {
-        const c = document.createElement('canvas');
-        c.width = W;
-        c.height = H;
-        c.getContext('2d').drawImage(im, 0, 0, W, H);
-        art.src = c;
-      } catch (e) {
-        art.src = im;
-      }
-      const w = art.wait;
-      art.wait = [];
-      w.forEach((f) => f());
-    };
-    im.src = 'data:image/svg+xml,' + encodeURIComponent(s);
-    if (imgCache.size > 160) imgCache.clear();
-    imgCache.set(key, art);
-    return art;
+  const sprites = new Map();
+  function spriteOf(key, w, h, paint, color, dpr) {
+    const k = key + '|' + color + '|' + dpr;
+    let c = sprites.get(k);
+    if (c) return c;
+    c = document.createElement('canvas');
+    const z = dpr * 1.25; // a bit more than needed: shapes that grow stay sharp
+    c.width = Math.max(1, Math.ceil(w * z));
+    c.height = Math.max(1, Math.ceil(h * z));
+    const x = c.getContext('2d');
+    x.scale(c.width / w, c.height / h);
+    paint(x, color);
+    if (sprites.size > 240) sprites.clear();
+    sprites.set(k, c);
+    return c;
   }
-  const AUTO_MS = 32; // previews that move by themselves: about 30 frames a second is plenty
 
   const handles = new Set();
   let raf = 0;
   let listening = false;
   let pointer = null;
-  const fine = () => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mq = (q) => typeof matchMedia === 'function' && matchMedia(q).matches;
+  const fine = () => mq('(hover: hover) and (pointer: fine)');
+  const still = () => mq('(prefers-reduced-motion: reduce)');
   const kick = () => {
     if (!raf && handles.size) raf = requestAnimationFrame(frame);
   };
+  let wakeTimer = 0;
   function listen() {
     if (listening) return;
     listening = true;
@@ -180,10 +153,7 @@
       },
       { passive: true }
     );
-    document.documentElement.addEventListener('pointerleave', () => {
-      pointer = null;
-      kick();
-    });
+    document.documentElement.addEventListener('pointerleave', () => (pointer = null));
     window.addEventListener('scroll', kick, { passive: true, capture: true });
     window.addEventListener('resize', () => {
       for (const h of handles) h.dirty = true;
@@ -193,23 +163,43 @@
   function frame(t) {
     raf = 0;
     let more = false;
+    const calm = still();
     for (const h of handles) {
       if (!h.el.isConnected) {
         h.stop();
         continue;
       }
-      if (h.step(t)) more = true;
+      if (h.step(t, calm)) more = true;
     }
     if (more) kick();
+    else if (handles.size && !wakeTimer) {
+      // nothing on screen now (or all resting): look again in a moment, without drawing
+      wakeTimer = setTimeout(() => {
+        wakeTimer = 0;
+        kick();
+      }, 700);
+    }
+  }
+
+  /** The theme's own accent color as #rrggbb (Stips's green on its own page). */
+  function accentOf(el) {
+    try {
+      const v = getComputedStyle(el).getPropertyValue('--st-accent').trim();
+      if (/^#[0-9a-f]{6}$/i.test(v)) return v;
+    } catch (e) {
+      // the site's green
+    }
+    return '#09c286';
   }
 
   /**
-   * Make `el` a live wallpaper. opts.auto: the light roams by itself (tiles
-   * and previews); opts.active(): when false, an auto one rests.
+   * Make `el` a live wallpaper. opts.auto: a tile or a preview (24 frames a
+   * second); opts.active(): when false, it rests; opts.accent: the color of the
+   * light, for "the theme's own".
    * Returns { set(id, color, level, dark), stop() }.
    */
   function live(el, opts) {
-    const o = Object.assign({ auto: false, active: null }, opts || {});
+    const o = Object.assign({ auto: false, active: null, accent: '' }, opts || {});
     listen();
     const cv = document.createElement('canvas');
     cv.className = 'stx-pat-cv';
@@ -217,7 +207,7 @@
     el.appendChild(cv);
     el.classList.add('stx-pat-live');
     const ctx = cv.getContext('2d');
-    const h = { el, dirty: true, p: null, look: null, fx: null, fy: null, s: 0, top: 0, W: 0, H: 0, lastTop: null, lastT: 0, vel: 0 };
+    const h = { el, dirty: true, look: null, scene: null, fx: 0, fy: 0, s: 0, top: 0, W: 0, H: 0, dpr: 1, drawn: 0 };
     let ro = null;
     if (typeof ResizeObserver === 'function') {
       ro = new ResizeObserver(() => {
@@ -226,27 +216,21 @@
       });
       ro.observe(el);
     }
-    const enter = () => kick();
-    el.addEventListener('pointerenter', enter);
-    el.addEventListener('pointerleave', enter);
 
     h.set = (id, color, level, dark) => {
-      const p = byId(id);
-      if (!p || !p.g) return h.stop();
+      const SC = SCENES();
+      const scene = SC && SC.S[Number(id)];
+      if (!isLive(id) || !scene) return h.stop();
       const lv = [1, 2, 3].includes(Number(level)) ? Number(level) : 2;
       const c = COLORS[Number(color)] || null;
       const ink = c || (dark ? '#ffffff' : '#000000');
-      const a = (c ? ALPHA.color : ALPHA.auto)[lv] * (p.soft || 1);
-      const key = [id, ink, lv].join('.');
+      const hot = c || o.accent || accentOf(el);
+      const key = [id, ink, hot, lv].join('.');
       if (h.key === key) return h;
       h.key = key;
-      const dpr = Math.min(3, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
-      const scale = Math.ceil(dpr * 1.7);
-      const base = tileImg(p, p.t.body, ink, scale);
-      const glow = tileImg(p, p.g, ink, scale);
-      for (const art of [base, glow]) if (!art.src) art.wait.push(() => ((h.dirty = true), kick()));
-      h.p = p;
-      h.look = { base, glow, a, top: Math.min(1, a * (c ? 2.6 : 3.4)), ga: c ? 0.7 : dark ? 0.5 : 0.4, pop: POP.has(p.id) };
+      const kind = c ? 'color' : 'auto';
+      h.scene = scene;
+      h.look = { ink, hot, a: LIVE_A[kind][lv], p: LIVE_P[kind][lv] * (dark ? 1 : 0.92) };
       h.dirty = true;
       handles.add(h);
       kick();
@@ -255,15 +239,13 @@
     h.stop = () => {
       handles.delete(h);
       if (ro) ro.disconnect();
-      el.removeEventListener('pointerenter', enter);
-      el.removeEventListener('pointerleave', enter);
       cv.remove();
       el.classList.remove('stx-pat-live');
       h.key = null;
     };
 
-    /** One frame: move the light, draw if anything changed. True = keep going. */
-    h.step = (t) => {
+    /** One frame. True = it moves, keep going. */
+    h.step = (t, calm) => {
       if (!h.look) return false;
       const r = el.getBoundingClientRect();
       const vh = innerHeight;
@@ -274,12 +256,14 @@
       const visBot = Math.min(r.height, vh - r.top);
       let top = h.top;
       if (visTop < top || visBot > top + ch || ch !== h.H) top = Math.max(0, Math.min(r.height - ch, visTop - (ch - (visBot - visTop)) / 2));
-      const W = Math.round(r.width);
+      // a scaled box (a menu that opens with a zoom) is drawn at its own size
+      const W = el.clientWidth || Math.round(r.width);
       const H = Math.round(ch);
       if (W !== h.W || H !== h.H) {
-        const dpr = Math.min(2, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
-        cv.width = W * dpr;
-        cv.height = H * dpr;
+        let dpr = Math.min(2, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
+        if (W * H * dpr * dpr > MAX_PIXELS) dpr = Math.max(1, Math.sqrt(MAX_PIXELS / (W * H)));
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
         cv.style.width = W + 'px';
         cv.style.height = H + 'px';
         h.dpr = dpr;
@@ -292,115 +276,62 @@
         cv.style.top = top + 'px';
         h.dirty = true;
       }
-      // where the light wants to be, and how strong
-      let tx;
-      let ty;
-      let ts;
-      let more = false;
-      const quiet = still();
-      if (o.auto) {
-        const on = !quiet && (!o.active || o.active());
-        tx = W * (0.5 + 0.36 * Math.sin(t * 0.00052));
-        ty = H * (0.5 + 0.34 * Math.sin(t * 0.00081 + 1.3));
-        ts = on ? 1 : 0;
-        if (on) more = true;
-      } else if (pointer && fine()) {
-        tx = pointer.x - r.left;
-        ty = pointer.y - r.top - top;
-        const inside = pointer.x > r.left - 40 && pointer.x < r.right + 40 && pointer.y > r.top - 40 && pointer.y < r.bottom + 40;
-        ts = quiet ? 0 : inside ? 1 : 0;
-      } else {
-        // a phone: the middle of the screen wakes up while you scroll
-        const dt = Math.max(1, t - (h.lastT || t - 16));
-        if (h.lastTop !== null) h.vel = Math.max(h.vel * 0.9, Math.abs(r.top - h.lastTop) / dt);
-        h.lastTop = r.top;
-        h.lastT = t;
-        tx = W * (0.5 + 0.3 * Math.sin(-r.top / 320));
-        ty = vh * 0.45 - r.top - top;
-        ts = quiet ? 0 : Math.min(1, 0.3 + h.vel * 0.9);
-        if (h.vel > 0.01) more = true;
-        else h.vel = 0;
-      }
-      if (h.fx === null) {
-        h.fx = tx;
-        h.fy = ty;
-      }
-      const k = o.auto ? 1 : 0.2;
-      const nx = h.fx + (tx - h.fx) * k;
-      const ny = h.fy + (ty - h.fy) * k;
-      const ns = h.s + (ts - h.s) * 0.12;
-      if (Math.abs(nx - h.fx) > 0.3 || Math.abs(ny - h.fy) > 0.3 || Math.abs(ns - h.s) > 0.002) {
-        h.dirty = true;
-        more = true;
-      }
-      h.fx = nx;
-      h.fy = ny;
-      h.s = Math.abs(ns - ts) < 0.002 ? ts : ns;
-      if (h.dirty) {
-        // one moving by itself: skip frames in between (it asks again)
-        if (o.auto && more && t - (h.drawn || 0) < AUTO_MS) return true;
-        h.drawn = t;
-        draw();
-      }
-      return more;
-    };
-
-    function draw() {
-      h.dirty = false;
-      const L = h.look;
-      const { w, h: th } = h.p.t;
-      const W = h.W;
-      const H = h.H;
-      ctx.setTransform(h.dpr, 0, 0, h.dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
-      const base = L.base.src;
-      const glow = L.glow.src;
-      if (!base) return;
-      const glowOk = !!glow;
-      const R = o.auto ? Math.max(70, Math.min(W, H) * 0.55) : fine() ? 160 : 200;
-      const y0 = -(h.top % th) - th;
-      for (let y = y0; y < H + th; y += th) {
-        for (let x = -w; x < W + w; x += w) {
-          const cx = x + w / 2;
-          const cy = y + th / 2;
-          const dx = cx - h.fx;
-          const dy = cy - h.fy;
-          const d2 = (dx * dx + dy * dy) / (R * R);
-          const f = h.s > 0 && d2 < 1 ? h.s * (1 - d2) * (1 - d2) : 0;
-          if (f < 0.01) {
-            ctx.globalAlpha = L.a;
-            ctx.drawImage(base, x, y, w, th);
-            continue;
-          }
-          let bx = x;
-          let by = y;
-          let bw = w;
-          let bh = th;
-          if (L.pop) {
-            // the shape grows and leans away from the light a little
-            const k = 1 + 0.6 * f;
-            const d = Math.sqrt(dx * dx + dy * dy) || 1;
-            const px = cx + (dx / d) * 5 * f;
-            const py = cy + (dy / d) * 5 * f;
-            bw = w * k;
-            bh = th * k;
-            bx = px - bw / 2;
-            by = py - bh / 2;
-          }
-          ctx.globalAlpha = (L.a + (L.top - L.a) * f) * (glowOk ? 1 - 0.55 * f : 1);
-          ctx.drawImage(base, bx, by, bw, bh);
-          if (glowOk) {
-            ctx.globalAlpha = L.ga * f;
-            ctx.drawImage(glow, bx, by, bw, bh);
-          }
+      const moving = !calm && (!o.active || o.active());
+      if (!moving && !h.dirty) return false;
+      const gap = 1000 / Math.min(o.auto ? 24 : FPS, h.scene.fps || 60);
+      if (!h.dirty && t - h.drawn < gap - 4) return true;
+      // the mouse's light follows it softly, and comes and goes softly
+      const dt = Math.min(0.1, Math.max(0, (t - h.drawn) / 1000));
+      let on = 0;
+      if (!calm && pointer && fine()) {
+        const x = pointer.x - r.left;
+        const y = pointer.y - r.top - top;
+        if (x > -40 && x < r.width + 40 && y > -40 && y < H + 40) {
+          on = 1;
+          const k = h.s < 0.02 ? 1 : 1 - Math.exp(-dt * 9);
+          h.fx += (x - h.fx) * k;
+          h.fy += (y - h.fy) * k;
         }
       }
+      h.s += (on - h.s) * (1 - Math.exp(-dt * 4));
+      h.drawn = t;
+      h.dirty = false;
+      draw(calm ? 20 : t / 1000);
+      return moving;
+    };
+
+    function draw(sec) {
+      const L = h.look;
+      const R = o.auto ? 70 : 150;
+      ctx.setTransform(cv.width / h.W, 0, 0, cv.height / h.H, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, h.W, h.H);
+      const s = h.s < 0.01 ? 0 : h.s;
+      h.scene.draw({
+        c: ctx,
+        W: h.W,
+        H: h.H,
+        top: h.top,
+        t: sec + 40, // away from the start, where everything would line up
+        ink: L.ink,
+        hot: L.hot,
+        a: L.a,
+        p: L.p,
+        near: (x, y) => {
+          if (!s) return 0;
+          const dx = x - h.fx;
+          const dy = y - h.fy;
+          const d = (dx * dx + dy * dy) / (R * R);
+          return d < 1 ? s * (1 - d) * (1 - d) : 0;
+        },
+        sprite: (key, w, hh, paint, color) => spriteOf(key, w, hh, paint, color, h.dpr),
+      });
       ctx.globalAlpha = 1;
     }
     return h;
   }
 
-  const api = { list: LIST, COLORS, COLOR_NAMES, byId, imageOf, isLive, revealOf, live };
+  const api = { list: LIST, COLORS, COLOR_NAMES, byId, imageOf, isLive, live };
   root.StipsProfilePatterns = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -35,11 +35,9 @@
 
   const T = globalThis.StipsThreads;
   const S = globalThis.StipsSettings;
-  const NET = globalThis.StipsNet || { fetch: (u, o) => fetch(u, o), pausedFor: () => 0 };
+  const AN = globalThis.StipsAnswers; // the question's answers (answers.js)
   const enabled = () => !S || S.on('polls');
 
-  const VOTES_KEY = 'stipsPlusVoteData'; // page-hook.js
-  const INBOX_KEY = 'stipsPlusMentionInbox'; // who you are (page-hook.js)
   const TITLE_MIN = 10; // Stips shows the details box once the title is this long
   const TITLE_MAX = 120;
   const TEXT_MAX = 2000; // Stips's limit on the details
@@ -106,25 +104,52 @@
     });
   }
 
-  /** Writes the poll into the question's details. Returns '' or what went wrong, in Hebrew. */
+  /**
+   * A question has a poll or a rating, never both. What to say (in Hebrew)
+   * when `text` already has the other one, anywhere in it; '' when it doesn't.
+   */
+  function otherKind(text, what) {
+    const other = what === 'סקר' ? 'דירוג' : 'סקר';
+    const has = String(text || '').split('\n').some((l) => {
+      const m = /^מהות\s*[:：]\s*(סקר|דירוג)(?![\u05d0-\u05ea])/.exec(l.replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim());
+      return !!m && m[1] === other;
+    });
+    return has ? 'בשאלה הזאת כבר יש ' + other + '. אפשר להסיר אותו ואז להוסיף ' + what : '';
+  }
+
+  /**
+   * Writes something into the question's details: `make(text)` gives the new
+   * text; `what` it is and a title for a question that has none yet. Returns
+   * '' or what went wrong, in Hebrew.
+   */
+  async function writeDetails(host, make, what, titleText) {
+    let box = detailsBox(host);
+    const clash = box && otherKind(box.value, what);
+    if (clash) return clash;
+    if (!box) {
+      // the details box comes with a long enough title
+      const short = 'כדי להוסיף ' + what + ' צריך כותרת לשאלה, באורך ' + TITLE_MIN + ' תווים לפחות';
+      const title = titleBox(host);
+      if (!title) return 'לא מצאנו את טופס השאלה';
+      if (!title.value.trim()) setBox(title, titleText.slice(0, TITLE_MAX));
+      if (title.value.trim().length < TITLE_MIN) return short;
+      box = await waitFor(() => detailsBox(host), 1500);
+      if (!box) return short;
+    }
+    const text = make(box.value);
+    if (text.length > TEXT_MAX) return 'הפירוט ארוך מדי יחד עם ה' + what + '. כדאי לקצר אותו';
+    setBox(box, text);
+    schedule();
+    return '';
+  }
+
+  /** Writes the poll into the question's details. Returns '' or what went wrong. */
   async function writePoll(host, poll) {
     const r = P.clean(poll);
     if (r.error) return r.error;
-    let box = detailsBox(host);
-    if (!box) {
-      // the details box comes with a long enough title
-      const title = titleBox(host);
-      if (!title) return 'לא מצאנו את טופס השאלה';
-      if (!title.value.trim()) setBox(title, r.poll.question.slice(0, TITLE_MAX));
-      if (title.value.trim().length < TITLE_MIN) return 'כדי להוסיף סקר צריך כותרת לשאלה, באורך ' + TITLE_MIN + ' תווים לפחות';
-      box = await waitFor(() => detailsBox(host), 1500);
-      if (!box) return 'כדי להוסיף סקר צריך כותרת לשאלה, באורך ' + TITLE_MIN + ' תווים לפחות';
-    }
-    const text = P.put(box.value, r.poll);
-    if (text.length > TEXT_MAX) return 'הפירוט ארוך מדי יחד עם הסקר. כדאי לקצר אותו';
-    setBox(box, text);
-    syncForms();
-    return '';
+    const problem = await writeDetails(host, (text) => P.put(text, r.poll), 'סקר', r.poll.question);
+    if (!problem) syncForms();
+    return problem;
   }
 
   function removePoll(host) {
@@ -248,20 +273,21 @@
     return ls.slice(i).join('\n');
   }
 
-  async function fillAnswer(v, poll, chosen) {
-    if (!chosen.length) return;
+  /**
+   * Opens Stips's own answer box and writes `head` at its start, before what
+   * `rest(text)` leaves of the text already there. You send it yourself.
+   */
+  async function intoAnswer(v, head, rest) {
     const where = v.closest('app-full-modal-dialog') || v.closest('app-item-screen') || document;
     let box = null;
     if (T && T.openComposer) box = await T.openComposer(where);
     if (!box) box = where.querySelector('app-add-item-form textarea:not([name="textContent"])');
     if (!box) {
       toast('כדי לענות צריך להתחבר לסטיפס');
-      return;
+      return false;
     }
-    const head = P.answerFor(poll, chosen);
-    const rest = withoutPick(poll, box.value);
-    const value = rest.trim() ? head + rest : head;
-    setBox(box, value);
+    const left = rest(box.value);
+    setBox(box, left.trim() ? head + left : head);
     const rb = box.__stxRb;
     if (rb && rb.sync) rb.sync(true);
     if (!(rb && rb.active && rb.active())) {
@@ -273,13 +299,21 @@
       }
     }
     box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    const hint = v.querySelector('.stx-poll-hint');
-    // not counted yet: only a sent answer counts in the poll
+    return true;
+  }
+  function showHint(hint, text) {
     hint.innerHTML = I.edit;
-    hint.appendChild(el('span', '', chosen.length > 1 ? 'הבחירות נכתבו בתיבת התשובה. הן ייספרו בסקר רק אחרי שתשלחו את התשובה' : 'הבחירה נכתבה בתיבת התשובה. היא תיספר בסקר רק אחרי שתשלחו את התשובה'));
+    hint.appendChild(el('span', '', text));
     hint.classList.add('stx-show');
     clearTimeout(hint.__t);
     hint.__t = setTimeout(() => hint.classList.remove('stx-show'), 10000);
+  }
+
+  async function fillAnswer(v, poll, chosen) {
+    if (!chosen.length) return;
+    if (!(await intoAnswer(v, P.answerFor(poll, chosen), (text) => withoutPick(poll, text)))) return;
+    // not counted yet: only a sent answer counts in the poll
+    showHint(v.querySelector('.stx-poll-hint'), chosen.length > 1 ? 'הבחירות נכתבו בתיבת התשובה. הן ייספרו בסקר רק אחרי שתשלחו את התשובה' : 'הבחירה נכתבה בתיבת התשובה. היא תיספר בסקר רק אחרי שתשלחו את התשובה');
   }
 
   // ------------------------------------------------------------- results ---
@@ -288,46 +322,10 @@
     const m = location.pathname.match(/\/ask\/(\d+)/);
     return m ? m[1] : '';
   };
-  function myId() {
-    try {
-      const b = JSON.parse(localStorage.getItem(INBOX_KEY) || 'null');
-      return b && b.me && b.me.id ? Number(b.me.id) : 0;
-    } catch (e) {
-      return 0;
-    }
-  }
-
-  const extra = new Map(); // ask -> Map(id -> answer) of pages we asked for ourselves
-  const toppedUp = new Map(); // ask -> when
-
-  function storedPages(ask) {
-    try {
-      const all = JSON.parse(sessionStorage.getItem(VOTES_KEY) || '{}') || {};
-      return (all[ask] && all[ask].pages) || {};
-    } catch (e) {
-      return {};
-    }
-  }
-
-  /** The question's answers known now: { id, text, userid, anon }. */
-  function answersOf(ask) {
-    const byId = new Map();
-    const pages = storedPages(ask);
-    for (const k of Object.keys(pages)) {
-      for (const e of pages[k] || []) {
-        if (!e || e.id == null) continue;
-        byId.set(String(e.id), { id: e.id, text: e.head != null ? e.head : e.text || '', userid: e.uid || 0, anon: !!e.anon });
-      }
-    }
-    const more = extra.get(ask);
-    if (more) for (const [id, a] of more) if (!byId.has(id)) byId.set(id, a);
-    return Array.from(byId.values());
-  }
-
   function resultsOf(poll, ask) {
-    const answers = answersOf(ask);
+    const answers = AN.list(ask);
     const res = P.tally(poll, answers);
-    const me = myId();
+    const me = AN.myId();
     let mine = [];
     if (me) {
       const own = answers
@@ -340,66 +338,8 @@
     return { res, mine, known: answers.length };
   }
 
-  /** "12 תשובות" as the question shows it, or 0. */
-  function answerCountShown(scope) {
-    const w = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
-    let n = 0;
-    for (let t = w.nextNode(); t && n < 4000; t = w.nextNode(), n++) {
-      if (t.parentNode && t.parentNode.closest && t.parentNode.closest('app-item-list app-item, .stx-poll, .stx-poll-src')) continue;
-      const m = /^\s*(\d{1,5})\s+תשובות\s*$/.exec(t.nodeValue);
-      if (m) return Number(m[1]);
-    }
-    return 0;
-  }
-
-  function getJson(url) {
-    return NET.fetch(url, { credentials: 'include' })
-      .then((r) => {
-        if (!r.ok) throw new Error('http ' + r.status);
-        return r.text();
-      })
-      .then((t) => {
-        const E = globalThis.StipsEmoji;
-        const R = globalThis.StipsRepeat;
-        const d = E && E.decode ? E.decode(t) : t;
-        return JSON.parse(R ? R.decode(d) : d);
-      });
-  }
-
-  /** The answers Stips didn't load (a long question): asked for once, a page at a time. */
-  async function topUp(ask, v) {
-    if (!ask || NET.pausedFor()) return;
-    const at = toppedUp.get(ask);
-    if (at && Date.now() - at < 120e3) return;
-    const total = answerCountShown(v.closest('app-full-modal-dialog') || v.closest('app-item-screen') || document.body);
-    if (!total || answersOf(ask).length >= total) return;
-    toppedUp.set(ask, Date.now());
-    const pages = Object.keys(storedPages(ask)).map(Number).filter((n) => n > 0);
-    let page = (pages.length ? Math.max(...pages) : 0) + 1;
-    const more = extra.get(ask) || new Map();
-    extra.set(ask, more);
-    for (let n = 0; n < 25 && answersOf(ask).length < total; n++, page++) {
-      let j;
-      try {
-        const params = encodeURIComponent(JSON.stringify({ askid: Number(ask), method: 'ans.for_item', page }));
-        j = await getJson('/api?name=objectlist&api_params=' + params);
-      } catch (e) {
-        break;
-      }
-      let added = 0;
-      for (const x of (j && Array.isArray(j.data) ? j.data : [])) {
-        const d = x && x.data;
-        if (!d || (x.objType && x.objType !== 'ans') || more.has(String(d.id))) continue;
-        const p = (x.extra && x.extra.item_profile) || {};
-        more.set(String(d.id), { id: d.id, text: String(d.a || ''), userid: !d.anonflg && !p.anonflg && p.userid ? Number(p.userid) : 0, anon: !!d.anonflg });
-        added++;
-      }
-      if (!added) break;
-      refreshViews();
-      await new Promise((r) => setTimeout(r, 450));
-    }
-    refreshViews();
-  }
+  /** The answers Stips didn't load (a long question): asked for once, a page at a time (answers.js). */
+  const topUp = (ask) => AN.collect(ask);
 
   // --------------------------------------------------- in the question ---
 
@@ -433,31 +373,37 @@
     range['set' + which](sec, sec.childNodes.length);
   }
 
-  /** The poll's lines go out of sight (kept in the page as they are), the poll goes in their place. */
+  /** Lines start..end of a post go out of sight (kept in the page as they are), with the empty lines after them. */
+  function hideLines(sec, t, { start, end }, cls) {
+    const lineStart = [0];
+    for (let i = 0; i < t.str.length; i++) if (t.str[i] === '\n') lineStart.push(i + 1);
+    const a = lineStart[start];
+    let b = end < lineStart.length ? lineStart[end] : t.str.length;
+    while (b < t.str.length && /\s/.test(t.str[b])) b++;
+    const range = document.createRange();
+    setEnd(range, 'Start', a, t, sec);
+    setEnd(range, 'End', b, t, sec);
+    const src = el('span', cls);
+    src.hidden = true;
+    src.appendChild(range.extractContents());
+    range.insertNode(src);
+    return src;
+  }
+
+  /** The poll's lines go out of sight, the poll goes in their place. */
   function decorate(sec) {
     const t = textOf(sec);
     if (t.str.indexOf('סקר') < 0) return;
     const poll = P.parse(t.str);
     if (!poll) return;
-    const lineStart = [0];
-    for (let i = 0; i < t.str.length; i++) if (t.str[i] === '\n') lineStart.push(i + 1);
-    const a = lineStart[poll.start];
-    let b = poll.end < lineStart.length ? lineStart[poll.end] : t.str.length;
-    while (b < t.str.length && /\s/.test(t.str[b])) b++; // the empty lines after it too
-    const range = document.createRange();
-    setEnd(range, 'Start', a, t, sec);
-    setEnd(range, 'End', b, t, sec);
-    const src = el('span', 'stx-poll-src');
-    src.hidden = true;
-    src.appendChild(range.extractContents());
-    range.insertNode(src);
+    const src = hideLines(sec, t, poll, 'stx-poll-src');
     const ask = askId();
     const r = resultsOf(poll, ask);
     const v = pollView(poll, { mode: 'live', results: r.res, mine: r.mine });
     v.__stxPoll = poll;
     v.__stxAsk = ask;
     src.before(v);
-    topUp(ask, v);
+    topUp(ask);
   }
 
   function undecorate(sec) {
@@ -482,7 +428,7 @@
 
   /** Is the question on screen yours? (its asker's profile link is you) */
   function isMine(card) {
-    const me = myId();
+    const me = AN.myId();
     if (!me) return false;
     const a = card.querySelector('.bottom a[href*="/profile/"]');
     const m = a && /\/profile\/(\d+)/.exec(a.getAttribute('href') || '');
@@ -518,28 +464,13 @@
     const poll = v.__stxPoll;
     btn.disabled = true;
     try {
-      await topUp(v.__stxAsk, v); // a long question: count every answer first
+      await topUp(v.__stxAsk); // a long question: count every answer first
       const r = resultsOf(poll, v.__stxAsk);
       if (!r.res.voters) {
         toast('עדיין אין הצבעות בסקר, אז אין תוצאות לפרסם');
         return;
       }
-      const where = card.closest('app-full-modal-dialog') || card.closest('app-item-screen') || document;
-      let box = null;
-      if (T && T.openComposer) box = await T.openComposer(where);
-      if (!box) box = where.querySelector('app-add-item-form textarea:not([name="textContent"])');
-      if (!box) {
-        toast('כדי לענות צריך להתחבר לסטיפס');
-        return;
-      }
-      const text = P.resultsText(poll, r.res);
-      const old = box.value.trim() && !P.parseResults(box.value) ? box.value : '';
-      setBox(box, old ? text + '\n\n' + old : text);
-      const rb = box.__stxRb;
-      if (rb && rb.sync) rb.sync(true);
-      if (!(rb && rb.active && rb.active())) box.focus({ preventScroll: true });
-      box.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      toast('התוצאות נכתבו בתיבת התשובה. בודקים ושולחים');
+      if (await intoAnswer(card, P.resultsText(poll, r.res), (old) => (old.trim() && !P.parseResults(old) ? '\n\n' + old : ''))) toast('התוצאות נכתבו בתיבת התשובה. בודקים ושולחים');
     } finally {
       btn.disabled = false;
     }
@@ -551,19 +482,7 @@
     if (t.str.indexOf(P.RES_HEAD) < 0) return;
     const res = P.parseResults(t.str);
     if (!res) return;
-    const lineStart = [0];
-    for (let i = 0; i < t.str.length; i++) if (t.str[i] === '\n') lineStart.push(i + 1);
-    const a = lineStart[res.start];
-    let b = res.end < lineStart.length ? lineStart[res.end] : t.str.length;
-    while (b < t.str.length && /\s/.test(t.str[b])) b++;
-    const range = document.createRange();
-    setEnd(range, 'Start', a, t, sec);
-    setEnd(range, 'End', b, t, sec);
-    const src = el('span', 'stx-poll-src');
-    src.hidden = true;
-    src.appendChild(range.extractContents());
-    range.insertNode(src);
-    src.before(resultsCard(res));
+    hideLines(sec, t, res, 'stx-poll-src').before(resultsCard(res));
   }
 
   function resultsCard(res) {
@@ -608,14 +527,19 @@
 
   // -------------------------------------------------- the question form ---
 
-  /** The card above the details box: the poll, with "עריכה" and "הסרה". */
-  function formCard(host, box, poll) {
-    // above the details box (or the GIF editor that stands in its place)
+  /** What a card above the details box goes before (the box, or the GIF editor that stands in its place). */
+  function lineOf(box) {
     let line = box.closest('.line');
     if (!line) {
       line = box;
       while (line.previousElementSibling && line.previousElementSibling.classList.contains('stx-rb')) line = line.previousElementSibling;
     }
+    return line;
+  }
+
+  /** The card above the details box: the poll, with "עריכה" and "הסרה". */
+  function formCard(host, box, poll) {
+    const line = lineOf(box);
     let card = host.querySelector('.stx-poll-att');
     const sig = JSON.stringify(poll);
     if (card && card.dataset.sig === sig && card.nextElementSibling === line) return;
@@ -711,8 +635,12 @@
     else panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
   }
 
-  function addMenuItem(panel) {
-    if (!enabled() || panel.querySelector('.stx-poll-mi')) return;
+  /**
+   * An item in the question form's options menu, drawn like Stips's own.
+   * o: { cls, icon, add, edit, has(text), open(host, text) }
+   */
+  function menuItem(panel, o) {
+    if (panel.querySelector('.' + o.cls)) return;
     const host = menuHost(panel);
     if (!host) return;
     const items = panel.querySelectorAll('.mat-menu-item');
@@ -720,40 +648,58 @@
     // a copy of the last item, so it looks just like Stips's own
     const ref = items[items.length - 1];
     const mi = ref.cloneNode(true);
-    mi.classList.add('stx-poll-mi');
-    mi.classList.remove('mat-menu-item-highlighted', 'cdk-focused', 'cdk-mouse-focused', 'cdk-keyboard-focused', 'cdk-program-focused');
+    mi.classList.remove('stx-poll-mi', 'stx-rate-mi', 'mat-menu-item-highlighted', 'cdk-focused', 'cdk-mouse-focused', 'cdk-keyboard-focused', 'cdk-program-focused');
+    mi.classList.add(o.cls);
     mi.removeAttribute('id');
     mi.removeAttribute('aria-disabled');
     mi.removeAttribute('disabled');
-    const box = detailsBox(host);
-    const has = !!(box && P.parse(box.value));
+    const text = () => (detailsBox(host) || {}).value || '';
+    const has = o.has(text());
     const sec = mi.querySelector('section') || mi;
     sec.classList.toggle('active-menu-item-content', has);
     const icon = mi.querySelector('mat-icon, .mat-icon, .material-icons');
-    if (icon) icon.textContent = 'poll';
+    if (icon) icon.textContent = o.icon;
     const off = sec.querySelector('.not-active-label');
     const onL = sec.querySelector('.active-label');
     if (off && onL) {
-      off.textContent = 'הוספת סקר';
-      onL.textContent = 'עריכת סקר';
+      off.textContent = o.add;
+      onL.textContent = o.edit;
     } else {
       const spans = Array.from(sec.querySelectorAll('span')).filter((s) => !s.closest('mat-icon'));
       spans.slice(1).forEach((s) => s.remove());
       const label = spans[0] || sec.appendChild(el('span'));
-      label.textContent = has ? 'עריכת סקר' : 'הוספת סקר';
+      label.textContent = has ? o.edit : o.add;
     }
     mi.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       closeMenu(panel);
-      const b = detailsBox(host);
-      openEditor(host, b ? P.parse(b.value) : null);
+      o.open(host, text());
     });
     ref.after(mi);
   }
 
+  const menus = [
+    (panel) => {
+      if (!enabled()) return;
+      menuItem(panel, {
+        cls: 'stx-poll-mi',
+        icon: 'poll',
+        add: 'הוספת סקר',
+        edit: 'עריכת סקר',
+        has: (text) => !!P.parse(text),
+        open: (host, text) => {
+          const clash = otherKind(text, 'סקר');
+          if (clash) toast(clash);
+          else openEditor(host, P.parse(text));
+        },
+      });
+    },
+  ];
+  const scans = []; // rating.js looks at the page along with us
+
   function lookForMenus() {
-    document.querySelectorAll('.cdk-overlay-container .mat-menu-panel').forEach(addMenuItem);
+    document.querySelectorAll('.cdk-overlay-container .mat-menu-panel').forEach((panel) => menus.forEach((fn) => fn(panel)));
   }
 
   // ------------------------------------------------------------ the editor ---
@@ -1208,6 +1154,7 @@
       syncPublish();
       syncForms();
       if (!on && editor) editor.close();
+      scans.forEach((fn) => fn());
     } finally {
       observer.takeRecords();
     }
@@ -1217,7 +1164,7 @@
   function schedule() {
     if (!timer) timer = globalThis.StipsIdle ? globalThis.StipsIdle.later(scan, 120) : setTimeout(scan, 120);
   }
-  const ours = (n) => n && n.nodeType === 1 && n.closest && n.closest('.stx-poll, .stx-poll-att, .stx-poll-back');
+  const ours = (n) => n && n.nodeType === 1 && n.closest && n.closest('.stx-poll, .stx-poll-att, .stx-poll-back, .stx-rate, .stx-rate-att');
   const observer = new MutationObserver((records) => {
     let menu = false;
     let other = false;
@@ -1238,9 +1185,14 @@
   document.addEventListener('input', (e) => {
     if (e.target && e.target.matches && e.target.matches('textarea[name="textContent"]')) schedule();
   });
-  window.addEventListener('stx:votes', refreshViews);
+  AN.onChange(refreshViews);
   if (S && S.watch) S.watch('polls', schedule);
   schedule();
 
+  // for rating.js, which works the same way
+  globalThis.StipsPollKit = {
+    I, el, iconButton, toast, askId, askHosts, titleBox, detailsBox, setBox, lineOf, writeDetails, otherKind, intoAnswer, showHint, textOf, setEnd, hideLines,
+    questionSections, answerSections, isMine, menuItem, menus, scans, schedule,
+  };
   globalThis.StipsPoll = { open: (host) => openEditor(host || askHosts()[0], null), refresh: refreshViews };
 })();

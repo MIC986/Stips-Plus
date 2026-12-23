@@ -338,6 +338,20 @@
       '<path d="M12 2.5a9.5 9.5 0 1 0 0 19z"/><path d="M12 2.5a9.5 9.5 0 0 1 0 19" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16.2" cy="8.4" r="1.5"/><circle cx="17.4" cy="13" r="1.5"/><circle cx="15" cy="17" r="1.5"/>',
     gold:
       '<path d="M3 8.5l4.2 3.2L12 4.5l4.8 7.2L21 8.5l-2 10H5z"/><rect x="5" y="19.6" width="14" height="2.1" rx="1"/><circle cx="3" cy="7.6" r="1.6"/><circle cx="21" cy="7.6" r="1.6"/><circle cx="12" cy="3.4" r="1.6"/>',
+    qcards:
+      '<path d="M4.5 3h15A2.5 2.5 0 0 1 22 5.5v9a2.5 2.5 0 0 1-2.5 2.5H11l-5.2 4.6V17H4.5A2.5 2.5 0 0 1 2 14.5v-9A2.5 2.5 0 0 1 4.5 3z" opacity=".32"/><path d="M4.5 3h15A2.5 2.5 0 0 1 22 5.5v9a2.5 2.5 0 0 1-2.5 2.5H11l-5.2 4.6V17H4.5A2.5 2.5 0 0 1 2 14.5v-9A2.5 2.5 0 0 1 4.5 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.7 7.9a2.4 2.4 0 1 1 3.5 2.1c-.8.4-1.2.9-1.2 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="13.9" r="1.1"/>',
+    frames3:
+      '<circle cx="12" cy="12.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 6.5C9.4 5.6 8.6 3.7 9 1.6c2.2.4 3.3 1.9 3 4.9zM12 6.5c2.6-.9 3.4-2.8 3-4.9-2.2.4-3.3 1.9-3 4.9zM6 14.6c-2.4 1-4.3.2-5.2-1.7 2-1 3.9-.6 5.2 1.7zM18 14.6c2.4 1 4.3.2 5.2-1.7-2-1-3.9-.6-5.2 1.7zM12 18.5c-1.7.9-1.9 2.3-1.3 3.9h2.6c.6-1.6.4-3-1.3-3.9z"/>',
+    question:
+      '<rect x="2.5" y="4" width="19" height="16" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 9.5h13V17h-13z" opacity=".35"/><path d="M18.6 1.2l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z"/><path d="M6 7.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    qborders1:
+      '<rect x="4.5" y="5.5" width="15" height="13" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><g><circle cx="4.5" cy="5.5" r="2.5"/><circle cx="19.5" cy="5.5" r="2.5"/><circle cx="4.5" cy="18.5" r="2.5"/><circle cx="19.5" cy="18.5" r="2.5"/></g><path d="M9 10h6M9 13.5h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" opacity=".6"/>',
+    live2:
+      '<circle cx="6" cy="7" r="2.6"/><circle cx="17.5" cy="6" r="1.9" opacity=".6"/><circle cx="12" cy="12.5" r="2.2" opacity=".8"/><path d="M2 18c2.5 0 2.5-2.3 5-2.3S9.5 18 12 18s2.5-2.3 5-2.3 2.5 2.3 5 2.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M2 22c2.5 0 2.5-1.8 5-1.8S9.5 22 12 22s2.5-1.8 5-1.8S19.5 22 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>',
+    qborders2:
+      '<path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M12 6.8l1.5 3.7 3.7 1.5-3.7 1.5-1.5 3.7-1.5-3.7L6.8 12l3.7-1.5z"/>',
+    entrance:
+      '<circle cx="12" cy="9.5" r="3.7"/><path d="M4.8 21c.6-4 3.4-6 7.2-6s6.6 2 7.2 6z"/><path d="M12 1.2v2M3.8 4.6l1.5 1.3M20.2 4.6l-1.5 1.3M1.8 11.5h2M20.2 11.5h2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
     lock: '<path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4z"/>',
     check: '<path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/>',
     gift: '<path d="M20 7h-2.2A3 3 0 0 0 12 4a3 3 0 0 0-5.8 3H4a1 1 0 0 0-1 1v3h18V8a1 1 0 0 0-1-1zM9 7a1 1 0 1 1 1-1v1zm5 0V6a1 1 0 1 1 1 1zM4 13v7a1 1 0 0 0 1 1h6v-8zm9 8h6a1 1 0 0 0 1-1v-7h-7z"/>',
@@ -560,6 +574,56 @@
       sp.append(art, txt, eq, play);
       P.append(sp);
       cap.textContent = 'בלי ניגון אוטומטי: מנגן רק כשלוחצים';
+    } else if (r.kind === 'question' || r.kind === 'qborder') {
+      // the same small question the step in the question form shows
+      const QS = globalThis.StipsQuestionStep;
+      const QB = globalThis.StipsQuestionBorders;
+      const mineB = QB ? QB.list.filter((b) => (RF.owner('qborder', b.id) || 'question') === r.id) : [];
+      if (QS && mineB.length) {
+        const pv = QS.previewOf('איך נראית שאלה מעוצבת?');
+        P.append(pv.node);
+        const PT = globalThis.StipsProfilePatterns;
+        const pats = [3, 9, 14, 20, 6];
+        items = r.kind === 'qborder' ? mineB.map((b) => ({ b })) : mineB.slice(0, 5).flatMap((b, k) => [{ b }, { pat: PT && PT.byId(pats[k]) ? pats[k] : 1, color: [7, 9, 5, 12, 2][k], theme: [0, 5, 0, 4, 0][k] }]);
+        show = (x) => {
+          pv.setTab(x.b ? 'border' : 'pattern');
+          pv.render({ border: x.b ? x.b.id : 0, pattern: x.pat ? { id: x.pat, color: x.color, level: 3 } : null, theme: x.theme || 0 });
+          cap.textContent = x.b ? 'מסגרת: ' + x.b.name : 'דפוס: ' + PT.byId(x.pat).name + (x.theme ? ', עם ערכת נושא' : '');
+        };
+      }
+    } else if (r.kind === 'entrance') {
+      const EN = globalThis.StipsEntrance;
+      items = EN ? EN.list : [];
+      const c = headCard();
+      const pic = c.body.firstChild;
+      const A = globalThis.StipsProfileAnim;
+      const L = A && A.layersFor(100);
+      if (L) c.head.appendChild(L);
+      P.append(c.card);
+      let stop = null;
+      show = (e) => {
+        if (stop) stop();
+        cap.textContent = e.name;
+        // the card has to be on screen first
+        requestAnimationFrame(() => {
+          if (!P.isConnected || reduced()) return;
+          stop = EN.play({ card: c.card, bg: [c.head], pic: [pic], name: [c.nm], stats: [c.lines], bio: [], tabs: [] }, e.id, { keep: true });
+        });
+      };
+      ms = 2400;
+    } else if (r.id === 'qcards') {
+      const card = (kind, title, text, meta) => {
+        const n = el('div', 'stx-rw-pv-qc');
+        const top = el('div', 'stx-rw-pv-qctop');
+        top.append(icon('qcards'), el('b', '', kind), el('span', '', meta));
+        n.append(top, el('div', 'stx-rw-pv-qct', title));
+        if (text) n.appendChild(el('div', 'stx-rw-pv-qcx', text));
+        return n;
+      };
+      const box = el('div', 'stx-rw-pv-qcs');
+      box.append(card('שאלה', 'איזה ספר שינה לכם את החיים?', '', '24 תשובות'), card('תשובה', 'איך מתחילים לנגן בגיטרה?', 'עשר דקות ביום, כל יום. זה כל הסוד.', '18 לייקים'));
+      P.append(box);
+      cap.textContent = 'כרטיסים בתיאור הפרופיל';
     }
     P.append(cap);
     let i = 0;
@@ -582,6 +646,75 @@
         timer = 0;
       },
     };
+  }
+
+  /** A small picture of what a reward gives, for its row: its first item, as it is. */
+  function thumbOf(r) {
+    const T = el('span', 'stx-rw-th stx-rw-th-' + r.kind);
+    T.setAttribute('aria-hidden', 'true');
+    const A = globalThis.StipsProfileAnim;
+    const FR = globalThis.StipsProfileFrames;
+    const PT = globalThis.StipsProfilePatterns;
+    const QB = globalThis.StipsQuestionBorders;
+    const pick = (list, at) => list[Math.min(list.length - 1, at)];
+    const scene = (id) => {
+      const cv = document.createElement('canvas');
+      cv.width = 232;
+      cv.height = 136;
+      A.paint(id, cv, 7);
+      T.appendChild(cv);
+    };
+    const lines = (n) => {
+      const w = el('span', 'stx-rw-th-lines');
+      for (let i = 0; i < n; i++) w.appendChild(el('i'));
+      return w;
+    };
+    if ((r.kind === 'bg' || r.kind === 'gold') && A) {
+      const mineB = A.list.filter(owned('bg', r));
+      if (mineB.length) scene(pick(mineB, { anim1: 0, anim2: 5, anim3: 3, anim4: 0, anim5: 1 }[r.id] || 0).id);
+      const UI = globalThis.StipsProfileUI;
+      if (r.kind === 'gold' && UI && UI.badge) T.appendChild(UI.badge(true));
+    } else if (r.kind === 'frame' && FR) {
+      const f = pick(FR.list.filter(owned('frame', r)), { frames1: 0, frames2: 1, frames3: 3 }[r.id] || 0);
+      const fr = el('span', 'stx-rw-th-fr');
+      if (f) fr.style.backgroundImage = f.css;
+      T.append(avatar(), fr);
+    } else if (r.kind === 'pattern' && PT) {
+      const p = pick(PT.list.filter(owned('pattern', r)), { patterns: 7, patterns2: 0, live2: 2 }[r.id] || 0);
+      if (p && PT.isLive(p.id)) PT.live(T, { auto: true }).set(p.id, 5, 3, isDark(T.parentNode || document.body));
+      else if (p) T.style.backgroundImage = PT.imageOf(p.id, r.id === 'patterns2' ? 9 : 7, 3, isDark(T.parentNode || document.body));
+    } else if (r.kind === 'name' && FR) {
+      const g = FR.NAME_GRADS.filter(owned('grad', r))[0];
+      const n = el('b', '', 'Aa');
+      if (g) n.style.backgroundImage = FR.gradCss(g);
+      T.appendChild(n);
+    } else if (r.kind === 'theme') {
+      const all = globalThis.StipsThemes ? globalThis.StipsThemes.THEMES.filter((t) => t.colors) : [];
+      for (const t of all.slice(0, 5)) {
+        const s = el('i');
+        s.style.background = `linear-gradient(${t.colors['header-bg']} 32%, ${t.colors.surface} 32%)`;
+        T.appendChild(s);
+      }
+    } else if ((r.kind === 'qborder' || r.kind === 'question') && QB) {
+      const b = pick(QB.list.filter((x) => (RF.owner('qborder', x.id) || 'question') === r.id), { qborders1: 7, qborders2: 0 }[r.id] || 0);
+      const c = el('span', 'stx-rw-th-q');
+      const q = el('span', 'stx-qb');
+      c.append(lines(3), q);
+      if (b) QB.paint(q, b.id, 0.55);
+      T.appendChild(c);
+    } else if (r.kind === 'entrance') {
+      T.append(el('i', 'stx-rw-th-en'), avatar(), lines(2));
+    } else if (r.id === 'agree') T.appendChild(el('b', '', '93%'));
+    else if (r.id === 'spotify') {
+      const eq = el('span', 'stx-rw-pv-eq');
+      for (let i = 0; i < 4; i++) eq.appendChild(el('i'));
+      T.append(icon('spotify'), eq);
+    } else if (r.id === 'qcards') {
+      const c = el('span', 'stx-rw-th-q');
+      c.append(icon('qcards'), lines(2));
+      T.appendChild(c);
+    }
+    return T;
   }
 
   function isDark(node) {
@@ -623,10 +756,11 @@
     const x = el('button', 'stx-rw-x');
     x.type = 'button';
     x.setAttribute('aria-label', 'סגירה');
-    x.appendChild(icon('close'));
+    // Stips's own way back: an arrow at the start of the bar
+    x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 4l-1.4 1.4 5.6 5.6H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg>';
     const title = el('h2', 'stx-rw-title');
-    title.append(icon('flower', 'stx-rw-title-ic'), el('span', '', 'מסלול הפרחים'));
-    head.append(title, x);
+    title.append(el('span', '', 'מסלול הפרחים'));
+    head.append(x, title);
 
     // you: how many flowers, and how far to the next reward
     const sum = el('div', 'stx-rw-sum');
@@ -639,14 +773,37 @@
     claimAllBtn.type = 'button';
     sumTop.append(sumNum, claimAllBtn);
     const sumNext = el('div', 'stx-rw-sum-next');
+    // the way from the last reward to the next: its two ends and how far you are
+    const way = el('div', 'stx-rw-way');
+    const wayTo = el('span', 'stx-rw-way-to');
     const meter = el('div', 'stx-rw-meter');
     const meterFill = el('span', 'stx-rw-meter-fill');
     meter.appendChild(meterFill);
-    sum.append(sumTop, sumNext, meter);
+    const wayNums = el('div', 'stx-rw-way-nums');
+    way.append(meter, wayTo);
+    const got = el('span', 'stx-rw-sum-got');
+    sumTop.insertBefore(got, claimAllBtn);
+    sum.append(sumTop, sumNext, way, wayNums);
 
     // the rewards, one under the other
     const list = el('div', 'stx-rw-list');
     list.setAttribute('role', 'list');
+    // each row's small picture is drawn when it comes near the screen
+    const thumbs = new Map();
+    const seen = new IntersectionObserver(
+      (es) => {
+        for (const e of es) {
+          if (!e.isIntersecting) continue;
+          seen.unobserve(e.target);
+          try {
+            e.target.appendChild(thumbOf(thumbs.get(e.target)));
+          } catch (err) {
+            // the row does without
+          }
+        }
+      },
+      { root: back, rootMargin: '200px' }
+    );
     const rows = RF.REWARDS.map((r) => {
       const row = el('div', 'stx-rw-row');
       row.setAttribute('role', 'listitem');
@@ -663,7 +820,13 @@
       const sub = el('span', 'stx-rw-rsub');
       txt.append(t, sub);
       const end = el('span', 'stx-rw-rowend');
-      rh.append(mark, txt, end);
+      const badge = el('span', 'stx-rw-mark-ok');
+      badge.appendChild(icon('check'));
+      mark.appendChild(badge);
+      const th = el('span', 'stx-rw-thslot');
+      rh.append(mark, txt, end, th);
+      seen.observe(th);
+      thumbs.set(th, r);
       const rb = el('div', 'stx-rw-rowbody');
       rb.hidden = true;
       row.append(rh, rb);
@@ -784,10 +947,18 @@
         });
         return b;
       }
-      const tab = { frame: 'frame', bg: 'bg', name: 'name', pattern: 'more', theme: 'more', gold: 'more' }[r.kind] || (r.id === 'spotify' ? 'more' : null);
+      if (r.kind === 'question' || r.kind === 'qborder') {
+        b.textContent = 'לשאול שאלה ולעצב אותה';
+        b.addEventListener('click', () => {
+          close();
+          window.dispatchEvent(new CustomEvent('stx:navigate', { detail: '/post/ask' }));
+        });
+        return b;
+      }
+      const tab = { frame: 'frame', bg: 'bg', name: 'name', pattern: 'more', entrance: 'more', gold: 'more', theme: 'show', feature: 'show' }[r.kind];
       const UI = globalThis.StipsProfileUI;
       if (!tab || !UI) return null;
-      b.textContent = r.id === 'spotify' || r.kind === 'theme' ? 'להפעלה בעיצוב הפרופיל' : 'לבחירה בעיצוב הפרופיל';
+      b.textContent = r.kind === 'feature' || r.kind === 'theme' ? 'להפעלה בעיצוב הפרופיל' : 'לבחירה בעיצוב הפרופיל';
       b.addEventListener('click', () => {
         close();
         UI.open(tab, r.id);
@@ -837,7 +1008,16 @@
       else if (open) sumNext.textContent = 'החשבון של המפתח: כל פרס, עכשיו ובעתיד.';
       else if (p.next) sumNext.textContent = 'עוד ' + flowersText(p.toNext) + ' עד הפרס הבא: ' + p.next.title;
       else sumNext.textContent = 'פתחת את כל המסלול. כל הכבוד!';
-      meter.hidden = open || !known() || !p.next;
+      way.hidden = wayNums.hidden = open || !known() || !p.next;
+      if (p.next) {
+        wayTo.style.background = 'linear-gradient(135deg, ' + p.next.colors[0] + ', ' + p.next.colors[1] + ')';
+        wayTo.textContent = '';
+        wayTo.appendChild(icon(p.next.id));
+        wayNums.textContent = num(me.flowers || 0) + ' מתוך ' + num(p.next.at);
+      }
+      const have = RF.REWARDS.filter((r) => state(r.id) === 'claimed').length;
+      got.hidden = !me.id;
+      got.textContent = have + ' מתוך ' + RF.REWARDS.length + ' פרסים';
       meterFill.style.width = (p.next ? p.stepPct : 100) + '%';
       const wait = count();
       claimAllBtn.hidden = wait < 2;
@@ -851,12 +1031,12 @@
         it.row.classList.toggle('stx-rw-claimed', s === 'claimed');
         it.row.classList.toggle('stx-rw-locked', s === 'locked');
         it.row.classList.toggle('stx-rw-next', it.r.id === nid && s === 'locked');
-        // how far the path has filled towards it (its row's top half is 30px)
-        it.row.style.setProperty('--rw-step', it.r.id === nid ? Math.round(p.stepPct * 0.3) + 'px' : '0px');
+        // how far the path has filled towards it (its row's top half is 36px)
+        it.row.style.setProperty('--rw-step', it.r.id === nid ? Math.round(p.stepPct * 0.36) + 'px' : '0px');
         const isOpen = it.r.id === openId;
         it.row.classList.toggle('stx-on', isOpen);
         it.rh.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        it.sub.textContent = s === 'claimed' ? (open && !claimed(it.r.id) ? 'פתוח' : 'נאסף') : flowersText(it.r.at);
+        it.sub.textContent = flowersText(it.r.at) + (s === 'claimed' ? ' · ' + (open && !claimed(it.r.id) ? 'פתוח' : 'נאסף') : '');
         it.end.textContent = '';
         if (s === 'claimable') {
           const b = el('span', 'stx-rw-chip stx-rw-chip-go');
@@ -1058,5 +1238,8 @@
   globalThis.StipsRewards = {
     flowers, known, eligible, claimed, usable, state, claimable, count, claim, claimAll, adopt, open, onChange, dot, mask, devOff, allOpen,
     myId: () => me.id, icon,
+    // pictures of what a reward gives, for "what's new" (updates.js)
+    previewOf: (id) => previewOf(RF.rewardById(id)),
+    thumbOf: (id) => thumbOf(RF.rewardById(id)),
   };
 })();

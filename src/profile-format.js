@@ -25,10 +25,15 @@
  *                    reward's `bit` (rewards-format.js), lowest byte first (1.3.1)
  *   9 theme          the theme visitors see this profile in (1.3.1)
  *  10 sparkles       its number, color                (1.3.1)
+ *  11 entrance       its number (2.0): how the profile comes in when it opens
+ *  12 card           a question's number (4 bytes, high first), and for an
+ *                    answer the answer's too (4 more); one field for each card,
+ *                    up to 5 (2.0, card-format.js)
  *
  * A block with no fields still says "this user has Stips++" (the badge).
  * Fields this version doesn't know are skipped, so newer looks never break
- * older copies. The start is used, not the end, so a quote ("…\n~name~") or a
+ * older copies, and since 2.0 they are kept as they are when the look is
+ * saved. The start is used, not the end, so a quote ("…\n~name~") or a
  * link at the end keeps working. Nobody sees the characters: Stips++ takes them
  * out before the site shows the text, and browsers draw them as nothing.
  * Anything we can't read (cut, changed, from a newer Stips++) is reported,
@@ -41,7 +46,9 @@
  *     pattern: null | {id, color: 0-15 (0 = the theme's), level: 1-3, spots: 1-15},
  *     sparkle: null | {id, color: 0-15 (0 = its own colors)},
  *     theme: 0 (none) | a theme's number, claims: 0 (bits), hideBadge: false,
- *     spotify: false, gold: false, devOff: false }
+ *     spotify: false, gold: false, devOff: false,
+ *     entrance: 0 (none) | a number, cards: [{ask, ans}] (ans 0 = the question),
+ *     rest: [[tag, [bytes]]] (fields of a newer Stips++) }
  *
  * Claimed rewards are kept here only so every device of yours knows what you
  * collected. They never unlock anything: what a look may use is decided by
@@ -58,7 +65,9 @@
   const EDGE = '﻿';
   const MAGIC = 0xa7;
   const VERSION = 1;
-  const T = { HEADER_COLOR: 1, HEADER_BG: 2, FRAME: 3, NAME_COLOR: 4, NAME_GRAD: 5, FLAGS: 6, PATTERN: 7, CLAIMS: 8, THEME: 9, SPARKLE: 10 };
+  const T = { HEADER_COLOR: 1, HEADER_BG: 2, FRAME: 3, NAME_COLOR: 4, NAME_GRAD: 5, FLAGS: 6, PATTERN: 7, CLAIMS: 8, THEME: 9, SPARKLE: 10, ENTRANCE: 11, CARD: 12 };
+  const LAST_TAG = 12;
+  const CF = root.StipsCardFormat || (typeof require === 'function' ? require('./card-format.js') : null);
   const MAX_CLAIMS = 0xffffff; // 3 bytes: 24 rewards
   // where a pattern shows: the top, then the tabs (1.4); before 1.4 it was all of them
   const SPOTS = { top: 1, thanks: 2, activity: 4, about: 8 };
@@ -113,7 +122,7 @@
 
   /** A clean look with every part present (unknown parts dropped). */
   function normalize(s) {
-    const out = { header: null, frame: null, name: null, pattern: null, sparkle: null, theme: 0, claims: 0, hideBadge: false, spotify: false, gold: false, devOff: false };
+    const out = { header: null, frame: null, name: null, pattern: null, sparkle: null, theme: 0, claims: 0, hideBadge: false, spotify: false, gold: false, devOff: false, entrance: 0, cards: [], rest: [] };
     if (!s || typeof s !== 'object') return out;
     const h = s.header;
     if (h && h.kind === 'color' && rgbOf(h.color)) out.header = { kind: 'color', color: hexOf(rgbOf(h.color)) };
@@ -139,6 +148,11 @@
     out.spotify = !!s.spotify;
     out.gold = !!s.gold;
     out.devOff = !!s.devOff;
+    if (okId(s.entrance)) out.entrance = Number(s.entrance);
+    if (CF) out.cards = CF.normalize(s.cards);
+    for (const r of Array.isArray(s.rest) ? s.rest : []) {
+      if (r && r[0] > LAST_TAG && r[0] < 16 && Array.isArray(r[1]) && r[1].length < 16 && out.rest.length < 6) out.rest.push([r[0], r[1].map((b) => Number(b) & 255)]);
+    }
     return out;
   }
 
@@ -163,6 +177,10 @@
     }
     const flags = (s.hideBadge ? 1 : 0) | (s.spotify ? 2 : 0) | (s.gold ? 4 : 0) | (s.devOff ? 8 : 0);
     if (flags) field(T.FLAGS, [flags]);
+    if (s.entrance) field(T.ENTRANCE, [s.entrance]);
+    const four = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+    for (const c of s.cards) field(T.CARD, four(c.ask).concat(c.ans ? four(c.ans) : []));
+    for (const [tag, data] of s.rest) field(tag, data);
     bytes.push(crc8(bytes));
     return EDGE + toDigits(bytes) + EDGE;
   }
@@ -209,8 +227,13 @@
       else if (tag === T.CLAIMS && len >= 1) s.claims = (d[0] | ((d[1] || 0) << 8) | ((d[2] || 0) << 16)) & MAX_CLAIMS;
       else if (tag === T.THEME && len >= 1 && d[0]) s.theme = d[0];
       else if (tag === T.SPARKLE && len >= 2 && d[0]) s.sparkle = { id: d[0], color: d[1] & 15 };
-      // anything else: a newer field, skipped
+      else if (tag === T.ENTRANCE && len >= 1) s.entrance = d[0];
+      else if (tag === T.CARD && len >= 4) {
+        const at = (k) => ((d[k] << 24) | (d[k + 1] << 16) | (d[k + 2] << 8) | d[k + 3]) >>> 0;
+        s.cards.push({ ask: at(0), ans: len >= 8 ? at(4) : 0 });
+      } else if (tag > LAST_TAG) s.rest.push([tag, d]); // a newer field: kept, not understood
     }
+    s.cards = CF ? CF.normalize(s.cards) : [];
     return { status: 'ok', style: s, block, clean };
   }
 
@@ -228,7 +251,7 @@
   /** Does the look change anything you can see (besides the badge)? */
   function isPlain(style) {
     const s = normalize(style);
-    return !s.header && !s.frame && !s.name && !s.pattern && !s.spotify && !s.sparkle && !s.theme && !s.gold;
+    return !s.header && !s.frame && !s.name && !s.pattern && !s.spotify && !s.sparkle && !s.theme && !s.gold && !s.entrance && !s.cards.length;
   }
 
   const api = { encode, parse, strip, same, normalize, isPlain, rgbOf, hexOf, crc8, MAX_TEXT, TAGS: T, SPOTS, SPOTS_ALL };

@@ -1667,6 +1667,241 @@
   }
 
 
+  // frames 3: a lake and its forest
+
+  /** Fern fronds curling round, with a fiddlehead where they meet. */
+  function ferns() {
+    let s = '';
+    for (let k = 0; k < 4; k++) {
+      const a0 = k * 90 + 8;
+      let leaf = '';
+      for (let i = 0; i < 17; i++) {
+        const t = i / 16;
+        const a = a0 + 4 + t * 72;
+        const L = r1(4 + 9.5 * Math.sin(Math.PI * Math.min(1, 0.22 + t * 0.78)));
+        const g = i % 2 ? '#5fa958' : '#4a9150';
+        const p = `<path d='M0 0C${r1(L * 0.25)} -1.9 ${r1(L * 0.7)} -1.7 ${L} 0C${r1(L * 0.7)} 1.3 ${r1(L * 0.25)} 1.4 0 0Z' fill='${g}'/><path d='M.5 0H${r1(L * 0.8)}' stroke='#d3efb0' stroke-width='.35' opacity='.65'/>`;
+        leaf += place(a, 77, p, a - 38) + place(a, 77, p.replace(g, i % 2 ? '#3b7d47' : '#478d4d'), a + 40, 0.62);
+      }
+      const [cx, cy] = at(a0 + 81, 78.6);
+      s +=
+        leaf +
+        `<path d='${arc(a0, a0 + 77, 77)}' fill='none' stroke='#2d6638' stroke-width='1.3' stroke-linecap='round'/>` +
+        `<g transform='translate(${cx} ${cy}) rotate(${a0 + 81})'><path d='M-5 -1.2C-1 -7.6 6.4 -4.4 5.2 1C4.2 5 -1 4.8 -1.2 1.4C-1.2 -1 2.2 -1.4 2.4 .8' fill='none' stroke='#2d6638' stroke-width='2.5' stroke-linecap='round'/><path d='M-5 -1.2C-1 -7.6 6.4 -4.4 5.2 1C4.2 5 -1 4.8 -1.2 1.4C-1.2 -1 2.2 -1.4 2.4 .8' fill='none' stroke='#8ccf74' stroke-width='1.3' stroke-linecap='round'/></g>`;
+    }
+    return svg(defs(SHADOW) + `<g filter='url(#ds)'>${s}</g>`);
+  }
+
+  /** A reef: branching coral growing outwards, small bubbles rising. */
+  function coral() {
+    const rnd = seeded(162);
+    const C = [['#ff7f6b', '#ffb09c'], ['#f25c7e', '#ff9db2'], ['#ff9d5c', '#ffd0a3'], ['#c86bd1', '#e9aef0']];
+    const branch = (len, w, c, hi) => {
+      let d = '';
+      let tips = '';
+      const grow = (x, y, dir, L, W, n) => {
+        const x1 = r1(x + L * Math.sin(dir));
+        const y1 = r1(y - L * Math.cos(dir));
+        d += `<path d='M${r1(x)} ${r1(y)}Q${r1((x + x1) / 2 + (rnd() - 0.5) * 2)} ${r1((y + y1) / 2)} ${x1} ${y1}' stroke-width='${r1(W)}'/>`;
+        if (n) {
+          grow(x1, y1, dir - 0.35 - rnd() * 0.35, L * 0.72, W * 0.76, n - 1);
+          grow(x1, y1, dir + 0.35 + rnd() * 0.35, L * 0.72, W * 0.76, n - 1);
+        } else tips += `<circle cx='${x1}' cy='${y1}' r='${r1(W * 0.36)}'/>`;
+      };
+      grow(0, 2, 0, len, w, 2);
+      return `<g fill='none' stroke='${c}' stroke-linecap='round'>${d}</g><g fill='${hi}'>${tips}</g>`;
+    };
+    let s = '';
+    for (let i = 0; i < 20; i++) {
+      const a = i * 18 + (rnd() - 0.5) * 5;
+      const [c, hi] = C[i % 4];
+      s += place(a, 74.5, branch(i % 2 ? 5.6 : 7.4, i % 2 ? 2.6 : 3.1, c, hi), a);
+    }
+    let b = '';
+    for (let i = 0; i < 9; i++) {
+      const a = i * 40 + 12;
+      const [x, y] = at(a, 91 + rnd() * 5);
+      b += `<circle class='tw${i % 3 ? ' tw2' : ''}' cx='${x}' cy='${y}' r='${r1(1 + rnd())}' fill='#bff1ff' fill-opacity='.35' stroke='#7fd6ee' stroke-width='.5'/>`;
+    }
+    return svg(
+      defs(around('sea', [[0.7, '#0f7f96'], [0.745, '#3cc3cf'], [0.79, '#0c6d86']]), BAND_DEFS, SHADOW) +
+        ring(74.5, '#000', 7.4, `stroke-opacity='.25' filter='url(#bs)'`) + ring(74.5, 'url(#sea)', 6) +
+        `<g filter='url(#ds)'>${s}</g>` + b,
+      TWINKLE
+    );
+  }
+
+  /** Worn pieces of sea glass laid side by side. */
+  function seaGlass() {
+    const rnd = seeded(163);
+    const C = [['#c9f3e6', '#58bfa4'], ['#d2efff', '#5aa9d2'], ['#e4f6cf', '#8dbb62'], ['#f6f4ea', '#b9b49c'], ['#d3f0ef', '#3d9aa3'], ['#ffe3cf', '#d99468']];
+    let d = '';
+    let s = '';
+    C.forEach(([a, b], i) => (d += lin('g' + i, [[0, '#ffffff'], [0.25, a], [1, b]])));
+    let a = 0;
+    let i = 0;
+    while (a < 356) {
+      const w = Math.min(360 - a, 10 + rnd() * 9);
+      const mid = a + w / 2;
+      const hw = r1((w / 2 - 0.9) * 1.36);
+      const t = () => r1(4.7 + rnd() * 2);
+      const [q, e, r, u] = [t(), t(), t(), t()];
+      const p = `M${-hw} ${r1(-q * 0.5)}Q${r1(-hw * 0.9)} ${-q} ${r1(-hw * 0.35)} ${-q}Q${r1(hw * 0.5)} ${r1(-e - 0.6)} ${r1(hw * 0.85)} ${r1(-e * 0.7)}Q${hw} 0 ${r1(hw * 0.88)} ${r1(r * 0.7)}Q${r1(hw * 0.4)} ${r} ${r1(-hw * 0.5)} ${u}Q${r1(-hw * 1.02)} ${r1(u * 0.8)} ${-hw} ${r1(-q * 0.5)}Z`;
+      s += place(mid, 77.4, `<path d='${p}' fill='url(#g${i % 6})' fill-opacity='.94' stroke='#fff' stroke-opacity='.75' stroke-width='.6'/><path d='M${r1(-hw * 0.6)} ${r1(-q * 0.55)}Q0 ${r1(-q * 0.85)} ${r1(hw * 0.45)} ${r1(-e * 0.55)}' fill='none' stroke='#fff' stroke-width='1' stroke-linecap='round' opacity='.75'/>`, mid);
+      a += w;
+      i += rnd() > 0.7 ? 2 : 1;
+    }
+    return svg(defs(d, SHADOW) + `<g filter='url(#ds)'>${s}</g>`);
+  }
+
+  /** Soft feathers tucked one over the other. */
+  function feathers() {
+    const kinds = [['#f7f2ea', '#cdb9a0', '#8c7660'], ['#d7e6ee', '#7ea5b8', '#446a7e'], ['#f3dcc4', '#c98d5d', '#84512e']];
+    let s = '';
+    let d = '';
+    kinds.forEach(([a, b, c], i) => (d += lin('f' + i, [[0, a], [0.6, b], [1, c]], 0, 1, 0, 0)));
+    for (let i = 0; i < 30; i++) {
+      const k = i % 3;
+      const a = i * 12;
+      let barbs = '';
+      for (let j = 1; j < 7; j++) barbs += `M0 ${r1(-j * 2.7)}L3.4 ${r1(-j * 2.7 - 2.6)}M0 ${r1(-j * 2.7)}L-3.4 ${r1(-j * 2.7 - 2.6)}`;
+      s += place(a, 72.5, `<path d='M0 2C4.6 -2 6.4 -12 1.4 -21.5L.4 -18.4L-.6 -22C-6 -13 -4.8 -3 0 2Z' fill='url(#f${k})' stroke='${kinds[k][2]}' stroke-width='.35' stroke-opacity='.7'/><path d='${barbs}' stroke='${kinds[k][2]}' stroke-width='.3' opacity='.55'/><path d='M0 3V-19' stroke='#fff' stroke-width='.7' opacity='.85'/>`, a + 52);
+    }
+    return svg(defs(d, metal('rose'), BAND_DEFS, SHADOW) + `<g filter='url(#ds)'>${s}</g>` + band(72.3, 2.6, 'rose'));
+  }
+
+  /** Dusk in tall grass, and fireflies that glow and fade. */
+  function fireflies() {
+    const rnd = seeded(165);
+    let grass = '';
+    for (let i = 0; i < 120; i++) {
+      const a = i * 3 + rnd() * 2;
+      const L = r1(5 + rnd() * 9);
+      const lean = r1((rnd() - 0.5) * 7);
+      grass += place(a, 78, `<path d='M-1 1Q${r1(lean * 0.3 - 0.4)} ${r1(-L * 0.6)} ${lean} ${-L}Q${r1(lean * 0.3 + 0.9)} ${r1(-L * 0.5)} 1 1Z' fill='${['#1f4d43', '#2d6a55', '#173b38'][i % 3]}'/>`, a);
+    }
+    let f = '';
+    for (let i = 0; i < 13; i++) {
+      const [x, y] = at(i * 27.7 + rnd() * 10, 77 + rnd() * 17);
+      f += `<g class='ff f${i % 4}'><circle cx='${x}' cy='${y}' r='4.6' fill='url(#gw)'/><circle cx='${x}' cy='${y}' r='1.1' fill='#fbffd0'/></g>`;
+    }
+    return svg(
+      defs(around('dusk', [[0.7, '#0f2b33'], [0.76, '#1f5049'], [0.81, '#12333a']]), radial('gw', [[0, '#f4ff9a', 0.95], [0.4, '#d8f25a', 0.45], [1, '#d8f25a', 0]]), BAND_DEFS, SHADOW) +
+        `<g filter='url(#ds)'>${grass}</g>` + ring(75.8, 'url(#dusk)', 9) + ring(71.4, '#9fd08a', 0.6, `opacity='.55'`) + f,
+      `@keyframes ff{0%,100%{opacity:.12}45%,60%{opacity:1}}.ff{animation:ff 4.4s ease-in-out infinite}.f1{animation-delay:-1.1s}.f2{animation-delay:-2.4s}.f3{animation-delay:-3.3s}`
+    );
+  }
+
+  /** Lily pads and water lilies on a ring of still water. */
+  function waterLilies() {
+    let pads = '';
+    let flowers = '';
+    const pad = (s, c, turn) =>
+      `<g transform='rotate(${turn}) scale(${s})'><path d='M0 0L-2 -7.8A8 8 0 1 0 2 -7.8Z' fill='${c}' stroke='#2a6b48' stroke-width='.5'/><path d='M0 0L-6.6 -3M0 0L-6.8 3M0 0L-2.6 7M0 0L2.6 7M0 0L6.8 3M0 0L6.6 -3' stroke='#cdeebb' stroke-width='.4' opacity='.6'/></g>`;
+    const lily = (c1, c2) => {
+      let s = '';
+      for (let i = 0; i < 9; i++) s += `<path d='M0 0C3 -2.6 2.6 -6.6 0 -8.6C-2.6 -6.6 -3 -2.6 0 0Z' fill='${c1}' stroke='${c2}' stroke-width='.35' transform='rotate(${i * 40})'/>`;
+      for (let i = 0; i < 7; i++) s += `<path d='M0 0C2 -1.8 1.8 -4.4 0 -5.6C-1.8 -4.4 -2 -1.8 0 0Z' fill='#fff' transform='rotate(${r1(i * 51.4 + 20)})' opacity='.92'/>`;
+      return s + `<circle r='1.7' fill='#ffd24d'/><circle cx='-.4' cy='-.4' r='.6' fill='#fff3bd'/>`;
+    };
+    for (let i = 0; i < 16; i++) {
+      const a = i * 22.5 + (i % 3) * 3;
+      pads += place(a, i % 2 ? 80.6 : 75.4, pad([0.95, 0.68, 0.8][i % 3], ['#5cab68', '#7cc276', '#469463'][i % 3], (i * 77) % 360), 0);
+    }
+    [[24, '#ffc4d8', '#e681a5'], [97, '#fff3f7', '#e3a9bf'], [150, '#ffc4d8', '#e681a5'], [222, '#e7d3ff', '#a884d6'], [283, '#fff3f7', '#e3a9bf'], [336, '#ffc4d8', '#e681a5']].forEach(([a, c1, c2], i) => {
+      flowers += place(a, 78, lily(c1, c2), a, i % 2 ? 0.86 : 1.08);
+    });
+    return svg(
+      defs(around('w', [[0.69, '#1d6f86'], [0.76, '#58b9c4'], [0.82, '#3796aa'], [0.87, '#1d6f86']]), BAND_DEFS, SHADOW) +
+        ring(78, '#000', 15.5, `stroke-opacity='.25' filter='url(#bs)'`) + ring(78, 'url(#w)', 14) +
+        `<g fill='none' stroke='#e6fbff' stroke-width='.5' opacity='.6'><path d='${wavy(74, 0.6, 18)}'/><path d='${wavy(78.4, 0.7, 14, 1)}'/><path d='${wavy(82.6, 0.6, 20, 2)}'/></g>` +
+        `<g filter='url(#ds)'>${pads}</g><g filter='url(#ds)'>${flowers}</g>`
+    );
+  }
+
+  /** Little mushrooms on a ring of moss. */
+  function mushrooms() {
+    const rnd = seeded(167);
+    let moss = '';
+    for (let i = 0; i < 90; i++) {
+      const [x, y] = at(i * 4, 74.6 + rnd() * 5);
+      moss += `<circle cx='${x}' cy='${y}' r='${r1(2 + rnd() * 1.6)}' fill='${['#6d9c4a', '#86b558', '#568240', '#99c46a'][i % 4]}'/>`;
+    }
+    const cap = (c, dots) =>
+      `<path d='M-1.7 1L-1.3 -6H1.3L1.7 1Z' fill='#f5ead6' stroke='#c9b48e' stroke-width='.35'/><path d='M-7 -5.4C-6.6 -13.6 6.6 -13.6 7 -5.4C4 -3.9 -4 -3.9 -7 -5.4Z' fill='url(#${c})' stroke='#000' stroke-opacity='.25' stroke-width='.4'/>` +
+      (dots ? `<g fill='#fff' opacity='.95'><ellipse cx='-3.4' cy='-7.6' rx='1.2' ry='.9'/><ellipse cx='.4' cy='-9.7' rx='1.5' ry='1.1'/><ellipse cx='3.8' cy='-7.2' rx='1.1' ry='.9'/></g>` : `<path d='M-4.4 -8.6Q-2.4 -11 .4 -11' fill='none' stroke='#fff' stroke-width='.9' stroke-linecap='round' opacity='.6'/>`);
+    let m = '';
+    for (let i = 0; i < 12; i++) {
+      const a = i * 30 + (i % 2 ? 6 : 0);
+      m += place(a, 78.5, cap(i % 3 === 1 ? 'br' : 'rd', i % 3 !== 1), a + (i % 2 ? 7 : -5), i % 2 ? 0.8 : 1.12);
+      m += place(a + 11, 78.4, cap(i % 3 === 1 ? 'rd' : 'br', i % 3 === 1), a + 21, 0.52);
+    }
+    return svg(
+      defs(lin('rd', [[0, '#ff8d7a'], [0.5, '#e24a3f'], [1, '#a82a2c']]), lin('br', [[0, '#e8bb86'], [0.55, '#b97c46'], [1, '#7e4e29']]), BAND_DEFS, SHADOW) +
+        ring(77, '#000', 9, `stroke-opacity='.25' filter='url(#bs)'`) + ring(76.4, '#4c7439', 7) + moss + `<g filter='url(#ds)'>${m}</g>`
+    );
+  }
+
+  /** Sprigs of lavender tied into a wreath. */
+  function lavender() {
+    const V = ['#8f6fd1', '#a98ae3', '#7453b8', '#c1a7ef'];
+    let s = '';
+    for (let i = 0; i < 18; i++) {
+      const a = i * 20;
+      let buds = '';
+      for (let j = 0; j < 6; j++) {
+        const y = r1(-6 - j * 2.5);
+        const w = r1(2.3 - j * 0.24);
+        buds += `<ellipse cx='${-w}' cy='${y}' rx='1.7' ry='1.35' fill='${V[(i + j) % 4]}' transform='rotate(28 ${-w} ${y})'/><ellipse cx='${w}' cy='${y}' rx='1.7' ry='1.35' fill='${V[(i + j + 1) % 4]}' transform='rotate(-28 ${w} ${y})'/>`;
+      }
+      s += place(a, 74.6, `<path d='M0 5V-20' stroke='#6f9a62' stroke-width='.9' stroke-linecap='round'/><path d='M0 2C-4 0 -5.4 -4 -5 -7C-2.4 -5.4 -.6 -2.6 0 2Z' fill='#8cb57a'/>${buds}<ellipse cx='0' cy='-21.4' rx='1.3' ry='1.7' fill='${V[3]}'/>`, a + 58);
+    }
+    return svg(
+      defs(SHADOW, lin('rb', [[0, '#fff'], [1, '#d7c8f2']])) + ring(74, '#6f9a62', 1.4) + `<g filter='url(#ds)'>${s}</g>` +
+        `<g filter='url(#ds)' transform='translate(100 175.5)'><path d='M0 0C-4 -7 -13 -6.4 -12 0C-11.4 5 -4 4.4 0 0C4 -7 13 -6.4 12 0C11.4 5 4 4.4 0 0Z' fill='url(#rb)' stroke='#8f6fd1' stroke-width='.5'/><path d='M-1 1L-5.6 12L-2.4 11L-.6 13L1 2ZM1 1L6.4 11L3 11L1.8 13.4L-.6 2Z' fill='url(#rb)' stroke='#8f6fd1' stroke-width='.5'/><circle r='2.1' fill='#8f6fd1'/></g>`
+    );
+  }
+
+  /** A slice of birch: pale bark outside, the year rings within. */
+  function birch() {
+    const rnd = seeded(169);
+    let marks = '';
+    for (let i = 0; i < 46; i++) {
+      const a = i * 7.8 + rnd() * 4;
+      const d = 78.6 + rnd() * 5.4;
+      marks += `<path d='${arc(a, a + 1.6 + rnd() * 4.4, r1(d))}' fill='none' stroke='#3b3531' stroke-width='${r1(0.6 + rnd() * 1.1)}' stroke-linecap='round' opacity='${r1(0.5 + rnd() * 0.45)}'/>`;
+    }
+    const leaf = (c) => `<path d='M0 0C5 -2.4 6 -8.6 0 -13.4C-6 -8.6 -5 -2.4 0 0Z' fill='${c}' stroke='#44703a' stroke-width='.4'/><path d='M0 1.6V-11M0 -3L2.6 -5.4M0 -3L-2.6 -5.4M0 -6.4L2 -8.4M0 -6.4L-2 -8.4' stroke='#e6f3c4' stroke-width='.45' fill='none' opacity='.8'/>`;
+    return svg(
+      defs(around('bk', [[0.76, '#c9bca8'], [0.8, '#fbf7ef'], [0.85, '#d9cfbe']]), BAND_DEFS, SHADOW) +
+        ring(77.8, '#000', 16, `stroke-opacity='.28' filter='url(#bs)'`) +
+        ring(74, '#e9c795', 7.4) +
+        `<g fill='none' stroke='#b98550' stroke-width='.55'><path d='${wavy(71.8, 0.35, 7)}' opacity='.7'/><path d='${wavy(73.6, 0.4, 6, 1)}' opacity='.85'/><path d='${wavy(75.4, 0.4, 8, 2)}' opacity='.7'/></g>` +
+        ring(77.4, '#7a5334', 1.1) + `<path d='${wavy(81.2, 0.5, 11, 1)}' fill='none' stroke='url(#bk)' stroke-width='7'/>` + marks +
+        `<g filter='url(#ds)'>${place(128, 81, leaf('#8dbb58'), 88)}${place(133, 80, leaf('#6ea24b'), 150)}${place(139, 82, leaf('#a9cf6a'), 200, 0.85)}${place(312, 82, leaf('#8dbb58'), 262, 0.9)}${place(318, 82, leaf('#6ea24b'), 330)}</g>`
+    );
+  }
+
+  /** Two koi swimming slowly round a pond. */
+  function koi() {
+    const fish = (c, spots) =>
+      `<path d='M-15 0C-19 -5 -23 -6 -25.6 -5C-23.4 -2 -23.4 2 -25.6 5C-23 6 -19 5 -15 0Z' fill='${c}' opacity='.9'><animateTransform attributeName='transform' type='rotate' values='-11 -14 0;11 -14 0;-11 -14 0' dur='1.6s' repeatCount='indefinite'/></path>` +
+      `<path d='M3 -4C1 -9 -3 -10 -5.4 -9C-5 -6 -3 -4 -1 -3.6ZM3 4C1 9 -3 10 -5.4 9C-5 6 -3 4 -1 3.6Z' fill='${c}' opacity='.8'/>` +
+      `<path d='M14 0C11 -5.4 1 -6.4 -6 -3.4C-10 -1.8 -13 -.8 -16 0C-13 .8 -10 1.8 -6 3.4C1 6.4 11 5.4 14 0Z' fill='#fffaf2' stroke='#c9b7a2' stroke-width='.4'/>` + spots +
+      `<circle cx='10' cy='-2.5' r='.75' fill='#2a2420'/><circle cx='10' cy='2.5' r='.75' fill='#2a2420'/><path d='M4 -.6Q-4 -1.2 -11 0' stroke='#fff' stroke-width='.8' fill='none' opacity='.8'/>`;
+    const red = `<path d='M12 -1.6C10 -4.6 6 -5 5 -3C4.4 -1 7 .8 10 .4ZM1 -5C-3 -5.4 -6 -2.6 -5 0C-3 2 1.4 1.4 2.6 -1.4ZM-8 1.6C-10 1.8 -12 .8 -12.6 0C-11 -1.4 -8.6 -1.4 -7.4 0Z' fill='#ee5a36'/>`;
+    const gold = `<path d='M13 0C10.6 -4.8 1.4 -5.8 -5.4 -3.1C-9 -1.6 -12 -.8 -15 0C-12 .8 -9 1.6 -5.4 3.1C1.4 5.8 10.6 4.8 13 0Z' fill='#f7b13c'/><path d='M3 -4.8C0 -5 -3 -4 -4 -2.6C-1 -1.6 2 -2 3.6 -3ZM-2 3.8C-5 3.4 -7.4 2.4 -8.4 1.4C-6 .4 -3 1 -1.4 2Z' fill='#e27a22'/>`;
+    return svg(
+      defs(around('w', [[0.69, '#0f4f63'], [0.765, '#2f93a5'], [0.8, '#2a8499'], [0.88, '#0f4f63']]), BAND_DEFS, SHADOW) +
+        ring(78.4, '#000', 18, `stroke-opacity='.28' filter='url(#bs)'`) + ring(78.4, 'url(#w)', 16) + ring(70.7, '#cfeff2', 0.7, `opacity='.7'`) + ring(86.1, '#cfeff2', 0.7, `opacity='.6'`) +
+        `<g fill='none' stroke='#dcfbff' stroke-width='.5' opacity='.5'><path d='${wavy(74.6, 0.6, 16)}'/><path d='${wavy(82.4, 0.7, 13, 1)}'/></g>` +
+        `<g fill='none' stroke='#eaffff' stroke-width='.6'><g class='tw'><circle cx='${at(200, 79)[0]}' cy='${at(200, 79)[1]}' r='4.5'/><circle cx='${at(200, 79)[0]}' cy='${at(200, 79)[1]}' r='2.2'/></g><g class='tw tw2'><circle cx='${at(20, 78)[0]}' cy='${at(20, 78)[1]}' r='4'/><circle cx='${at(20, 78)[0]}' cy='${at(20, 78)[1]}' r='1.9'/></g></g>` +
+        `<g class='k1' filter='url(#ds)'>${place(318, 78.4, fish('#ee5a36', red), 318)}</g><g class='k1' filter='url(#ds)'>${place(128, 78.4, fish('#f7b13c', gold), 128)}</g>`,
+      SPIN('k1', 34) + TWINKLE
+    );
+  }
+
+
   const FRAMES = [
     { id: 34, group: 'classic', name: 'זהב', make: plainMetal('gold') },
     { id: 35, group: 'classic', name: 'כסף', make: plainMetal('silver') },
@@ -1752,13 +1987,23 @@
     { id: 148, group: 'lux', name: 'אודם וזהב', make: goldRuby },
     { id: 149, group: 'classic', name: 'ארט דקו זהב', make: goldDeco },
     { id: 150, group: 'nature', name: 'לוטוס זהב', make: goldLotus },
+    { id: 161, group: 'nature', name: 'שרכים', make: ferns },
+    { id: 162, group: 'nature', name: 'שונית אלמוגים', make: coral },
+    { id: 163, group: 'classic', name: 'זכוכית ים', make: seaGlass },
+    { id: 164, group: 'lux', name: 'נוצות', make: feathers },
+    { id: 165, group: 'sky', name: 'גחליליות', make: fireflies },
+    { id: 166, group: 'nature', name: 'חבצלות מים', make: waterLilies },
+    { id: 167, group: 'fun', name: 'פטריות', make: mushrooms },
+    { id: 168, group: 'nature', name: 'לבנדר', make: lavender },
+    { id: 169, group: 'classic', name: 'גזע ליבנה', make: birch },
+    { id: 170, group: 'fun', name: 'דגי קוי', make: koi },
   ];
   // each picture is drawn the first time it's needed (not all of them when the page opens)
   const lazy = (o, make) => {
     let css = null;
     return Object.defineProperty(o, 'css', { enumerable: true, get: () => (css === null ? (css = make()) : css) });
   };
-  const list = FRAMES.map((f) => lazy({ id: f.id, group: f.group, name: f.name, ...(f.id > 100 ? { reward: f.id > 140 ? 'gold' : f.id > 120 ? 'frames2' : 'frames1' } : {}) }, f.make));
+  const list = FRAMES.map((f) => lazy({ id: f.id, group: f.group, name: f.name, ...(f.id > 100 ? { reward: f.id > 160 ? 'frames3' : f.id > 140 ? 'gold' : f.id > 120 ? 'frames2' : 'frames1' } : {}) }, f.make));
   const byIdMap = new Map(list.map((f) => [f.id, f]));
   const frameById = (id) => byIdMap.get(Number(id)) || null;
 

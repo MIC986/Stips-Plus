@@ -102,6 +102,8 @@
       writeCache();
     }
     schedule();
+    if (looks[d.userid] && looks[d.userid].entrance) whenOpens(Number(d.userid));
+    tellPeople();
   });
 
   window.addEventListener('stx:profile-restored', () => {
@@ -116,6 +118,7 @@
       'M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z',
     close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
     // the designer's tabs
+    back: 'M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
     tabBg: 'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',
     tabFrame: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z',
     tabName: 'M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z',
@@ -127,6 +130,8 @@
     picker:
       'M20.71 5.63l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-3.12 3.12-1.93-1.91-1.41 1.41 1.42 1.42L3 16.25V21h4.75l8.92-8.92 1.42 1.42 1.41-1.41-1.92-1.92 3.12-3.12c.4-.4.4-1.03.01-1.42zM6.92 19L5 17.08l8.06-8.06 1.92 1.92L6.92 19z',
     info: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z',
+    tabBorder: 'M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1.5 2.5v11h15v-11h-15zM7 9h10v1.8H7zm4 3.6h6v1.8h-6z',
+    tabTheme: 'M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z',
     none: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z',
   };
   function icon(name) {
@@ -234,7 +239,7 @@
       if (a) return { css: a.css, light: a.light, name: a.name, anim: a.id };
     }
     const st = BG.styleOf(header);
-    return st ? { css: st.css, light: st.light, name: st.name, anim: 0 } : null;
+    return st ? { css: st.css, light: st.light, name: st.name, anim: AN ? st.id : 0 } : null;
   }
 
   /** Put an animated background's moving layers in a box (or take them out). */
@@ -442,7 +447,7 @@
     if (nick) paintName(nick, style);
     const root = card.closest('app-user-profile');
     paintPattern(card, root, style && style.pattern);
-    paintSpotify(root, !!(style && style.spotify));
+    paintText(root, !!(style && style.spotify), (style && style.cards) || []);
     pageSparkle(root, style && style.sparkle);
   }
 
@@ -539,6 +544,23 @@
     h.set(pattern.id, pattern.color, pattern.level, dark);
     return true;
   }
+  /** A pattern (still or live) as a box's own background; null takes it off. */
+  function setWallpaper(n, pattern, dark, opts) {
+    const p = pattern && PT && PT.byId(pattern.id) ? pattern : null;
+    // a live one in the theme's own colors is drawn again when the theme changes
+    const key = p ? [p.id, p.color, p.level, dark ? 'd' : 'l', PT.isLive(p.id) && !p.color ? document.documentElement.getAttribute('data-stips-theme') || '' : ''].join('.') : '';
+    if ((n.getAttribute('data-stx-pat') || '') === key && (!key || !PT.isLive(p.id) || n.querySelector(':scope > .stx-pat-cv'))) return;
+    const live = setLive(n, p, dark, opts);
+    if (p) {
+      n.style.setProperty('background-image', live ? 'none' : PT.imageOf(p.id, p.color, p.level, dark), 'important');
+      n.setAttribute('data-stx-pat', key);
+      n.classList.add('stx-pat');
+    } else {
+      n.style.removeProperty('background-image');
+      n.removeAttribute('data-stx-pat');
+      n.classList.remove('stx-pat');
+    }
+  }
   // The tabs under the profile, by their names (the order could change).
   const TAB_SPOTS = [
     [/תודות/, 'thanks'],
@@ -574,21 +596,7 @@
   function paintPattern(card, root, pattern) {
     for (const [n, bit] of patternSpots(card, root)) {
       const here = !!pattern && !!(bit & (pattern.spots || PF.SPOTS_ALL));
-      const dark = here ? isDark(n) : false;
-      const key = here && PT ? [pattern.id, pattern.color, pattern.level, dark ? 'd' : 'l'].join('.') : '';
-      if ((n.getAttribute('data-stx-pat') || '') === key && (!key || !PT.isLive(pattern.id) || n.querySelector(':scope > .stx-pat-cv'))) continue;
-      const img = key ? PT.imageOf(pattern.id, pattern.color, pattern.level, dark) : '';
-      const live = setLive(n, img ? pattern : null, dark);
-      if (img) {
-        // a live one draws its own pattern
-        n.style.setProperty('background-image', live ? 'none' : img, 'important');
-        n.setAttribute('data-stx-pat', key);
-        n.classList.add('stx-pat');
-      } else {
-        n.style.removeProperty('background-image');
-        n.removeAttribute('data-stx-pat');
-        n.classList.remove('stx-pat');
-      }
+      setWallpaper(n, here ? pattern : null, here && isDark(n));
     }
   }
 
@@ -600,51 +608,77 @@
    * People without Stips++ (or with the switch off) see the link as usual.
    */
   const SP_MAX = 5;
-  function paintSpotify(root, on) {
+  function paintText(root, spotify, cards) {
     if (!root) return;
     const text = root.querySelector('.profile-text-status .content .text:not(.stx-sp-copy)');
     const copy = root.querySelector('.profile-text-status .stx-sp-copy');
-    const links = on && text && RF ? RF.spotifyLinks(text.textContent, SP_MAX) : [];
-    if (!links.length) {
+    const src = text ? linesOf(text) : '';
+    const links = spotify && text && RF ? RF.spotifyLinks(src, SP_MAX) : [];
+    const CF = globalThis.StipsCardFormat;
+    const shown = text && CF && globalThis.StipsCards && SETTING('profileCards') ? cards.filter((c) => CF.links(src).some((l) => l.ask === c.ask)) : [];
+    if (!links.length && !shown.length) {
       if (copy) copy.remove();
-      if (text) text.classList.remove('stx-sp-src');
+      if (text) {
+        text.classList.remove('stx-sp-src');
+        text.parentElement.classList.remove('stx-sp-open');
+      }
       return;
     }
-    const key = links.map((l) => l.type + ':' + l.id).join(',') + '|' + text.textContent;
+    const key = links.map((l) => l.type + ':' + l.id).join(',') + '|' + shown.map((c) => c.ask + '/' + c.ans).join(',') + '|' + src;
     if (copy && copy.getAttribute('data-stx-sp') === key && copy.previousElementSibling === text && text.classList.contains('stx-sp-src')) return;
-    if (copy) copy.remove();
-    const out = spotifyCopy(text, links);
+    const out = richCopy(text, links, shown);
     out.setAttribute('data-stx-sp', key);
+    // what is already drawn stays (a player keeps playing, a card isn't loaded again)
+    if (copy) for (const old of copy.querySelectorAll('[data-stx-k]')) {
+      const now = out.querySelector('[data-stx-k="' + old.getAttribute('data-stx-k') + '"]');
+      if (now && !old.querySelector('iframe')) now.replaceWith(old);
+    }
+    if (copy) copy.remove();
     text.after(out);
     text.classList.add('stx-sp-src');
+    text.parentElement.classList.toggle('stx-sp-open', shown.length > 0);
   }
-
-  /** The description with each Spotify link replaced by its player. */
-  function spotifyCopy(text, links) {
+  /** A description's text with its line breaks (Stips draws them as <br>, which textContent leaves out). */
+  function linesOf(n) {
+    let t = '';
+    for (const c of n.childNodes) t += c.nodeType === 3 ? c.nodeValue : c.nodeName === 'BR' ? '\n' : linesOf(c);
+    return t;
+  }
+  /** A copy of the description with Spotify players and question cards in the places of their links. */
+  function richCopy(text, links, cards) {
     const out = text.cloneNode(true);
     out.classList.add('stx-sp-copy');
     out.removeAttribute('id');
     const done = new Set();
-    const player = (l) => {
-      const key = l.type + ':' + l.id;
+    const CF = globalThis.StipsCardFormat;
+    const once = (key, make) => {
       if (done.has(key)) return document.createTextNode('');
       done.add(key);
-      return spotifyPlayer(l);
+      const n = make();
+      n.setAttribute('data-stx-k', key);
+      return n;
     };
     const find = (str) => {
+      let best = null;
       for (const l of links) {
         const m = new RegExp('https?://open\\.spotify\\.com/(?:intl-[a-z]{2}(?:-[a-z]{2})?/)?' + l.type + '/' + l.id + '[^\\s<]*').exec(str);
-        if (m) return { l, at: m.index, len: m[0].length };
+        if (m && (!best || m.index < best.at)) best = { at: m.index, len: m[0].length, node: () => once(l.type + ':' + l.id, () => spotifyPlayer(l)) };
       }
-      return null;
+      if (cards.length) {
+        for (const l of CF.links(str)) {
+          const c = cards.find((x) => x.ask === l.ask);
+          if (c && (!best || l.at < best.at)) best = { at: l.at, len: l.len, node: () => once('ask:' + c.ask + '/' + c.ans, () => globalThis.StipsCards.node(c)) };
+        }
+      }
+      return best;
     };
     // a link the site already made clickable: the whole link goes
     for (const a of [...out.querySelectorAll('a')]) {
       const hit = find(a.getAttribute('href') || '') || find(a.textContent);
-      if (hit) a.replaceWith(player(hit.l));
+      if (hit) a.replaceWith(hit.node());
     }
     // plain text: cut the link out of it
-    const walker = document.createTreeWalker(out, NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(out, NodeFilter.SHOW_TEXT, { acceptNode: (t) => (t.parentElement && t.parentElement.closest('[data-stx-k]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     const texts = [];
     while (walker.nextNode()) texts.push(walker.currentNode);
     for (let t of texts) {
@@ -652,14 +686,19 @@
       while (hit) {
         const rest = t.splitText(hit.at);
         const after = rest.splitText(hit.len);
-        rest.replaceWith(player(hit.l));
+        rest.replaceWith(hit.node());
         t = after;
         hit = find(t.nodeValue);
       }
     }
+    // a card is a block: no empty line is left around it
+    for (const n of out.querySelectorAll('[data-stx-k]')) for (const side of ['previousSibling', 'nextSibling']) {
+      let x = n[side];
+      while (x && x.nodeType === 3 && !x.nodeValue.trim()) x = x[side];
+      if (x && x.nodeName === 'BR') x.remove();
+    }
     return out;
   }
-
   function spotifyPlayer(l) {
     const w = el('span', 'stx-sp-item ' + (l.tall ? 'stx-sp-tall' : 'stx-sp-short'));
     const f = document.createElement('iframe');
@@ -714,14 +753,12 @@
    * A profile's theme (a reward at 900 flowers): while it is open, the site
    * is shown in it, if you leave "ערכות נושא של פרופילים" on in the settings.
    */
-  let themeFor = '';
   function profileTheme(header, style) {
     const T = globalThis.StipsThemes;
     if (!T || !T.preview) return;
     const id = style && style.theme && SETTING('profileThemes') ? THEME_IDS[style.theme - 1] || '' : '';
-    if (id === themeFor) return;
-    themeFor = id;
-    T.preview(id || null);
+    // a question may be open over the profile, with a theme of its own (question-look.js)
+    T.preview(id || null, 'profile');
   }
 
   function refresh() {
@@ -740,7 +777,10 @@
       let style = raw ? PF.normalize(raw) : null;
       if (style && !isMine(uid)) style = verified(uid, style).style;
       paint(header, style);
-      if (header.offsetParent || header.getClientRects().length) top = style;
+      if (header.offsetParent || header.getClientRects().length) {
+        top = style;
+        comeIn(header, uid, raw, style);
+      }
       if (isMine(uid)) {
         addButton(header);
         if (style && !preview) checkMine(style);
@@ -752,6 +792,36 @@
     // the menu's live preview shows your own choice; otherwise the open profile's
     profileTheme(null, headers.length ? top : null);
     fitTextarea();
+  }
+
+  // ------------------------------------------------------- the entrance ---
+  // Once for each time a profile opens, and only right when it opens: a look
+  // that is known late just shows.
+  const EN = globalThis.StipsEntrance;
+  const opened = new WeakMap(); // profile page -> { uid, at, done }
+  function comeIn(header, uid, raw, style) {
+    const root = EN && header.closest('app-user-profile');
+    if (!root || preview) return;
+    let o = opened.get(root);
+    if (!o || o.uid !== uid) opened.set(root, (o = { uid, at: performance.now(), done: false }));
+    if (o.done || raw === undefined) return;
+    if (style && raw && raw.entrance && !style.entrance && performance.now() - o.at < 900) return; // their flowers are on the way
+    o.done = true;
+    if (!style || !style.entrance || performance.now() - o.at > 900 || document.hidden || !EN.allowed()) return;
+    EN.play(EN.partsOf(root), style.entrance);
+  }
+  /** A profile is opening: draw its look in the same frame it appears, not a moment later. */
+  function whenOpens(uid) {
+    const until = performance.now() + 2500;
+    const look = () => {
+      for (const h of document.querySelectorAll(HEADER_SEL)) {
+        const root = h.closest('app-user-profile');
+        const o = root && opened.get(root);
+        if (headerUser(h) === uid && h.getClientRects().length && !(o && o.uid === uid && o.done)) return refresh();
+      }
+      if (performance.now() < until) requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
   }
 
   /**
@@ -1093,6 +1163,30 @@
   const ownerOf = (kind, id) => (RF ? RF.owner(kind, id) : null);
   const openPath = (rewardId) => RW() && RW().open(rewardId);
 
+  /** A little picture of the site in a theme (null: a "none" sign). */
+  function themeSwatch(th) {
+    const sw = el('span', 'stx-pf-ttile-sw');
+    if (th) {
+      const k = th.colors || { bg: '#f5f5f5', surface: '#ffffff', 'header-bg': '#09c286', accent: '#09c286', text: '#333333' };
+      sw.style.background = k.bg;
+      const bar = el('i', 'stx-pf-tt-bar');
+      bar.style.background = k['header-bg'];
+      const card = el('i', 'stx-pf-tt-card');
+      card.style.background = k.surface;
+      const ln = el('i', 'stx-pf-tt-line');
+      ln.style.background = k.text;
+      const dotc = el('i', 'stx-pf-tt-dot');
+      dotc.style.background = k.accent;
+      card.append(ln, dotc);
+      sw.append(bar, card);
+    } else {
+      const no = el('span', 'stx-pf-ft-none');
+      no.appendChild(icon('none'));
+      sw.appendChild(no);
+    }
+    return sw;
+  }
+
   let menuApi = null; // the open menu: { setTab }
 
   function openMenu(uid, header, whoIn, startTab) {
@@ -1119,24 +1213,42 @@
     box.setAttribute('aria-label', 'עיצוב הפרופיל');
     back.appendChild(box);
 
-    // title bar
+    // the bar of Stips's own forms: back, the title, and "save" at its end
     const head = el('div', 'stx-pf-head');
     const x = el('button', 'stx-pf-x');
     x.type = 'button';
-    x.title = 'סגירה';
+    x.title = 'חזרה';
     x.setAttribute('aria-label', 'סגירה');
-    x.appendChild(icon('close'));
-    head.append(el('div', 'stx-pf-title', 'עיצוב הפרופיל'));
+    x.appendChild(icon('back'));
+    const resetBtn = el('button', 'stx-pf-hb stx-pf-reset');
+    resetBtn.type = 'button';
+    resetBtn.title = 'איפוס לעיצוב הרגיל';
+    resetBtn.setAttribute('aria-label', 'איפוס לעיצוב הרגיל');
+    resetBtn.appendChild(icon('reset'));
+    const ok = el('button', 'stx-pf-save');
+    ok.type = 'button';
+    const okLabel = el('span', '', 'שמירה');
+    ok.append(okLabel);
+    head.append(x, el('div', 'stx-pf-title', 'עיצוב הפרופיל'));
     if (RW() && RF) {
-      const path = el('button', 'stx-pf-pathbtn');
+      const path = el('button', 'stx-pf-hb stx-pf-pathbtn');
       path.type = 'button';
+      path.title = 'מסלול הפרחים';
       path.setAttribute('aria-label', 'מסלול הפרחים');
       path.append(RW().icon('flower'), el('span', '', 'מסלול הפרחים'));
       path.addEventListener('click', () => RW().open());
       head.appendChild(path);
       RW().dot(path);
     }
-    head.appendChild(x);
+    head.append(resetBtn, ok);
+
+    // leaving with a choice that wasn't saved asks once
+    const ask = el('div', 'stx-pf-ask');
+    ask.hidden = true;
+    ask.setAttribute('role', 'alert');
+    const askLeave = el('button', '', 'יציאה בלי לשמור');
+    askLeave.type = 'button';
+    ask.append(el('span', '', 'השינויים עוד לא נשמרו'), askLeave);
 
     // a part of your look your flowers don't reach: nobody else sees it
     const warn = el('div', 'stx-rw-warn');
@@ -1162,14 +1274,32 @@
     let pvBadge = badge();
     pvName.append(pvNameText, pvBadge);
     const pvLabel = el('div', 'stx-pf-pv-label');
-    pv.append(pvBg, pvPic.box, pvName, pvLabel);
+    const pvStats = el('div', 'stx-pf-pv-stats');
+    const pageStats = header ? [...header.parentElement.querySelectorAll('.stats-tabs .tab')].map((t) => {
+      const l = t.querySelector('.label');
+      const name = (l && l.textContent.trim()) || '';
+      return [t.textContent.replace(name, '').trim(), name];
+    }).filter((p) => p[1]) : [];
+    for (const [n, name] of pageStats.length ? pageStats : [['', 'פרחים'], ['', 'תשובות'], ['', 'שאלות']]) {
+      const t = el('span', 'stx-pf-pv-stat');
+      t.append(el('b', '', n || '·'), el('small', '', name));
+      pvStats.appendChild(t);
+    }
+    pv.append(pvBg, pvPic.box, pvName, pvStats, pvLabel);
+    const pvParts = { card: pv, bg: [pvBg], pic: [pvPic.box], name: [pvName], stats: [...pvStats.children] };
+    let stopPlay = null;
+    const playEntrance = (id) => {
+      if (stopPlay) stopPlay();
+      stopPlay = id && EN ? EN.play(pvParts, id, { keep: true }) : null;
+    };
 
     // tabs, like the site's own
     const TABS = [
-      { id: 'bg', name: 'רקע', icon: 'tabBg' },
-      { id: 'frame', name: 'מסגרת', icon: 'tabFrame' },
-      { id: 'name', name: 'שם', icon: 'tabName' },
-      { id: 'more', name: 'אפקטים', icon: 'tabMore' },
+      { id: 'bg', name: 'רקע' },
+      { id: 'frame', name: 'מסגרת' },
+      { id: 'name', name: 'שם' },
+      { id: 'more', name: 'אפקטים' },
+      { id: 'show', name: 'תוכן' },
     ];
     const tabs = el('div', 'stx-pf-tabs');
     tabs.setAttribute('role', 'tablist');
@@ -1178,7 +1308,7 @@
       const b = el('button', 'stx-pf-tab');
       b.type = 'button';
       b.setAttribute('role', 'tab');
-      b.append(icon(t.icon), el('span', 'stx-pf-tab-t', t.name));
+      b.append(el('span', 'stx-pf-tab-t', t.name));
       b.addEventListener('click', () => {
         tab = t.id;
         render();
@@ -1242,7 +1372,7 @@
       render();
     });
     const grid = el('div', 'stx-pf-grid');
-    const tileOf = (name, css, onClick, anim) => {
+    const tileOf = (name, css, onClick, anim, live = true) => {
       const t = el('button', 'stx-pf-tile');
       t.type = 'button';
       t.title = name;
@@ -1253,19 +1383,19 @@
         whileNear(t, (on) => setAnim(sw, on ? anim : 0));
       } else {
         whenSeen(t, () => {
-          sw.style.background = typeof css === 'function' ? css() : css;
+          sw.style.background = css;
         });
       }
       const ck = el('span', 'stx-pf-tile-ck');
       ck.appendChild(icon('check'));
       t.append(sw, ck, el('span', 'stx-pf-tile-name', name));
-      if (anim) t.appendChild(el('span', 'stx-pf-tile-live'));
+      if (anim && live) t.appendChild(el('span', 'stx-pf-tile-live'));
       t.addEventListener('click', onClick);
       grid.appendChild(t);
       return t;
     };
     const plainTile = tileOf('רגיל', BG.DEFAULT_COLOR, () => choose({ header: null }));
-    const tiles = BG.list.map((b) => ({ b, t: tileOf(b.name, () => b.css, () => choose({ header: { kind: 'bg', id: b.id } })) }));
+    const tiles = BG.list.map((b) => ({ b, t: tileOf(b.name, b.css, () => choose({ header: { kind: 'bg', id: b.id } }), AN && b.draw ? b.id : 0, false) }));
     // the animated backgrounds (rewards of the flower path), those you have first
     const animTiles = [];
     const animHeads = [];
@@ -1388,7 +1518,7 @@
     // --- more: a wallpaper behind the profile, sparkles, the profile's theme and Spotify players
     const paneMore = el('div', 'stx-pf-pane');
     const patSec = section('דפוס חוזר');
-    patSec.appendChild(el('div', 'stx-pf-note-sm', 'דפוס עדין שחוזר על עצמו, מאחורי השם והנתונים, ואם תרצו גם בלשוניות שמתחת. דפוסים חיים זזים עם העכבר, ובטלפון עם הגלילה.'));
+    patSec.appendChild(el('div', 'stx-pf-note-sm', 'דפוס עדין שחוזר על עצמו, מאחורי השם והנתונים, ואם תרצו גם בלשוניות שמתחת. דפוסים חיים זזים בעדינות כל הזמן.'));
     const SPOT = PF.SPOTS;
     const spotsOf = () => (draft.pattern && draft.pattern.spots) || SPOT.top; // a new one: only the top
     const pgrid = el('div', 'stx-pf-pgrid');
@@ -1543,25 +1673,7 @@
       const name = n ? (th ? th.name : '') : 'כבוי';
       t.title = name;
       t.setAttribute('aria-label', name);
-      const sw = el('span', 'stx-pf-ttile-sw');
-      if (th) {
-        const k = th.colors || { bg: '#f5f5f5', surface: '#ffffff', 'header-bg': '#09c286', accent: '#09c286', text: '#333333' };
-        sw.style.background = k.bg;
-        const bar = el('i', 'stx-pf-tt-bar');
-        bar.style.background = k['header-bg'];
-        const card = el('i', 'stx-pf-tt-card');
-        card.style.background = k.surface;
-        const ln = el('i', 'stx-pf-tt-line');
-        ln.style.background = k.text;
-        const dotc = el('i', 'stx-pf-tt-dot');
-        dotc.style.background = k.accent;
-        card.append(ln, dotc);
-        sw.append(bar, card);
-      } else {
-        const no = el('span', 'stx-pf-ft-none');
-        no.appendChild(icon('none'));
-        sw.appendChild(no);
-      }
+      const sw = themeSwatch(th);
       t.append(sw, el('span', 'stx-pf-tile-name', name));
       t.addEventListener('click', () => {
         if (n && !canUse('theme')) return openPath('theme');
@@ -1573,6 +1685,66 @@
     const ttiles = T && T.preview ? [0, ...THEME_IDS.map((_, i) => i + 1)].map(themeTile) : [];
     thSec.appendChild(tgrid);
     if (!ttiles.length) thSec.hidden = true;
+
+    // how the profile comes in when someone opens it (1,500 flowers)
+    const enSec = section('כניסה לפרופיל');
+    enSec.appendChild(el('div', 'stx-pf-note-sm', 'כשמישהו עם סטיפס++ פותח את הפרופיל שלך, הוא נכנס בתנועה קצרה. לחיצה על כניסה מראה אותה למעלה.'));
+    const egrid = el('div', 'stx-pf-egrid');
+    const enTile = (e) => {
+      const t = el('button', 'stx-pf-etile');
+      t.type = 'button';
+      const name = e ? e.name : 'בלי כניסה';
+      t.title = name;
+      t.setAttribute('aria-label', name);
+      const card = el('span', 'stx-pf-etile-c');
+      if (e) {
+        const p = { bg: [el('i', 'stx-e-bg')], pic: [el('i', 'stx-e-pic')], name: [el('i', 'stx-e-name')], stats: [el('i', 'stx-e-st'), el('i', 'stx-e-st'), el('i', 'stx-e-st')] };
+        const st = el('i', 'stx-e-sts');
+        st.append(...p.stats);
+        card.append(p.bg[0], p.pic[0], p.name[0], st);
+        p.card = card;
+        let stop = null;
+        const run = () => {
+          if (stop) stop();
+          stop = EN.play(p, e.id, { keep: true });
+        };
+        t.addEventListener('pointerenter', (ev) => ev.pointerType === 'mouse' && run());
+        t.addEventListener('focus', () => t.matches(':focus-visible') && run());
+        t.stxRun = run;
+      } else {
+        const no = el('span', 'stx-pf-ft-none');
+        no.appendChild(icon('none'));
+        card.appendChild(no);
+      }
+      t.append(card, el('span', 'stx-pf-tile-name', name));
+      const reward = e ? ownerOf('entrance', e.id) : null;
+      t.addEventListener('click', () => {
+        // everyone may see it move; choosing it needs the reward
+        if (e) {
+          t.stxRun();
+          playEntrance(e.id);
+        }
+        if (reward && !canUse(reward)) return e && !t.stxAsked ? void (t.stxAsked = true) : openPath(reward);
+        choose({ entrance: e ? e.id : 0 });
+      });
+      egrid.appendChild(t);
+      return { e, t, reward };
+    };
+    const etiles = EN ? [enTile(null), ...EN.list.map(enTile)] : [];
+    enSec.appendChild(egrid);
+    enSec.hidden = !EN;
+
+    // questions and answers as cards in the description (1,100 flowers)
+    const qcSec = section('שאלות ותשובות בפרופיל');
+    qcSec.appendChild(el('div', 'stx-pf-note-sm', 'כרטיסים שמופיעים בתיאור הפרופיל. מי שאין לו סטיפס++ רואה במקומם קישור רגיל לשאלה.'));
+    const qcBox = el('div', 'stx-pf-qcbox');
+    const QC = globalThis.StipsCards;
+    let qk = null;
+    const qcLock = el('button', 'stx-pf-qclock');
+    qcLock.type = 'button';
+    qcLock.addEventListener('click', () => openPath('qcards'));
+    qcSec.append(qcBox, qcLock);
+    qcSec.hidden = !QC;
 
     const spSec = el('div', 'stx-pf-sec');
     const spRow = el('label', 'stx-pf-switch');
@@ -1590,35 +1762,20 @@
       }
     });
     spInput.addEventListener('change', () => choose({ spotify: spInput.checked }));
-    paneMore.append(patSec, spkSec, thSec, spSec);
+    paneMore.append(patSec, spkSec, enSec);
+    const paneShow = el('div', 'stx-pf-pane');
+    paneShow.append(qcSec, spSec, thSec);
 
-    panes.append(paneBg, paneFrame, paneName, paneMore);
+    panes.append(paneBg, paneFrame, paneName, paneMore, paneShow);
 
-    // note + actions
-    const foot = el('div', 'stx-pf-foot');
-    const note = el('div', 'stx-pf-note');
-    note.appendChild(icon('info'));
-    note.appendChild(el('span', '', 'כל משתמשי סטיפס++ יראו את העיצוב בפרופיל שלך. מי שאין לו סטיפס++ יראה את הפרופיל הרגיל.'));
+    const note = el('div', 'stx-pf-note', 'את העיצוב רואים כל מי שיש לו סטיפס++. מי שאין לו רואה את הפרופיל הרגיל.');
+    panes.appendChild(note);
     const err = el('div', 'stx-pf-err');
     err.setAttribute('role', 'alert');
     err.hidden = true;
-    const actions = el('div', 'stx-pf-actions');
-    const resetBtn = el('button', 'stx-pf-reset');
-    resetBtn.type = 'button';
-    resetBtn.title = 'איפוס לברירת מחדל';
-    resetBtn.append(icon('reset'), el('span', 'stx-pf-long', 'איפוס לברירת מחדל'), el('span', 'stx-pf-short', 'איפוס'));
-    const spacer = el('span', 'stx-pf-spacer');
-    const cancel = el('button', 'stx-pf-cancel', 'ביטול');
-    cancel.type = 'button';
-    const ok = el('button', 'stx-pf-save');
-    ok.type = 'button';
-    const okLabel = el('span', '', 'שמירה');
-    ok.append(okLabel);
-    actions.append(resetBtn, spacer, cancel, ok);
-    foot.append(note, err, actions);
 
-    const PANES = { bg: paneBg, frame: paneFrame, name: paneName, more: paneMore };
-    box.append(head, warn, pv, tabs, panes, foot);
+    const PANES = { bg: paneBg, frame: paneFrame, name: paneName, more: paneMore, show: paneShow };
+    box.append(head, ask, err, warn, pv, tabs, panes);
 
     function choose(change) {
       if (busy) return;
@@ -1634,6 +1791,7 @@
       }
       draft = next;
       err.hidden = true;
+      ask.hidden = true;
       render();
     }
 
@@ -1688,7 +1846,11 @@
       } else if (tab === 'more') {
         const p = draft.pattern && PT ? PT.byId(draft.pattern.id) : null;
         const k = draft.sparkle && SP ? SP.byId(draft.sparkle.id) : null;
-        label = [p ? 'דפוס: ' + p.name : '', k ? 'ניצוצות: ' + k.name : ''].filter(Boolean).join(' · ') || (draft.spotify ? 'נגן Spotify בתיאור' : 'בלי דפוס');
+        const en = draft.entrance && EN ? EN.byId(draft.entrance) : null;
+        label = [p ? 'דפוס: ' + p.name : '', k ? 'ניצוצות: ' + k.name : '', en ? 'כניסה: ' + en.name : ''].filter(Boolean).join(' · ') || 'בלי אפקטים';
+      } else if (tab === 'show') {
+        const n = draft.cards.length;
+        label = [n ? (n === 1 ? 'כרטיס אחד' : n + ' כרטיסים') : '', draft.spotify ? 'נגן Spotify' : '', pvTheme ? 'ערכה: ' + pvTheme.name : ''].filter(Boolean).join(' · ') || 'מה מופיע בפרופיל';
       } else label = look ? look.name : 'רקע רגיל';
       pvLabel.textContent = label;
       pvLabel.dir = /^#/.test(label) ? 'ltr' : 'rtl';
@@ -1768,7 +1930,7 @@
           if (it.key !== k) {
             it.key = k;
             const tile = it.t;
-            const live = setLive(tile, { id: it.p.id, color: pcol, level: 3 }, pd, { auto: true, active: () => tile.matches(':hover') || tile.classList.contains('stx-on') });
+            const live = setLive(tile, { id: it.p.id, color: pcol, level: 3 }, pd, { auto: true, active: () => true });
             tile.style.backgroundImage = live ? 'none' : PT.imageOf(it.p.id, pcol, 3, pd);
           }
           lockTile(it.t, it.reward);
@@ -1795,6 +1957,26 @@
         it.t.setAttribute('aria-pressed', String(on));
         if (it.n) lockTile(it.t, 'theme');
       }
+      for (const it of etiles) {
+        const on = (draft.entrance || 0) === (it.e ? it.e.id : 0);
+        it.t.classList.toggle('stx-on', on);
+        it.t.setAttribute('aria-pressed', String(on));
+        if (it.e) lockTile(it.t, it.reward);
+      }
+      if (QC && tab === 'show') {
+        const may = canUse('qcards') || draft.cards.length > 0;
+        if (may && !qk) {
+          qk = QC.picker({ me: uid, get: () => draft.cards, set: (cards) => choose({ cards }), note: (t) => toast(t) });
+          qcBox.appendChild(qk.node);
+        } else if (qk) qk.render();
+        qcBox.hidden = !may;
+        qcLock.hidden = may;
+        if (!may) {
+          const R = RW();
+          qcLock.textContent = '';
+          qcLock.append(icon('lock'), el('span', '', R && R.state('qcards') === 'claimable' ? 'הפרס מחכה לך במסלול הפרחים' : 'נפתח ב-' + RF.rewardById('qcards').at.toLocaleString('he-IL') + ' פרחים במסלול הפרחים'));
+        }
+      }
       spInput.checked = !!draft.spotify;
       lockRow(spRow, 'spotify');
       goldInput.checked = !!draft.gold;
@@ -1811,15 +1993,15 @@
 
       ok.disabled = busy || PF.same(draft, saved);
       resetBtn.disabled = busy || PF.isPlain(draft);
-      cancel.disabled = busy;
     }
 
-    resetBtn.addEventListener('click', () => choose({ header: null, frame: null, name: null, pattern: null, sparkle: null, theme: 0, spotify: false, gold: false }));
+    resetBtn.addEventListener('click', () => choose({ header: null, frame: null, name: null, pattern: null, sparkle: null, theme: 0, spotify: false, gold: false, entrance: 0, cards: [] }));
     const unsub = RW() ? RW().onChange(() => render()) : null;
 
     function close() {
       if (busy) return;
       if (io) io.disconnect();
+      if (stopPlay) stopPlay();
       if (unsub) unsub();
       menuApi = null;
       preview = null;
@@ -1869,7 +2051,7 @@
       if (e.key === 'Escape') {
         e.stopPropagation();
         e.preventDefault();
-        close();
+        leave();
         return;
       }
       if (e.key === 'Tab') {
@@ -1887,11 +2069,18 @@
       }
     }
 
-    x.addEventListener('click', close);
-    cancel.addEventListener('click', close);
+    /** Back: straight out when there is nothing to lose. */
+    function leave() {
+      if (busy) return;
+      if (PF.same(draft, saved) || !ask.hidden) return close();
+      ask.hidden = false;
+      askLeave.focus({ preventScroll: true });
+    }
+    x.addEventListener('click', leave);
+    askLeave.addEventListener('click', close);
     ok.addEventListener('click', submit);
     back.addEventListener('mousedown', (e) => {
-      if (e.target === back) close();
+      if (e.target === back) leave();
     });
     document.addEventListener('keydown', onKey, true);
 
@@ -1918,6 +2107,38 @@
   /** Open the menu from elsewhere (the flower path's "choose it" button). */
   globalThis.StipsProfileUI = {
     badge,
+    /** Live wallpapers and still ones in any box (question-look.js, question-step.js). */
+    setWallpaper,
+    isDark,
+    THEME_IDS,
+    themeSwatch,
+    toast,
+    ownerOf,
+    icon,
+    lockTile,
+    canUse,
+    openPath,
+    /**
+     * May this person use a reward, by their own flowers? 'yes' | 'no' | 'wait'
+     * (not known yet: they're being looked up, and onPeople is told).
+     */
+    mayUse(uid, reward) {
+      if (!RF || !uid) return 'no';
+      if (isMine(uid)) return RW() && RW().known() ? (RW().eligible(reward) ? 'yes' : 'no') : 'wait';
+      const known = looks[uid] || (cache[uid] && cache[uid][0]) || null;
+      const devOff = !!(known && known.devOff);
+      if (RF.allOpen(uid, devOff)) return 'yes';
+      const f = flowersOf(uid);
+      if (f == null) {
+        want(uid);
+        return 'wait';
+      }
+      return RF.eligible(reward, f, uid, devOff) ? 'yes' : 'no';
+    },
+    onPeople(fn) {
+      peopleSubs.add(fn);
+    },
+    myId,
     open(tab) {
       const me = myId();
       if (!me) return;
@@ -1997,6 +2218,16 @@
     return { fresh: fresh && !v.unknown, style: v.style };
   }
 
+  const peopleSubs = new Set(); // told when someone's flowers become known
+  function tellPeople() {
+    for (const fn of peopleSubs) {
+      try {
+        fn();
+      } catch (e) {
+        // one listener failing doesn't stop the others
+      }
+    }
+  }
   const wanted = [];
   const asked = new Map(); // uid -> when it was put in line
   let fetching = false;
@@ -2034,6 +2265,7 @@
         cache[uid] = [got.style || 0, Date.now(), got.flowers];
         writeCache();
         schedule();
+        tellPeople();
       })
       .catch(() => {})
       .then(() => {
@@ -2265,6 +2497,8 @@
   function start() {
     refresh();
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+    // the wallpaper follows the theme (dark or light), also when a profile brings its own
+    new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ['data-stips-theme'] });
     window.addEventListener('resize', schedule);
     window.addEventListener('scroll', schedule, { passive: true, capture: true });
     if (globalThis.StipsSettings) globalThis.StipsSettings.watch('*', schedule);

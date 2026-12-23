@@ -490,9 +490,15 @@
     listeners.forEach((fn) => fn());
   }
 
-  /** Show the site in a theme for now (a profile's theme); null: back to yours. */
-  function preview(id) {
-    const next = id && THEMES.some((t) => t.id === id) ? id : null;
+  /**
+   * Show the site in a theme for now (a profile's or a question's); null: back
+   * to yours. `who` asks: 'question' goes before 'profile', and each one takes
+   * back only its own.
+   */
+  const asking = { question: null, profile: null };
+  function preview(id, who) {
+    asking[who === 'question' ? 'question' : 'profile'] = id && THEMES.some((t) => t.id === id) ? id : null;
+    const next = asking.question || asking.profile;
     if (next === previewing) return;
     previewing = next;
     paintTheme(byId(previewing || current));

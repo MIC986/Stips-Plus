@@ -1,0 +1,47 @@
+/* Stips++ — a question's own look: its border, and the wallpaper under it (question-look.js) */
+
+/* the border lies over the card's edge and never takes a click */
+.stx-qb-host { position: relative; }
+.stx-qb {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  pointer-events: none;
+  box-shadow: var(--stx-qb-glow, none);
+  outline: var(--stx-qb-line, 0 none);
+  outline-offset: var(--stx-qb-lat, 0);
+}
+.stx-qb-ringed::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: var(--stx-qb-w);
+  background: var(--stx-qb-ring);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.stx-qb-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--stx-qb-iw) solid transparent;
+  border-image: var(--stx-qb-img) var(--stx-qb-s) / var(--stx-qb-iw) / 0 round;
+}
+
+/* hot questions and questions about one topic: the round picture stays over the border */
+.theme-small-circle-image .stx-qb-host > .stx-qb { z-index: 1; }
+.theme-small-circle-image .stx-qb-host .item-image { position: relative !important; inset: auto !important; z-index: 2 !important; }
+.theme-small-circle-image .stx-qb-host .item-image-border { z-index: 3 !important; }
+
+/* the wallpaper under the question's header: answers, the comment button, related questions */
+.item-screen-content-below-card.stx-ql-under {
+  position: relative;
+  background-repeat: repeat;
+  background-position: center top;
+}
+@media (max-width: 899px) {
+  /* a short question fills the screen, so the wallpaper goes on to its end */
+  .item-screen-content-below-card.stx-ql-under { min-height: 60vh; }
+}

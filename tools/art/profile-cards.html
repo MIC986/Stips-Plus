@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="he"><head><meta charset="utf-8"><link rel="stylesheet" href="art.css"><link rel="stylesheet" href="../../src/poll.css"><link rel="stylesheet" href="../../src/rating.css"><link rel="stylesheet" href="../../src/cards.css">
+<script src="kit.js"></script>
+<style>
+.win { left: 560px; top: 30px; width: 560px; height: 560px; background: #f2f2f2; }
+.win .hd { height: 50px; background: #09c286; color: #fff; font: bold 18px/50px Arial; padding: 0 20px; }
+.about { margin: 14px 16px; padding: 16px 20px 20px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.14); }
+.about h3 { margin: 0 0 8px; font: bold 16px Arial; }
+.about p { margin: 0; font-size: 15px; color: #444; }
+.about .stx-qc { max-width: none; margin: 14px 0 0; }
+.about .stx-qc-main { padding: 14px 18px 12px; }
+.pick { left: 480px; top: 412px; width: 330px; height: 178px; padding: 14px 18px; box-shadow: 0 16px 44px rgba(10,92,64,.32); }
+.pick h3 { margin: 0 0 12px; font: bold 16px Arial; }
+.pick .tb { display: flex; border-bottom: 1px solid #e5e5e5; }
+.pick .tb span { flex: 1; text-align: center; font: 13.500px/34px Arial; color: #8a8a8a; }
+.pick .tb .on { color: #078f63; font-weight: bold; box-shadow: inset 0 -3px 0 #09c286; }
+.pick .rw { display: flex; align-items: center; justify-content: space-between; height: 50px; border-bottom: 1px solid #eee; font-size: 14px; }
+.pick .rw:last-child { border: 0; }
+.pick .rw b { font-weight: normal; }
+.pick .rw i { width: 26px; height: 26px; border-radius: 50%; background: #e3f7ef; color: #07a571; font: bold 17px/26px Arial; text-align: center; }
+.pick .rw .ok { background: #09c286; color: #fff; font-size: 14px; }
+</style></head><body>
+<div id="stage">
+  <div class="ex">
+    <div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="1.500"/><rect x="4" y="14" width="16" height="6" rx="1.500"/><path d="M8 7.500h6M8 17h4"/></svg></div>
+    <h1>שאלות ותשובות בפרופיל</h1>
+    <div class="sub">כרטיסים יפים בתיאור שלכם</div>
+    <div class="pts">
+      <div class="pt"><i class="n">1</i><b>בוחרים מה להציג</b><span>מהשמורים, ממה ששאלתם ועניתם, או מקישור</span></div>
+      <div class="pt"><i class="n">2</i><b>הכרטיס נראה כמו בסטיפס</b><span>עם הכותב, המספרים והמסגרת של השאלה</span></div>
+      <div class="pt"><i class="n">3</i><b>לחיצה פותחת את השאלה</b><span>בלי סטיפס++ רואים קישור רגיל</span></div>
+    </div>
+  </div>
+
+  <div class="card win">
+    <div class="hd">רוני</div>
+    <div class="about"><h3>אודות</h3><p>ספרים, ציור וגיטרה. הנה כמה דברים שאהבתי כאן:</p>
+      <a class="stx-qc stx-qk-still"><span class="stx-qc-main"><span class="stx-qc-q">איזה ספר שינה לכם את הדרך שבה אתם חושבים?</span></span><span class="stx-qc-foot"><span class="stx-qc-av" style="background:#7e57c2">ר</span><span class="stx-qc-by"><b>רוני</b><small>לפני יומיים</small></span><span class="stx-qc-n">24 <svg viewBox="0 0 24 24"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg></span></span><i class="stx-qb" data-border="41" data-scale="0.8"></i></a>
+      <a class="stx-qc stx-qc-ans stx-qk-still"><span class="stx-qc-main"><span class="stx-qc-of"><svg viewBox="0 0 24 24"><path d="M21 6h-2v9H6v2c0 .55.45 1 1 1h11l4 4V7c0-.55-.45-1-1-1zm-4 6V3c0-.55-.45-1-1-1H3c-.55 0-1 .45-1 1v14l4-4h10c.55 0 1-.45 1-1z"/></svg><b>תשובה לשאלה:</b><span>איך מתחילים לנגן בגיטרה?</span></span><span class="stx-qc-a">עשר דקות ביום, כל יום. זה כל הסוד.</span></span><span class="stx-qc-foot"><span class="stx-qc-av" style="background:#7e57c2">ר</span><span class="stx-qc-by"><b>רוני</b><small>לפני שבוע</small></span><span class="stx-qc-n">18 <svg viewBox="0 0 24 24"><path fill="#09c286" d="M7.4 15.4 12 10.8l4.6 4.6L18 14l-6-6-6 6z"/></svg></span></span></a>
+    </div>
+  </div>
+  <div class="card pick">
+    <h3>הוספת כרטיס</h3>
+    <div class="tb"><span class="on">שמרתי</span><span>שאלתי</span><span>עניתי</span><span>קישור</span></div>
+    <div class="rw"><b>המלצות על ספרים לחופש?</b><i>+</i></div>
+    <div class="rw"><b>איך מתחילים לצייר?</b><i class="ok">✓</i></div>
+  </div>
+  <i class="mark" style="left:466px;top:424px">1</i>
+  <i class="mark" style="left:1106px;top:196px">2</i>
+  <i class="mark" style="left:1106px;top:326px">3</i>
+</div>
+</body></html>

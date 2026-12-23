@@ -216,7 +216,7 @@ html[data-stx-off~="polls"] .stx-poll-pub { display: none !important; }
 
 /* ------------------------------------- the card above the details box --- */
 
-.stx-poll-att {
+.stx-poll-att, .stx-rate-att {
   box-sizing: border-box;
   margin: 8px 12px 4px;
   padding: 10px 12px 10px;
@@ -230,10 +230,10 @@ html[data-stx-off~="polls"] .stx-poll-pub { display: none !important; }
   cursor: pointer;
   animation: stx-poll-in 0.18s ease-out;
 }
-.stx-poll-att:hover { border-color: color-mix(in srgb, var(--st-accent, #09c286) 45%, transparent); }
+.stx-poll-att:hover, .stx-rate-att:hover { border-color: color-mix(in srgb, var(--st-accent, #09c286) 45%, transparent); }
 .stx-poll-att-head { display: flex; align-items: center; gap: 8px; }
 .stx-poll-att-head .stx-poll-kind { flex: 1; }
-.stx-poll-att .stx-poll-badge { color: var(--st-accent, #09c286); }
+.stx-poll-att .stx-poll-badge, .stx-rate-att .stx-poll-badge { color: var(--st-accent, #09c286); }
 .stx-poll-att-edit, .stx-poll-att-del {
   display: inline-flex;
   align-items: center;
@@ -473,7 +473,7 @@ html.stx-poll-lock, html.stx-poll-lock body { overflow: hidden !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stx-poll-back, .stx-poll-dialog, .stx-poll-bar, .stx-poll-hint, .stx-poll-opt, .stx-poll-att { transition: none; animation: none; }
+  .stx-poll-back, .stx-poll-dialog, .stx-poll-bar, .stx-poll-hint, .stx-poll-opt, .stx-poll-att, .stx-rate-att { transition: none; animation: none; }
 }
 
 /* ------------------------------------------- Stips's own dialog look ------ */

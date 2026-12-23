@@ -1,0 +1,6 @@
+/* Stips++ — the light two of the profile entrances add for a moment (entrance.js) */
+.stx-en-light { position: absolute; z-index: 5; display: block; pointer-events: none; }
+.stx-en-sweep { top: 0; left: 0; right: 0; overflow: hidden; }
+.stx-en-sweep > i { position: absolute; top: -10%; bottom: -10%; right: 0; width: 38%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12) 25%, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0.12) 75%, transparent); }
+.stx-en-ring { color: var(--st-accent, #09c286); filter: drop-shadow(0 0 7px currentColor); }
+.stx-en-ring svg { display: block; width: 100%; height: 100%; overflow: visible; }

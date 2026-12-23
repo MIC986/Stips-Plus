@@ -11,7 +11,9 @@ const T = require('../../src/time-format.js');
 //   STX_MODE=bundle|userscript   the app's single script / the userscript instead of the add-on's files
 const SHOTS = path.join(process.argv[2] || path.join(require('os').tmpdir(), 'stips-plus-shots'), MODE);
 fs.mkdirSync(SHOTS, { recursive: true });
-const PORT = 8790;
+// each mode has a server and a browser of its own, so the three can run at the same time
+const NTH = { ext: 0, bundle: 1, userscript: 2 }[MODE] || 0;
+const PORT = 8790 + NTH;
 const URL0 = 'http://stips.co.il:' + PORT + '/ask/900/x'; // stips.co.il is the test server here (see cdp.js)
 
 let fails = 0;
@@ -35,11 +37,11 @@ const WIN_PASTE = (sel) => `
 
 (async () => {
   const srv = await start(PORT);
-  const b = await launch({ port: 9334 });
+  const b = await launch({ port: 9334 + NTH, profileName: 'stips-plus-test-profile-' + MODE });
   const timer = setTimeout(() => {
     console.log('TIMEOUT');
     process.exit(2);
-  }, 220000);
+  }, 300000);
   try {
     if (process.env.STX_UA) await b.userAgent(process.env.STX_UA);
     await b.size(1280, 900, false);
@@ -440,7 +442,7 @@ const WIN_PASTE = (sel) => `
       const d = document.querySelector('.stx-rw');
       const on = d.querySelector('.stx-rw-row.stx-on');
       return { nodes: d.querySelectorAll('.stx-rw-row').length, on: on && on.dataset.id, title: on && on.querySelector('.stx-rw-rtitle').textContent, claim: !!d.querySelector('.stx-rw-claim'), lock: !!d.querySelector('.stx-rw-nope'), num: d.querySelector('.stx-rw-sum-num b').textContent, pv: !!(on && on.querySelector('.stx-rw-stage .stx-rw-pv')) };`);
-    check(fo.nodes === 14 && fo.on === 'frames2' && fo.title === 'מסגרות אגדיות' && !fo.claim && fo.lock && fo.pv && /230/.test(fo.num), 'the path opens at a reward: still locked at 230 flowers', fo);
+    check(fo.nodes === require('../../src/rewards-format.js').REWARDS.length && fo.on === 'frames2' && fo.title === 'מסגרות אגדיות' && !fo.claim && fo.lock && fo.pv && /230/.test(fo.num), 'the path opens at a reward: still locked at 230 flowers', fo);
     const fc = await b.ev(`
       document.querySelector('.stx-rw-row[data-id="anim1"] .stx-rw-rowhead').click();
       await new Promise((r) => setTimeout(r, 300));
@@ -585,8 +587,13 @@ const WIN_PASTE = (sel) => `
       await wait(400);
       const card = document.querySelector('.stx-up-card');
       const items = card ? card.querySelectorAll('.stx-up-list li').length : 0;
-      return { items, title: card && card.querySelector('.stx-up-title').textContent };`);
-    check(!up.none && up.items >= 3 && up.title === 'מה חדש בסטיפס++', "the what's new card", up);
+      const want = StipsUpdateFormat.NOTES[StipsUpdates.version()].filter((n) => n[3]).length;
+      const list = card && card.querySelector('.stx-up-list');
+      if (list) for (let y = 0; y <= list.scrollHeight; y += 200) (list.scrollTop = y), await wait(60);
+      const pics = card ? [...card.querySelectorAll('.stx-up-pic')].filter((p) => p.firstChild && p.offsetHeight > 60).length : 0;
+      if (list) list.scrollTop = 0;
+      return { items, want, pics, title: card && card.querySelector('.stx-up-title').textContent };`);
+    check(!up.none && up.items >= 3 && up.title === 'מה חדש בסטיפס++' && up.pics === up.want, "the what's new card, with a live picture of each big feature", up);
     await b.shotOf(path.join(SHOTS, '09-whats-new.png'), '.stx-up-card');
     const up2 = await b.ev(`
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -927,6 +934,47 @@ const WIN_PASTE = (sel) => `
     check(a2.v === 'אינסטגרם\nיוטיוב\n' && a2.focus, '"בחירה": each option on its own line, then a line to say more', a2);
     await b.shotOf(path.join(SHOTS, '11-poll-multi.png'), '.page-item-card');
     await b.ev(`const t = document.querySelector('#answer-form textarea'); t.value = ''; t.dispatchEvent(new Event('input', { bubbles: true })); return 1`);
+
+    console.log('— ratings: picking a score, and the results');
+    {
+      const RF = require('../../src/rating-format.js');
+      await b.go('http://stips.co.il:' + PORT + '/ask/912/x');
+      const V = '.page-item-card .text-content .stx-rate';
+      check(await b.waitFor(`document.querySelector('${V} .stx-rate-avg') && document.querySelector('${V} .stx-rate-avg').textContent === '8'`, 6000), 'the question shows its rating, with the average of the answers');
+      const rq = await b.ev(`const v = document.querySelector('${V}'), sec = v.closest('section'); return { seen: sec.innerText.replace(v.innerText, ''), cols: v.querySelectorAll('.stx-rate-col').length, foot: v.querySelector('.stx-rate-foot').textContent, chips: [...document.querySelectorAll('#answers .stx-rate-chip')].map((c) => c.textContent.replace(/\\s/g, '')).join('|'), poll: !!document.querySelector('.stx-poll') }`);
+      check(!/מהות|סטיפס\+\+/.test(rq.seen) && /תודה לכל מי שמדרג!/.test(rq.seen) && rq.cols === 10 && /3 דירוגים/.test(rq.foot) && !rq.poll, 'its text is out of sight, ten scores, one rating a person', rq);
+      await b.ev(`document.querySelectorAll('${V} .stx-rate-col')[7].click(); return 1`);
+      await sleep(250);
+      const ra = await ans();
+      check(/^([38])\/10\n$/.test(ra.v) && ra.focus && ra.caret === ra.v.length, 'a score goes into the answer box, with a new line to say more', ra);
+      const first = ra.v[0];
+      await b.ev(`const t = document.querySelector('#answer-form textarea'); t.value = '${first}/10\\nכי ככה'; t.dispatchEvent(new Event('input', { bubbles: true })); document.querySelectorAll('${V} .stx-rate-col')[8].click(); return 1`);
+      await sleep(250);
+      const rb = await ans();
+      check(/^[29]\/10\nכי ככה$/.test(rb.v), 'another score replaces it; the explanation stays', rb);
+      await b.shotOf(path.join(SHOTS, '11b-rating.png'), '.page-item-card');
+      // your own question: the results, as an answer
+      await b.ev(`document.querySelector('.page-item-card .bottom .item-profile a').setAttribute('href', '/profile/77'); document.querySelector('.page-item-card .bottom').appendChild(document.createElement('i')); return 1`);
+      check(await b.waitFor('document.querySelector(".page-item-card .bottom > .stx-rate-pub")', 3000), 'your question: a button that writes the results');
+      await b.ev(`const t = document.querySelector('#answer-form textarea'); t.value = ''; t.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('.stx-rate-pub').click(); return 1`);
+      await b.waitFor(`document.querySelector('#answer-form textarea').value.startsWith('${RF.RES_HEAD}')`, 3000);
+      const rt = await b.ev(`return document.querySelector('#answer-form textarea').value`);
+      const rr = RF.parseResults(rt);
+      check(rr && rr.res.avg === 8 && rr.res.count === 3 && rr.subject === 'הציור שלי', 'the results, as plain text', rt);
+      await b.ev(`const a = document.querySelector('#answers app-item').cloneNode(true); a.querySelector('.content > section').textContent = document.querySelector('#answer-form textarea').value; a.id = 'res-rate'; document.getElementById('answers').appendChild(a); return 1`);
+      check(await b.waitFor('document.querySelector("#res-rate .stx-rate-res")', 3000), 'a results answer shows as a results card');
+      await b.shotOf(path.join(SHOTS, '11c-rating-results.png'), '#res-rate');
+      await b.ev(`StipsSettings.set('ratings', false); return 1`);
+      check(await b.waitFor('!document.querySelector(".stx-rate") && /מהות: דירוג/.test(document.querySelector(".page-item-card .text-content > section").textContent)', 3000), 'with ratings off, the question is plain text again');
+      await b.ev(`StipsSettings.set('ratings', true); return 1`);
+      check(await b.waitFor(`document.querySelector('${V}')`, 3000), 'and back on');
+      // the second page of the answers never comes
+      await b.go('http://stips.co.il:' + PORT + '/ask/913/x');
+      check(await b.waitFor(`document.querySelector('${V} .stx-rate-retry')`, 8000), 'not every answer could be read: it says so, with a way to try again');
+      const rp = await b.ev(`const v = document.querySelector('${V}'); return { foot: v.querySelector('.stx-rate-foot').textContent, avg: (v.querySelector('.stx-rate-avg') || {}).textContent }`);
+      check(!/^\d/.test(rp.avg || '') || /חלק|עד כה|מתוך/.test(rp.foot), 'and a part is not shown as the result', rp);
+      await b.shotOf(path.join(SHOTS, '11d-rating-partial.png'), '.page-item-card');
+    }
     await b.go(URL0);
     await b.waitFor('document.body.hasAttribute("data-ready")');
 

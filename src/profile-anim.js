@@ -1,479 +1,608 @@
 /*
- * Stips++ — the live profile backgrounds (rewards of the flower path).
+ * Stips++ — the live profile backgrounds (rewards of the flower path): the
+ * engine that draws them, and the paint box the scenes share.
  *
- * Each one is a still background (`css`: also what anyone who asks for less
- * motion sees) plus layers that move slowly on top of it. The scenes are
- * built like a painted landscape: a few layers of hills, trees or a city,
- * each one lighter and hazier the further away it is, under one soft light.
- * Near layers move a little faster than far ones (parallax). Everything
- * moves only with transform and opacity, so nothing is drawn again while it
- * moves.
+ * Each scene (profile-scenes.js) is a small painting that is drawn again
+ * many times a second on a canvas: { id, name, css, draw(g) }. `css` is its
+ * still color, there before the canvas is and wherever a canvas can't be.
  *
- * Kinds of layer:
- *   tile   - a repeating picture (stars, rain) that moves by exactly one
- *            tile, so the loop has no seam;
- *   band   - a strip of scenery along the bottom or top (hills, waves, a
- *            city), sized by the header's height (cqh), moving sideways by
- *            exactly one picture;
- *   items  - separate things (birds, lanterns, leaves) that cross, rise,
- *            fall or stay and drift, also sized by the header's height;
- *   big / wide / round - a gradient or picture that drifts, slides or turns.
+ * A scene is drawn in units: the header is always 100 high and g.W wide
+ * (about 230 in a small tile, 270 on a phone, 360 on a computer), so one
+ * drawing fits them all. g.t is the time in seconds. Everything is a
+ * function of the time alone: nothing piles up, and two copies move alike.
+ * What doesn't change is painted once and kept (g.layer, g.strip).
+ *
+ * Only what is on the screen is drawn. The profile's own header gets every
+ * frame; the small tiles of the designer share a few milliseconds of each
+ * frame between them, so a page full of them stays light. Whoever asked
+ * their system for less motion gets one still picture.
  *
  * Numbers are saved in profiles like the still backgrounds' (which use
- * 1–100): ten per collection, 101–110 … 141–150, and 151–160 gold
- * (rewards-format.js). Never reuse or renumber one.
- *
- * The keyframes live in profile-anim.css.
+ * 1–100 and 201–): 101–110 … 141–150 and 161–185 by collection, and
+ * 151–160 and 186–190 gold (rewards-format.js). Never reuse or renumber one.
  */
 (function (root) {
   'use strict';
   if (root.StipsProfileAnim) return;
 
-  const r1 = (n) => Math.round(n * 10) / 10;
-  const svgUrl = (body, w, h, extra = '') =>
-    `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'${extra}>${body}</svg>`)}")`;
-  /** A picture that scales to its box. */
-  const pic = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}'>${body}</svg>`)}")`;
-  const stretch = (w, h, body) => svgUrl(body, w, h, " preserveAspectRatio='none'");
-  const lin = (deg, ...stops) => `linear-gradient(${deg}, ${stops.join(', ')})`;
-  const rad = (at, ...stops) => `radial-gradient(${at}, ${stops.join(', ')})`;
-  const stopsOf = (stops) => stops.map(([o, c, a]) => `<stop offset='${o}' stop-color='${c}'${a != null ? ` stop-opacity='${a}'` : ''}/>`).join('');
-  const grad = (id, stops, x2 = 0, y2 = 1) => `<linearGradient id='${id}' x1='0' y1='0' x2='${x2}' y2='${y2}'>${stopsOf(stops)}</linearGradient>`;
-  const radial = (id, stops, extra = '') => `<radialGradient id='${id}'${extra}>${stopsOf(stops)}</radialGradient>`;
-  const blur = (id, s) => `<filter id='${id}' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='${s}'/></filter>`;
+  const TAU = Math.PI * 2;
+  const { sin, cos, PI, floor, abs, min, max, round, sqrt } = Math;
 
-  function rng(seed) {
-    let a = seed >>> 0;
-    return () => {
-      a = (a + 0x6d2b79f5) >>> 0;
-      let t = a;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
+  // --------------------------------------------------------------- chance ---
+
+  /** A fixed random number 0..1 for a whole number (and a seed). */
+  function rnd(i, s = 0) {
+    let h = (Math.imul(i | 0, 374761393) + Math.imul(s | 0, 668265263)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    h = Math.imul(h ^ (h >>> 16), 2246822519);
+    return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
   }
-
-  /** Mix two #rrggbb colors. */
-  function mix(a, b, t) {
-    const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-    const A = p(a);
-    const B = p(b);
-    return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
-  }
-
-  // -------------------------------------------------------------- noise ---
-  // Smooth "random" curves that repeat exactly over [0, 1), so scenery
-  // strips meet themselves without a seam.
-
-  function noise1(seed, period) {
-    const r = rng(seed);
-    const v = Array.from({ length: period }, () => r() * 2 - 1);
-    return (t) => {
-      const x = ((((t % 1) + 1) % 1) * period);
-      const i = Math.floor(x);
-      const f = x - i;
-      const a = v[(i - 1 + period) % period];
-      const b = v[i % period];
-      const c = v[(i + 1) % period];
-      const d = v[(i + 2) % period];
-      return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
-    };
-  }
-  /** Rolling: a few octaves of smooth noise, about -1..1. */
-  function fbm(seed, base, oct) {
-    const ns = [];
-    for (let o = 0; o < oct; o++) ns.push(noise1(seed + o * 101, base * 2 ** o));
-    return (t) => {
-      let s = 0;
-      let a = 1;
-      let n = 0;
-      for (const f of ns) {
-        s += f(t) * a;
-        n += a;
-        a *= 0.5;
-      }
-      return s / n;
-    };
-  }
-  /** Mountains: sharp crests, 0..1. */
-  function ridged(seed, base, oct) {
-    const ns = [];
-    for (let o = 0; o < oct; o++) ns.push(noise1(seed + o * 131, base * 2 ** o));
-    return (t) => {
-      let s = 0;
-      let a = 1;
-      let n = 0;
-      for (const f of ns) {
-        const v = 1 - Math.min(1, Math.abs(f(t)));
-        s += v * v * a;
-        n += a;
-        a *= 0.5;
-      }
-      return s / n;
-    };
-  }
-
-  const band = (W, H, body) => ({ img: svgUrl(body, W, H), ar: W / H });
-
-  // ------------------------------------------------------------ scenery ---
-
-  function pine(x, g, h) {
-    const w = h * 0.34;
-    const p = (dx, dy) => `${r1(x + dx * w)} ${r1(g - dy * h)}`;
-    return `M${p(0, 1)}L${p(0.24, 0.66)}L${p(0.14, 0.64)}L${p(0.4, 0.32)}L${p(0.26, 0.31)}L${p(0.5, 0)}L${p(-0.5, 0)}L${p(-0.26, 0.31)}L${p(-0.4, 0.32)}L${p(-0.14, 0.64)}L${p(-0.24, 0.66)}Z`;
-  }
-  function roundTree(x, g, h, r) {
-    const c = h * 0.36;
-    const a = (cx, cy, rr) => `M${r1(cx - rr)} ${r1(cy)}a${r1(rr)} ${r1(rr)} 0 1 0 ${r1(rr * 2)} 0a${r1(rr)} ${r1(rr)} 0 1 0 ${r1(-rr * 2)} 0Z`;
-    return a(x, g - h + c, c) + a(x - c * 0.55, g - h + c * 1.6, c * 0.75 * (0.8 + r * 0.4)) + a(x + c * 0.6, g - h + c * 1.55, c * 0.7) + `M${r1(x - h * 0.04)} ${r1(g - h * 0.4)}h${r1(h * 0.08)}V${r1(g + 2)}h${r1(-h * 0.08)}Z`;
-  }
-  function treesAlong(seed, W, ground, t) {
-    const r = rng(seed);
-    let d = '';
-    let x = -r() * t.gap;
-    while (x < W) {
-      const g = ground(x) + t.H * 0.03;
-      // heights are shares of the room above the ground, so trees never hit the top
-      const h = Math.min(0.96, 1.6 * (t.h[0] + r() * (t.h[1] - t.h[0]))) * (g - t.H * 0.03);
-      const rr = r();
-      const one = (cx) => (t.kind === 'round' ? roundTree(cx, g, h, rr) : pine(cx, g, h));
-      d += one(x);
-      if (x < h) d += one(x + W);
-      if (x > W - h) d += one(x - W);
-      x += t.gap * (0.5 + r());
-    }
-    return d;
-  }
-
-  /**
-   * A strip of land: a smooth (or mountain) skyline filled below, with trees,
-   * a lit rim or anything else drawn on it.
-   * o: y (mean height, 0 top - 1 bottom), amp, base (bumps), oct, ridged,
-   *    fill, defs, trees {gap, h:[min,max] of the strip's height, kind},
-   *    rim, rimW, more(ground, W, H).
-   */
-  function land(seed, o) {
-    const W = o.W || 800;
-    const H = o.H || 100;
-    const N = o.steps || 240;
-    const f = o.ridged ? ridged(seed, o.base || 4, o.oct || 4) : fbm(seed, o.base || 3, o.oct || 3);
-    const ys = [];
-    let line = '';
-    for (let i = 0; i <= N; i++) {
-      const v = f(i / N);
-      const y = (o.y - o.amp * (o.ridged ? v : v)) * H;
-      ys.push(y);
-      line += (i ? 'L' : 'M') + r1((i / N) * W) + ' ' + r1(y);
-    }
-    const ground = (x) => {
-      const t = ((((x / W) % 1) + 1) % 1) * N;
-      const i = Math.floor(t);
-      return ys[i] + ((ys[i + 1] !== undefined ? ys[i + 1] : ys[i]) - ys[i]) * (t - i);
-    };
-    let d = `${line}L${W} ${H + 2}L0 ${H + 2}Z`;
-    if (o.trees) d += treesAlong(seed + 9, W, ground, Object.assign({ H }, o.trees));
-    let body = `<path d='${d}' fill='${o.fill}'/>`;
-    if (o.rim) body += `<path d='${line}' fill='none' stroke='${o.rim}' stroke-width='${o.rimW || 1.4}' stroke-linejoin='round' opacity='${o.rimOp || 1}'/>`;
-    if (o.more) body += o.more(ground, W, H);
-    return band(W, H, (o.defs ? `<defs>${o.defs}</defs>` : '') + body);
-  }
-
-  /** A city skyline; `wins` are its lit windows (a twin strip that can twinkle). */
-  function skyline(seed, W, H, o) {
-    const r = rng(seed);
-    let x = 0;
-    let body = '';
-    let wins = '';
-    while (x < W - 4) {
-      let bw = Math.round(o.w[0] + r() * (o.w[1] - o.w[0]));
-      if (x + bw > W) bw = W - x;
-      const bh = H * (o.h[0] + r() * (o.h[1] - o.h[0]));
-      const top = H - bh;
-      body += `<rect x='${x}' y='${r1(top)}' width='${bw}' height='${r1(bh + 1)}'/>`;
-      const roof = r();
-      if (roof < 0.16 && bw > 12) body += `<rect x='${r1(x + bw * 0.22)}' y='${r1(top - H * 0.05)}' width='${r1(bw * 0.56)}' height='${r1(H * 0.05 + 1)}'/>`;
-      else if (roof < 0.28) body += `<rect x='${r1(x + bw / 2 - 0.6)}' y='${r1(top - H * 0.12)}' width='1.2' height='${r1(H * 0.12)}'/>`;
-      else if (roof < 0.34 && bw > 10) body += `<path d='M${x} ${r1(top + 0.5)}L${r1(x + bw / 2)} ${r1(top - bw * 0.3)}L${x + bw} ${r1(top + 0.5)}Z'/>`;
-      const cw = o.cell || 5;
-      for (let wy = top + 4; wy < H - 3; wy += cw * 1.25) {
-        for (let wx = x + 2.4; wx < x + bw - 3; wx += cw) if (r() < o.share) wins += `<rect x='${r1(wx)}' y='${r1(wy)}' width='${r1(cw * 0.42)}' height='${r1(cw * 0.56)}'/>`;
-      }
-      x += bw + (r() < 0.22 ? Math.round(2 + r() * 5) : 0);
-    }
-    return {
-      body: band(W, H, `<g fill='${o.fill}'>${body}</g>`),
-      wins: band(W, H, `<g fill='${o.lit}'>${wins}</g>`),
-    };
-  }
-
-  /** Soft clouds: puffs on a flat base, lit from above. */
-  function clouds(seed, W, H, n, o) {
-    const r = rng(seed);
-    let defs = '';
-    let out = '';
-    for (let i = 0; i < n; i++) {
-      const w = W * (o.w[0] + r() * (o.w[1] - o.w[0]));
-      const cx = ((i + 0.2 + r() * 0.6) / n) * W;
-      const cy = H * (o.y[0] + r() * (o.y[1] - o.y[0]));
-      const k = 6 + Math.floor(r() * 4);
-      let parts = '';
-      let minR = 1e9;
-      let maxR = 0;
-      for (let j = 0; j < k; j++) {
-        const t = (j + 0.5) / k;
-        const rr = w * (0.05 + 0.13 * Math.sin(Math.PI * t) ** 1.4) * (0.75 + 0.5 * r());
-        minR = Math.min(minR, rr);
-        maxR = Math.max(maxR, rr);
-        parts += `<circle cx='${r1(cx - w / 2 + w * t + (r() - 0.5) * w * 0.05)}' cy='${r1(cy - rr * (0.75 + r() * 0.35))}' r='${r1(rr)}'/>`;
-      }
-      const x0 = cx - w / 2 + w / (2 * k);
-      parts += `<rect x='${r1(x0)}' y='${r1(cy - minR * 0.8)}' width='${r1(w - w / k)}' height='${r1(minR * 0.8)}' rx='${r1(minR * 0.4)}'/>`;
-      defs += `<linearGradient id='c${i}' gradientUnits='userSpaceOnUse' x1='0' y1='${r1(cy - maxR * 2)}' x2='0' y2='${r1(cy)}'>${stopsOf([[0, o.top], [0.55, o.top], [1, o.bot]])}</linearGradient>`;
-      const op = o.op ? r1(o.op[0] + r() * (o.op[1] - o.op[0])) : 1;
-      const one = (dx) => `<g fill='url(#c${i})' opacity='${op}' transform='translate(${r1(dx)} 0)'>${parts}</g>`;
-      out += one(0);
-      if (cx - w / 2 < 0) out += one(W);
-      if (cx + w / 2 > W) out += one(-W);
-    }
-    return band(W, H, `<defs>${defs}${blur('b', o.blur || 0.7)}</defs><g filter='url(#b)'>${out}</g>`);
-  }
-
-  /** Long thin clouds lit from below (sunsets). */
-  function streaks(seed, W, H, n, o) {
-    const r = rng(seed);
-    let out = `<defs>${grad('s', [[0, o.c, 0], [0.25, o.c, 0.9], [0.75, o.c, 0.9], [1, o.c, 0]], 1, 0)}${grad('e', [[0, o.edge, 0], [0.3, o.edge, 1], [0.7, o.edge, 1], [1, o.edge, 0]], 1, 0)}${blur('b', o.blur || 0.8)}</defs><g filter='url(#b)'>`;
-    for (let i = 0; i < n; i++) {
-      const w = W * (0.18 + r() * 0.3);
-      const h = H * (0.08 + r() * 0.1);
-      const x = r() * W;
-      const y = H * (0.15 + r() * 0.7);
-      const one = (cx) => `<rect x='${r1(cx)}' y='${r1(y)}' width='${r1(w)}' height='${r1(h)}' rx='${r1(h / 2)}' fill='url(#s)'/><rect x='${r1(cx + w * 0.1)}' y='${r1(y + h * 0.62)}' width='${r1(w * 0.8)}' height='${r1(h * 0.38)}' rx='${r1(h / 4)}' fill='url(#e)'/>`;
-      out += one(x);
-      if (x + w > W) out += one(x - W);
-    }
-    return band(W, H, out + '</g>');
-  }
-
-  /** Mist: wide soft ellipses. */
-  function mist(seed, W, H, n, color, op, s = 7) {
-    const r = rng(seed);
-    let out = `<defs>${blur('b', s)}</defs><g filter='url(#b)' fill='${color}'>`;
-    for (let i = 0; i < n; i++) {
-      const rx = (W / n) * (0.6 + r() * 0.6);
-      const x = ((i + r()) / n) * W;
-      const y = H * (0.45 + r() * 0.2);
-      const ry = H * (0.14 + r() * 0.12);
-      const o = r1(op * (0.6 + r() * 0.4));
-      for (const dx of [0, W, -W]) out += `<ellipse cx='${r1(x + dx)}' cy='${r1(y)}' rx='${r1(rx)}' ry='${r1(ry)}' opacity='${o}'/>`;
-    }
-    return band(W, H, out + '</g>');
-  }
-
-  /** Aurora: a curtain of light rising from a wavy lower edge. */
-  function aurora(seed, W, H, o) {
-    const f = fbm(seed, 2, 3);
-    const g = fbm(seed + 5, 7, 2);
-    const r = rng(seed + 9);
-    const N = 110;
-    let out = `<defs>${blur('b', o.blur || 1.8)}<linearGradient id='a' x1='0' y1='1' x2='0' y2='0'>${stopsOf([[0, o.c1, 0], [0.06, o.c1, 0.95], [0.3, o.c1, 0.5], [0.7, o.c2, 0.18], [1, o.c2, 0]])}</linearGradient></defs><g filter='url(#b)'>`;
-    for (let i = -4; i < N + 4; i++) {
-      const t0 = i / N;
-      const t1 = (i + 1) / N;
-      const e0 = (o.y + o.amp * f(t0)) * H;
-      const e1 = (o.y + o.amp * f(t1)) * H;
-      const L = o.len * H * (0.6 + 0.5 * (g(t0) + 1) * 0.5);
-      out += `<path d='M${r1(t0 * W)} ${r1(e0)}L${r1(t1 * W + 0.8)} ${r1(e1)}L${r1(t1 * W + 0.8)} ${r1(e1 - L)}L${r1(t0 * W)} ${r1(e0 - L)}Z' fill='url(#a)' opacity='${r1(0.45 + 0.55 * r())}'/>`;
-    }
-    return band(W, H, out + '</g>');
-  }
-
-  /** Water: a wavy surface filled below, with a light crest line. */
-  function waves(seed, W, H, o) {
-    const f = fbm(seed, o.base || 4, 2);
-    const N = 200;
-    let line = '';
-    for (let i = 0; i <= N; i++) line += (i ? 'L' : 'M') + r1((i / N) * W) + ' ' + r1((o.y + o.amp * f(i / N)) * H);
-    let body = `<path d='${line}L${W} ${H + 2}L0 ${H + 2}Z' fill='${o.fill}'${o.filter ? ` filter='url(#${o.filter})'` : ''}/>`;
-    if (o.crest) body += `<path d='${line}' fill='none' stroke='${o.crest}' stroke-width='${o.cw || 1.2}' opacity='${o.co || 0.7}' stroke-linecap='round'/>`;
-    return band(W, H, (o.defs ? `<defs>${o.defs}</defs>` : '') + body);
-  }
-
-  /** Short light dashes on water that can twinkle. */
-  function glitter(seed, W, H, n, color, y0 = 0.1) {
-    const r = rng(seed);
-    let out = `<g fill='${color}'>`;
-    for (let i = 0; i < n; i++) {
-      const y = H * (y0 + r() * (1 - y0 - 0.05));
-      const w = 3 + r() * 10 * (y / H);
-      const x = r() * (W - w);
-      out += `<rect x='${r1(x)}' y='${r1(y)}' width='${r1(w)}' height='${r1(0.8 + (y / H) * 0.8)}' rx='.5' opacity='${r1(0.35 + r() * 0.6)}'/>`;
-    }
-    return band(W, H, out + '</g>');
-  }
-
-  /** Soft beams of light from the top. */
-  function beams(W, H, list, color, op, s = 6) {
-    let out = `<defs>${blur('b', s)}<linearGradient id='g' x1='0' y1='0' x2='0' y2='1'>${stopsOf([[0, color, op], [0.7, color, op * 0.35], [1, color, 0]])}</linearGradient></defs><g filter='url(#b)' fill='url(#g)'>`;
-    for (const [x, w, lean, w2] of list) out += `<path d='M${x} -10h${w}L${x + w + lean + w2} ${H}H${x + lean}Z'/>`;
-    return stretch(W, H, out + '</g>');
-  }
-
-  // ------------------------------------------------------------- tiles ---
-
-  const sparkPath = (x, y, s, q = 0.22) => {
-    const k = r1(s * q);
-    return `M${x} ${r1(y - s)}Q${r1(x + k)} ${r1(y - k)} ${r1(x + s)} ${y}Q${r1(x + k)} ${r1(y + k)} ${x} ${r1(y + s)}Q${r1(x - k)} ${r1(y + k)} ${r1(x - s)} ${y}Q${r1(x - k)} ${r1(y - k)} ${x} ${r1(y - s)}Z`;
+  const mod = (a, n) => ((a % n) + n) % n;
+  const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, x) => {
+    const t = clamp((x - a) / (b - a));
+    return t * t * (3 - 2 * t);
   };
-  /** Stars: many tiny ones, a few brighter, rare glints; wraps at the edges. */
-  function starfield(seed, w, h, n, color = '#fff', glints = true) {
-    const r = rng(seed);
-    let out = '';
-    for (let i = 0; i < n; i++) {
-      const x = r1(3 + r() * (w - 6));
-      const y = r1(3 + r() * (h - 6));
-      const k = r();
-      if (glints && i % 17 === 0) out += `<path d='${sparkPath(x, y, r1(2 + r() * 1.4), 0.12)}' fill='${color}' opacity='.9'/>`;
-      else out += `<circle cx='${x}' cy='${y}' r='${r1(k < 0.85 ? 0.35 + r() * 0.45 : 0.8 + r() * 0.5)}' fill='${color}' opacity='${r1(k < 0.85 ? 0.35 + r() * 0.4 : 0.85)}'/>`;
-    }
-    return svgUrl(out, w, h);
+  /** Smooth noise along a line, -1..1. `per`: it repeats every `per` whole steps. */
+  function n1(x, s = 0, per = 0) {
+    const i = floor(x);
+    const f = x - i;
+    const u = f * f * f * (f * (f * 6 - 15) + 10);
+    const a = rnd(per ? mod(i, per) : i, s);
+    const b = rnd(per ? mod(i + 1, per) : i + 1, s);
+    return (a + (b - a) * u) * 2 - 1;
   }
-  function dotsTile(seed, w, h, n, color, rr, op) {
-    const r = rng(seed);
-    let out = '';
-    for (let i = 0; i < n; i++) {
-      const x = r1(r() * w);
-      const y = r1(r() * h);
-      const s = r1(rr[0] + r() * (rr[1] - rr[0]));
-      const o = r1(op[0] + r() * (op[1] - op[0]));
-      for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) {
-        const cx = x + dx;
-        const cy = y + dy;
-        if (cx < -s || cx > w + s || cy < -s || cy > h + s) continue;
-        out += `<circle cx='${r1(cx)}' cy='${r1(cy)}' r='${s}' fill='${color}' opacity='${o}'/>`;
+  function fbm(x, s = 0, oct = 3, per = 0) {
+    let v = 0;
+    let a = 1;
+    let n = 0;
+    for (let o = 0; o < oct; o++) {
+      v += a * n1(x, s + o * 17, per);
+      n += a;
+      a *= 0.5;
+      x *= 2;
+      per *= 2;
+    }
+    return v / n;
+  }
+  /** Smooth noise on a plane, -1..1 (`per`: repeats across). */
+  function n2(x, y, s = 0, per = 0) {
+    const i = floor(x);
+    const j = floor(y);
+    const fx = x - i;
+    const fy = y - j;
+    const u = fx * fx * (3 - 2 * fx);
+    const v = fy * fy * (3 - 2 * fy);
+    const i0 = per ? mod(i, per) : i;
+    const i1 = per ? mod(i + 1, per) : i + 1;
+    const a = rnd(i0 + j * 971, s);
+    const b = rnd(i1 + j * 971, s);
+    const c = rnd(i0 + (j + 1) * 971, s);
+    const d = rnd(i1 + (j + 1) * 971, s);
+    return (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v) * 2 - 1;
+  }
+  function fbm2(x, y, s = 0, oct = 4, per = 0) {
+    let v = 0;
+    let a = 1;
+    let n = 0;
+    for (let o = 0; o < oct; o++) {
+      v += a * n2(x, y, s + o * 31, per);
+      n += a;
+      a *= 0.5;
+      x *= 2;
+      y *= 2;
+      per *= 2;
+    }
+    return v / n;
+  }
+
+  // --------------------------------------------------------------- colors ---
+
+  const HEX = new Map();
+  function rgb(h) {
+    let c = HEX.get(h);
+    if (!c) {
+      const x = h.length === 4 ? h[1] + h[1] + h[2] + h[2] + h[3] + h[3] : h.slice(1);
+      c = [parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16)];
+      HEX.set(h, c);
+    }
+    return c;
+  }
+  const rgba = (h, a = 1) => {
+    const c = rgb(h);
+    return `rgba(${c[0]},${c[1]},${c[2]},${a < 0.002 ? 0 : round(a * 1000) / 1000})`;
+  };
+  const mix = (a, b, t) => {
+    const A = rgb(a);
+    const B = rgb(b);
+    return '#' + A.map((v, i) => round(v + (B[i] - v) * clamp(t)).toString(16).padStart(2, '0')).join('');
+  };
+  /** A color along a list of colors, x 0..1. */
+  const along = (list, x) => {
+    const p = clamp(x) * (list.length - 1);
+    const i = min(list.length - 2, floor(p));
+    return mix(list[i], list[i + 1], p - i);
+  };
+  const css = (dir, ...stops) => (/deg$/.test(dir) ? 'linear' : 'radial') + `-gradient(${dir}, ${stops.join(', ')})`;
+
+  // ------------------------------------------------------------ paint box ---
+
+  function canvas(w, h) {
+    const n = document.createElement('canvas');
+    n.width = max(1, round(w));
+    n.height = max(1, round(h));
+    return n;
+  }
+
+  // a soft round light, kept once per color
+  const GLOW = new Map();
+  function glowOf(color) {
+    let s = GLOW.get(color);
+    if (s) return s;
+    s = canvas(96, 96);
+    const c = s.getContext('2d');
+    const g = c.createRadialGradient(48, 48, 0, 48, 48, 48);
+    for (let i = 0; i <= 10; i++) {
+      const x = i / 10;
+      g.addColorStop(x, rgba(color, (Math.exp(-4.2 * x * x) - 0.015) / 0.985));
+    }
+    c.fillStyle = g;
+    c.fillRect(0, 0, 96, 96);
+    if (GLOW.size > 160) GLOW.clear();
+    GLOW.set(color, s);
+    return s;
+  }
+
+  function paintBox(h) {
+    const g = { c: h.ctx, W: 100, t: 0, k: 1 };
+    const kept = () => h.kept;
+    const on = (ctx, fn) => {
+      const was = g.c;
+      g.c = ctx;
+      try {
+        fn(g);
+      } finally {
+        g.c = was;
       }
-    }
-    return svgUrl(out, w, h);
-  }
-  /** Rain: thin slanted strokes; the tile is w wide and h tall, the slant is w/h. */
-  function rainTile(seed, w, h, n, color, len, op, width = 1) {
-    const r = rng(seed);
-    let out = `<defs>${grad('r', [[0, color, 0], [1, color, op]])}</defs>`;
-    const dx = -w / h;
-    for (let i = 0; i < n; i++) {
-      const x = r() * w;
-      const y = r() * h;
-      const l = len * (0.7 + r() * 0.6);
-      const one = (cx, cy) => `<path d='M${r1(cx)} ${r1(cy)}l${r1(dx * l)} ${r1(l)}' stroke='url(#r)' stroke-width='${width}' stroke-linecap='round'/>`;
-      out += one(x, y);
-      if (y + l > h) out += one(x + w, y - h);
-      out += one(x - w, y);
-    }
-    return svgUrl(out, w, h);
-  }
-  function snowTile(seed, w, h, n, rr, op) {
-    return dotsTile(seed, w, h, n, '#ffffff', rr, op);
-  }
+    };
 
-  // A fine film grain over the finished picture: one shared tile.
-  const GRAIN = svgUrl(`<filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.55'/></filter><rect width='160' height='160' filter='url(#n)'/>`, 160, 160);
-  const grain = (op = 0.5) => ({ kind: 'tile', bg: GRAIN, size: [160, 160], anim: 'none', op: r1(op * 0.22 * 100) / 100, blend: 'overlay' });
+    /** A gradient down the picture: v(y0, y1, [[at, color, alpha], ...]). */
+    g.v = (y0, y1, stops) => g.lin(0, y0, 0, y1, stops);
+    g.lin = (x0, y0, x1, y1, stops) => {
+      const q = g.c.createLinearGradient(x0, y0, x1, y1);
+      stops.forEach((s, i) => (typeof s === 'string' ? q.addColorStop(i / (stops.length - 1), s[0] === '#' ? s : s) : q.addColorStop(s[0], s[2] == null ? s[1] : rgba(s[1], s[2]))));
+      return q;
+    };
+    g.rad = (x, y, r, stops, x0 = x, y0 = y) => {
+      const q = g.c.createRadialGradient(x0, y0, 0, x, y, r);
+      stops.forEach((s, i) => (typeof s === 'string' ? q.addColorStop(i / (stops.length - 1), s) : q.addColorStop(s[0], s[2] == null ? s[1] : rgba(s[1], s[2]))));
+      return q;
+    };
+    g.rect = (fill, y0 = 0, y1 = 100, x0 = 0, x1 = g.W) => {
+      g.c.fillStyle = fill;
+      g.c.fillRect(x0 - 1, y0, x1 - x0 + 2, y1 - y0 + 0.4);
+    };
+    /** The sky: colors from the top down. */
+    g.sky = (...stops) => g.rect(g.v(0, 100, stops));
+    g.a = (a, fn) => {
+      const was = g.c.globalAlpha;
+      g.c.globalAlpha = was * clamp(a);
+      fn();
+      g.c.globalAlpha = was;
+    };
+    /** Paint that adds light. */
+    g.add = (fn, mode = 'lighter') => {
+      const was = g.c.globalCompositeOperation;
+      g.c.globalCompositeOperation = mode;
+      fn();
+      g.c.globalCompositeOperation = was;
+    };
+    g.at = (x, y, rot, s, fn, sy = s) => {
+      const c = g.c;
+      c.save();
+      c.translate(x, y);
+      if (rot) c.rotate(rot);
+      if (s !== 1 || sy !== 1) c.scale(s, sy);
+      fn(c);
+      c.restore();
+    };
+    /** A soft light. */
+    g.glow = (x, y, r, color, a = 1, ry = r) => {
+      if (a <= 0.003 || r <= 0) return;
+      const c = g.c;
+      const was = c.globalAlpha;
+      c.globalAlpha = was * clamp(a);
+      c.drawImage(glowOf(color), x - r, y - ry, r * 2, ry * 2);
+      c.globalAlpha = was;
+    };
+    g.dot = (x, y, r, fill) => {
+      const c = g.c;
+      if (fill) c.fillStyle = fill;
+      c.beginPath();
+      c.arc(x, y, max(0, r), 0, TAU);
+      c.fill();
+    };
+    g.oval = (x, y, rx, ry, fill, rot = 0) => {
+      const c = g.c;
+      if (fill) c.fillStyle = fill;
+      c.beginPath();
+      c.ellipse(x, y, max(0, rx), max(0, ry), rot, 0, TAU);
+      c.fill();
+    };
+    g.ring = (x, y, r, stroke, w = 0.6, ry = r) => {
+      const c = g.c;
+      c.strokeStyle = stroke;
+      c.lineWidth = w;
+      c.beginPath();
+      c.ellipse(x, y, max(0, r), max(0, ry), 0, 0, TAU);
+      c.stroke();
+    };
+    /** A path from points, or from an SVG path string. */
+    g.shape = (d, fill, stroke, w = 0.6) => {
+      const c = g.c;
+      let p = d;
+      if (typeof d === 'string') p = PATHS.get(d) || (PATHS.set(d, new Path2D(d)), PATHS.get(d));
+      else if (Array.isArray(d)) {
+        p = new Path2D();
+        d.forEach((q, i) => (i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])));
+        p.closePath();
+      }
+      if (fill) {
+        c.fillStyle = fill;
+        c.fill(p);
+      }
+      if (stroke) {
+        c.strokeStyle = stroke;
+        c.lineWidth = w;
+        c.lineJoin = c.lineCap = 'round';
+        c.stroke(p);
+      }
+    };
+    g.seg = (x0, y0, x1, y1, stroke, w = 0.5) => {
+      const c = g.c;
+      c.strokeStyle = stroke;
+      c.lineWidth = w;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(x0, y0);
+      c.lineTo(x1, y1);
+      c.stroke();
+    };
+    /** Fill everything under a line y = f(x) (down to `to`, or to another line). */
+    g.under = (f, fill, to = 101, step = 3) => {
+      const c = g.c;
+      c.fillStyle = fill;
+      c.beginPath();
+      for (let x = -2; x <= g.W + 2 + step; x += step) x === -2 ? c.moveTo(x, f(x)) : c.lineTo(x, f(x));
+      if (typeof to === 'function') for (let x = g.W + 2 + step; x >= -2 - step; x -= step) c.lineTo(x, to(x));
+      else {
+        c.lineTo(g.W + step + 2, to);
+        c.lineTo(-2, to);
+      }
+      c.closePath();
+      c.fill();
+    };
+    g.line = (f, stroke, w = 0.6, x0 = -2, x1 = g.W + 2, step = 3) => {
+      const c = g.c;
+      c.strokeStyle = stroke;
+      c.lineWidth = w;
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      c.beginPath();
+      for (let x = x0; ; x += step) {
+        const q = min(x, x1);
+        x === x0 ? c.moveTo(q, f(q)) : c.lineTo(q, f(q));
+        if (x >= x1) break;
+      }
+      c.stroke();
+    };
+    /** A picture that never changes: painted once, then only shown. div > 1 = softer (fewer dots). */
+    g.layer = (key, fn, div = 1, dx = 0, dy = 0) => {
+      let L = kept().get(key);
+      if (!L) {
+        L = canvas((g.W * g.k) / div, (100 * g.k) / div);
+        const x = L.getContext('2d');
+        x.setTransform(L.width / g.W, 0, 0, L.height / 100, 0, 0);
+        on(x, fn);
+        kept().set(key, L);
+      }
+      g.c.drawImage(L, dx, dy, g.W, 100);
+    };
+    /** The same, drawn again each time, with few dots: soft light that moves. */
+    g.soft = (key, div, fn) => {
+      let L = kept().get(key);
+      if (!L) kept().set(key, (L = canvas(max(8, (g.W * g.k) / div), max(6, (100 * g.k) / div))));
+      const x = L.getContext('2d');
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.clearRect(0, 0, L.width, L.height);
+      x.setTransform(L.width / g.W, 0, 0, L.height / 100, 0, 0);
+      x.globalAlpha = 1;
+      x.globalCompositeOperation = 'source-over';
+      on(x, fn);
+      g.c.drawImage(L, 0, 0, g.W, 100);
+    };
+    /** A strip `len` wide that repeats across and slides: strip(key, len, offset, paint(g, len)). */
+    g.strip = (key, len, off, fn, y0 = 0, y1 = 100, div = 1) => {
+      let L = kept().get(key);
+      if (!L) {
+        L = canvas((len * g.k) / div, ((y1 - y0) * g.k) / div);
+        const x = L.getContext('2d');
+        x.setTransform(L.width / len, 0, 0, L.height / (y1 - y0), 0, (-y0 * L.height) / (y1 - y0));
+        on(x, () => fn(g, len));
+        kept().set(key, L);
+      }
+      const o = mod(off, len);
+      for (let x = o - len; x < g.W; x += len) if (x + len > 0) g.c.drawImage(L, x, y0, len + 0.15, y1 - y0);
+    };
+    /** In a strip: paint a thing on both sides of the seam. */
+    g.both = (x, r, len, fn) => {
+      fn(x);
+      if (x < r) fn(x + len);
+      if (x > len - r) fn(x - len);
+    };
+    /** A picture made dot by dot: field(key, w, h, f(u, v, out)) with out = [r, g, b, a] 0..255. `live`: again each time. */
+    g.field = (key, w, h, f, o = {}) => {
+      let L = kept().get(key);
+      if (!L || o.live) {
+        if (!L) kept().set(key, (L = canvas(w, h)));
+        const x = L.getContext('2d');
+        const im = L.stxIm || (L.stxIm = x.createImageData(w, h));
+        const d = im.data;
+        const out = [0, 0, 0, 255];
+        for (let j = 0, p = 0; j < h; j++)
+          for (let i = 0; i < w; i++, p += 4) {
+            out[3] = 255;
+            f((i + 0.5) / w, (j + 0.5) / h, out);
+            d[p] = out[0];
+            d[p + 1] = out[1];
+            d[p + 2] = out[2];
+            d[p + 3] = out[3];
+          }
+        x.putImageData(im, 0, 0);
+        if (!o.live) L.stxIm = null;
+      }
+      const c = g.c;
+      c.imageSmoothingEnabled = true;
+      c.imageSmoothingQuality = 'high';
+      if (o.len) {
+        const q = mod(o.off || 0, o.len);
+        let x = q - o.len;
+        while (o.from != null && x > o.from) x -= o.len;
+        for (; x < g.W; x += o.len) if (x + o.len > (o.from || 0)) c.drawImage(L, 0, 0, w, h, x, o.y || 0, o.len + 0.15, o.h || 100);
+      } else c.drawImage(L, o.x || 0, o.y || 0, o.w || g.W, o.h || 100);
+    };
 
-  // ---------------------------------------------------------- small pictures ---
+    // ------------------------------------------------- things many use ---
 
-  const SH = {
-    crescent: (c = '#f8f1d6') =>
-      pic(60, 60, `<defs>${radial('h', [[0, c, 0.35], [1, c, 0]])}</defs><circle cx='30' cy='30' r='30' fill='url(#h)'/><path d='M34 14A16 16 0 1 0 46 38 12.5 12.5 0 0 1 34 14Z' fill='${c}'/>`),
-    moon: (c = '#f4efdc') =>
-      pic(60, 60, `<defs>${radial('h', [[0, c, 0.4], [0.5, c, 0.12], [1, c, 0]])}${radial('m', [[0, '#ffffff'], [1, c]], " cx='.4' cy='.38' r='.7'")}</defs><circle cx='30' cy='30' r='30' fill='url(#h)'/><circle cx='30' cy='30' r='11' fill='url(#m)'/><circle cx='26' cy='27' r='2.4' fill='#000' opacity='.06'/><circle cx='33' cy='34' r='3' fill='#000' opacity='.05'/>`),
-    sun: (core = '#fff8e0', edge = '#ffd27a', halo = '#ffcf7a') =>
-      pic(80, 80, `<defs>${radial('h', [[0, halo, 0.55], [0.35, halo, 0.2], [1, halo, 0]])}${radial('s', [[0, core], [0.7, core], [1, edge]])}</defs><circle cx='40' cy='40' r='40' fill='url(#h)'/><circle cx='40' cy='40' r='12' fill='url(#s)'/>`),
-    bird: (c = '#2d2a3a') => pic(24, 10, `<path d='M0 5.4C4 1.6 8.4 1 12 6.2 15.6 1 20 1.6 24 5.4 20 3.8 15.8 4.2 12 8.4 8.2 4.2 4 3.8 0 5.4Z' fill='${c}'/>`),
-    lantern: () =>
-      pic(30, 40, `<defs>${radial('g', [[0, '#ffc46b', 0.55], [0.5, '#ff9a3c', 0.18], [1, '#ff8a3c', 0]])}${grad('b', [[0, '#ffe2a0'], [0.65, '#ffad52'], [1, '#e9772e']])}</defs><circle cx='15' cy='19' r='15' fill='url(#g)'/><path d='M9.5 9Q15 7.4 20.5 9L22 25Q15 27.6 8 25Z' fill='url(#b)'/><path d='M8 25Q15 27.6 22 25' fill='none' stroke='#c0581f' stroke-width='.8'/><ellipse cx='15' cy='23' rx='2.6' ry='1.6' fill='#fff7d6'/>`),
-    bokeh: (c, edge = 0.5) =>
-      pic(40, 40, `<defs>${radial('b', [[0, c, 0.16], [0.82, c, 0.24], [0.94, c, edge], [1, c, 0]])}</defs><circle cx='20' cy='20' r='20' fill='url(#b)'/>`),
-    glow: (c) => pic(20, 20, `<defs>${radial('g', [[0, '#ffffff'], [0.18, c], [0.45, c, 0.35], [1, c, 0]])}</defs><circle cx='10' cy='10' r='10' fill='url(#g)'/>`),
-    glint: (c = '#fff6d8') =>
-      pic(40, 40, `<defs>${radial('g', [[0, c, 0.7], [1, c, 0]])}</defs><circle cx='20' cy='20' r='7' fill='url(#g)'/><path d='${sparkPath(20, 20, 19, 0.06)}' fill='${c}'/><path d='${sparkPath(20, 20, 9, 0.08)}' fill='${c}' transform='rotate(45 20 20)' opacity='.6'/>`),
-    dot: (c, op = 1) => pic(10, 10, `<circle cx='5' cy='5' r='5' fill='${c}' opacity='${op}'/>`),
-    petal: (a = '#ffc9da', b = '#f59ab8') =>
-      pic(20, 24, `<defs>${grad('p', [[0, a], [1, b]])}</defs><path d='M10 23C3.6 18.4 1.4 10 5.6 3.6 7.4 1 9.2 2 10 4 10.8 2 12.6 1 14.4 3.6 18.6 10 16.4 18.4 10 23Z' fill='url(#p)'/>`),
-    maple: (a, b) =>
-      pic(24, 26, `<defs>${grad('l', [[0, a], [1, b]], 1, 1)}</defs><path d='M12 1L13.8 6.6 17.6 4.6 16.8 9.6 22.6 8.4 19.2 13 22 15 15.4 16.2 16.2 21 12 18.2 7.8 21 8.6 16.2 2 15 4.8 13 1.4 8.4 7.2 9.6 6.4 4.6 10.2 6.6Z' fill='url(#l)'/><path d='M12 17V25.5' stroke='${b}' stroke-width='1.2' stroke-linecap='round'/>`),
-    oak: (a, b) =>
-      pic(20, 28, `<defs>${grad('l', [[0, a], [1, b]], 1, 1)}</defs><path d='M10 1C13 3 12 5 14 6 16 7 16 9 14.5 10.5 17 12 17 14.6 14.5 15.6 16.4 17.6 15 20.4 12 20.4 11.4 22 10.4 23 10 23 9.6 23 8.6 22 8 20.4 5 20.4 3.6 17.6 5.5 15.6 3 14.6 3 12 5.5 10.5 4 9 4 7 6 6 8 5 7 3 10 1Z' fill='url(#l)'/><path d='M10 4V27' stroke='${b}' stroke-width='1' stroke-linecap='round'/>`),
-    butterfly: (a, b) =>
-      pic(32, 24, `<defs>${grad('w', [[0, a], [1, b]], 1, 1)}</defs><path d='M16 11C12.5 3 4.5 -0.5 2.2 3.4 0.4 6.6 4.6 11.6 16 11.6Z M16 11C19.5 3 27.5 -0.5 29.8 3.4 31.6 6.6 27.4 11.6 16 11.6Z' fill='url(#w)'/><path d='M16 12C11 13.4 6.6 17.8 8.6 20.6 10.6 23 14.4 18.4 16 12Z M16 12C21 13.4 25.4 17.8 23.4 20.6 21.4 23 17.6 18.4 16 12Z' fill='${b}' opacity='.9'/><path d='M16 6.5V19' stroke='#2c2430' stroke-width='1.4' stroke-linecap='round'/>`),
-    fish: (c) => pic(32, 14, `<path d='M2 7C8 1.4 16 1.2 22 5.4L29 1.6C28 5 28 9 29 12.4L22 8.6C16 12.8 8 12.6 2 7Z' fill='${c}'/>`),
-    feather: () =>
-      pic(16, 42, `<defs>${grad('f', [[0, '#fff0b8'], [0.5, '#e6b54c'], [1, '#a8731b']], 1, 1)}</defs><path d='M8 1C14.5 9 15 24 9 37 2.6 25 2 10 8 1Z' fill='url(#f)'/><path d='M8.4 4C8.6 15 8.8 27 8.6 41' stroke='#7d5310' stroke-width='.8' fill='none'/><path d='M8.6 14L12.6 11M8.6 20L13 17M8.6 26L12 24M8.4 17L4.4 14.6M8.5 23L4.2 21' stroke='#a8731b' stroke-width='.5' opacity='.6'/>`),
-    pearl: () => pic(20, 20, `<defs><radialGradient id='p' cx='.36' cy='.32' r='.75'>${stopsOf([[0, '#ffffff'], [0.55, '#f3ede7'], [1, '#c8bcb2']])}</radialGradient></defs><circle cx='10' cy='10' r='9.4' fill='url(#p)'/>`),
-    bubble: (op = 0.8) => pic(20, 20, `<circle cx='10' cy='10' r='8.6' fill='rgba(255,255,255,.08)' stroke='rgba(255,255,255,${op})' stroke-width='1'/><path d='M5.8 7.4A5 5 0 0 1 8.4 5' stroke='#fff' stroke-width='1.4' fill='none' stroke-linecap='round' opacity='${op}'/>`),
-    ring: (c, w = 1.2, op = 1) => pic(100, 100, `<circle cx='50' cy='50' r='${r1(49 - w)}' fill='none' stroke='${c}' stroke-width='${w}' opacity='${op}'/>`),
-    bar: (a, b) => pic(10, 100, `<defs>${grad('b', [[0, a], [1, b]])}</defs><rect x='1' y='0' width='8' height='100' rx='4' fill='url(#b)'/>`),
-    lily: () => pic(30, 30, `<path d='M15 15L28.5 12A13.8 13.8 0 1 1 26.6 7.6Z' fill='#3f8f5c'/><path d='M15 15L4.6 9.6M15 15L8.6 25.6M15 15L24.6 23.4M15 15L15 1.4' stroke='#2f7449' stroke-width='.7'/>`),
-    burst: (c, c2) => {
-      let d = '';
-      const r = rng(c.length * 97 + 5);
-      for (let i = 0; i < 24; i++) {
-        const a = (i / 24) * Math.PI * 2 + r() * 0.1;
-        const L = 34 + r() * 10;
-        for (let k = 0; k < 4; k++) {
-          const t = L - k * 6;
-          d += `<circle cx='${r1(50 + Math.cos(a) * t)}' cy='${r1(50 + Math.sin(a) * t)}' r='${r1(2 - k * 0.42)}' fill='${k ? c2 : c}' opacity='${r1(1 - k * 0.22)}'/>`;
+    /** Stars: small still ones, and brighter ones that twinkle. The sky turns very slowly. */
+    g.stars = (seed, n, y1 = 100, o = {}) => {
+      const len = 260;
+      const slide = g.t * (o.speed == null ? 0.7 : o.speed);
+      g.strip('st' + seed, len, slide, () => {
+        for (let i = 0; i < n * 2; i++) {
+          const y = rnd(i, seed) * y1;
+          g.a((0.25 + 0.6 * rnd(i, seed + 1)) * (1 - 0.5 * (y / y1)), () => g.dot(rnd(i, seed + 2) * len, y, 0.2 + 0.3 * rnd(i, seed + 3) ** 3, o.color || '#dfe8ff'));
+        }
+      });
+      const c = o.color || '#ffffff';
+      for (let i = 0; i < n * 0.4; i++) {
+        const x = mod(rnd(i, seed + 5) * len + slide, len) * (g.W > len ? g.W / len : 1);
+        const y = rnd(i, seed + 6) * y1 * 0.92;
+        const s = 0.5 + 0.5 * sin(g.t * (1.4 + 2 * rnd(i, seed + 7)) + i * 2.4);
+        g.spark(x, y, 0.9 + 1.5 * rnd(i, seed + 8), c, 0.25 + 0.75 * s);
+      }
+    };
+    /** A point of light with four fine rays. */
+    g.spark = (x, y, r, color, a = 1, turn = 0) => {
+      if (a <= 0.01) return;
+      g.glow(x, y, r * 1.7, color, a * 0.55);
+      g.at(x, y, turn, r, () => {
+        g.a(a, () => g.shape('M0 -1.5Q.07 -.07 1.5 0Q.07 .07 0 1.5Q-.07 .07 -1.5 0Q-.07 -.07 0 -1.5Z', color));
+      });
+    };
+    /** Soft sunbeams from a point, turning slowly. */
+    g.rays = (x, y, len, n, color, a, turn, w = 0.5) =>
+      g.soft('ry' + n + color, 7, () => {
+        const c = g.c;
+        for (let i = 0; i < n; i++) {
+          const m = turn + (i * TAU) / n;
+          const k = a * (0.55 + 0.45 * sin(g.t * 0.9 + i * 2.1));
+          const d = ((PI / n) * w) * (0.8 + 0.6 * rnd(i, n));
+          for (const [s, q] of [[1, 0.45], [0.55, 0.55]]) {
+            c.fillStyle = g.rad(x, y, len, [[0, color, k * q], [0.4, color, k * q * 0.55], [1, color, 0]]);
+            c.beginPath();
+            c.moveTo(x, y);
+            c.lineTo(x + cos(m - d * s) * len, y + sin(m - d * s) * len);
+            c.lineTo(x + cos(m + d * s) * len, y + sin(m + d * s) * len);
+            c.fill();
+          }
+        }
+      });
+    /** Soft cloud banks, real ones: made of noise, lit from above. Slide with `off`. */
+    g.clouds = (key, seed, y, h, o) => {
+      const per = o.per || 5;
+      const len = o.len || 420;
+      const C = rgb(o.top);
+      const D = rgb(o.low);
+      const cover = o.cover == null ? 0 : o.cover;
+      g.field('cl' + key, o.dots || 260, 56, (u, v, out) => {
+        const s = o.squash || 2.1;
+        const env = 1 - (abs(v - 0.55) / 0.5) ** 2.4;
+        const d = fbm2(u * per, v * s + 3, seed, 5, per) + cover + env * 0.55 - 0.55;
+        const lit = fbm2(u * per + 0.04, v * s + 2.72, seed, 4, per) + cover + env * 0.55 - 0.55;
+        const a = smooth(0, o.edge || 0.3, d - 0.5 * (1 - smooth(0, 0.3, v)));
+        const l = clamp(0.62 + (d - lit) * 1.5 - v * 0.45 + 0.1);
+        out[0] = lerp(D[0], C[0], l);
+        out[1] = lerp(D[1], C[1], l);
+        out[2] = lerp(D[2], C[2], l);
+        out[3] = 255 * a * (o.a == null ? 1 : o.a);
+      }, { len, off: o.off || 0, y, h });
+    };
+    /** Mountains: a sharp skyline, light on one side of each crest, haze at the foot. */
+    g.peaks = (key, seed, y, amp, o) => {
+      const len = o.len || 300;
+      const per = o.per || 6;
+      const f = (x) => {
+        let v = 0;
+        let a = 1;
+        let k = per / len;
+        let p = per;
+        let s = 0;
+        for (let i = 0; i < 5; i++) {
+          v += a * (1 - abs(n1(x * k, seed + i * 9, p)) * 1.6);
+          s += a;
+          a *= 0.45;
+          k *= 2;
+          p *= 2;
+        }
+        return y - amp * (v / s);
+      };
+      g.strip('pk' + key, len, o.off || 0, () => {
+        const W = g.W;
+        g.W = len;
+        g.under(f, g.v(y - amp, min(100, y + amp * 0.7), [[0, o.top], [1, o.low]]), 101, 0.8);
+        if (o.snow) {
+          const c = g.c;
+          c.save();
+          c.beginPath();
+          for (let x = -2; x <= len + 2; x += 0.8) x === -2 ? c.moveTo(x, f(x) - 0.2) : c.lineTo(x, f(x) - 0.2);
+          c.lineTo(len + 2, 101);
+          c.lineTo(-2, 101);
+          c.clip();
+          const lim = (x) => max(f(x) - 1, y - amp * 0.62 + 3.4 * n1(x * 0.28, seed + 60, round(len * 0.28)) + 2 * n1(x * 0.9, seed + 61, round(len * 0.9)));
+          g.under((x) => f(x) - 1, o.snow, lim, 0.8);
+          c.restore();
+        }
+        if (o.lit) {
+          // the side of each slope that faces the light
+          const c = g.c;
+          c.lineWidth = 0.7;
+          c.strokeStyle = o.lit;
+          c.beginPath();
+          for (let x = 0; x < len; x += 0.8) if (f(x + 0.8) > f(x)) (c.moveTo(x, f(x)), c.lineTo(x + 0.8, f(x + 0.8)));
+          c.stroke();
+        }
+        g.W = W;
+      });
+      return f;
+    };
+    /** Rolling hills. */
+    g.hills = (key, seed, y, amp, o) => {
+      const len = o.len || 340;
+      const per = o.per || 3;
+      const f = (x) => y - amp * fbm((x / len) * per, seed, o.oct || 2, per);
+      g.strip('hl' + key, len, o.off || 0, () => {
+        const W = g.W;
+        g.W = len;
+        g.under(f, g.v(y - amp, min(104, y + (o.deep || 26)), [[0, o.top], [1, o.low]]), 101, 1.5);
+        if (o.trees) {
+          for (let i = 0, x = 0; x < len; i++) {
+            x += o.trees.gap * (0.45 + 1.1 * rnd(i, seed + 3));
+            const s = o.trees.h * (0.55 + 0.7 * rnd(i, seed + 4));
+            g.both(x, s, len, (q) => g.pine(q, f(q) + s * 0.06, s, o.trees.color || o.top));
+          }
+        }
+        if (o.rim) g.line(f, o.rim, 0.5, -2, len + 2, 1.5);
+        if (o.more) o.more(f, len);
+        g.W = W;
+      });
+      return (x) => f(x - (o.off || 0));
+    };
+    g.pine = (x, y, h, color) => {
+      const c = g.c;
+      c.fillStyle = color;
+      c.beginPath();
+      c.moveTo(x, y - h);
+      for (let i = 1; i <= 5; i++) {
+        const yy = y - h + (h * 0.92 * i) / 5;
+        const w = h * 0.075 * i * 0.9;
+        c.lineTo(x + w, yy);
+        c.lineTo(x + w * 0.55, yy - h * 0.012);
+      }
+      c.lineTo(x + h * 0.03, y);
+      c.lineTo(x - h * 0.03, y);
+      for (let i = 5; i >= 1; i--) {
+        const yy = y - h + (h * 0.92 * i) / 5;
+        const w = h * 0.075 * i * 0.9;
+        c.lineTo(x - w * 0.55, yy - h * 0.012);
+        c.lineTo(x - w, yy);
+      }
+      c.closePath();
+      c.fill();
+    };
+    /** Still water from y down: its color, moving glints, and a light's path on it. */
+    g.water = (y, top, low, o = {}) => {
+      const c = g.c;
+      g.rect(g.v(y, 100, [[0, top], [1, low]]), y);
+      const n = o.n || 70;
+      c.lineCap = 'round';
+      for (let i = 0; i < n; i++) {
+        const d = ((i + 0.5) / n) ** 1.6;
+        const yy = y + 0.8 + (99 - y) * d;
+        const w = 1.5 + 9 * d + 5 * rnd(i, 4) * (0.3 + d);
+        const x = mod(rnd(i, 5) * (g.W + 40) + g.t * (1 + 5 * d) * (o.dir || 1), g.W + 40) - 20;
+        const s = 0.5 + 0.5 * sin(g.t * 1.7 + i * 1.9);
+        g.seg(x - (w * s) / 2, yy, x + (w * s) / 2, yy, rgba(o.glint || '#ffffff', (o.ga || 0.16) * (0.35 + 0.65 * s)), 0.25 + 0.7 * d);
+      }
+      if (o.sun != null) {
+        for (let i = 0; i < 22; i++) {
+          const d = (i + 0.4) / 22;
+          const yy = y + 0.7 + (99 - y) * d;
+          const w = (o.sw || 7) * (0.7 + d * 1.5) * (0.62 + 0.38 * sin(g.t * 2.3 + i * 1.75));
+          const x = o.sun + sin(g.t * 1.4 + i * 1.3) * (0.4 + 2.2 * d);
+          g.seg(x - w / 2, yy, x + w / 2, yy, rgba(o.sc || '#fff0c0', (o.sa || 0.75) * (1 - d * 0.62)), 0.5 + 1 * d);
         }
       }
-      return pic(100, 100, `<defs>${radial('g', [[0, c, 0.35], [1, c, 0]])}</defs><circle cx='50' cy='50' r='30' fill='url(#g)'/>` + d);
-    },
-    kelp: (c) => pic(20, 100, `<path d='M10 100C6 84 14 74 9 60 5 48 13 38 9 24 7 16 10 6 11 0 13 8 11 16 13 24 17 38 9 48 13 60 18 74 10 84 13 100Z' fill='${c}'/>`),
-  };
-
-  // --------------------------------------------------------------- items ---
-  //
-  // n things spread across the box: x/y in %, size in % of the header's
-  // height, a duration and a start point in the loop.
-  function spread(seed, n, o) {
-    const r = rng(seed);
-    const out = [];
-    for (let i = 0; i < n; i++) {
-      const d = o.dur[0] + r() * (o.dur[1] - o.dur[0]);
-      const pick = (v) => (Array.isArray(v) ? v[i % v.length] : v);
-      out.push({
-        x: r1(((i + 0.15 + r() * 0.7) / n) * 100),
-        y: r1(o.y ? o.y[0] + r() * (o.y[1] - o.y[0]) : r() * 100),
-        s: r1(o.size[0] + r() * (o.size[1] - o.size[0])),
-        d: r1(d),
-        w: r1(-r() * d),
-        img: pick(o.img),
-        d2: o.d2 ? r1(o.d2[0] + r() * (o.d2[1] - o.d2[0])) : 0,
-        w2: r1(-r() * 6),
-        h: o.h || 1,
+    };
+    /** Birds on the wing: a gliding flock. */
+    g.birds = (n, x, y, s, color, sp = 1) => {
+      for (let i = 0; i < n; i++) {
+        const row = (i + 1) >> 1;
+        const side = i % 2 ? 1 : -1;
+        const f = sin(g.t * 5.2 * sp + i * 0.9);
+        const w = s * (1 - 0.06 * row);
+        g.at(x - row * s * 2.1 + sin(g.t * 0.8 + i) * 0.5, y + side * row * s * 0.95 + cos(g.t * 0.9 + i * 1.7) * 0.6, 0, w, (c) => {
+          c.beginPath();
+          c.moveTo(-1.1, -0.42 * f);
+          c.quadraticCurveTo(-0.5, -0.5 * f - 0.12, 0, 0.1);
+          c.quadraticCurveTo(0.5, -0.5 * f - 0.12, 1.1, -0.42 * f);
+          c.quadraticCurveTo(0.5, -0.3 * f + 0.1, 0, 0.3);
+          c.quadraticCurveTo(-0.5, -0.3 * f + 0.1, -1.1, -0.42 * f);
+          c.fillStyle = color;
+          c.fill();
+        });
+      }
+    };
+    /** n things that fall, rise or cross on their own: fn(i, x, y, depth 0..1, phase 0..1). */
+    g.flow = (n, seed, o, fn) => {
+      const W = g.W + 24;
+      const m = max(1, round(n * (o.even ? 1 : g.W / 300)));
+      for (let i = 0; i < m; i++) {
+        const d = rnd(i, seed);
+        const sp = (o.speed || 10) * (0.45 + 0.85 * d);
+        const span = o.span || 124;
+        const p = mod(rnd(i, seed + 1) + (g.t * sp) / span, 1);
+        const wob = sin(g.t * (0.7 + rnd(i, seed + 2)) + i) * (o.wob || 0);
+        let x = mod((o.grid ? (i * 0.618034) % 1 : rnd(i, seed + 3)) * W + g.t * (o.wind || 0) * (0.4 + 0.9 * d) + wob, W) - 12;
+        let y = (o.up ? 1 - p : p) * span - 12 + (o.top || 0);
+        if (o.across) {
+          x = (o.across > 0 ? p : 1 - p) * W - 12;
+          y = (o.y0 || 0) + rnd(floor(rnd(i, seed + 1) + (g.t * sp) / span) + i * 7, seed + 4) * ((o.y1 || 100) - (o.y0 || 0)) + wob;
+        }
+        fn(i, x, y, d, p);
+      }
+    };
+    g.flower = (x, y, r, petals, color, mid, turn = 0, w = 0.42) =>
+      g.at(x, y, turn, r, () => {
+        for (let i = 0; i < petals; i++) g.at(0, 0, (i * TAU) / petals, 1, () => g.oval(0, -0.58, w * 0.8, 0.46, color));
+        g.dot(0, 0, 0.24, mid);
       });
-    }
-    return out;
+    return g;
   }
-  const one = (x, y, s, img, more = {}) => Object.assign({ x, y, s, d: 0, w: 0, img, d2: 0, w2: 0, h: 1 }, more);
+  const PATHS = new Map();
 
-  // ------------------------------------------------------- layer helpers ---
-
-  const B = (b, bh, o = {}) => Object.assign({ kind: 'band', band: b, bh, at: 'bottom', dir: 0 }, o);
-  const T = (bg, w, h, o = {}) => Object.assign({ kind: 'tile', bg, size: [w, h], anim: 'none' }, o);
-  const stars = (seed, n, o = {}) => T(starfield(seed, 240, 160, n, o.color, o.glints !== false), 240, 160, Object.assign({ anim: 'twinkle', dur: 5 }, o));
-  const drift = (seed, n, size, imgs, o = {}) =>
-    Object.assign({ kind: 'items', move: 'stay', child: 'drift', items: spread(seed, n, { size, dur: [1, 1], d2: [9, 16], img: imgs, y: o.y || [10, 90] }) }, o);
-  /** Colors for n layers from far (hazy) to near (dark). */
-  const depth = (far, near, n) => Array.from({ length: n }, (_, i) => mix(far, near, n === 1 ? 1 : i / (n - 1)));
-
-  // ---------------------------------------------------------------- list ---
-  //
-  // Layer fields: kind (tile, band, items, big, wide, round, streak), bg
-  // (the picture), anim (a class in profile-anim.css), dur, delay, op,
-  // blend, mask; tile: size, tx, ty; band: band {img, ar}, bh (height, % of
-  // the header), at ('top' or 'bottom' + offset), dir; items: move (rise,
-  // fall, cross, crossr, stay, lava), child (the thing's own movement),
-  // items; round: at, sz, tilt.
-
-  const GOLD = ['#fff3c4', '#f6d57a', '#e0aa3e', '#b07a1c'];
+  // --------------------------------------------------------------- scenes ---
 
   const GROUPS = [
     { id: 'anim1', name: 'אורות' },
@@ -483,217 +612,188 @@
     { id: 'anim5', name: 'טבע' },
     { id: 'gold', name: 'זהב' },
   ];
-
-  // -------------------------------------------------------------- scenes ---
-  //
-  // The scenes live in profile-scenes.js, in collections that register here.
-  // A collection is drawn the first time one of its backgrounds is needed: a
-  // profile shows one; only the designer and the path need them all. When two
-  // collections name the same id, the one registered last draws it.
-  const REG = [];
-  const OWNER = new Map();
   const SCENES = new Map();
   let all = null;
-  function register(ids, make, group) {
-    const r = { make, group: group || null, done: false };
-    REG.push(r);
-    for (const id of ids) OWNER.set(Number(id), r);
-    all = null;
-  }
   /**
    * Is a scene's top light (so buttons over it go dark)? From its own colors:
    * the first two of its background (the top), by how bright they look.
    */
-  function topIsLight(css) {
-    const hex = String(css || '').match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi) || [];
+  function topIsLight(text) {
+    const hex = String(text || '').match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi) || [];
     const lum = hex.slice(0, 2).map((h) => {
-      const x = h.length === 4 ? h.slice(1).split('').map((c) => parseInt(c + c, 16)) : [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      const x = rgb(h);
       return (0.299 * x[0] + 0.587 * x[1] + 0.114 * x[2]) / 255;
     });
     return lum.length ? lum.reduce((a, b) => a + b, 0) / lum.length > 0.62 : false;
   }
-  function build(r) {
-    if (r.done) return;
-    r.done = true;
-    let out = [];
-    try {
-      out = r.make(kit) || [];
-    } catch (e) {
-      out = [];
-    }
-    for (const s of out) {
-      if (!s || OWNER.get(s.id) !== r) continue;
-      if (!s.group) s.group = r.group;
+  /** A collection of scenes: register(group, [{ id, name, css, draw }]). */
+  function register(group, scenes) {
+    for (const s of scenes) {
+      s.group = group;
       if (typeof s.light !== 'boolean') s.light = topIsLight(s.css);
       SCENES.set(s.id, s);
     }
+    all = null;
   }
-  const byId = (id) => {
-    const r = OWNER.get(Number(id));
-    if (!r) return null;
-    build(r);
-    return SCENES.get(Number(id)) || null;
-  };
-  /** Every scene, by collection and then by id (draws them all). */
+  const byId = (id) => SCENES.get(Number(id)) || null;
+  // the still backgrounds (profile-backgrounds.js) are painted here too, once
+  const STILLS = new Map();
+  const anyById = (id) => byId(id) || STILLS.get(Number(id)) || null;
   function list() {
     if (all) return all;
-    REG.forEach(build);
-    const at = (s) => {
-      const i = GROUPS.findIndex((g) => g.id === s.group);
-      return i < 0 ? GROUPS.length : i;
-    };
+    const at = (s) => GROUPS.findIndex((q) => q.id === s.group);
     all = [...SCENES.values()].sort((a, b) => at(a) - at(b) || a.id - b.id);
     return all;
   }
 
-  // ------------------------------------------------------------- drawing ---
+  // --------------------------------------------------------------- moving ---
 
-  function setMask(st, mask) {
-    if (!mask) return;
-    st.webkitMaskImage = mask;
-    st.maskImage = mask;
-  }
-  function common(n, L) {
-    const st = n.style;
-    if (L.op != null) st.opacity = String(L.op);
-    if (L.blend) st.mixBlendMode = L.blend;
-    setMask(st, L.mask);
-  }
+  const seen = new Set(); // what is on the screen now
+  const OF = new WeakMap(); // element -> its handle
+  let io = null;
+  let ro = null;
+  let raf = 0;
+  let turn = 0; // whose turn it is among the small ones
+  const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SMALL = 66; // px: lower than this is a tile
 
-  function tileLayer(L) {
-    const n = document.createElement('i');
-    n.className = 'stx-anim-l stx-anim-tile stx-a-' + (L.anim || 'none') + (L.twinkle ? ' stx-a-tw' : '');
-    const st = n.style;
-    st.backgroundImage = L.bg;
-    const [w, h] = L.size;
-    st.backgroundSize = w + 'px ' + h + 'px';
-    st.setProperty('--tw', w + 'px');
-    st.setProperty('--th', h + 'px');
-    st.setProperty('--tx', (L.tx || 0) + 'px');
-    st.setProperty('--ty', (L.ty || 0) + 'px');
-    st.animationDuration = L.twinkle ? L.dur + 's, 3.2s' : (L.dur || 1) + 's';
-    if (L.delay) st.animationDelay = L.delay + 's';
-    common(n, L);
-    if (!L.persp) return n;
-    // a floor that runs toward you (the synthwave grid)
-    const w2 = document.createElement('span');
-    w2.className = 'stx-anim-persp';
-    w2.appendChild(n);
-    return w2;
+  function kick() {
+    if (!raf && seen.size) raf = requestAnimationFrame(frame);
   }
-
-  function bandLayer(L) {
-    const n = document.createElement('i');
-    const anim = L.anim || (L.dir ? 'pan' : 'none');
-    n.className = 'stx-anim-l stx-anim-band stx-a-' + anim + (L.anim2 ? ' stx-a2-' + L.anim2 : '');
-    const st = n.style;
-    st.backgroundImage = L.band.img;
-    st.setProperty('--bh', String(L.bh));
-    st.setProperty('--ar', String(r1(L.band.ar * 1000) / 1000));
-    st.setProperty('--dir', String(L.dir || 0));
-    const [where, off] = String(L.at || 'bottom').split(':');
-    if (where === 'top') st.top = (Number(off) || 0) + '%';
-    else st.bottom = (Number(off) || 0) + '%';
-    if (L.dur) st.animationDuration = L.anim2 ? L.dur + 's, 4.2s' : L.dur + 's';
-    if (L.delay) st.animationDelay = L.delay + 's';
-    common(n, L);
-    return n;
-  }
-
-  function itemsLayer(L) {
-    const g = document.createElement('i');
-    // the group itself can move too (a flock that glides while its wings beat)
-    g.className = 'stx-anim-l stx-anim-items' + (L.anim ? ' stx-a-' + L.anim : '');
-    if (L.anim && L.dur) g.style.animationDuration = L.dur + 's';
-    if (L.anim && L.delay) g.style.animationDelay = L.delay + 's';
-    common(g, L);
-    for (const it of L.items) {
-      const w = document.createElement('i');
-      w.className = 'stx-anim-sp stx-mv-' + (L.move || 'stay');
-      const b = document.createElement('b');
-      if (L.child) b.className = 'stx-ch-' + L.child;
-      const ws = w.style;
-      const bs = b.style;
-      ws.left = it.x + '%';
-      if (L.move === 'cross' || L.move === 'crossr' || L.move === 'stay') ws.top = it.y + '%';
-      if (L.move === 'lava') ws.setProperty('--y0', it.y + '%');
-      if (it.d) {
-        ws.animationDuration = it.d + 's';
-        ws.animationDelay = it.w + 's';
+  function frame(now) {
+    raf = 0;
+    const still = calm();
+    const small = [];
+    let live = false;
+    for (const h of seen) {
+      if (!h.el.isConnected) {
+        seen.delete(h);
+        continue;
       }
-      const hh = it.s * (it.h || 1);
-      bs.width = it.s + 'cqh';
-      bs.height = hh + 'cqh';
-      bs.marginLeft = -it.s / 2 + 'cqh';
-      if (L.move === 'stay' || L.move === 'cross' || L.move === 'crossr') bs.marginTop = -hh / 2 + 'cqh';
-      bs.backgroundImage = it.img;
-      if (it.d2) {
-        bs.animationDuration = it.d2 + 's';
-        bs.animationDelay = (it.w2 || 0) + 's';
-      }
-      w.appendChild(b);
-      g.appendChild(w);
+      if (!h.scene.once) live = true;
+      if (still || h.scene.once) {
+        if (h.dirty) draw(h, h.scene.still || 20);
+      } else if (h.H && h.H < SMALL) small.push(h);
+      // a slow one gets every second frame, so the page stays quick
+      else if (h.dirty || h.cost < 7 || now - h.drawn > 30) draw(h, now / 1000, now);
     }
-    return g;
-  }
-
-  function plainLayer(L) {
-    const n = document.createElement('i');
-    const kind = ['streak', 'round', 'wide', 'full'].includes(L.kind) ? L.kind : 'big';
-    n.className = 'stx-anim-l stx-anim-' + kind + ' stx-a-' + (L.anim || 'none') + (L.fixed ? ' stx-anim-fix-' + L.fixed : '');
-    const st = n.style;
-    st.backgroundImage = L.bg;
-    if (L.dur) st.animationDuration = L.dur + 's';
-    if (L.delay) st.animationDelay = L.delay + 's';
-    if (L.top != null) st.top = L.top + '%';
-    if (kind === 'round') {
-      if (L.sz) st.width = L.sz;
-      if (L.at) {
-        const [x, y] = L.at.split(' ');
-        st.left = x;
-        st.top = y;
+    if (small.length) {
+      const until = performance.now() + 4.5;
+      for (let i = 0; i < small.length; i++) {
+        const h = small[(turn + i) % small.length];
+        if (!h.dirty && now - h.drawn < 38) continue;
+        draw(h, now / 1000, now);
+        if (performance.now() > until) {
+          turn = (turn + i + 1) % small.length;
+          break;
+        }
       }
     }
-    common(n, L);
-    if (!L.tilt) return n;
-    // an orbit seen at an angle: the turning layer inside a tilted one
-    const w = document.createElement('span');
-    w.className = 'stx-anim-tilt';
-    const [x, y] = (L.at || '50% 50%').split(' ');
-    w.style.left = x;
-    w.style.top = y;
-    w.style.transform = 'translate(-50%, -50%) ' + L.tilt;
-    n.style.left = '0';
-    n.style.top = '0';
-    n.classList.add('stx-anim-in-tilt');
-    w.appendChild(n);
-    return w;
+    if (!still && live) kick();
+  }
+  function size(h) {
+    const w = h.el.clientWidth;
+    const H = h.el.clientHeight;
+    if (!w || !H) return false;
+    let z = min(H < SMALL ? 1.6 : 2, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
+    if (w * H * z * z > 900000) z = sqrt(900000 / (w * H));
+    const cw = round(w * z);
+    const ch = round(H * z);
+    if (h.w !== w || h.H !== H || h.cv.width !== cw || h.cv.height !== ch) {
+      h.cv.width = cw;
+      h.cv.height = ch;
+      h.w = w;
+      h.H = H;
+      h.kept = new Map();
+    }
+    h.sized = true;
+    return true;
+  }
+  function draw(h, sec, now) {
+    const t0 = performance.now();
+    if (!h.sized && !size(h)) return;
+    h.drawn = now || 0;
+    h.dirty = false;
+    const g = h.g || (h.g = paintBox(h));
+    const c = h.ctx;
+    g.c = c;
+    g.k = h.cv.height / 100;
+    g.W = h.cv.width / g.k;
+    g.t = sec;
+    g.small = h.H < SMALL;
+    c.setTransform(g.k, 0, 0, g.k, 0, 0);
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'source-over';
+    c.setLineDash([]);
+    try {
+      h.scene.draw(g);
+    } catch (e) {
+      seen.delete(h); // its still color stays
+      h.cv.remove();
+    }
+    h.cost = h.cost * 0.8 + (performance.now() - t0) * 0.2;
   }
 
-  /** The moving layers for a background, as one element (or null). */
+  /** The moving picture of a background, as one element to put behind the content (or null). */
   function layersFor(id) {
-    const bg = id && typeof id === 'object' ? id : byId(id);
-    if (!bg || typeof document === 'undefined') return null;
-    const wrap = document.createElement('span');
-    wrap.className = 'stx-anim';
-    wrap.setAttribute('aria-hidden', 'true');
-    wrap.setAttribute('data-stx-anim', String(bg.id));
-    for (const L of bg.layers) {
-      if (!L) continue;
-      const k = L.kind || 'big';
-      wrap.appendChild(k === 'tile' ? tileLayer(L) : k === 'band' ? bandLayer(L) : k === 'items' ? itemsLayer(L) : plainLayer(L));
+    const s = id && typeof id === 'object' ? id : anyById(id);
+    if (!s || typeof document === 'undefined') return null;
+    const el = document.createElement('span');
+    el.className = 'stx-anim' + (s.once ? ' stx-anim-once' : '');
+    el.setAttribute('aria-hidden', 'true');
+    el.setAttribute('data-stx-anim', String(s.id));
+    const cv = document.createElement('canvas');
+    el.appendChild(cv);
+    const ctx = cv.getContext && cv.getContext('2d');
+    if (!ctx) return el;
+    const h = { el, cv, ctx, scene: s, kept: new Map(), w: 0, H: 0, drawn: 0, cost: 2, dirty: true, sized: false };
+    OF.set(el, h);
+    if (!io) {
+      io = new IntersectionObserver(
+        (es) => {
+          for (const e of es) {
+            const q = OF.get(e.target);
+            if (!q) continue;
+            if (e.isIntersecting) seen.add(q);
+            else seen.delete(q);
+          }
+          kick();
+        },
+        { rootMargin: '60px' }
+      );
+      if (typeof ResizeObserver === 'function')
+        ro = new ResizeObserver((es) => {
+          for (const e of es) {
+            const q = OF.get(e.target);
+            if (q) q.sized = !(q.dirty = true);
+          }
+          kick();
+        });
     }
-    return wrap;
+    io.observe(el);
+    if (ro) ro.observe(el);
+    return el;
   }
 
-  // the drawing kit, for building scenes (tools/ and tests)
-  const kit = { r1, svgUrl, pic, stretch, lin, rad, stopsOf, grad, radial, blur, rng, mix, noise1, fbm, ridged, band, pine, roundTree, treesAlong, land, skyline, clouds, streaks, mist, aurora, waves, glitter, beams, sparkPath, starfield, dotsTile, rainTile, snowTile, SH, spread, one, B, T, stars, drift, depth, GOLD };
+  const kit = { TAU, rnd, mod, clamp, lerp, smooth, n1, fbm, n2, fbm2, rgb, rgba, mix, along, css };
   const api = {
     GROUPS,
     byId,
     layersFor,
     kit,
     register,
+    addStill: (s) => STILLS.set(s.id, s),
+    /** One picture of a scene at a given time, on a canvas of yours (tests, pictures). */
+    paint(id, cv, sec) {
+      const s = anyById(id);
+      const h = { el: null, cv, ctx: cv.getContext('2d'), scene: s, kept: cv.stxKept || (cv.stxKept = new Map()), w: cv.width, H: cv.height, cost: 0, sized: true };
+      const g = paintBox(h);
+      g.k = cv.height / 100;
+      g.W = cv.width / g.k;
+      g.t = sec;
+      h.ctx.setTransform(g.k, 0, 0, g.k, 0, 0);
+      s.draw(g);
+    },
     get list() {
       return list();
     },

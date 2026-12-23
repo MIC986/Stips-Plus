@@ -8,7 +8,8 @@
  *                         touch screen, like WhatsApp.
  *   double tap a question to pin it (the app only), with a pin that pops up
  *                         and floats away. On a list the first tap waits a
- *                         moment to see if a second one comes.
+ *                         moment to see if a second one comes; quick taps after
+ *                         the second one do nothing more.
  *
  * Also: after a saved answer is opened (lists.js), shows it, opening its
  * thread when it's a folded reply.
@@ -216,6 +217,10 @@
   const TAP_WAIT = 260;
   let tap = null; // { card, x, y, t, timer, replay }
   let bypass = false;
+  // after a double tap: more quick taps in the same place belong to it (a third
+  // one is not a new tap that opens the question)
+  const AFTER = 600;
+  let done = null; // { x, y, t }
 
   const qOn = () => IS_APP() && setting('doubleTapPin', true) !== false;
 
@@ -248,11 +253,19 @@
       if (bypass || !qOn() || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const q = e.target && e.target.closest ? questionAt(e.target) : null;
       if (!q) return;
-      const now = Date.now();
+      const now = e.timeStamp; // when the finger did it, even if the page was busy and got to it late
+      if (done && now - done.t < AFTER && Math.hypot(e.clientX - done.x, e.clientY - done.y) < 60) {
+        done.t = now;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      done = null;
       const second = tap && tap.card === q.card && now - tap.t < TAP_WAIT + 140 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 40;
       if (second) {
         clearTimeout(tap.timer);
         tap = null;
+        done = { x: e.clientX, y: e.clientY, t: now };
         e.preventDefault();
         e.stopImmediatePropagation();
         pin(q, e.clientX, e.clientY);
@@ -268,36 +281,78 @@
       e.stopImmediatePropagation();
       const target = e.target;
       if (tap) clearTimeout(tap.timer);
+      const mine = {};
+      const open = () => {
+        // a second tap is already waiting to be handled (a busy page): it goes first
+        const sch = navigator.scheduling;
+        if (!mine.late && sch && sch.isInputPending && sch.isInputPending()) {
+          mine.late = true;
+          tap.timer = setTimeout(open, 60);
+          return;
+        }
+        tap = null;
+        bypass = true;
+        try {
+          target.click();
+        } finally {
+          bypass = false;
+        }
+      };
       tap = {
         card: q.card,
         x: e.clientX,
         y: e.clientY,
         t: now,
-        timer: setTimeout(() => {
-          tap = null;
-          bypass = true;
-          try {
-            target.click();
-          } finally {
-            bypass = false;
-          }
-        }, TAP_WAIT),
+        timer: setTimeout(open, TAP_WAIT),
       };
     },
     true
   );
 
   function pin(q, x, y) {
-    buzz(12);
-    float(x, y);
-    if (isPinned(q)) return;
-    if (q.page) {
-      const b = q.card.querySelector('.pin-area:not(.pinned) button');
-      if (b) b.click();
+    if (isPinned(q)) {
+      buzz(12);
+      float(x, y);
       return;
     }
+    if (q.page) {
+      const b = q.card.querySelector('.pin-area:not(.pinned) button');
+      if (!b) return;
+      b.click();
+      if (!signedIn()) return; // Stips asks to sign in: no pin to celebrate
+      buzz(12);
+      float(x, y);
+      return;
+    }
+    // the pin pops up only when it was really sent (lists.js answers at once)
+    pinAt = { id: q.id, x, y };
     window.dispatchEvent(new CustomEvent('stx:quick-pin', { detail: String(q.id) }));
   }
+
+  let pinAt = null;
+  const signedIn = () => {
+    try {
+      return !!localStorage.getItem('ng2-webstorage|userservice.appuser_a_token');
+    } catch (e) {
+      return true;
+    }
+  };
+  const say = (t) => globalThis.StipsThreads && globalThis.StipsThreads.toast && globalThis.StipsThreads.toast(t);
+  window.addEventListener('stx:quick-pinned', (e) => {
+    let d = null;
+    try {
+      d = JSON.parse(e.detail);
+    } catch (err) {
+      return;
+    }
+    if (d.state === 'sent') {
+      if (!pinAt || pinAt.id !== d.id) return;
+      buzz(12);
+      float(pinAt.x, pinAt.y);
+      pinAt = null;
+    } else if (d.state === 'signin') say('כדי לנעוץ שאלה צריך להתחבר לסטיפס');
+    else say('השאלה לא ננעצה. נסו שוב בעוד רגע');
+  });
 
   /** The pin that pops up where you tapped and floats away (Stips's own pin icon). */
   function float(x, y) {

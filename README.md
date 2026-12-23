@@ -32,7 +32,7 @@ https://github.com/user-attachments/assets/20e08fb3-89f2-43a2-a61b-40082159b783
 
 סטיפס++ מוסיף ל[סטיפס](https://stips.co.il) תגובות לתגובות, תיוגים, סקרים, אימוג'י, גיפים, עדכונים חיים, שמירת שאלות ותשובות, תגובה להודעות במסרים, ערכות נושא ועוד. האתר נשאר אותו אתר, ומי שאין לו סטיפס++ עדיין מבין הכול: הוא רואה `^` רגיל, `@שם`, את שם האימוג'י בעברית וסקר כטקסט רגיל.
 
-> **חדש ב-1.4.1: תיקונים לעיצוב הפרופיל.** בחירת רקע מסמנת רקע אחד בלבד, הרקעים החיים זזים כך שרואים, והדפוס החוזר מופיע רק בלשוניות שבחרתם ובאותה עוצמה. <a href="docs/releases/v1.4.1.md">כל השינויים</a>
+> **חדש ב-2.0.0:** שאלות מעוצבות עם מסגרת, דפוס וערכת נושא, שאלות דירוג, כרטיסים של שאלות ותשובות וכניסה מונפשת בפרופיל, מסלול פרחים שממשיך עד 1,500, וכל הרקעים מצוירים מחדש. <a href="docs/releases/v2.0.0.md">כל השינויים</a>
 
 <br>
 
@@ -133,8 +133,9 @@ https://github.com/user-attachments/assets/20e08fb3-89f2-43a2-a61b-40082159b783
 | [כל האימוג'י](#emoji) | [עדכונים חכמים](#notifications) | [המסרים שלי](#pen-history) |
 | [גיפים וסטיקרים](#gifs) | [שעה מדויקת](#more) | [ייצוא שאלה](#export) |
 | [סקרים](#polls) | [לייקים ודיסלייקים](#more) | [ניקוי קיר התודות](#thanks) |
-| [אותיות ברצף](#repeat) | [הנעיצות שלכם](#more) | [באפליקציה: החלקה והקשה כפולה](#app) |
-| | | [🌸 מסלול הפרחים](#flowers) |
+| [דירוגים](#ratings) | [הנעיצות שלכם](#more) | [באפליקציה: החלקה והקשה כפולה](#app) |
+| [אותיות ברצף](#repeat) | [שאלות מעוצבות](#question-look) | [🌸 מסלול הפרחים](#flowers) |
+| | | [שאלות ותשובות בפרופיל](#profile-cards) |
 
 <p align="center">
   <img src="docs/images/demo.gif" alt="תגובה לתגובה, תיוג, תמונה מקישור ומעבר לערכה כהה" width="100%">
@@ -171,6 +172,22 @@ https://github.com/user-attachments/assets/20e08fb3-89f2-43a2-a61b-40082159b783
 **הוספת סקר** בתפריט של טופס השאלה: שאלה, אפשרויות, בחירה אחת או כמה, ותצוגה מקדימה. מי שיש לו סטיפס++ בוחר בלחיצה, והבחירה נכנסת לתשובה שלו. התוצאות נספרות מכל התשובות, גם של מי שאין לו סטיפס++. בלי סטיפס++ רואים טקסט רגיל שמתחיל ב"מהות: סקר".
 
 <p align="center"><img src="docs/images/polls.png" alt="סקר בתוך שאלה, עם תוצאות, והבחירה בתיבת התשובה" width="100%"></p>
+
+<a name="ratings"></a>
+
+### דירוגים
+
+**הוספת דירוג** באותו תפריט: ציון מ-1 עד 10 או כוכבים מ-1 עד 5. בוחרים ציון בלחיצה, והוא נכנס לשורה הראשונה של התשובה (`8/10`), עם מקום להסבר מתחתיו. הממוצע וכמה בחרו בכל ציון נספרים מכל התשובות, גם של מי שאין לו סטיפס++, שרואה בשאלה הסבר ברור איך לדרג.
+
+<p align="center"><img src="docs/images/ratings.png" alt="שאלת דירוג עם ממוצע וכמה בחרו בכל ציון, הציון בתיבת התשובה, ודירוג בכוכבים" width="100%"></p>
+
+<a name="question-look"></a>
+
+### שאלות מעוצבות
+
+מסגרת, דפוס וערכת נושא לשאלה אחת, בשלב קצר כששואלים (מ-1,250 פרחים ב[מסלול הפרחים](#flowers)). 30 מסגרות, מפריחת הדובדבן ועד זהב מרוקע, נראות בכל רשימה, והדפוס והערכה בעמוד השאלה. מי שאין לו סטיפס++ רואה שאלה רגילה.
+
+<p align="center"><img src="docs/images/question-look.png" alt="רשימת שאלות עם מסגרות, שאלה עם דפוס וערכת נושא, ובחירת מסגרת כששואלים" width="100%"></p>
 
 <a name="chat-reply"></a>
 
@@ -230,7 +247,7 @@ https://github.com/user-attachments/assets/20e08fb3-89f2-43a2-a61b-40082159b783
 
 ### שמירת שאלות ותשובות
 
-"שמירה" בחץ של כל שאלה ותשובה, והן מחכות בשאלות > שלי > שמרתי. לחיצה על תשובה שמורה פותחת את השאלה וגוללת ישר אליה.
+"שמירה" בחץ של כל שאלה ותשובה, והן מחכות בשאלות > שלי > שמרתי. לחיצה על תשובה שמורה פותחת את השאלה וגוללת ישר אליה. השמורים נמצאים רק במכשיר ששמרתם בו.
 
 <p align="center"><img src="docs/images/saved.png" alt="לשונית שמרתי עם תשובות שמורות, ו&quot;שמירה&quot; בתפריט החץ" width="100%"></p>
 
@@ -246,15 +263,27 @@ https://github.com/user-attachments/assets/20e08fb3-89f2-43a2-a61b-40082159b783
 
 ### עיצוב הפרופיל
 
-93 רקעים, 54 מסגרות וצבע לשם, שכל משתמשי סטיפס++ רואים, גם במסרים ובאנשי קשר. ועוד רקעים חיים, מסגרות, דוגמאות ומעברי צבע מ[מסלול הפרחים](#flowers).
+93 רקעים, 54 מסגרות וצבע לשם, שכל משתמשי סטיפס++ רואים, גם במסרים ובאנשי קשר. מ[מסלול הפרחים](#flowers) נוספים 90 רקעים חיים, 40 מסגרות, דפוסים, מעברי צבע וכניסה מונפשת כשפותחים את הפרופיל.
 
-<p align="center"><img src="docs/images/profile.svg" alt="פרופיל עם רקע זוהר צפוני ומסגרת זהב" width="100%"></p>
+<p align="center"><img src="docs/images/profile.png" alt="פרופיל עם רקע חי של אגם, מסגרת גחליליות ושם צבעוני, ומתחתיו עוד מסגרות" width="100%"></p>
+
+<p align="center"><img src="docs/images/backgrounds.png" alt="רקעים חיים ורגילים לפרופיל, ודפוסים חיים" width="100%"></p>
+
+<a name="profile-cards"></a>
+
+### שאלות ותשובות בפרופיל
+
+כרטיסים בתיאור הפרופיל (מ-1,100 פרחים): בוחרים מהשמורים, ממה ששאלתם ועניתם, או מדביקים קישור לשאלה. לחיצה על כרטיס פותחת את השאלה.
+
+<p align="center"><img src="docs/images/profile-cards.png" alt="כרטיס של שאלה וכרטיס של תשובה בתיאור הפרופיל, ובחירת כרטיס" width="100%"></p>
 
 <a name="flowers"></a>
 
 ### 🌸 מסלול הפרחים
 
-פרסים לפי מספר הפרחים שלכם בסטיפס: ב-25 פרחים מסגרות חדשות, ב-100 עד 300 ארבע קולקציות של רקעים חיים, ב-200 אחוז ההסכמה בתשובות, ב-500 דפוסים חוזרים לפרופיל, ב-600 מעברי צבע לשם וב-750 נגן Spotify בפרופיל. אוספים כל פרס בלחיצה, וכל מי שיש לו סטיפס++ בודק בעצמו שהפרחים באמת שלכם. <a href="docs/features.md#flowers">כל הפרסים</a>
+פרסים לפי מספר הפרחים שלכם בסטיפס: ב-25 פרחים מסגרות חדשות, ב-100 עד 300 ארבע קולקציות של רקעים חיים, ב-200 אחוז ההסכמה בתשובות, ב-500 דפוסים חוזרים לפרופיל, ב-600 מעברי צבע לשם, ב-750 נגן Spotify בפרופיל, ב-900 ערכת נושא לפרופיל, ב-1,000 סטיפס++ זהב, ב-1,100 כרטיסים של שאלות ותשובות, ב-1,150 מסגרות אגם ויער, ב-1,250 שאלות מעוצבות, ב-1,350 עוד דפוסים חיים וב-1,500 כניסה מונפשת לפרופיל. אוספים כל פרס בלחיצה, וכל מי שיש לו סטיפס++ בודק בעצמו שהפרחים באמת שלכם. <a href="docs/features.md#flowers">כל הפרסים</a>
+
+<p align="center"><img src="docs/images/flowers.png" alt="מסלול הפרחים עם פרסים מ-25 עד 1,500 פרחים" width="100%"></p>
 
 <a name="pen-history"></a>
 
@@ -407,9 +436,10 @@ The APK is built in `android/` ([android/README.md](android/README.md)). Upload 
 | Messages & app | `src/chat-quote-format.js` + `src/chat-reply.js` (reply to a message), `src/quick.js` (swipe to reply, double tap to pin) |
 | Writing | `src/markers.js` + `src/threads.js`, `src/mention*.js`, `src/emoji*.js`, `src/repeat*.js`, `src/rich-box.js`, `src/poll-format.js` + `src/poll.js` |
 | Media | `src/media.js`, `src/gif-format.js` + `src/gifs.js`, `src/klipy.js`, `src/sticker-list.js`, `src/background.js` |
-| Yours | `src/themes.js` + `src/theme-*.js`, `src/profile*.js`, `src/pen-history*.js`, `src/export*.js`, `src/thanks.js`, `src/vote*.js` |
+| Questions | `src/question-format.js`, `src/question-step.js` (the step when asking), `src/question-look.js` + `src/question-borders.js` (borders, wallpaper, theme), `src/question-form.js` (Stips's own form), `src/rating-format.js` + `src/rating.js`, `src/answers.js` (all the answers of a question, for polls and ratings) |
+| Yours | `src/themes.js` + `src/theme-*.js`, `src/profile*.js`, `src/pattern-scenes.js`, `src/rewards*.js`, `src/card-format.js` + `src/cards.js`, `src/entrance.js`, `src/pen-history*.js`, `src/export*.js`, `src/thanks.js`, `src/vote*.js` |
 | Updates | `src/update-format.js` + `src/updates.js`, `android/…/Updater.java` |
-| Tools | `tools/build.js`, `tools/web-bundle.js`, `tools/theme-base.js`, `tools/sticker-list.js`, `tools/profile-art.js`, `tools/art/`, `tools/gifs/` |
+| Tools | `tools/build.js`, `tools/web-bundle.js`, `tools/theme-base.js`, `tools/sticker-list.js`, `tools/art/`, `tools/gifs/` |
 | Tests | `test/*.test.js` (no-DOM logic), `test/browser/` (headless browser) |
 
 Files ending in `-format.js` have no DOM code and are unit-tested in Node.

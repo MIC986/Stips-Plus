@@ -124,35 +124,84 @@
     return p;
   };
 
-  // quick.js: a double tap on a question pins it, the way Stips's pin button does
+  // Every question the site has made an object for, wherever it shows it: the
+  // lists, the homepage's topics, "שאלות חמות", an open question.
+  const asksById = new Map(); // question id -> [WeakRef(item)]
+  function noteAsk(it) {
+    if (typeof WeakRef === 'undefined') return;
+    const id = Number(it.id);
+    const a = (asksById.get(id) || []).filter((r) => r.deref());
+    a.push(new WeakRef(it));
+    asksById.set(id, a);
+    if (asksById.size > 1200) {
+      for (const [k, refs] of asksById) if (!refs.some((r) => r.deref())) asksById.delete(k);
+    }
+  }
+  const askItems = (id) => (asksById.get(Number(id)) || []).map((r) => r.deref()).filter(Boolean);
+
+  /** Marks a question as pinned (or not) by you in everything the site shows. */
+  function showPinned(id, yes) {
+    for (const it of askItems(id)) {
+      if ((it.userPinned === 1) === yes) continue;
+      it.userPinned = yes ? 1 : 0;
+      it.pinCount = Math.max(0, (Number(it.pinCount) || 0) + (yes ? 1 : -1));
+    }
+    for (const l of lists()) {
+      if (!l.itemsKeys || l.itemsKeys[id + '-ask'] === undefined) continue;
+      try {
+        l.changeDetectorRef.detectChanges();
+      } catch (err) {
+        // drawn at the site's next turn
+      }
+    }
+    notePin(id, yes);
+  }
+
+  function signedIn() {
+    try {
+      return !!localStorage.getItem('ng2-webstorage|userservice.appuser_a_token');
+    } catch (e) {
+      return true;
+    }
+  }
+
+  // quick.js: a double tap on a question pins it, the way Stips's pin button
+  // does. It answers with "stx:quick-pinned" { id, state }: 'sent', then
+  // 'failed' only if Stips refused; 'signin' / 'off' when nothing was sent.
+  const pinsOnWay = new Set();
   window.addEventListener('stx:quick-pin', (e) => {
     const id = Number(e && e.detail);
-    if (!id || pins.get(id) === true) return;
+    if (!id) return;
+    const say = (state) => window.dispatchEvent(new CustomEvent('stx:quick-pinned', { detail: JSON.stringify({ id, state }) }));
+    if (pins.get(id) === true || pinsOnWay.has(id)) return say('sent');
     const os = services.objects;
-    if (!os || typeof os.getDataObject !== 'function') return;
+    if (!signedIn()) return say('signin');
+    if (!os || typeof os.getDataObject !== 'function') return say('off');
     inZone(() => {
+      const failed = (err) => {
+        pinsOnWay.delete(id);
+        // Stips's own reader says this for an answer with nothing in it: the pin is in
+        if (err && err.message === 'getDataObject error') return;
+        inZone(() => showPinned(id, false));
+        say('failed');
+      };
+      pinsOnWay.add(id);
+      showPinned(id, true);
+      say('sent');
       try {
-        os.getDataObject(PinApi, { id, minus: false }).subscribe(
-          () => {},
-          () => notePin(id, false)
-        );
+        os.getDataObject(PinApi, { id, minus: false }).subscribe(() => pinsOnWay.delete(id), failed);
       } catch (err) {
-        return;
-      }
-      notePin(id, true);
-      for (const l of lists()) {
-        const i = l.itemsKeys && l.itemsKeys[id + '-ask'];
-        const it = i === undefined ? null : l.items[i];
-        if (!it || it.userPinned === 1) continue;
-        it.userPinned = 1;
-        it.pinCount = (Number(it.pinCount) || 0) + 1;
-        try {
-          l.changeDetectorRef.detectChanges();
-        } catch (err) {
-          // drawn at the site's next turn
-        }
+        failed(err);
       }
     });
+  });
+
+  // Stips's service for asking its API: caught as it's made, so it's here on
+  // every page (the homepage has no list to take it from)
+  trap('dataToItemService', (s) => {
+    if (typeof s.getDataObject !== 'function' || typeof s.getList !== 'function') return;
+    services.objects = s;
+    patchServices(s, s.dataToItemService);
   });
 
   // ------------------------------------------------- the site's services ---
@@ -191,7 +240,19 @@
       D.omniObjectToItemObject = function (o) {
         const it = toItem.apply(this, arguments);
         try {
-          if (it && it.objType === 'ask' && it.userPinned !== undefined && it.id) pins.set(Number(it.id), it.userPinned === 1);
+          // (runs in the site's zone: on the homepage nothing else tells live.js which one it is)
+          if (live() && live().catchZone) live().catchZone();
+          if (it && it.objType === 'ask' && it.id) {
+            noteAsk(it);
+            // a pin still on its way isn't in what the site just sent
+            if (it.userPinned !== undefined) {
+              if (pinsOnWay.has(Number(it.id)) && it.userPinned !== 1) {
+                it.userPinned = 1;
+                it.pinCount = (Number(it.pinCount) || 0) + 1;
+              }
+              pins.set(Number(it.id), it.userPinned === 1);
+            }
+          }
         } catch (e) {
           // fine
         }
@@ -528,6 +589,14 @@
         });
         bar.appendChild(b);
       }
+      const note = el('div', 'stx-saved-note');
+      const ic = el('span', 'material-icons');
+      ic.textContent = 'devices';
+      ic.setAttribute('aria-hidden', 'true');
+      const say = el('span');
+      say.textContent = 'מה ששמרת נמצא רק במכשיר הזה, ולא עובר למכשירים אחרים';
+      note.append(ic, say);
+      bar.appendChild(note);
       host.insertBefore(bar, host.firstChild);
     }
     for (const b of bar.querySelectorAll('.stx-st')) {

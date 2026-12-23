@@ -80,6 +80,57 @@
 
   // ------------------------------------------------------- what's new ---
 
+  /**
+   * The pictures of a version's big features: each is the thing itself, small
+   * and alive (a question's borders, a rating, ...), made when it comes on
+   * screen. Returns { node, start, stop }, or null when it can't be shown.
+   */
+  function pictureOf(kind) {
+    const RW = globalThis.StipsRewards;
+    const still = (node) => ({ node, start() {}, stop() {} });
+    const box = (cls) => {
+      const n = document.createElement('div');
+      n.className = cls;
+      return n;
+    };
+    if (kind === 'rating') {
+      const R = globalThis.StipsRating;
+      return R && R.demo ? still(R.demo({ subject: 'הציור החדש שלי', max: 10 })) : null;
+    }
+    if (kind === 'question') return RW && RW.previewOf('question');
+    if (kind === 'cards') return RW && RW.previewOf('qcards');
+    if (kind === 'entrance') return RW && RW.previewOf('entrance');
+    if (kind === 'path') {
+      const RF = globalThis.StipsRewardsFormat;
+      if (!RW || !RF) return null;
+      const n = box('stx-up-path7');
+      for (const r of RF.REWARDS.filter((x) => x.at > 1000)) {
+        const c = box('stx-up-p1');
+        const name = document.createElement('span');
+        name.textContent = r.title;
+        const at = document.createElement('b');
+        at.textContent = r.at.toLocaleString('en-US');
+        c.append(RW.thumbOf(r.id), at, name);
+        n.appendChild(c);
+      }
+      return still(n);
+    }
+    if (kind === 'backgrounds') {
+      const A = globalThis.StipsProfileAnim;
+      if (!A) return null;
+      const n = box('stx-up-bgs');
+      for (const id of [100, 115, 142, 202]) {
+        const c = document.createElement('canvas');
+        c.width = 380;
+        c.height = 170;
+        A.paint(id, c, 7);
+        n.appendChild(c);
+      }
+      return still(n);
+    }
+    return null;
+  }
+
   function whatsNew(force) {
     const now = version();
     if (!U.parse(now)) return;
@@ -92,17 +143,45 @@
     if (!notes || document.querySelector('.stx-up-scrim')) return; // one at a time
     const scrim = document.createElement('div');
     scrim.className = 'stx-up-scrim';
+    const big = notes.some((n) => n[3]);
     scrim.innerHTML =
-      '<div class="stx-up-card" role="dialog" aria-modal="true" aria-labelledby="stx-up-title">' +
+      '<div class="stx-up-card' + (big ? ' stx-up-big' : '') + '" role="dialog" aria-modal="true" aria-labelledby="stx-up-title">' +
       '<div class="stx-up-head"><div class="stx-up-title" id="stx-up-title">מה חדש בסטיפס++</div>' +
       '<div class="stx-up-sub">גרסה ' + esc(now) + '</div></div>' +
       '<ul class="stx-up-list" data-stx-raw>' +
-      notes.map(([icon, title, line]) => '<li>' + mi(icon) + '<div><b>' + esc(title) + '</b><span>' + esc(line) + '</span></div></li>').join('') +
+      notes.map(([icon, title, line, pic], i) =>
+        (big && !pic && i && notes[i - 1][3] ? '<li class="stx-up-also">ועוד</li>' : '') +
+        '<li' + (pic ? ' class="stx-up-feat"><div class="stx-up-pic" data-pic="' + esc(pic) + '" aria-hidden="true"></div><div class="stx-up-row">' : '>') +
+        mi(icon) + '<div class="stx-up-words"><b>' + esc(title) + '</b><span>' + esc(line) + '</span></div>' + (pic ? '</div>' : '') + '</li>').join('') +
       '</ul>' +
       '<div class="stx-up-actions"><a class="stx-up-more" target="_blank" rel="noopener" href="' + esc(U.RELEASES + '/tag/v' + now) + '">כל השינויים</a>' +
       '<button type="button" class="stx-up-ok">הבנתי</button></div>' +
       '</div>';
+    // pictures are made as they come near, and only move while they're on screen
+    const pics = new Map();
+    const near = new IntersectionObserver(
+      (es) => {
+        for (const e of es) {
+          if (e.isIntersecting && !pics.has(e.target)) {
+            let p = null;
+            try {
+              p = pictureOf(e.target.dataset.pic);
+            } catch (err) {
+              // the words say it all
+            }
+            pics.set(e.target, p);
+            if (p) e.target.appendChild(p.node);
+            else e.target.remove();
+          }
+          const p = pics.get(e.target);
+          if (p) p[e.isIntersecting ? 'start' : 'stop']();
+        }
+      },
+      { root: scrim, rootMargin: '60px' }
+    );
     const close = () => {
+      near.disconnect();
+      for (const p of pics.values()) if (p) p.stop();
       scrim.classList.remove('stx-up-in');
       document.removeEventListener('keydown', onKey, true);
       setTimeout(() => scrim.remove(), 200);
@@ -116,7 +195,8 @@
     document.addEventListener('keydown', onKey, true);
     document.body.appendChild(scrim);
     requestAnimationFrame(() => scrim.classList.add('stx-up-in'));
-    scrim.querySelector('.stx-up-ok').focus();
+    scrim.querySelector('.stx-up-ok').focus({ preventScroll: true });
+    for (const n of scrim.querySelectorAll('.stx-up-pic')) near.observe(n);
   }
 
   // ----------------------------------------------------- new version ---

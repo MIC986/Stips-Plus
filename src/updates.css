@@ -62,9 +62,49 @@
 .stx-up-sub { margin-top: 4px; font-size: 14px; opacity: 0.85; }
 .stx-up-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 8px 0; list-style: none; }
 .stx-up-list li { display: flex; align-items: flex-start; padding: 10px 24px; }
-.stx-up-list li .material-icons { flex: none; width: 24px; margin: 1px 0 0 24px; font-size: 24px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }
-.stx-up-list b { display: block; font-size: 16px; font-weight: normal; line-height: 1.3; color: var(--st-text, rgba(0, 0, 0, 0.87)); }
-.stx-up-list span:not(.material-icons) { display: block; margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }
+.stx-up-list li > .material-icons, .stx-up-row > .material-icons { flex: none; width: 24px; margin: 1px 0 0 24px; font-size: 24px; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }
+.stx-up-words b { display: block; font-size: 16px; font-weight: normal; line-height: 1.3; color: var(--st-text, rgba(0, 0, 0, 0.87)); }
+.stx-up-words span { display: block; margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--st-text-dim, rgba(0, 0, 0, 0.54)); }
+/* a big version: each main feature with a live picture of it */
+.stx-up-big { width: min(480px, 100%); }
+.stx-up-big .stx-up-list { padding: 0 0 10px; overscroll-behavior: contain; scrollbar-width: thin; background: var(--st-bg, #f5f5f5); }
+.stx-up-big .stx-up-list li:not(.stx-up-feat):not(.stx-up-also) { background: var(--st-surface, #fff); }
+.stx-up-list li.stx-up-feat { display: block; margin: 0 0 8px; padding: 0; background: var(--st-surface, #fff); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+.stx-up-row { display: flex; align-items: flex-start; padding: 14px 24px 16px; }
+.stx-up-row > .material-icons { color: var(--st-accent, #09c286) !important; }
+.stx-up-row .stx-up-words b { font-weight: bold; }
+.stx-up-pic {
+  --rw-accent: var(--st-accent, #09c286);
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  box-sizing: border-box;
+  padding: 16px 24px;
+  overflow: hidden;
+  background: var(--st-surface-2, #eef1f3);
+  pointer-events: none;
+  text-align: right;
+}
+.stx-up-pic > * { width: 100%; max-width: 380px; animation: stx-up-pic 0.35s ease-out; }
+@keyframes stx-up-pic { from { opacity: 0; transform: translateY(8px); } }
+.stx-up-pic .stx-rate { margin: 0; background: var(--st-surface, #fff); }
+.stx-up-pic .stx-rate-n { background: var(--st-surface-2, #f7f7f7); }
+.stx-up-pic[data-pic="question"], .stx-up-pic[data-pic="path"], .stx-up-pic[data-pic="backgrounds"] { padding: 0; }
+.stx-up-pic[data-pic="question"] > * { max-width: none; padding: 14px 24px; box-sizing: border-box; }
+.stx-up-path7 { display: flex; gap: 12px; max-width: none !important; box-sizing: border-box; padding: 18px 24px; overflow-x: auto; pointer-events: auto; scrollbar-width: none; }
+.stx-up-path7::-webkit-scrollbar { display: none; }
+.stx-up-p1 { flex: none; width: 96px; text-align: center; }
+.stx-up-p1 .stx-rw-th { height: 60px; background-color: var(--st-surface, #fff); }
+.stx-up-p1 > b { display: block; margin-top: 8px; font-size: 15px; font-weight: bold; color: var(--st-accent, #078f63); }
+.stx-up-p1 > span:last-child { display: block; margin-top: 3px; font-size: 12px; line-height: 1.3; color: var(--st-text-dim, rgba(0, 0, 0, 0.6)); }
+.stx-up-bgs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; max-width: none !important; }
+.stx-up-bgs canvas { display: block; width: 100%; height: 84px; object-fit: cover; }
+.stx-up-list li.stx-up-also { padding: 14px 24px 8px; background: var(--st-surface, #fff); font-size: 14px; font-weight: bold; color: var(--st-accent, #09c286); }
+@media (max-width: 480px) {
+  .stx-up-big .stx-up-list li:not(.stx-up-feat), .stx-up-big .stx-up-row, .stx-up-big .stx-up-head { padding-inline: 18px; }
+  .stx-up-big .stx-up-list li > .material-icons, .stx-up-big .stx-up-row > .material-icons { margin-left: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .stx-up-pic > * { animation: none; } }
 .stx-up-actions {
   flex: none;
   display: flex;

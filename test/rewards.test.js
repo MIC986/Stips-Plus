@@ -3,16 +3,17 @@ const assert = require('assert');
 const RF = require('../src/rewards-format.js');
 const FR = require('../src/profile-frames.js');
 const AN = require('../src/profile-anim.js');
-require('../src/profile-scenes.js');
+for (let i = 1; i <= 6; i++) require('../src/profile-scenes-' + i + '.js');
+const QB = require('../src/question-borders.js');
 const PT = require('../src/profile-patterns.js');
 const PF = require('../src/profile-format.js');
 const SP = require('../src/profile-sparkles.js');
 
-// --- the path: fourteen rewards, in order, at the numbers asked for
-assert.deepStrictEqual(RF.REWARDS.map((r) => r.at), [25, 100, 150, 200, 225, 250, 300, 500, 600, 750, 800, 850, 900, 1000]);
-assert.deepStrictEqual(RF.REWARDS.map((r) => r.id), ['frames1', 'anim1', 'anim2', 'agree', 'anim3', 'frames2', 'anim4', 'patterns', 'grads', 'spotify', 'patterns2', 'anim5', 'theme', 'gold']);
+// --- the path: twenty-one rewards, in order, at the numbers asked for
+assert.deepStrictEqual(RF.REWARDS.map((r) => r.at), [25, 100, 150, 200, 225, 250, 300, 500, 600, 750, 800, 850, 900, 1000, 1100, 1150, 1250, 1300, 1350, 1450, 1500]);
+assert.deepStrictEqual(RF.REWARDS.map((r) => r.id), ['frames1', 'anim1', 'anim2', 'agree', 'anim3', 'frames2', 'anim4', 'patterns', 'grads', 'spotify', 'patterns2', 'anim5', 'theme', 'gold', 'qcards', 'frames3', 'question', 'qborders1', 'live2', 'qborders2', 'entrance']);
 // the bits saved in profiles are fixed forever
-assert.deepStrictEqual(RF.REWARDS.map((r) => r.bit), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+assert.deepStrictEqual(RF.REWARDS.map((r) => r.bit), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
 for (const r of RF.REWARDS) {
   assert.ok(r.title && r.desc && r.tag, 'texts ' + r.id);
   assert.ok(r.colors.length === 2 && r.colors.every((c) => /^#[0-9a-f]{6}$/.test(c)), 'colors ' + r.id);
@@ -66,21 +67,46 @@ for (const b of AN.list) assert.strictEqual(b.group, RF.owner('bg', b.id), 'anim
 assert.strictEqual(AN.list.length, 90, 'six collections of 15 live backgrounds');
 for (const g of AN.GROUPS) assert.strictEqual(AN.list.filter((b) => b.group === g.id).length, 15, 'collection ' + g.id);
 assert.strictEqual(new Set(AN.list.map((b) => b.name)).size, 90, 'no two live backgrounds share a name');
-for (const b of AN.list) {
-  assert.ok(b.layers.length <= 8, 'layers in ' + b.id); // 1.4.1: up to one more for the added motion
-  assert.ok(b.layers.reduce((n, L) => n + (L.items ? L.items.length : 0), 0) <= 40, 'things in ' + b.id);
-  assert.ok(JSON.stringify(b).length < 160000, 'size of ' + b.id);
+{
+  // every live background draws, at several moments, with nothing that isn't a number
+  const bad = [];
+  const grad = { addColorStop: (at) => { if (!(at >= 0 && at <= 1)) bad.push('stop ' + at); } };
+  for (const b of AN.list) {
+    const ctx = new Proxy({ canvas: { width: 1300, height: 200 } }, {
+      get(t, k) {
+        if (k in t) return t[k];
+        return (...a) => {
+          if (a.some((x) => typeof x === 'number' && !Number.isFinite(x))) bad.push(b.id + ' ' + b.name + ' ' + String(k));
+          return /Gradient|Pattern/.test(String(k)) ? grad : { width: 10, data: new Uint8ClampedArray(4) };
+        };
+      },
+      set: (t, k, v) => ((t[k] = v), true),
+    });
+    global.Path2D = global.Path2D || function () { return new Proxy({}, { get: () => () => {} }); };
+    global.document = global.document || {};
+    document.createElement = () => ({ width: 0, height: 0, style: {}, getContext: () => ctx });
+    assert.ok(b.css && b.name && typeof b.draw === 'function', 'scene ' + b.id);
+    for (const sec of [0, 3.3, 47, 1234.5]) AN.paint(b.id, { width: 1300, height: 200, getContext: () => ctx }, sec);
+  }
+  assert.deepStrictEqual([...new Set(bad)], [], 'only real numbers are drawn');
 }
 assert.strictEqual(RF.owner('bg', 161), 'anim1');
 assert.strictEqual(RF.owner('bg', 190), 'gold');
 assert.strictEqual(AN.byId(176).name, 'מנגנון שעון');
-assert.ok(['frames1', 'frames2', 'gold'].every((r) => FR.list.filter((f) => f.reward === r).length === 10), 'ten frames in each collection');
+assert.ok(['frames1', 'frames2', 'frames3', 'gold'].every((r) => FR.list.filter((f) => f.reward === r).length === 10), 'ten frames in each collection');
 assert.strictEqual(new Set(FR.list.map((f) => f.name)).size, FR.list.length, 'frame names unique');
 // reward frames sit in the ordinary groups (no group of their own)
 assert.ok(FR.list.every((f) => FR.GROUPS.some((g) => g.id === f.group)) && FR.GROUPS.every((g) => !g.reward));
 assert.ok(FR.NAME_GRADS.filter((g) => g.reward === 'grads').length >= 10 && FR.NAME_GRADS.filter((g) => g.reward === 'gold').length >= 6, 'new name styles');
 for (const r of ['patterns', 'patterns2', 'gold']) assert.ok(PT.list.filter((p) => RF.owner('pattern', p.id) === r).length >= 8, 'wallpapers ' + r);
-assert.ok(PT.list.filter((p) => PT.isLive(p.id)).every((p) => RF.owner('pattern', p.id) === 'gold'), 'live wallpapers are gold');
+assert.ok(PT.list.filter((p) => PT.isLive(p.id)).every((p) => ['gold', 'live2'].includes(RF.owner('pattern', p.id))), 'live wallpapers are gold, or the next collection');
+assert.strictEqual(PT.list.filter((p) => RF.owner('pattern', p.id) === 'live2').length, 10);
+// question borders: ten with the reward itself, and twice ten more
+assert.strictEqual(QB.list.length, 30);
+for (const id of ['question', 'qborders1', 'qborders2']) assert.strictEqual(QB.list.filter((b) => (RF.owner('qborder', b.id) || 'question') === id).length, 10, 'borders ' + id);
+assert.strictEqual(new Set(QB.list.map((b) => b.id)).size, 30);
+assert.strictEqual(new Set(QB.list.map((b) => b.name)).size, 30);
+assert.ok(QB.list.every((b) => b.id > 0 && b.id < 256), 'fits in a question');
 assert.ok(PT.list.every((p) => p.id < 256) && SP.list.every((k) => k.id >= 1 && k.id <= 60), 'numbers fit in a profile');
 assert.strictEqual(new Set(SP.list.map((k) => k.id)).size, SP.list.length);
 assert.ok(SP.list.length >= 6, 'kinds of sparkles');
@@ -147,16 +173,19 @@ assert.strictEqual(p.done, 13);
 assert.strictEqual(p.next.id, 'gold');
 p = RF.progress(1000, 5);
 assert.strictEqual(p.done, 14);
+assert.strictEqual(p.next.id, 'qcards');
+p = RF.progress(1500, 5);
+assert.strictEqual(p.done, 21);
 assert.strictEqual(p.next, null);
 assert.strictEqual(p.pct, 100);
 p = RF.progress(0, 424050);
-assert.strictEqual(p.done, 14);
+assert.strictEqual(p.done, 21);
 assert.strictEqual(p.next, null);
 assert.strictEqual(RF.progress(0, 424050, true).done, 0);
 assert.strictEqual(RF.trackPos(0, 5), 0);
 assert.strictEqual(RF.trackPos(25, 5), 1);
 assert.strictEqual(RF.trackPos(175, 5), 3.5);
-assert.strictEqual(RF.trackPos(5000, 5), 14);
+assert.strictEqual(RF.trackPos(5000, 5), 21);
 assert.strictEqual(RF.trackPos(0, 424050, true), 0);
 
 // --- Spotify links in a description
@@ -180,8 +209,7 @@ assert.ok(decodeURIComponent(PT.imageOf(1, 6, 2, true)).includes(PT.COLORS[6]));
 assert.strictEqual(PT.imageOf(999, 0, 2, false), '');
 const op = (l) => Number(/opacity='([\d.]+)'/.exec(decodeURIComponent(PT.imageOf(3, 0, l, false)))[1]);
 assert.ok(op(1) < op(2) && op(2) < op(3) && op(3) <= 0.2, 'always faint');
-for (const p of PT.list) assert.ok(PT.imageOf(p.id, 6, 2, false).length > 50, 'draws ' + p.id);
+for (const p of PT.list.filter((q) => !PT.isLive(q.id))) assert.ok(PT.imageOf(p.id, 6, 2, false).length > 50, 'draws ' + p.id);
 assert.ok(PT.isLive(101) && !PT.isLive(41) && !PT.isLive(3));
-assert.ok(/^url\("data:image\/svg\+xml,/.test(PT.revealOf(101, 0, true)) && PT.revealOf(3, 0, true) === '');
 
 console.log('rewards tests passed');

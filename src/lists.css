@@ -18,6 +18,7 @@ html:not([data-stx-off~="pinnedMark"]) i.app-icon-pin.stx-pinned {
 
 .stx-saved-tabs {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
   width: 100%;
@@ -51,6 +52,18 @@ html:not([data-stx-off~="pinnedMark"]) i.app-icon-pin.stx-pinned {
 }
 .stx-st-n:empty { display: none; }
 .stx-st-n { font-size: 12px; opacity: 0.75; }
+/* what you save stays on this device */
+.stx-saved-note {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--st-text-dim, rgba(0, 0, 0, 0.54));
+}
+.stx-saved-note .material-icons { font-size: 15px; line-height: 1; opacity: 0.8; }
 .stx-st:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }
 
 /* a saved answer: which question it answers */
@@ -296,13 +309,20 @@ app-messages .chat-message-area.user-msg .stx-cr-btn { right: -38px; }
 }
 
 /* the quoted message, when its quote is tapped */
-.stx-cq-flash { animation: stx-cq-flash 1.5s ease; }
+/* the bubble lights up from inside, with a soft glow that follows its corners */
+.stx-cq-flash { --cq: var(--st-accent, #09c286); animation: stx-cq-flash 1.6s cubic-bezier(0.33, 1, 0.68, 1); }
+.user-msg .stx-cq-flash { --cq-in: rgba(255, 255, 255, 0.2); }
 @keyframes stx-cq-flash {
-  0%, 30% { box-shadow: 0 0 0 3px var(--st-accent, #09c286); }
-  100% { box-shadow: 0 0 0 3px transparent; }
+  0% { transform: none; box-shadow: 0 0 0 0 transparent, inset 0 0 0 99em transparent; }
+  14% { transform: scale(1.035); }
+  16%, 45% { box-shadow: 0 2px 16px 1px color-mix(in srgb, var(--cq) 55%, transparent), inset 0 0 0 99em var(--cq-in, color-mix(in srgb, var(--cq) 20%, transparent)); }
+  32% { transform: none; }
+  100% { transform: none; box-shadow: 0 2px 16px 1px transparent, inset 0 0 0 99em transparent; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stx-cr-bar, .stx-cq-flash { animation: none; }
+  .stx-cr-bar { animation: none; }
+  .stx-cq-flash { animation-name: stx-cq-flash-calm; }
+  @keyframes stx-cq-flash-calm { 0%, 60% { box-shadow: inset 0 0 0 99em var(--cq-in, color-mix(in srgb, var(--cq) 20%, transparent)); } }
   .stx-sw-back { transition: none !important; }
 }

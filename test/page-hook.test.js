@@ -16,6 +16,7 @@ globalThis.sessionStorage = {
 globalThis.StipsMentionFormat = require('../src/mention-format.js');
 const F = globalThis.StipsMentionFormat;
 globalThis.StipsMarkers = require('../src/markers.js');
+globalThis.StipsQuestionFormat = require('../src/question-format.js');
 const H = require('../src/page-hook.js');
 
 const ME = { id: 1, name: 'אני' };
@@ -427,6 +428,45 @@ assert.strictEqual(H.load().me.name, 'דני');
   assert.strictEqual(onC.data.notificationsCount, offN - 1, 'live read on: the one seen is not counted');
   delete mem.stipsPlusSettings;
   if (saved === undefined) delete mem[H.INBOX_KEY]; else mem[H.INBOX_KEY] = saved;
+}
+
+// answers edited, deleted and written here: what is kept follows (answers.js, for polls and ratings)
+{
+  const row = (id, a, uid) => ({ objType: 'ans', data: { id, a, votes_count: 0, votes_score: 0, anonflg: false }, extra: { item_profile: { userid: uid, anonflg: false } } });
+  const kept = () => Object.values(JSON.parse(ses[H.VOTES_KEY])['501'].pages).flat().map((e) => [e.id, e.head]);
+  H.keepVotes({ data: [row(901, '8/10', 11), row(902, '6/10\nככה', 12), row(903, '4/10', 13)] }, { method: 'ans.for_item', askid: 501, page: 1 });
+  H.followAnswer({ status: 'ok', data: {} }, { rest: 'PUT', omni: { objType: 'ans', data: { id: 902, askid: 501, a: '9/10\nהתחרטתי' } } });
+  assert.deepStrictEqual(kept(), [[901, '8/10'], [902, '9/10\nהתחרטתי'], [903, '4/10']], 'edited');
+  H.followAnswer({ status: 'ok', data: {} }, { rest: 'DELETE', omni: { objType: 'ans', data: { id: 901 } } });
+  assert.deepStrictEqual(kept().map((e) => e[0]), [902, 903], 'deleted, even when only its number is known');
+  H.followAnswer({ status: 'ok', data: {} }, { rest: 'DELETE', omni: { objType: 'ask', data: { id: 902 } } });
+  assert.strictEqual(kept().length, 2, 'a question with the same number is not an answer');
+  H.keepVotes({ data: [row(902, '9/10', 12), row(903, '4/10', 13), row(904, '5/10', 14)] }, { method: 'ans.for_item', askid: 501, page: 1 });
+  H.keepVotes({ data: [row(902, '7/10', 12), row(904, '5/10', 14)] }, { method: 'ans.for_item', askid: 501, page: 1 }, true);
+  assert.deepStrictEqual(kept(), [[902, '7/10'], [904, '5/10']], 'a live look: edited by someone else, and one that is gone');
+}
+
+// a question's look: taken off what Stips sends, put back when the question is saved
+{
+  const QF = require('../src/question-format.js');
+  const look = { border: 4, pattern: { id: 3, color: 2, level: 2 }, theme: 0 };
+  const ask = (id, text, o) => ({ objType: 'ask', data: Object.assign({ id, text_content: text }, o && o.data), extra: { item_profile: Object.assign({ userid: 77 }, o && o.prof) } });
+  const j = { data: [ask(71, QF.put('פירוט', look)), ask(72, 'רגיל'), ask(73, QF.put('סוד', look), { data: { anonflg: true }, prof: { userid: 0, anonflg: true } })] };
+  H.takeAskLooks(j);
+  assert.deepStrictEqual(j.data.map((x) => x.data.text_content), ['פירוט', 'רגיל', 'סוד'], 'the page never sees the block');
+  const kept = JSON.parse(ses[H.QLOOKS_KEY]);
+  assert.deepStrictEqual(kept.q71, { l: look, u: 77 });
+  assert.ok(!kept.q72 && !kept.q73, 'an anonymous question has no look');
+  const body = (o, rest) => 'name=omniobj&rest_action=' + rest + '&omniobj=' + encodeURIComponent(JSON.stringify(o));
+  const textOf = (b) => JSON.parse(decodeURIComponent(b.split('omniobj=').pop()).replace(/~MODU_PLUS_SIGN~/g, '+')).data.text_content;
+  const out = textOf(H.withAskLook(body({ objType: 'ask', data: { id: 71, text_content: 'פירוט חדש 1+1' } }, 'PUT')));
+  assert.deepStrictEqual([QF.parse(out).clean, QF.parse(out).look], ['פירוט חדש 1+1', look], 'an edit keeps the look');
+  const plain = body({ objType: 'ask', data: { id: 72, text_content: 'א' } }, 'PUT');
+  assert.strictEqual(H.withAskLook(plain), plain, 'a question without a look is left alone');
+  const del = body({ objType: 'ask', data: { id: 71 } }, 'DELETE');
+  assert.strictEqual(H.withAskLook(del), del);
+  const long = body({ objType: 'ask', data: { id: 71, text_content: 'א'.repeat(1995) } }, 'PUT');
+  assert.strictEqual(H.withAskLook(long), long, 'no room: the words come first');
 }
 
 console.log('ok: page hook tests passed');

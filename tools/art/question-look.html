@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="he"><head><meta charset="utf-8"><link rel="stylesheet" href="art.css"><link rel="stylesheet" href="../../src/poll.css"><link rel="stylesheet" href="../../src/rating.css"><link rel="stylesheet" href="../../src/cards.css">
+<script src="kit.js"></script>
+<style>
+.feed { left: 792px; top: 36px; width: 348px; height: 548px; background: #f2f2f2; }
+.hd { height: 46px; background: #09c286; color: #fff; font: bold 17px/46px Arial; padding: 0 18px; }
+.q { position: relative; margin: 14px 16px 0; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.q .t { padding: 22px 22px 16px; font: bold 17px/1.35 Arial; }
+.q .f { display: flex; align-items: center; justify-content: space-between; padding: 9px 22px 16px; background: #fafafa; }
+.q .av { width: 30px; height: 30px; font-size: 13px; line-height: 30px; }
+.q .n { font-size: 12.5px; color: #8a8a8a; }
+.inq { left: 458px; top: 36px; width: 316px; height: 372px; background: #171226; color: #f1ecff; }
+.inq .hd { background: #5b36b8; }
+.inq .top { padding: 18px 18px 16px; background: #231b3a; }
+.inq .top b { display: block; font: bold 18px/1.35 Arial; }
+.inq .top small { display: block; margin-top: 8px; font-size: 12.5px; color: #a99fc6; }
+.inq .wall { position: relative; height: 246px; padding: 16px 16px; }
+.inq .wall > *:not(.stx-pat-cv) { position: relative; z-index: 1; }
+.inq .a { background: #231b3a; padding: 12px 14px; margin-bottom: 12px; font-size: 14.5px; line-height: 1.45; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.inq .a b { display: block; font-size: 12px; color: #b79bff; margin-bottom: 4px; }
+.inq .btn { width: 132px; margin: 0 auto; background: #8a5cff; border-radius: 3px; font: bold 14px/36px Arial; text-align: center; color: #fff; }
+.step { left: 458px; top: 426px; width: 316px; height: 158px; padding: 14px 16px; }
+.step h3 { margin: 0 0 12px; font: bold 15px Arial; display: flex; justify-content: space-between; }
+.step h3 span { font-weight: normal; font-size: 13px; color: #9a9a9a; }
+.opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.opts div { position: relative; height: 40px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.22); }
+.opts .on { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #09c286; }
+</style></head><body>
+<div id="stage">
+  <div class="ex">
+    <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h13v5H4zM17 7h3v5h-8v3M12 15v6"/></svg></div>
+    <h1>שאלות מעוצבות</h1>
+    <div class="sub">כל שאלה יכולה להיראות אחרת</div>
+    <div class="pts">
+      <div class="pt"><i class="n">1</i><b>בוחרים עיצוב כששואלים</b><span>שלב קצר עם תצוגה מקדימה, ואפשר לדלג</span></div>
+      <div class="pt"><i class="n">2</i><b>מסגרת שרואים בכל רשימה</b><span>30 מסגרות: פרחים, אורות, זהב ועוד</span></div>
+      <div class="pt"><i class="n">3</i><b>דפוס וערכת נושא</b><span>בתוך השאלה, מאחורי התשובות</span></div>
+    </div>
+  </div>
+
+  <div class="card feed">
+    <div class="hd">שאלות חדשות</div>
+    <div class="q stx-qb-host"><div class="t">איזה ספר הכי ריגש אתכם השנה?</div><div class="f"><div class="who"><span class="av" style="background:#e91e63">מ</span><div><div class="nm">מאיה</div><div class="tm">לפני 4 דקות</div></div></div><span class="n">12 תשובות</span></div><i class="stx-qb" data-border="48"></i></div>
+    <div class="q stx-qb-host"><div class="t">מה הדבר הראשון שתעשו בחופש?</div><div class="f"><div class="who"><span class="av" style="background:#3f51b5">א</span><div><div class="nm">איתי</div><div class="tm">לפני 9 דקות</div></div></div><span class="n">7 תשובות</span></div><i class="stx-qb" data-border="45"></i></div>
+    <div class="q stx-qb-host"><div class="t">איך נראה הבוקר המושלם שלכם?</div><div class="f"><div class="who"><span class="av" style="background:#009688">ת</span><div><div class="nm">תמר</div><div class="tm">לפני רבע שעה</div></div></div><span class="n">21 תשובות</span></div><i class="stx-qb" data-border="81"></i></div>
+    <div class="q stx-qb-host"><div class="t">יש המלצה לסדרה קצרה?</div><div class="f"><div class="who"><span class="av" style="background:#ff9800">ג</span><div><div class="nm">גיל</div><div class="tm">לפני 20 דקות</div></div></div><span class="n">3 תשובות</span></div></div>
+  </div>
+  <div class="card inq">
+    <div class="hd">שאלה</div>
+    <div class="top"><b>מה הדבר הראשון שתעשו בחופש?</b><small>איתי · לפני 9 דקות</small></div>
+    <div class="wall" data-pattern="103" data-color="8" data-level="3" data-dark="1">
+      <div class="a"><b>יעל</b>לישון עד שהשמש מתעייפת</div>
+      <div class="a"><b>עומר</b>ים, בלי לחשוב פעמיים</div>
+      <div class="btn">הוסף תשובה</div>
+    </div>
+  </div>
+  <div class="card step">
+    <h3>עיצוב השאלה <span>מסגרת</span></h3>
+    <div class="opts"><div class="stx-qb-host"><i class="stx-qb" data-border="1" data-scale="0.6"></i></div><div class="stx-qb-host on"><i class="stx-qb" data-border="45" data-scale="0.6"></i></div><div class="stx-qb-host"><i class="stx-qb" data-border="48" data-scale="0.6"></i></div><div class="stx-qb-host"><i class="stx-qb" data-border="84" data-scale="0.6"></i></div><div class="stx-qb-host"><i class="stx-qb" data-border="10" data-scale="0.6"></i></div><div class="stx-qb-host"><i class="stx-qb" data-border="44" data-scale="0.6"></i></div><div class="stx-qb-host"><i class="stx-qb" data-border="81" data-scale="0.6"></i></div><div class="stx-qb-host"><i class="stx-qb" data-border="90" data-scale="0.6"></i></div></div>
+  </div>
+  <i class="mark" style="left:444px;top:412px">1</i>
+  <i class="mark" style="left:1126px;top:100px">2</i>
+  <i class="mark" style="left:444px;top:226px">3</i>
+</div>
+</body></html>

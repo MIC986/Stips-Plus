@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="he"><head><meta charset="utf-8"><link rel="stylesheet" href="art.css"><link rel="stylesheet" href="../../src/poll.css"><link rel="stylesheet" href="../../src/rating.css"><link rel="stylesheet" href="../../src/cards.css">
+<script src="kit.js"></script>
+<style>
+.win { --rw-accent: #09c286; left: 540px; top: 28px; width: 580px; height: 564px; }
+.win .hd { height: 50px; background: #09c286; color: #fff; display: flex; align-items: center; gap: 14px; padding: 0 18px 0 30px; font: bold 18px Arial; }
+.win .hd svg { width: 24px; height: 24px; fill: #fff; }
+.win .hd small { margin-right: auto; font: 14px Arial; opacity: .95; }
+.win .rows { padding: 3px 0; }
+.win .stx-rw-rowhead { min-height: 71px; }
+.win .stx-rw-mark span { display: grid; }
+.win .stx-rw-mark svg { width: 21px; height: 21px; }
+.win .stx-rw-mark-ok svg { width: 12px; height: 12px; }
+.win .stx-rw-next { --rw-step: 20px; }
+</style></head><body>
+<div id="stage">
+  <div class="ex">
+    <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="2.200"/><path d="M12 5.800c0-4 4-3 3.200 0 3.600-1.200 3.600 3.200.6 3.200 1.800 3.200-2.200 4-3.800 1.200-1.600 2.800-5.600 2-3.800-1.200-3 0-3-4.400.6-3.200C8 2.800 12 1.800 12 5.800zM12 13v8M12 19c-3 0-4.500-1.500-5-3.500M12 19c3 0 4.500-1.500 5-3.500"/></svg></div>
+    <h1>מסלול הפרחים</h1>
+    <div class="sub">21 פרסים על הפרחים שקיבלתם</div>
+    <div class="pts">
+      <div class="pt"><i class="n">1</i><b>הפרחים שלכם בסטיפס</b><span>כמה שקיבלתם על תשובות, זה מה שקובע</span></div>
+      <div class="pt"><i class="n">2</i><b>הגעתם? אוספים בלחיצה</b><span>והפרס מופיע מיד במסכי העיצוב</span></div>
+      <div class="pt"><i class="n">3</i><b>רואים מה מקבלים</b><span>תמונה קטנה, ובלחיצה תצוגה של הפרס</span></div>
+    </div>
+  </div>
+
+  <div class="card win">
+    <div class="hd"><svg viewBox="0 0 24 24"><path d="M12 4l-1.400 1.400 5.600 5.600H4v2h12.200l-5.600 5.600L12 20l8-8z"/></svg>מסלול הפרחים<small>780 פרחים</small></div>
+    <div class="rows"><div class="stx-rw-row stx-rw-claimed" data-r="frames1"><div class="stx-rw-rowhead"><span class="stx-rw-mark"><span data-icon="frames1"></span><i class="stx-rw-mark-ok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z"/></svg></i></span><span class="stx-rw-rowtxt"><b class="stx-rw-rtitle">מסגרות פריזמה</b><span class="stx-rw-rsub">25 פרחים · נאסף</span></span><span class="stx-rw-rowend"></span><span class="stx-rw-thslot" data-thumb="frames1"></span></div></div><div class="stx-rw-row stx-rw-claimed" data-r="anim1"><div class="stx-rw-rowhead"><span class="stx-rw-mark"><span data-icon="anim1"></span><i class="stx-rw-mark-ok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z"/></svg></i></span><span class="stx-rw-rowtxt"><b class="stx-rw-rtitle">רקעים חיים: אורות</b><span class="stx-rw-rsub">100 פרחים · נאסף</span></span><span class="stx-rw-rowend"></span><span class="stx-rw-thslot" data-thumb="anim1"></span></div></div><div class="stx-rw-row stx-rw-claimed" data-r="patterns"><div class="stx-rw-rowhead"><span class="stx-rw-mark"><span data-icon="patterns"></span><i class="stx-rw-mark-ok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z"/></svg></i></span><span class="stx-rw-rowtxt"><b class="stx-rw-rtitle">דפוסים חוזרים</b><span class="stx-rw-rsub">500 פרחים · נאסף</span></span><span class="stx-rw-rowend"></span><span class="stx-rw-thslot" data-thumb="patterns"></span></div></div><div class="stx-rw-row stx-rw-claimable" data-r="spotify"><div class="stx-rw-rowhead"><span class="stx-rw-mark"><span data-icon="spotify"></span><i class="stx-rw-mark-ok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z"/></svg></i></span><span class="stx-rw-rowtxt"><b class="stx-rw-rtitle">נגן Spotify בפרופיל</b><span class="stx-rw-rsub">750 פרחים</span></span><span class="stx-rw-rowend"><span class="stx-rw-chip stx-rw-chip-go">לאסוף</span></span><span class="stx-rw-thslot" data-thumb="spotify"></span></div></div><div class="stx-rw-row stx-rw-next" data-r="gold"><div class="stx-rw-rowhead"><span class="stx-rw-mark"><span data-icon="gold"></span><i class="stx-rw-mark-ok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z"/></svg></i></span><span class="stx-rw-rowtxt"><b class="stx-rw-rtitle">סטיפס++ זהב</b><span class="stx-rw-rsub">1,000 פרחים</span></span><span class="stx-rw-rowend"><span class="stx-rw-chip stx-rw-chip-lock">עוד 220</span></span><span class="stx-rw-thslot" data-thumb="gold"></span></div></div><div class="stx-rw-row stx-rw-locked" data-r="question"><div class="stx-rw-rowhead"><span class="stx-rw-mark"><span data-icon="question"></span><i class="stx-rw-mark-ok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z"/></svg></i></span><span class="stx-rw-rowtxt"><b class="stx-rw-rtitle">עיצוב לשאלות</b><span class="stx-rw-rsub">1,250 פרחים</span></span><span class="stx-rw-rowend"><span class="stx-rw-chip stx-rw-chip-lock">עוד 470</span></span><span class="stx-rw-thslot" data-thumb="question"></span></div></div><div class="stx-rw-row stx-rw-locked" data-r="entrance"><div class="stx-rw-rowhead"><span class="stx-rw-mark"><span data-icon="entrance"></span><i class="stx-rw-mark-ok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z"/></svg></i></span><span class="stx-rw-rowtxt"><b class="stx-rw-rtitle">כניסה לפרופיל</b><span class="stx-rw-rsub">1,500 פרחים</span></span><span class="stx-rw-rowend"><span class="stx-rw-chip stx-rw-chip-lock">עוד 720</span></span><span class="stx-rw-thslot" data-thumb="entrance"></span></div></div></div>
+  </div>
+  <i class="mark" style="left:526px;top:40px">1</i>
+  <i class="mark" style="left:526px;top:326px">2</i>
+  <i class="mark" style="left:526px;top:178px">3</i>
+</div>
+<script>
+  // each prize's own colors
+  window.draw = () => {
+    for (const n of document.querySelectorAll('[data-r]')) {
+      const r = StipsRewardsFormat.rewardById(n.dataset.r);
+      n.style.setProperty('--c1', r.colors[0]);
+      n.style.setProperty('--c2', r.colors[1]);
+      const T = n.querySelector('.stx-rw-th');
+      if (T) T.style.setProperty('--c1', r.colors[0]), T.style.setProperty('--c2', r.colors[1]);
+    }
+  };
+</script>
+</body></html>

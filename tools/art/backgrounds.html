@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="he"><head><meta charset="utf-8"><link rel="stylesheet" href="art.css"><link rel="stylesheet" href="../../src/poll.css"><link rel="stylesheet" href="../../src/rating.css"><link rel="stylesheet" href="../../src/cards.css">
+<script src="kit.js"></script>
+<style>
+.win { left: 500px; top: 30px; width: 640px; height: 560px; padding: 18px 20px; }
+.win h3 { margin: 0 0 12px; font: bold 17px Arial; display: flex; align-items: baseline; gap: 10px; }
+.win h3 small { font: 13.500px Arial; color: #8a8a8a; }
+.bgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.bgs div { position: relative; height: 84px; border-radius: 8px; overflow: hidden; }
+.bgs canvas { display: block; width: 100%; height: 100%; }
+.bgs em { position: absolute; right: 7px; top: 7px; padding: 0 8px; border-radius: 9px; background: rgba(0,0,0,.45); color: #fff; font: bold 11px/18px Arial; }
+.win h3 + .pats, .pats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.pats div { position: relative; height: 70px; border-radius: 8px; overflow: hidden; background: #f4f6f8; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+.pats div[data-dark] { background: #1b1d2b; }
+</style></head><body>
+<div id="stage">
+  <div class="ex">
+    <div class="ico"><svg viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><path d="M4 16l5-5 4 4 2.500-2.500L20 17"/><circle cx="15.500" cy="9" r="1.300"/></svg></div>
+    <h1>רקעים ודפוסים</h1>
+    <div class="sub">הרקע שלכם, בראש הפרופיל</div>
+    <div class="pts">
+      <div class="pt"><i class="n">1</i><b>90 רקעים חיים</b><span>אורות, שמיים, אנרגיה, יוקרה, טבע וזהב</span></div>
+      <div class="pt"><i class="n">2</i><b>93 רקעים רגילים</b><span>נופים, מעברי צבע, טקסטורות. פתוחים לכולם</span></div>
+      <div class="pt"><i class="n">3</i><b>18 דפוסים חיים</b><span>לפרופיל ולשאלות, בכל צבע ובכל עוצמה</span></div>
+    </div>
+  </div>
+
+  <div class="card win">
+    <h3>רקעים <small>לראש הפרופיל</small></h3>
+    <div class="bgs"><div><canvas data-bg="115"></canvas><em>חי ✦</em></div><div><canvas data-bg="52"></canvas></div><div><canvas data-bg="141"></canvas><em>חי ✦</em></div><div><canvas data-bg="202"></canvas></div><div><canvas data-bg="101"></canvas><em>חי ✦</em></div><div><canvas data-bg="168"></canvas><em>חי ✦</em></div><div><canvas data-bg="42"></canvas></div><div><canvas data-bg="181"></canvas><em>חי ✦</em></div><div><canvas data-bg="207"></canvas></div><div><canvas data-bg="124"></canvas><em>חי ✦</em></div><div><canvas data-bg="145"></canvas><em>חי ✦</em></div><div><canvas data-bg="67"></canvas></div></div>
+    <h3 style="margin-top:18px">דפוסים חיים</h3>
+    <div class="pats"><div data-pattern="102" data-color="5" data-level="3" data-dark="1"></div><div data-pattern="149" data-color="7" data-level="3"></div><div data-pattern="147" data-color="6" data-level="3"></div><div data-pattern="103" data-color="3" data-level="3" data-dark="1"></div></div>
+  </div>
+  <i class="mark" style="left:1126px;top:66px">1</i>
+  <i class="mark" style="left:486px;top:176px">2</i>
+  <i class="mark" style="left:1126px;top:484px">3</i>
+</div>
+</body></html>

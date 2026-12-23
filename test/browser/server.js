@@ -51,9 +51,10 @@ function data() {
 
 // questions with a poll (poll.js): 910 one choice, 911 several
 const PF_POLL = require('../../src/poll-format.js');
+const RATE1 = { subject: 'הציור שלי', max: 10 };
 const pollQ = (id, poll, extra) => ({
   objType: 'ask',
-  data: { id, q: 'סקר: ' + poll.question, text_content: PF_POLL.build(poll) + (extra || ''), name: 'שואל', time: ago(60), anonflg: true, answer_count: 0, pin_count: 0 },
+  data: { id, q: poll.subject ? 'מה דעתכם על הציור?' : 'סקר: ' + poll.question, text_content: (poll.subject ? require('../../src/rating-format.js') : PF_POLL).build(poll) + (extra || ''), name: 'שואל', time: ago(60), anonflg: true, answer_count: 0, pin_count: 0 },
   extra: { hebrew_time: 'שעה', item_profile: { nickname: 'אנונימי', anonflg: true } },
 });
 const pollAns = (id, a, who, askid) => {
@@ -75,6 +76,18 @@ const POLLS = {
       pollAns(16, 'לא יודע, תלוי מה רוצים לעשות', prof(44, 'עדי'), 910), // not a vote
     ],
   },
+  // questions with a rating (rating.js): 912 all its answers come, 913 the second page never does
+  912: {
+    question: pollQ(912, RATE1, '\n\nתודה לכל מי שמדרג!'),
+    answers: [
+      pollAns(31, '8/10\nממש אהבתי את הצבעים', prof(61, 'אור'), 912),
+      pollAns(32, '10', prof(62, 'גל'), 912),
+      pollAns(33, '6 מתוך 10', null, 912),
+      pollAns(34, '2/10', prof(61, 'אור'), 912), // the same person again: counted once
+      pollAns(35, 'יפה מאוד 9/10', prof(63, 'שי'), 912), // not a score
+    ],
+  },
+  913: { question: ((q) => ((q.data.answer_count = 12), q))(pollQ(913, RATE1)), answers: [pollAns(41, '4/10', prof(71, 'נועה'), 913)], broken: true },
   911: {
     question: pollQ(911, POLL2),
     answers: [
@@ -177,6 +190,10 @@ function start(port) {
       } else if (name === 'objectlist' && p.method === 'ans.for_item') {
         const list = POLLS[String(p.askid)] ? POLLS[String(p.askid)].answers : D.answers;
         body.data = p.page === 1 ? list : [];
+        if (p.page > 1 && POLLS[String(p.askid)] && POLLS[String(p.askid)].broken) {
+          body.status = 'error';
+          delete body.data;
+        }
       }
       else if (name === 'objectlist' && p.method === 'ask.hot') body.data = D.more;
       else if (name === 'profile.page_data') {

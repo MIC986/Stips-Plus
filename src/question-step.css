@@ -1,0 +1,87 @@
+/* Stips++ — the "how will the question look" step in Stips's question form (question-step.js) */
+
+/* Stips's own page of the form waits behind while ours shows */
+.stx-qs-on > form.modu-basic-form { display: none !important; }
+/* the arrow menu (anonymous, link, poll, rating) belongs to Stips's first page, as in Stips's later steps */
+.stx-qs-on > .form-actions-toolbar .actions-area { visibility: hidden; }
+
+/* the bar's back arrow: on a computer Stips shows it from its second step on, so on ours too */
+.stx-qs-on > .form-actions-toolbar mat-toolbar .close { display: flex !important; }
+
+.stx-qstep {
+  display: flex;
+  flex-direction: column;
+  direction: rtl;
+  text-align: right;
+  background: var(--st-surface, #fff);
+  color: var(--st-text, rgba(0, 0, 0, 0.87));
+  font: 14px/1.4 Arial, sans-serif;
+  animation: stx-qs-in 0.32s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+/* comes in from the side, like Stips's own steps */
+@keyframes stx-qs-in { from { opacity: 0; transform: translateX(-36px); } }
+.stx-qstep [hidden] { display: none !important; }
+.stx-qstep button { font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+.stx-qstep button:focus-visible { outline: 2px solid var(--st-accent, #09c286); outline-offset: 2px; }
+
+.stx-qs-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; padding: 14px 16px 10px; font-size: 14px; color: var(--st-text-dim, #777); }
+.stx-qs-title small { font-size: 12px; opacity: 0.8; }
+.stx-qs-title { min-height: 26px; box-sizing: content-box; align-items: center; }
+.stx-qs-plainbtn { margin-inline-start: auto; height: 26px; padding: 0 12px; border: 0; border-radius: 13px; background: var(--st-surface-2, #ededed); color: var(--st-text, rgba(0, 0, 0, 0.7)); font-size: 12.5px; cursor: pointer; }
+
+/* a small copy of the question in a list, or of its page; it stays in sight while you choose */
+.stx-qs-pv {
+  position: sticky;
+  top: var(--stx-qs-top, 0);
+  z-index: 4;
+  overflow: hidden;
+  background: var(--st-bg, #f5f5f5);
+  color: var(--st-text, rgba(0, 0, 0, 0.87));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.stx-qs-pv-l { position: absolute; z-index: 4; bottom: 8px; left: 10px; padding: 2px 9px; border-radius: 10px; background: rgba(0, 0, 0, 0.42); color: #fff; font-size: 11px; }
+.stx-qs-inlist { padding: 12px 12px 0; }
+.stx-qs-inlist > .stx-qs-pv-under, .stx-qs-pv:not(.stx-qs-inlist) > .stx-qs-pv-other { display: none; }
+.stx-qs-pv { height: 192px; box-sizing: border-box; }
+.stx-qs-pv-other { margin-top: 12px; height: 100px; }
+.stx-qs-pv-under { min-height: 130px; box-sizing: border-box; }
+.stx-qs-pv-card { padding: 15px 18px 13px; background: var(--st-surface, #fff); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23); transition: background-color 0.2s; }
+.stx-qs-pv-q { font-size: 16px; font-weight: bold; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.stx-qs-pv-by { display: flex; align-items: center; gap: 7px; margin-top: 9px; font-size: 12px; color: var(--st-text-dim, rgba(0, 0, 0, 0.55)); }
+.stx-qs-pv-time { margin-inline-start: auto; }
+.stx-qs-pv-pic { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--st-accent, #09c286); opacity: 0.75; }
+.stx-qs-pv-under { position: relative; display: flex; flex-direction: column; align-items: center; gap: 11px; padding: 14px 18px; background-color: var(--st-bg, #f5f5f5); background-repeat: repeat; background-position: center top; transition: background-color 0.2s; }
+.stx-qs-pv-ans { position: relative; box-sizing: border-box; width: 100%; height: 46px; padding: 12px 44px 0 14px; background: var(--st-surface, #fff); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.23); }
+.stx-qs-pv-ans .stx-qs-pv-pic { position: absolute; top: 12px; right: 12px; }
+.stx-qs-pv-btn { padding: 7px 20px; border-radius: 3px; background: var(--st-accent, #09c286); color: #fff; font-size: 13px; }
+.stx-qs-ln { display: block; width: 72%; height: 6px; border-radius: 3px; background: currentColor; opacity: 0.16; }
+.stx-qs-ln2 { width: 46%; margin-top: 8px; }
+
+/* the choices */
+.stx-qs-pane { padding: 12px 16px 18px; background: var(--st-surface, #fff); }
+.stx-qs-pane:not([hidden]) { animation: stx-pf-pane-in 0.22s ease-out; }
+.stx-qs-h { display: flex; align-items: center; justify-content: space-between; min-height: 24px; margin: 18px 0 9px; font-size: 13.5px; }
+.stx-qs-h:first-child { margin-top: 2px; }
+.stx-qs-hs { height: 24px; padding: 0 10px; border: 0; border-radius: 12px; background: var(--st-surface-2, #ededed); color: var(--st-text, rgba(0, 0, 0, 0.7)); font-size: 12px; cursor: pointer; }
+.stx-qs-bgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 10px; }
+.stx-qs-btile { position: relative; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.stx-qs-bcard { position: relative; display: block; box-sizing: border-box; height: 62px; padding: 19px 16px 0; background: var(--st-surface, #fff); color: var(--st-text, #333); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.26); transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.stx-qs-none { display: grid; place-items: center; padding: 0; color: var(--st-text-dim, rgba(0, 0, 0, 0.4)); }
+.stx-qs-none svg { width: 24px; height: 24px; fill: currentColor; }
+.stx-qs-btile .stx-pf-tile-name { display: block; margin-top: 6px; text-align: center; font-size: 12px; }
+.stx-qs-btile.stx-on .stx-qs-bcard { box-shadow: 0 0 0 2px var(--st-surface, #fff), 0 0 0 4px var(--st-accent, #09c286); }
+.stx-qs-btile.stx-on .stx-pf-tile-name { color: var(--st-accent, #09c286); font-weight: bold; }
+.stx-qs-btile.stx-pf-locked .stx-qs-bcard { filter: saturate(0.6); opacity: 0.75; }
+@media (hover: hover) { .stx-qs-btile:hover .stx-qs-bcard { transform: translateY(-2px); } }
+.stx-qs-tune { transition: opacity 0.2s; }
+.stx-qs-tune.stx-qs-off { opacity: 0.4; pointer-events: none; }
+
+/* what is wrong: always in sight at the bottom */
+.stx-qs-note { position: sticky; bottom: var(--stx-qs-bottom, 0); z-index: 5; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: #fff4d6; color: #6b4a00; font-size: 13px; box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.12); }
+
+@media (max-width: 600px) {
+  .stx-qs-bgrid { grid-template-columns: repeat(3, 1fr); }
+  .stx-qs-pane { padding-inline: 12px; }
+  .stx-qstep .stx-pf-tab { height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) { .stx-qstep, .stx-qs-pane:not([hidden]) { animation: none; } }

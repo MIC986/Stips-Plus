@@ -76,7 +76,7 @@
     },
     {
       id: 'patterns2', bit: 10, at: 800, kind: 'pattern', title: 'עוד דפוסים', tag: 'עיצוב הפרופיל',
-      desc: 'שישה-עשר דפוסים חדשים: אריחים מרוקאים, טרצו, גלי יפן, מסלולים ועוד.',
+      desc: 'שישה-עשר דפוסים חדשים: קשקשים, טרצו, פרפרים, רוזטות ועוד.',
       colors: ['#e86a92', '#f0a35e'],
     },
     {
@@ -91,8 +91,43 @@
     },
     {
       id: 'gold', bit: 13, at: 1000, kind: 'gold', title: 'סטיפס++ זהב', tag: 'בלעדי',
-      desc: 'תג ++ זהוב ליד השם, ניצוצות על הפרופיל, דפוסים חיים שזזים עם העכבר והגלילה, ועוד רקעים חיים, מסגרות ומעברי צבע שרק ב-1,000 פרחים.',
+      desc: 'תג ++ זהוב ליד השם, ניצוצות על הפרופיל, שמונה דפוסים חיים, ועוד רקעים חיים, מסגרות ומעברי צבע שרק ב-1,000 פרחים.',
       colors: ['#f6c453', '#b8862b'],
+    },
+    {
+      id: 'qcards', bit: 14, at: 1100, kind: 'feature', title: 'שאלות ותשובות בפרופיל', tag: 'תיאור הפרופיל',
+      desc: 'בוחרים שאלות ותשובות מסטיפס, והן מופיעות בתיאור הפרופיל ככרטיסים. מי שאין לו סטיפס++ רואה קישור רגיל לשאלה.',
+      colors: ['#09c286', '#2f7fd6'],
+    },
+    {
+      id: 'frames3', bit: 15, at: 1150, kind: 'frame', title: 'מסגרות אגם ויער', tag: 'מסגרות',
+      desc: 'עשר מסגרות חדשות לתמונת הפרופיל: חבצלות מים, דגי קוי, גחליליות, אלמוגים, לבנדר ועוד.',
+      colors: ['#3aa88f', '#7a5bd0'],
+    },
+    {
+      id: 'question', bit: 16, at: 1250, kind: 'question', title: 'עיצוב לשאלות', tag: 'שאלות',
+      desc: 'כששואלים שאלה אפשר לתת לה מסגרת, דפוס וערכת נושא משלה. המסגרת נראית בכל מקום שהשאלה מופיעה בו, והדפוס והערכה בעמוד השאלה. כל הדפוסים שפתחת לפרופיל מחכים גם כאן.',
+      colors: ['#ff7a59', '#c2459b'],
+    },
+    {
+      id: 'qborders1', bit: 17, at: 1300, kind: 'qborder', title: 'מסגרות מאוירות לשאלות', tag: 'שאלות',
+      desc: 'עשר מסגרות חדשות לשאלה: ענף זית, תחרה, סרט קולנוע, גלי ים, שרשרת אורות ועוד.',
+      colors: ['#e0567a', '#f2a541'],
+    },
+    {
+      id: 'live2', bit: 18, at: 1350, kind: 'pattern', title: 'עוד דפוסים חיים', tag: 'דפוסים חיים',
+      desc: 'עשרה דפוסים חדשים שזזים לאט מאחורי התוכן: גחליליות, בועות, עלי כותרת, גשם קל, משי ועוד. לפרופיל וגם לשאלות.',
+      colors: ['#2aa7c9', '#5a59d6'],
+    },
+    {
+      id: 'qborders2', bit: 19, at: 1450, kind: 'qborder', title: 'מסגרות יוקרה לשאלות', tag: 'שאלות',
+      desc: 'עוד עשר מסגרות לשאלה, מהעשירות ביותר: זהב מרוקע, אופל, ויטראז׳, זוהר צפוני, קטיפה ועוד.',
+      colors: ['#c79a3a', '#7d3fb2'],
+    },
+    {
+      id: 'entrance', bit: 20, at: 1500, kind: 'entrance', title: 'כניסה לפרופיל', tag: 'עיצוב הפרופיל',
+      desc: 'כשפותחים את הפרופיל שלך הוא מתעורר לחיים לרגע: הרקע, התמונה, השם והמספרים נכנסים יחד בתנועה קצרה. בוחרים אחת מתוך עשר כניסות.',
+      colors: ['#ffb347', '#ff5e8a'],
     },
   ];
   const byId = new Map(REWARDS.map((r) => [r.id, r]));
@@ -100,12 +135,15 @@
 
   // Which reward a numbered item belongs to (fixed ranges; free below them).
   const RANGES = {
-    frame: [[101, 120, 'frames1'], [121, 140, 'frames2'], [141, 160, 'gold']],
+    frame: [[101, 120, 'frames1'], [121, 140, 'frames2'], [141, 160, 'gold'], [161, 180, 'frames3']],
     bg: [[101, 110, 'anim1'], [111, 120, 'anim2'], [121, 130, 'anim3'], [131, 140, 'anim4'], [141, 150, 'anim5'], [151, 160, 'gold'],
       [161, 165, 'anim1'], [166, 170, 'anim2'], [171, 175, 'anim3'], [176, 180, 'anim4'], [181, 185, 'anim5'], [186, 190, 'gold']],
     grad: [[41, 60, 'grads'], [61, 80, 'gold']],
-    pattern: [[1, 40, 'patterns'], [41, 100, 'patterns2'], [101, 140, 'gold']],
+    pattern: [[1, 40, 'patterns'], [41, 100, 'patterns2'], [101, 140, 'gold'], [141, 180, 'live2']],
     sparkle: [[1, 60, 'gold']],
+    entrance: [[1, 60, 'entrance']],
+    // a question's own things: its border (question-borders.js)
+    qborder: [[1, 40, 'question'], [41, 80, 'qborders1'], [81, 120, 'qborders2']],
   };
   /**
    * A live background's number that, up to 1.4.0, was also a still background
@@ -146,6 +184,8 @@
     if (style.spotify) add('spotify');
     if (style.theme) add('theme');
     if (style.gold) add('gold');
+    if (style.cards && style.cards.length) add('qcards');
+    if (style.entrance) add(owner('entrance', style.entrance) || 'entrance');
     return REWARDS.map((r) => r.id).filter((id) => out.has(id));
   }
 
@@ -166,7 +206,30 @@
     if (s.spotify && drop('spotify')) s.spotify = false;
     if (s.theme && drop('theme')) s.theme = 0;
     if (s.gold && drop('gold')) s.gold = false;
+    if (s.cards && s.cards.length && drop('qcards')) s.cards = [];
+    if (s.entrance && drop(owner('entrance', s.entrance) || 'entrance')) s.entrance = 0;
     return { style: s, removed: REWARDS.map((r) => r.id).filter((id) => removed.has(id)) };
+  }
+
+  /**
+   * The same for a question's look ({border, pattern, theme}): all of it needs
+   * the question reward, and each border and pattern the reward it belongs to.
+   */
+  function needsQuestion(look) {
+    const out = new Set();
+    if (!look || !(look.border || look.pattern || look.theme)) return [];
+    out.add('question');
+    if (look.border) out.add(owner('qborder', look.border) || 'question');
+    if (look.pattern) out.add(owner('pattern', look.pattern.id) || 'patterns');
+    return REWARDS.map((r) => r.id).filter((id) => out.has(id));
+  }
+  function sanitizeQuestion(look, ok) {
+    const s = { border: 0, pattern: null, theme: 0 };
+    if (!look || !ok('question')) return s;
+    if (look.border && ok(owner('qborder', look.border) || 'question')) s.border = look.border;
+    if (look.pattern && ok(owner('pattern', look.pattern.id) || 'patterns')) s.pattern = Object.assign({}, look.pattern);
+    if (look.theme) s.theme = look.theme;
+    return s;
   }
 
   /** Claimed reward ids <-> the bits saved in a profile. */
@@ -231,7 +294,7 @@
     return out;
   }
 
-  const api = { DEV_ID, REWARDS, RANGES, rewardById, owner, isDev, allOpen, eligible, needs, sanitize, maskOf, idsOf, progress, trackPos, spotifyLinks };
+  const api = { DEV_ID, REWARDS, RANGES, rewardById, owner, isDev, allOpen, eligible, needs, sanitize, needsQuestion, sanitizeQuestion, maskOf, idsOf, progress, trackPos, spotifyLinks };
   root.StipsRewardsFormat = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

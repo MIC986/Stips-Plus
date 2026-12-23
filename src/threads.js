@@ -35,6 +35,13 @@
   const expanded = new Map();
   /** section element -> { html (original), text, shown (html we left in the DOM) } */
   const originals = new WeakMap();
+  /**
+   * app-item -> { orig, name, raw, key }: what an answer said when it was last
+   * on screen. While you edit an answer Stips takes its text (and name) off the
+   * page and shows a form instead: without this a reply lost its "^" for that
+   * time and jumped out of its thread, to where the plain site would show it.
+   */
+  const lastKnown = new WeakMap();
   /** list element -> { sig, toggles: Map(key -> element) } */
   const listState = new WeakMap();
   /** The reply being written, or null. */
@@ -253,17 +260,41 @@
 
   // ------------------------------------------------------- build the tree ---
 
+  /** An answer's key changed because its text was edited: what we remember of it moves along. */
+  function edited(from, to) {
+    const aid = askId();
+    const a = aid + '|' + from;
+    const b = aid + '|' + to;
+    if (expanded.has(a)) {
+      expanded.set(b, expanded.get(a));
+      expanded.delete(a);
+    }
+    if (sessionNew.delete(a)) sessionNew.add(b);
+    const s = seenSetFor(aid);
+    if (s && s.has(hashKey(from))) markSeen(aid, [hashKey(to)]); // your own edit isn't news
+    if (reply && reply.key === from) reply.key = to;
+    if (pendingSent && pendingSent.key === from) pendingSent.key = to;
+  }
+
   function readList(list) {
     const items = Array.from(list.children).filter((c) => c.tagName === 'APP-ITEM');
     const seen = new Map();
     const nodes = items.map((item, i) => {
       const section = sectionOf(item);
-      const orig = section ? readOriginal(section) : { html: '', text: '', shown: '' };
-      const name = nameOf(item);
-      let key = name + '|' + orig.text.replace(/\s+/g, ' ').trim().slice(0, 80);
+      const known = lastKnown.get(item);
+      const orig = section ? readOriginal(section) : known ? known.orig : { html: '', text: '', shown: '' };
+      const name = section || !known ? nameOf(item) : known.name;
+      const raw = name + '|' + orig.text.replace(/\s+/g, ' ').trim().slice(0, 80);
+      let key = raw;
       const dup = seen.get(key) || 0;
       seen.set(key, dup + 1);
       if (dup) key += '#' + dup;
+      if (section) {
+        // the same answer with other words: it was edited, and keeps its open thread
+        const moved = known && known.raw !== raw ? known.key : null;
+        lastKnown.set(item, { orig, name, raw, key });
+        if (moved) edited(moved, key);
+      }
       return {
         item, i, section, orig, name, key, hash: hashKey(key),
         marker: M.parseMarker(orig.text),

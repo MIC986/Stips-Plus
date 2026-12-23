@@ -100,6 +100,7 @@
 
   function cleanText(s) {
     return String(s == null ? '' : s)
+      .replace(/\uFEFF[\u200B-\u200D\u2060]+\uFEFF/g, '') // what Stips++ keeps in the text (a question's look)
       .replace(/\r\n?/g, '\n')
       .replace(/<br\s*\/?>/gi, '\n')
       .replace(/&nbsp;/g, ' ')

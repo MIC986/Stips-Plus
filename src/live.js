@@ -211,6 +211,36 @@
     });
   }
 
+  // The question screen. It asks "are there answers?" once, when the answers
+  // first load, and leaves less room under the list when there are none (on a
+  // phone: 30px, while the round comment button sits 86px up). So the first
+  // answer that came in live ended up under the button.
+  const screens = [];
+  trap('actionFabStaticPosition', (s) => {
+    if (typeof s.checkForStaticFabPosition !== 'function' || typeof s.onItemListFirstLoad !== 'function') return;
+    screens.push(new WeakRef(s));
+    if (screens.length > 12) screens.splice(0, screens.length - 12);
+  });
+  /** After answers were added to a list: its screen makes room for the button again. */
+  function answersArrived(l) {
+    for (const r of screens) {
+      const s = r.deref();
+      if (!s || !(s.itemListComponent === l || (s.item && l.listParentItem === s.item))) continue;
+      const place = () => {
+        try {
+          s.checkForStaticFabPosition();
+        } catch (e) {
+          // the site places it on the next scroll
+        }
+      };
+      inZone(() => {
+        if (l.items.length) s.noResultsFlg = false;
+        setTimeout(() => inZone(place), 30); // after the site drew the answers
+        setTimeout(() => inZone(place), 700); // and after Stips++ put them in threads
+      });
+    }
+  }
+
   trap('_msnry', (g) => {
     if (!g._element) return;
     grids.push(g);
@@ -426,6 +456,7 @@
         if (typeof l.infiniteScollVisibleItemIndex === 'number') l.infiniteScollVisibleItemIndex += n;
       } else {
         for (const raw of raws) l.addOrUpdateListItem(conv(raw));
+        if (l.items.length && l.noResultsFlg) l.noResultsFlg = false; // "עדיין לא התקבלו תשובות" goes away
         if (typeof l.updateParnetItemResponseCount === 'function') l.updateParnetItemResponseCount();
       }
       l.changeDetectorRef.detectChanges();
@@ -876,6 +907,7 @@
     if (!raws.length || dead(l)) return;
     const added = addToList(l, raws, false);
     if (!added.length) return;
+    answersArrived(l);
     const w = rememberLiveRead(l, raws).catch(() => {}); // counted as before
     liveWrites.add(w);
     w.then(() => liveWrites.delete(w));
@@ -1190,5 +1222,5 @@
     if (!document.hidden) setTimeout(() => tick(true), 800);
   });
 
-  root.StipsLive = { onList: (fn) => listHooks.push(fn), checkNow, inZone, dead, unseen: () => unseenAns.size, noteBelow, plainAnswer, tick: () => tick(true), current, lists, grids, words, plain, refresh, zone: () => (ngZone ? ngZone.name : ""), busy: () => busy };
+  root.StipsLive = { catchZone, onList: (fn) => listHooks.push(fn), checkNow, inZone, dead, unseen: () => unseenAns.size, noteBelow, plainAnswer, tick: () => tick(true), current, lists, grids, words, plain, refresh, zone: () => (ngZone ? ngZone.name : ""), busy: () => busy };
 })(typeof window !== 'undefined' ? window : globalThis);

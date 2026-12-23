@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="he"><head><meta charset="utf-8"><link rel="stylesheet" href="art.css"><link rel="stylesheet" href="../../src/poll.css"><link rel="stylesheet" href="../../src/rating.css"><link rel="stylesheet" href="../../src/cards.css">
+<script src="kit.js"></script>
+<style>
+.win { left: 520px; top: 30px; width: 600px; height: 560px; background: #f2f2f2; }
+.head { position: relative; height: 168px; }
+.head canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pic { position: absolute; right: 236px; top: 92px; width: 128px; height: 128px; z-index: 3; }
+.pic .p { position: absolute; inset: 21px; border-radius: 50%; background: linear-gradient(140deg, #5a7bd8, #7e57c2); color: #fff; font: bold 40px/86px Arial; text-align: center; }
+.pic .fr { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
+.ring { position: absolute; border-radius: 50%; border: 2px solid #ffd27a; right: 300px; top: 156px; transform: translate(50%, -50%); }
+/* the rings stay in the picture */
+.info { position: relative; z-index: 2; background: #fff; padding: 58px 0 14px; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.info b { font: bold 22px Arial; background: linear-gradient(90deg, #d9480f, #e8590c, #f08c00); -webkit-background-clip: text; color: transparent; }
+.info span { display: block; margin-top: 6px; font-size: 14px; color: #8a8a8a; }
+.stats { display: flex; background: #fff; border-top: 1px solid #eee; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.stats div { flex: 1; padding: 12px 0; text-align: center; font-size: 13px; color: #8a8a8a; }
+.stats b { display: block; margin-bottom: 3px; font: bold 18px Arial; color: #333; }
+.sw { margin: 14px 18px 0; background: #fff; padding: 13px 18px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.sw h3 { margin: 0 0 10px; font: bold 15px Arial; }
+.frs { display: flex; justify-content: space-between; }
+.frs div { position: relative; width: 70px; height: 70px; }
+.frs i { position: absolute; inset: 12px; border-radius: 50%; background: linear-gradient(140deg, #5a7bd8, #7e57c2); color: #fff; font: bold 21px/46px Arial; text-align: center; }
+.frs span { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
+</style></head><body>
+<div id="stage">
+  <div class="ex">
+    <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4.500 20c.6-4 3.700-6 7.500-6s6.900 2 7.500 6"/></svg></div>
+    <h1>עיצוב הפרופיל</h1>
+    <div class="sub">כל מי שיש לו סטיפס++ רואה אותו</div>
+    <div class="pts">
+      <div class="pt"><i class="n">1</i><b>רקע חי, או רגיל</b><span>183 לבחירה, או כל צבע שתרצו</span></div>
+      <div class="pt"><i class="n">2</i><b>מסגרת לתמונה</b><span>94 מסגרות, מפשוטות ועד זהב ויהלומים</span></div>
+      <div class="pt"><i class="n">3</i><b>שם צבעוני וכניסה</b><span>מעברי צבע לשם, והפרופיל נפתח בתנועה</span></div>
+    </div>
+  </div>
+
+  <div class="card win">
+    <div class="head"><canvas data-bg="182"></canvas>
+      <i class="ring" style="width:150px;height:150px;opacity:.75"></i><i class="ring" style="width:214px;height:214px;opacity:.4"></i><i class="ring" style="width:290px;height:290px;opacity:.18"></i>
+    </div>
+    <div class="pic"><span class="p">ר</span><span class="fr" data-frame="165"></span></div>
+    <div class="info"><b>רוני</b><span>אוהבת ספרים, ציור וגיטרה</span></div>
+    <div class="stats"><div><b>1,540</b>פרחים</div><div><b>312</b>תשובות</div><div><b>48</b>שאלות</div></div>
+    <div class="sw"><h3>מסגרות</h3><div class="frs"><div><i>ר</i><span data-frame="161"></span></div><div><i>ר</i><span data-frame="164"></span></div><div><i>ר</i><span data-frame="166"></span></div><div><i>ר</i><span data-frame="168"></span></div><div><i>ר</i><span data-frame="141"></span></div><div><i>ר</i><span data-frame="170"></span></div><div><i>ר</i><span data-frame="130"></span></div></div></div>
+  </div>
+  <i class="mark" style="left:1106px;top:60px">1</i>
+  <i class="mark" style="left:892px;top:196px">2</i>
+  <i class="mark" style="left:750px;top:262px">3</i>
+</div>
+</body></html>

@@ -44,6 +44,9 @@
   const NET = root.StipsNet || { fetch: (u, o) => fetch(u, o) };
   const PF = root.StipsProfileFormat || null;
   const SF = root.StipsSyncFormat || null; // saved settings, right after the look (sync-format.js)
+  const QF = root.StipsQuestionFormat || null; // a question's own look (question-format.js)
+  const CF = root.StipsCardFormat || null; // questions and answers in a profile's text (card-format.js)
+  let profilePage = null; // Stips's profile page component, the last one opened
 
   /** Read an API answer, with emoji codes turned back into emoji. */
   function readJson(r) {
@@ -637,20 +640,33 @@
     const ask = String(params.askid);
     // "after answer N" (new answers coming in live, live.js) adds to what is kept
     const page = params.fromid ? 'from' + params.fromid : String(params.page || 1);
+    let gone = [];
+    let restart = false;
     try {
       const all = JSON.parse(sessionStorage.getItem(VOTES_KEY) || '{}') || {};
       const q = all[ask] && typeof all[ask] === 'object' ? all[ask] : { pages: {} };
       const known = new Map();
       for (const k of Object.keys(q.pages || {})) for (const e of q.pages[k] || []) known.set(String(e.id), e);
       if (live && !params.fromid && known.size) {
-        // live.js looking again (fresh likes): new numbers for the answers kept, in their places
+        // live.js looking again (fresh likes): new numbers for the answers kept, in
+        // their places, and new words for one that was edited
         for (const e of items) {
           const old = known.get(String(e.id));
-          if (old) Object.assign(old, { count: e.count, score: e.score, vote: e.vote });
+          if (old) Object.assign(old, { count: e.count, score: e.score, vote: e.vote, text: e.text, head: e.head });
         }
+        // one that should be among these and isn't was deleted
+        const ids = j.data.map((x) => Number(x && x.data && x.data.id)).filter(Boolean);
+        const here = new Set(ids);
+        const lo = Math.min(...ids);
+        const hi = Math.max(...ids);
+        if (ids.length > 1) gone = Array.from(known.keys()).filter((id) => Number(id) > lo && Number(id) < hi && !here.has(Number(id)));
+        dropVotes(q, gone);
       } else {
         // the first page again means the list was loaded again from the start
-        if (page === '1') q.pages = {};
+        if (page === '1') {
+          q.pages = {};
+          restart = true;
+        }
         if (items.length || !params.fromid) q.pages[page] = items;
       }
       // always later than the last one, so the order holds even within one millisecond
@@ -663,22 +679,69 @@
     } catch (e) {
       // full or blocked
     }
-    tell('stx:votes', { ask });
+    tell('stx:votes', { ask, gone, restart });
     return false;
+  }
+  function dropVotes(q, ids) {
+    if (!ids.length) return;
+    const out = new Set(ids.map(String));
+    for (const k of Object.keys(q.pages || {})) q.pages[k] = (q.pages[k] || []).filter((e) => !out.has(String(e && e.id)));
+  }
+
+  /** An answer was edited, deleted or written here: the answers kept follow. */
+  function followAnswer(j, info) {
+    const o = info.omni;
+    const id = Number(o && o.data && o.data.id) || 0;
+    if (!o || o.objType !== 'ans' || !o.data || !/^(PUT|POST|DELETE)$/.test(info.rest)) return;
+    const obj = j && j.data && (j.data.omniOmniObj || j.data);
+    const d = (obj && obj.data) || {};
+    const text = typeof d.a === 'string' ? d.a : typeof o.data.a === 'string' ? o.data.a : null;
+    try {
+      const all = JSON.parse(sessionStorage.getItem(VOTES_KEY) || '{}') || {};
+      const ofId = (a) => Object.keys((all[a] && all[a].pages) || {}).some((k) => (all[a].pages[k] || []).some((e) => e && Number(e.id) === id));
+      const ask = String(o.data.askid || d.askid || Object.keys(all).find((a) => id && ofId(a)) || '');
+      if (!ask) return;
+      const q = all[ask] && all[ask].pages ? all[ask] : null;
+      const gone = info.rest === 'DELETE' && id ? [String(id)] : [];
+      let edited = null;
+      if (gone.length) {
+        if (q) dropVotes(q, gone);
+      } else if (id && text != null) {
+        edited = { id, text };
+        if (q) for (const k of Object.keys(q.pages)) for (const e of q.pages[k] || []) if (Number(e.id) === id) Object.assign(e, { text: text.slice(0, 160), head: pollHead(text) });
+      } else if (!id && Number(d.id) && text != null && q) {
+        // a new answer of mine
+        const known = Object.keys(q.pages).some((k) => (q.pages[k] || []).some((e) => Number(e.id) === Number(d.id)));
+        const b = load();
+        if (!known) {
+          const ex = (obj && obj.extra) || {};
+          const anon = !!(d.anonflg || o.data.anonflg);
+          q.pages['me' + d.id] = [{ id: d.id, name: d.name || '', nick: (ex.item_profile && ex.item_profile.nickname) || '', text: text.slice(0, 160), count: d.votes_count || 0, score: d.votes_score || 0, vote: 0, time: typeof d.time === 'string' ? d.time : '', head: pollHead(text), uid: !anon && b.me ? Number(b.me.id) || 0 : 0, anon }];
+        }
+      } else return;
+      if (q) sessionStorage.setItem(VOTES_KEY, JSON.stringify(all));
+      tell('stx:votes', { ask, gone, edited });
+    } catch (e) {
+      // full or blocked
+    }
   }
 
   // Exact times of questions, as Stips sends them (for times.js): { q<askId>: "2026/12/12 21:05:48" }.
   // The "q" keeps the keys in the order they came, so the oldest seen go first.
   const TIMES_KEY = 'stipsPlusTimes';
+  // How many answers each question has, the same way (for answers.js): { q<askId>: 12 }
+  const COUNTS_KEY = 'stipsPlusAnswerCounts';
 
   /** Every question in any of Stips's answers (lists, the home feed's topics, one question...). */
   function keepTimes(j) {
     const found = {};
+    const counts = {};
     let seen = 0;
     const walk = (x, depth) => {
       if (!x || typeof x !== 'object' || depth > 7 || ++seen > 5000) return;
       if (x.objType === 'ask' && x.data && x.data.id && typeof x.data.time === 'string') {
         found[x.data.id] = x.data.time;
+        if (Number.isFinite(x.data.answer_count)) counts[x.data.id] = x.data.answer_count;
         return;
       }
       for (const k in x) if (x[k] && typeof x[k] === 'object') walk(x[k], depth + 1);
@@ -687,14 +750,16 @@
     const ids = Object.keys(found);
     if (!ids.length) return false;
     try {
-      const all = JSON.parse(sessionStorage.getItem(TIMES_KEY) || '{}') || {};
-      for (const id of ids) {
-        delete all['q' + id];
-        all['q' + id] = found[id];
+      for (const [key, now] of [[TIMES_KEY, found], [COUNTS_KEY, counts]]) {
+        const all = JSON.parse(sessionStorage.getItem(key) || '{}') || {};
+        for (const id of Object.keys(now)) {
+          delete all['q' + id];
+          all['q' + id] = now[id];
+        }
+        const keys = Object.keys(all);
+        for (const k of keys.slice(0, Math.max(0, keys.length - 800))) delete all[k];
+        sessionStorage.setItem(key, JSON.stringify(all));
       }
-      const keys = Object.keys(all);
-      for (const k of keys.slice(0, Math.max(0, keys.length - 800))) delete all[k];
-      sessionStorage.setItem(TIMES_KEY, JSON.stringify(all));
     } catch (e) {
       // full or blocked
     }
@@ -727,6 +792,109 @@
     };
     walk(j && j.data, 0);
     if (raws.length) penStore((st, H, me) => H.merge(st, raws, me, Date.now()) > 0);
+  }
+
+  // ---------------------------------------------- how questions look ---
+  //
+  // A question's own look (its border, wallpaper and theme) rides invisibly at
+  // the start of its details (question-format.js). It's taken out of whatever
+  // brings questions before the site shows the text, and kept for this tab
+  // (question-look.js draws it): { q<askId>: { l: look, u: the asker } }.
+  // An anonymous question never has one. When the site saves a question's
+  // details (its edit form), the look goes back in; a new question gets the
+  // look chosen while asking it (question-form.js).
+
+  const QLOOKS_KEY = 'stipsPlusQuestionLooks';
+
+  function askLooks() {
+    try {
+      return JSON.parse(sessionStorage.getItem(QLOOKS_KEY) || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  /** Take the looks out of every question in an answer of Stips's. True = the text changed. */
+  function takeAskLooks(j) {
+    if (!QF) return false;
+    const found = {};
+    let changed = false;
+    let seen = 0;
+    const walk = (x, depth) => {
+      if (!x || typeof x !== 'object' || depth > 8 || ++seen > 6000) return;
+      if (x.objType === 'ask' && x.data) {
+        const d = x.data;
+        if (typeof d.text_content !== 'string') return;
+        const p = QF.parse(d.text_content);
+        if (p.block) {
+          d.text_content = p.clean;
+          changed = true;
+        }
+        const prof = (x.extra && x.extra.item_profile) || {};
+        const anon = !!(d.anonflg || d.super_anonflg || prof.anonflg);
+        const uid = anon ? 0 : Number(prof.userid) || 0;
+        if (d.id) found[d.id] = p.status === 'ok' && uid && !QF.isPlain(p.look) ? { l: p.look, u: uid } : p.block && !anon ? { k: p.block } : null;
+        return;
+      }
+      for (const k in x) if (x[k] && typeof x[k] === 'object') walk(x[k], depth + 1);
+    };
+    walk(j && j.data, 0);
+    const all = askLooks();
+    let news = false;
+    for (const id of Object.keys(found)) {
+      const k = 'q' + id;
+      if (JSON.stringify(all[k] || null) === JSON.stringify(found[id])) continue;
+      delete all[k];
+      if (found[id]) all[k] = found[id];
+      news = true;
+    }
+    if (news) {
+      try {
+        const keys = Object.keys(all);
+        for (const k of keys.slice(0, Math.max(0, keys.length - 400))) delete all[k];
+        sessionStorage.setItem(QLOOKS_KEY, JSON.stringify(all));
+      } catch (e) {
+        // full or blocked
+      }
+      tell('stx:question-looks', { ids: Object.keys(found).filter((id) => found[id]).map(Number) });
+    }
+    return changed;
+  }
+
+  /** The site saves a question: its look goes with it. Works on a query string or a form body. */
+  function withAskLook(qs) {
+    if (!QF || typeof qs !== 'string' || qs.indexOf('omniobj') === -1) return qs;
+    const parts = qs.split('&');
+    const dec = (s) => decodeURIComponent(s.replace(/\+/g, ' '));
+    let isOmni = false;
+    let rest = '';
+    let at = -1;
+    for (let i = 0; i < parts.length; i++) {
+      const eq = parts[i].indexOf('=');
+      if (eq === -1) continue;
+      const key = dec(parts[i].slice(0, eq));
+      if (key === 'name' && dec(parts[i].slice(eq + 1)) === 'omniobj') isOmni = true;
+      else if (key === 'rest_action') rest = dec(parts[i].slice(eq + 1)).toUpperCase();
+      else if (key === 'omniobj') at = i;
+    }
+    if (!isOmni || at < 0 || (rest !== 'PUT' && rest !== 'POST')) return qs;
+    const om = JSON.parse(dec(parts[at].slice(parts[at].indexOf('=') + 1)).replace(/~MODU_PLUS_SIGN~/g, '+'));
+    const d = om && om.objType === 'ask' && om.data;
+    if (!d) return qs;
+    let block = '';
+    if (!d.id) {
+      const look = root.StipsAskForm && root.StipsAskForm.takeLook ? root.StipsAskForm.takeLook() : null;
+      if (look && !d.anonflg) block = QF.encode(look);
+    } else {
+      if (typeof d.text_content !== 'string') return qs;
+      const kept = askLooks()['q' + d.id];
+      block = kept ? kept.k || QF.encode(kept.l) : '';
+    }
+    const text = typeof d.text_content === 'string' ? d.text_content : '';
+    if (!block || QF.parse(text).block || block.length + text.length > QF.MAX_TEXT) return qs;
+    d.text_content = block + text;
+    parts[at] = 'omniobj=' + encodeURIComponent(JSON.stringify(om).replace(/\+/g, '~MODU_PLUS_SIGN~'));
+    return parts.join('&');
   }
 
   /** I posted on the board: keep it right away. */
@@ -1219,16 +1387,37 @@
       const before = await readMyRaw(me);
       const p = PF.parse(before);
       const s = PF.normalize(style);
-      // rewards claimed on another device stay claimed
-      if (p.status === 'ok') s.claims = (s.claims | p.style.claims) >>> 0;
-      return writeMyLook(me, s, before, p);
+      // rewards claimed on another device stay claimed, and so does what a newer Stips++ wrote
+      if (p.status === 'ok') {
+        s.claims = (s.claims | p.style.claims) >>> 0;
+        s.rest = p.style.rest;
+      }
+      // cards of questions and answers: each one's link is in the text itself (card-format.js)
+      const sp = splitMine(before);
+      const vis = CF ? CF.apply(sp.visible, p.status === 'ok' ? p.style.cards : [], s.cards) : sp.visible;
+      const done = await writeMyLook(me, s, before, p, vis !== sp.visible ? sp.s.block + vis : null);
+      if (vis !== sp.visible) reloadProfile();
+      return done;
     });
   }
 
+  /** The description's text changed: Stips's open profile page loads it again. */
+  function reloadProfile() {
+    const live = root.StipsLive;
+    const c = profilePage;
+    if (!c || typeof c.loadProfilePageData !== 'function') return;
+    try {
+      if (live && typeof live.inZone === 'function') live.inZone(() => c.loadProfilePageData());
+      else c.loadProfilePageData();
+    } catch (e) {
+      // it shows the next time the profile opens
+    }
+  }
+
   /** Write my look over what the server has now (checked, put back if it didn't take). */
-  async function writeMyLook(me, s, before, p) {
+  async function writeMyLook(me, s, before, p, clean) {
     const block = PF.encode(s);
-    const next = block + p.clean;
+    const next = block + (clean == null ? p.clean : clean);
     if (next.length > PF.MAX_TEXT) throw new Error('too_long');
     if (next !== before) {
       await writeMyRaw(me, next);
@@ -1460,7 +1649,7 @@
       module.exports = {
         onMessagesList, onConversation, onNotifications, onCount, load, save, INBOX_KEY, rememberMe,
         findReplies, rememberReplies, asksToScan, replyNotification, onAnswerList, onOmni, mineToScan,
-        onProfile, withMyBlock, withCredit, splitMine, syncDecision, applySync, syncOp, readMine, keepVotes, VOTES_KEY, liveLedger, markLiveRead, LIVE_READ_KEY, pollHead, keepTimes, TIMES_KEY, mineDecision, MINE_KEY,
+        onProfile, withMyBlock, withCredit, withAskLook, takeAskLooks, QLOOKS_KEY, splitMine, syncDecision, applySync, syncOp, readMine, keepVotes, followAnswer, VOTES_KEY, liveLedger, markLiveRead, LIVE_READ_KEY, pollHead, keepTimes, TIMES_KEY, mineDecision, MINE_KEY,
       };
     }
     return;
@@ -1494,6 +1683,20 @@
     }, 30e3);
   } catch (e) {
     links = null;
+  }
+
+  // Stips's profile page, the same way: its constructor sets a name of its own.
+  const TRAP2 = 'USERS_POINTS_ENDLESS_BLOCKED_BAR';
+  try {
+    Object.defineProperty(Object.prototype, TRAP2, {
+      configurable: true,
+      set(v) {
+        Object.defineProperty(this, TRAP2, { value: v, writable: true, configurable: true, enumerable: true });
+        profilePage = this;
+      },
+    });
+  } catch (e) {
+    profilePage = null;
   }
 
   window.addEventListener('stx:navigate', (e) => {
@@ -1611,6 +1814,7 @@
     }
     else if (info.name === 'omniobj') {
       onPenPost(j, info);
+      followAnswer(j, info);
       changed = onOmni(j, info);
     }
     else if (info.name === 'profile.page_data') changed = onProfile(j, info.params);
@@ -1738,7 +1942,7 @@
             // as it was
           }
           try {
-            enc = withCredit(enc);
+            enc = withAskLook(withCredit(enc));
           } catch (err) {
             // as it was
           }
@@ -1769,7 +1973,7 @@
           // as it was
         }
         try {
-          enc = withCredit(enc);
+          enc = withAskLook(withCredit(enc));
         } catch (err) {
           // as it was
         }
@@ -1821,10 +2025,13 @@
         // keep what we have
       }
     }
-    // exact times of questions, from whatever brought questions (times.js shows them)
+    // exact times of questions, from whatever brought questions (times.js shows
+    // them), and their own looks (question-look.js), taken out of the text
     if (raw.indexOf('"objType":"ask"') !== -1) {
       try {
-        keepTimes(JSON.parse(raw));
+        const j = JSON.parse(out);
+        keepTimes(j);
+        if (takeAskLooks(j)) out = JSON.stringify(j);
       } catch (e) {
         // not JSON after all
       }

@@ -43,6 +43,7 @@
   /** One line of text, tidied: no line breaks, single spaces, no marks around it. */
   function tidyLine(s, max) {
     const t = String(s == null ? '' : s)
+      .replace(/\ufeff[\u200b-\u200d\u2060]+\ufeff/g, '') // a look (question-format.js); a joiner inside an emoji stays
       .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
       .replace(/\s+/g, ' ')
       .trim();
